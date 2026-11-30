@@ -160,6 +160,91 @@ export class LandingComponent implements OnInit, OnDestroy {
   private liveSyncTimer?: ReturnType<typeof setTimeout>;
   private inlineSyncTimer?: ReturnType<typeof setTimeout>;
 
+  // Mini-tutorial animado del mockup del Editor Visual
+  mockupStepIndex = 0;
+  mockupPaused = false;
+  mockupClicking = false;
+  private mockupInterval?: ReturnType<typeof setInterval>;
+  private mockupClickTimer?: ReturnType<typeof setTimeout>;
+
+  readonly mockupTutorialSteps = [
+    {
+      id: 'design',
+      tool: 'design',
+      caption: '1. Elige tu paleta y estilo en un clic',
+      cursorX: 86,
+      cursorY: 42,
+      theme: 'navy' as 'girasoles' | 'navy',
+      coupleNames: 'Sofía & Mateo',
+      venueText: 'Hacienda Los Girasoles · 17:00 hrs',
+      selectedLayer: false,
+      showPhotoFrame: false,
+      showQrBadge: false,
+      savedToast: false,
+      activeSwatch: 2
+    },
+    {
+      id: 'elements',
+      tool: 'elements',
+      caption: '2. Edita textos y capas arrastrando en el lienzo',
+      cursorX: 51,
+      cursorY: 50,
+      theme: 'navy' as 'girasoles' | 'navy',
+      coupleNames: 'Camila & Diego',
+      venueText: 'Jardín Imperial · 18:30 hrs',
+      selectedLayer: true,
+      showPhotoFrame: false,
+      showQrBadge: false,
+      savedToast: false,
+      activeSwatch: 2
+    },
+    {
+      id: 'photos',
+      tool: 'photos',
+      caption: '3. Agrega marcos fotográficos, videos y música',
+      cursorX: 11,
+      cursorY: 51,
+      theme: 'girasoles' as 'girasoles' | 'navy',
+      coupleNames: 'Camila & Diego',
+      venueText: 'Jardín Imperial · 18:30 hrs',
+      selectedLayer: false,
+      showPhotoFrame: true,
+      showQrBadge: false,
+      savedToast: false,
+      activeSwatch: 1
+    },
+    {
+      id: 'rsvp',
+      tool: 'rsvp',
+      caption: '4. Activa confirmación RSVP y Pase VIP con QR',
+      cursorX: 11,
+      cursorY: 66,
+      theme: 'girasoles' as 'girasoles' | 'navy',
+      coupleNames: 'Camila & Diego',
+      venueText: 'Jardín Imperial · 18:30 hrs',
+      selectedLayer: false,
+      showPhotoFrame: true,
+      showQrBadge: true,
+      savedToast: false,
+      activeSwatch: 1
+    },
+    {
+      id: 'save',
+      tool: 'sections',
+      caption: '5. Guarda y vincula tu diseño directo a tu evento',
+      cursorX: 83,
+      cursorY: 9,
+      theme: 'girasoles' as 'girasoles' | 'navy',
+      coupleNames: 'Camila & Diego',
+      venueText: 'Jardín Imperial · 18:30 hrs',
+      selectedLayer: false,
+      showPhotoFrame: true,
+      showQrBadge: true,
+      savedToast: true,
+      activeSwatch: 3
+    }
+  ];
+
   constructor(
     public auth: AuthService,
     public landingDraft: LandingDraftService,
@@ -170,6 +255,7 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.draftState = this.landingDraft.getDraft();
+    this.startMockupTutorialLoop();
   }
 
   ngOnDestroy(): void {
@@ -180,6 +266,54 @@ export class LandingComponent implements OnInit, OnDestroy {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     if (this.liveSyncTimer) clearTimeout(this.liveSyncTimer);
     if (this.inlineSyncTimer) clearTimeout(this.inlineSyncTimer);
+    if (this.mockupInterval) clearInterval(this.mockupInterval);
+    if (this.mockupClickTimer) clearTimeout(this.mockupClickTimer);
+  }
+
+  get currentMockupStep() {
+    return this.mockupTutorialSteps[this.mockupStepIndex] || this.mockupTutorialSteps[0];
+  }
+
+  selectMockupStep(index: number, pauseAuto = false): void {
+    this.mockupStepIndex = index % this.mockupTutorialSteps.length;
+    if (pauseAuto) {
+      this.mockupPaused = true;
+    }
+    this.triggerMockupClickPulse();
+  }
+
+  toggleMockupPlayback(): void {
+    this.mockupPaused = !this.mockupPaused;
+    if (!this.mockupPaused) {
+      this.advanceMockupStep();
+    }
+  }
+
+  private startMockupTutorialLoop(): void {
+    if (typeof window === 'undefined') return;
+    if (this.mockupInterval) clearInterval(this.mockupInterval);
+    this.triggerMockupClickPulse();
+    this.mockupInterval = setInterval(() => {
+      if (!this.mockupPaused) {
+        this.advanceMockupStep();
+      }
+    }, 2800);
+  }
+
+  private advanceMockupStep(): void {
+    this.mockupStepIndex = (this.mockupStepIndex + 1) % this.mockupTutorialSteps.length;
+    this.triggerMockupClickPulse();
+  }
+
+  private triggerMockupClickPulse(): void {
+    this.mockupClicking = false;
+    if (this.mockupClickTimer) clearTimeout(this.mockupClickTimer);
+    this.mockupClickTimer = setTimeout(() => {
+      this.mockupClicking = true;
+      setTimeout(() => {
+        this.mockupClicking = false;
+      }, 520);
+    }, 620);
   }
 
   @HostListener('document:keydown.escape')
