@@ -373,7 +373,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
     this.apiService.createEventAccessLink(targetEventId, { role, label, days: 30 }).subscribe({
       next: () => {
         this.creatingAccessLink = false;
-        this.showSuccess(`✨ ¡Acceso para ${role === 'album_view' ? 'Ver Álbum' : 'Subir Fotos'} generado con éxito!`);
+        this.showSuccess(`Acceso para ${role === 'album_view' ? 'Ver Álbum' : 'Subir Fotos'} generado con éxito.`);
         this.loadAlbumAccessLinks();
       },
       error: err => {
@@ -385,10 +385,10 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
 
   getRoleTitle(role: EventAccessRole): string {
     switch (role) {
-      case 'album_view': return '🖼️ Ver Álbum (Galería de Fotos)';
-      case 'photographer': return '📸 Subir Fotos (Fotógrafo / Invitados)';
-      case 'album_review': return '⚡ Revisión Rápida Externa';
-      default: return '🔗 Acceso al Álbum';
+      case 'album_view': return 'Ver Álbum (Galería de Fotos)';
+      case 'photographer': return 'Subir Fotos (Fotógrafo / Invitados)';
+      case 'album_review': return 'Revisión Rápida Externa';
+      default: return 'Acceso al Álbum';
     }
   }
 
@@ -701,7 +701,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
       next: res => {
         asset.status = res.asset.status;
         if (res.asset.tags) asset.tags = res.asset.tags;
-        this.showSuccess(`Foto marcada como ${status === 'approved' ? 'aprobada ✅' : 'rechazada ❌'}`);
+        this.showSuccess(`Foto marcada como ${status === 'approved' ? 'aprobada' : 'rechazada'}.`);
       },
       error: err => {
         this.showError(err?.error?.message || 'Error al actualizar estado de la foto');

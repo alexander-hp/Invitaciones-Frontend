@@ -1,11 +1,26 @@
-<!-- 🌟 NOTIFICACIONES EMERGENTES FLOTANTES (TOASTS) 🌟 -->
+<!-- NOTIFICACIONES EMERGENTES FLOTANTES (TOASTS) -->
 <div class="nw-toast-container" *ngIf="albumMessage || albumError">
   <div *ngIf="albumMessage" class="nw-toast success">
-    <span>✨ {{ albumMessage }}</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px;">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      {{ albumMessage }}
+    </span>
     <button type="button" class="nw-toast-close" (click)="albumMessage=''">✕</button>
   </div>
   <div *ngIf="albumError" class="nw-toast error">
-    <span>⚠️ {{ albumError }}</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px;">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      {{ albumError }}
+    </span>
     <button type="button" class="nw-toast-close" (click)="albumError=''">✕</button>
   </div>
 </div>
@@ -17,13 +32,24 @@
     <div>
       <h2
         style="margin: 0; font-size: 22px; font-weight: 700; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        📸 Álbum Colaborativo
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78); flex-shrink: 0;">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+          <circle cx="12" cy="13" r="3"></circle>
+        </svg>
+        Álbum Colaborativo
         <span class="nw-badge"
           style="background: var(--nw-surface-2, #f5f1ea); color: var(--nw-text-2, #6e6157); font-size: 13px; padding: 2px 10px; border-radius: 20px; font-weight: 600; border: 1px solid var(--nw-border, #eadecc);">
           {{ albumAssets.length }} {{ albumAssets.length === 1 ? 'fotografía' : 'fotografías' }}
         </span>
-        <span *ngIf="pendingAlbumAssets > 0" class="nw-pill warning" style="font-size: 12px; font-weight: 700;">
-          ⏳ {{ pendingAlbumAssets }} por revisar
+        <span *ngIf="pendingAlbumAssets > 0" class="nw-pill warning"
+          style="font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          {{ pendingAlbumAssets }} por revisar
         </span>
       </h2>
       <p style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2, #6e6157);">
@@ -37,7 +63,11 @@
       <!-- Botón de Acceso a Revisión Rápida -->
       <button data-event-section="album-review" type="button" class="nw-btn nw-btn-primary" (click)="openQuickReview()"
         style="display: flex; align-items: center; gap: 8px; font-size: 13px; height: 38px; font-weight: 700; box-shadow: 0 4px 12px rgba(192, 156, 120, 0.25);">
-        ⚡ Revisión Rápida
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        Revisión Rápida
         <span *ngIf="pendingAlbumAssets > 0" class="nw-badge"
           style="background: #ffffff; color: var(--nw-accent, #c09c78); font-size: 11px; padding: 1px 7px; border-radius: 12px; font-weight: 800;">
           {{ pendingAlbumAssets }}
@@ -46,12 +76,18 @@
 
       <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="loadAlbum(); loadAlbumAccessLinks();"
         style="display: flex; align-items: center; gap: 6px; font-size: 13px; height: 38px;">
-        🔄 Actualizar
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        Actualizar
       </button>
     </div>
   </div>
 
-  <!-- 📲 SECCIÓN: CÓDIGOS QR Y ENLACES DE ACCESO AL ÁLBUM (COLAPSABLE) -->
+  <!-- SECCIÓN: CÓDIGOS QR Y ENLACES DE ACCESO AL ÁLBUM (COLAPSABLE) -->
   <div data-event-section="album-access"
     style="margin-bottom: 24px; background: var(--nw-surface-2, #f9f6f0); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 12px); padding: 18px;">
 
@@ -61,7 +97,17 @@
       <div>
         <h3
           style="margin: 0; font-size: 16px; font-weight: 700; color: var(--nw-text, #2e2621); display: flex; align-items: center; gap: 8px;">
-          📲 Códigos QR y Enlaces del Álbum
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78); flex-shrink: 0;">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14h1v1h-1z"></path>
+            <path d="M14 20h1v1h-1z"></path>
+            <path d="M18 18h3v3h-3z"></path>
+          </svg>
+          Códigos QR y Enlaces del Álbum
           <span *ngIf="albumAccessLinks.length > 0" class="nw-pill success" style="font-size: 11px; font-weight: 700;">
             {{ albumAccessLinks.length }} {{ albumAccessLinks.length === 1 ? 'acceso activo' : 'accesos activos' }}
           </span>
@@ -92,12 +138,23 @@
         <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="createQuickAlbumLink('photographer')"
           [disabled]="creatingAccessLink"
           style="font-size: 12px; height: 34px; display: inline-flex; align-items: center; gap: 5px;">
-          📸 + Link Subir Fotos
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+            <circle cx="12" cy="13" r="3"></circle>
+          </svg>
+          + Link Subir Fotos
         </button>
         <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="createQuickAlbumLink('album_view')"
           [disabled]="creatingAccessLink"
           style="font-size: 12px; height: 34px; display: inline-flex; align-items: center; gap: 5px;">
-          🖼️ + Link Ver Álbum
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          + Link Ver Álbum
         </button>
       </div>
 
@@ -121,8 +178,14 @@
               <img [src]="getAccessLinkQrUrl(link)" alt="QR de Acceso"
                 style="width: 84px; height: 84px; display: block; border-radius: 4px;">
               <span
-                style="font-size: 10px; color: var(--nw-accent, #c09c78); font-weight: 700; display: block; margin-top: 4px;">🔍
-                Ver Grande</span>
+                style="font-size: 10px; color: var(--nw-accent, #c09c78); font-weight: 700; display: inline-flex; align-items: center; gap: 3px; margin-top: 4px;">
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Ver Grande
+              </span>
             </div>
 
             <!-- Información del Acceso (Sin token) -->
@@ -144,7 +207,14 @@
 
               <div
                 style="font-size: 11px; color: var(--nw-text-3, #9e9083); display: flex; flex-direction: column; gap: 2px;">
-                <span *ngIf="link.expiresAt">⏰ Vence: <strong>{{ link.expiresAt | date:'mediumDate' }}</strong></span>
+                <span *ngIf="link.expiresAt" style="display: inline-flex; align-items: center; gap: 4px;">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  Vence: <strong>{{ link.expiresAt | date:'mediumDate' }}</strong>
+                </span>
               </div>
             </div>
           </div>
@@ -160,12 +230,23 @@
             <div style="display: flex; gap: 8px; justify-content: flex-end;">
               <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="copyAccessLinkUrl(link)"
                 style="font-size: 12px; height: 32px; display: inline-flex; align-items: center; gap: 4px;">
-                📋 Copiar Enlace
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copiar Enlace
               </button>
               <a [href]="getAccessLinkFullUrl(link)" target="_blank" rel="noopener noreferrer"
                 class="nw-btn nw-btn-ghost nw-btn-sm"
                 style="font-size: 12px; height: 32px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-                ↗️ Abrir
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                Abrir
               </a>
             </div>
           </div>
@@ -176,8 +257,17 @@
       <!-- Estado Vacío: Sin enlaces de álbum -->
       <div *ngIf="!loadingAccessLinks && albumAccessLinks.length === 0"
         style="margin-top: 8px; border: 2px dashed var(--nw-border, #eadecc); border-radius: 10px; padding: 20px 16px; text-align: center; background: var(--nw-surface, #ffffff);">
-        <span style="font-size: 28px; display: block; margin-bottom: 4px;">📲</span>
-        <strong style="font-size: 14px; color: var(--nw-text, #2e2621);">No hay accesos externos de álbum
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--nw-surface-2, #f5f1ea); color: var(--nw-accent, #c09c78); margin-bottom: 8px;">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M18 18h3v3h-3z"></path>
+          </svg>
+        </div>
+        <strong style="font-size: 14px; color: var(--nw-text, #2e2621); display: block;">No hay accesos externos de álbum
           activos</strong>
         <p style="margin: 4px 0 14px; font-size: 12.5px; color: var(--nw-text-2, #6e6157);">
           Genera enlaces directos con código QR para que los invitados o el fotógrafo suban fotos, o para proyectar la
@@ -185,24 +275,39 @@
         </p>
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
           <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="createQuickAlbumLink('photographer')"
-            [disabled]="creatingAccessLink" style="font-weight: 600; font-size: 12.5px;">
-            📸 Generar Acceso para Subir Fotos
+            [disabled]="creatingAccessLink" style="font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+            Generar Acceso para Subir Fotos
           </button>
           <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="createQuickAlbumLink('album_view')"
-            [disabled]="creatingAccessLink" style="font-weight: 600; font-size: 12.5px;">
-            🖼️ Generar Acceso para Ver Álbum
+            [disabled]="creatingAccessLink" style="font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            Generar Acceso para Ver Álbum
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 🏷️ SECCIÓN: ÁLBUMES POR ETIQUETAS (TAGS) Y TODOS -->
+  <!-- SECCIÓN: ÁLBUMES POR ETIQUETAS (TAGS) Y TODOS -->
   <div data-tour="album-tags" style="margin-bottom: 16px;">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
       <span
-        style="font-size: 13px; font-weight: 700; color: var(--nw-text-2, #6e6157); text-transform: uppercase; letter-spacing: 0.5px;">
-        📂 Álbumes Temáticos
+        style="font-size: 13px; font-weight: 700; color: var(--nw-text-2, #6e6157); text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Álbumes Temáticos
       </span>
       <span *ngIf="selectedTagFilter !== 'all'"
         style="font-size: 12px; color: var(--nw-accent, #c09c78); cursor: pointer; font-weight: 600;"
@@ -218,7 +323,13 @@
         [style.color]="selectedTagFilter === 'all' ? '#ffffff' : 'var(--nw-text, #2e2621)'"
         [style.border]="selectedTagFilter === 'all' ? '1px solid var(--nw-accent, #c09c78)' : '1px solid var(--nw-border, #eadecc)'"
         style="height: 36px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-        🖼️ Todos los Álbumes ({{ albumAssets.length }})
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        Todos los Álbumes ({{ albumAssets.length }})
       </button>
 
       <!-- Álbum: Me super encanta -->
@@ -227,7 +338,11 @@
         [style.color]="selectedTagFilter === TAG_SUPER_ENCANTA ? '#ffffff' : '#b45309'"
         [style.border]="selectedTagFilter === TAG_SUPER_ENCANTA ? '1px solid #d97706' : '1px solid #fde68a'"
         style="height: 36px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-        ⭐ Me super encanta ({{ getTagCount(TAG_SUPER_ENCANTA) }})
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        Me super encanta ({{ getTagCount(TAG_SUPER_ENCANTA) }})
       </button>
 
       <!-- Álbum: Me encanta -->
@@ -236,7 +351,11 @@
         [style.color]="selectedTagFilter === TAG_ME_ENCANTA ? '#ffffff' : '#be185d'"
         [style.border]="selectedTagFilter === TAG_ME_ENCANTA ? '1px solid #db2777' : '1px solid #fbcfe8'"
         style="height: 36px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-        ❤️ Me encanta ({{ getTagCount(TAG_ME_ENCANTA) }})
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        Me encanta ({{ getTagCount(TAG_ME_ENCANTA) }})
       </button>
 
       <!-- Álbumes de Tags Personalizados -->
@@ -247,7 +366,12 @@
           [style.color]="selectedTagFilter === tag ? '#ffffff' : 'var(--nw-text, #2e2621)'"
           [style.border]="selectedTagFilter === tag ? '1px solid var(--nw-text, #2e2621)' : '1px solid var(--nw-border, #eadecc)'"
           style="height: 36px; font-size: 13px; font-weight: 600; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-          🏷️ {{ tag }} ({{ getTagCount(tag) }})
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          {{ tag }} ({{ getTagCount(tag) }})
         </button>
       </ng-container>
     </div>
@@ -272,26 +396,48 @@
     <div class="nw-desktop-status-pills" style="gap: 6px; align-items: center; flex: 1; min-width: 0;">
       <button type="button" class="nw-btn nw-btn-sm" (click)="setFilterStatus('all')"
         [class.nw-btn-primary]="filterStatus === 'all'" [class.nw-btn-ghost]="filterStatus !== 'all'"
-        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600;">
-        🖼️ Todas ({{ albumAssets.length }})
+        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        Todas ({{ albumAssets.length }})
       </button>
 
       <button type="button" class="nw-btn nw-btn-sm" (click)="setFilterStatus('pending')"
         [class.nw-btn-warning]="filterStatus === 'pending'" [class.nw-btn-ghost]="filterStatus !== 'pending'"
-        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600;">
-        ⏳ Pendientes ({{ pendingAlbumAssets }})
+        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        Pendientes ({{ pendingAlbumAssets }})
       </button>
 
       <button type="button" class="nw-btn nw-btn-sm" (click)="setFilterStatus('approved')"
         [class.nw-btn-success]="filterStatus === 'approved'" [class.nw-btn-ghost]="filterStatus !== 'approved'"
-        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600;">
-        ✅ Aprobadas ({{ approvedCount }})
+        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        Aprobadas ({{ approvedCount }})
       </button>
 
       <button type="button" class="nw-btn nw-btn-sm" (click)="setFilterStatus('rejected')"
         [class.nw-btn-danger]="filterStatus === 'rejected'" [class.nw-btn-ghost]="filterStatus !== 'rejected'"
-        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600;">
-        ❌ Rechazadas ({{ rejectedCount }})
+        style="height: 34px; font-size: 12.5px; white-space: nowrap; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+        Rechazadas ({{ rejectedCount }})
       </button>
     </div>
   </div>
@@ -303,7 +449,13 @@
   <!-- Estado Vacío -->
   <div *ngIf="!loadingAlbum && filteredAlbumAssets.length === 0" class="nw-empty"
     style="padding: 40px 20px; text-align: center; color: var(--nw-text-3, #9e9083);">
-    <span class="empty-icon" style="font-size: 40px; display: block; margin-bottom: 8px;">📸</span>
+    <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: var(--nw-surface-2, #f5f1ea); color: var(--nw-accent, #c09c78); margin-bottom: 10px;">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+        <circle cx="12" cy="13" r="3"></circle>
+      </svg>
+    </div>
     <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--nw-text, #2e2621);">
       {{ selectedTagFilter !== 'all' ? 'Sin fotos en el álbum "' + selectedTagFilter + '"' : (filterStatus === 'all' ?
       'Sin fotos aún' : 'No se encontraron fotos en esta categoría') }}
@@ -472,31 +624,41 @@
           style="position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.25);"
           [class.warning]="asset.status === 'pending'" [class.success]="asset.status === 'approved'"
           [class.danger]="asset.status === 'rejected'">
-          {{ asset.status === 'approved' ? '✅ Aprobada' : (asset.status === 'rejected' ? '❌ Rechazada' : '⏳ Pendiente')
-          }}
+          {{ asset.status === 'approved' ? 'Aprobada' : (asset.status === 'rejected' ? 'Rechazada' : 'Pendiente') }}
         </span>
 
-        <!-- Botones Flotantes de Tags Rápidos (⭐ / ❤️) -->
+        <!-- Botones Flotantes de Tags Rápidos -->
         <div style="position: absolute; top: 10px; left: 10px; display: flex; gap: 6px;"
           (click)="$event.stopPropagation()">
           <button type="button" (click)="toggleTag(asset, TAG_SUPER_ENCANTA, $event)" title="Me super encanta"
             [style.background]="hasTag(asset, TAG_SUPER_ENCANTA) ? '#f59e0b' : 'rgba(0,0,0,0.55)'"
-            [style.color]="hasTag(asset, TAG_SUPER_ENCANTA) ? '#ffffff' : '#ffffff'"
-            style="border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.15s ease;">
-            ⭐
+            [style.color]="'#ffffff'"
+            style="border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.15s ease;">
+            <svg viewBox="0 0 24 24" width="14" height="14" [attr.fill]="hasTag(asset, TAG_SUPER_ENCANTA) ? 'currentColor' : 'none'"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
           </button>
           <button type="button" (click)="toggleTag(asset, TAG_ME_ENCANTA, $event)" title="Me encanta"
             [style.background]="hasTag(asset, TAG_ME_ENCANTA) ? '#ec4899' : 'rgba(0,0,0,0.55)'"
-            [style.color]="hasTag(asset, TAG_ME_ENCANTA) ? '#ffffff' : '#ffffff'"
-            style="border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.15s ease;">
-            ❤️
+            [style.color]="'#ffffff'"
+            style="border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.15s ease;">
+            <svg viewBox="0 0 24 24" width="14" height="14" [attr.fill]="hasTag(asset, TAG_ME_ENCANTA) ? 'currentColor' : 'none'"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
           </button>
         </div>
 
         <!-- Botón Ver Ampliada -->
         <div
-          style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
-          🔍 Ampliar
+          style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Ampliar
         </div>
       </div>
 
@@ -506,11 +668,21 @@
         <div>
           <strong
             style="font-size: 14px; color: var(--nw-text, #2e2621); display: flex; align-items: center; gap: 6px;">
-            👤 {{ asset.uploaderName || 'Invitado' }}
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-text-3); flex-shrink: 0;">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            {{ asset.uploaderName || 'Invitado' }}
           </strong>
           <p
-            style="font-size: 12px; color: var(--nw-text-3, #9e9083); margin: 3px 0 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
-            📧 {{ asset.uploaderEmail || 'Sin correo' }}
+            style="font-size: 12px; color: var(--nw-text-3, #9e9083); margin: 3px 0 0; display: flex; align-items: center; gap: 5px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            {{ asset.uploaderEmail || 'Sin correo' }}
           </p>
 
           <!-- Chips de Tags asignados -->
@@ -518,7 +690,7 @@
             style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px;">
             <span *ngFor="let t of asset.tags" class="nw-tag-chip" [class.tag-super]="t === TAG_SUPER_ENCANTA"
               [class.tag-encanta]="t === TAG_ME_ENCANTA">
-              {{ t === TAG_SUPER_ENCANTA ? '⭐ Super' : (t === TAG_ME_ENCANTA ? '❤️ Me encanta' : t) }}
+              {{ t === TAG_SUPER_ENCANTA ? 'Super' : (t === TAG_ME_ENCANTA ? 'Me encanta' : t) }}
               <button type="button" (click)="removeTag(asset, t, $event)"
                 style="background: none; border: none; font-size: 10px; cursor: pointer; color: inherit; padding: 0 2px;">✕</button>
             </span>
@@ -533,7 +705,7 @@
             (click)="updateAlbumAsset(asset, 'approved', $event)"
             style="flex: 1; height: 34px; font-size: 12px; font-weight: 600; justify-content: center;"
             title="Aprobar para mostrar en la galería pública del evento">
-            {{ asset.status === 'approved' ? '✓ Aprobada' : '✅ Aprobar' }}
+            {{ asset.status === 'approved' ? 'Aprobada' : 'Aprobar' }}
           </button>
 
           <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-danger]="asset.status !== 'rejected'"
@@ -541,7 +713,7 @@
             (click)="updateAlbumAsset(asset, 'rejected', $event)"
             style="flex: 1; height: 34px; font-size: 12px; font-weight: 600; justify-content: center;"
             title="Rechazar esta fotografía">
-            {{ asset.status === 'rejected' ? '✓ Rechazada' : '❌ Rechazar' }}
+            {{ asset.status === 'rejected' ? 'Rechazada' : 'Rechazar' }}
           </button>
         </div>
       </div>
@@ -610,7 +782,10 @@
       <div
         style="display: flex; justify-content: space-between; align-items: center; background: rgba(30, 25, 22, 0.9); padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); color: #ffffff;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 20px;">⚡</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--nw-accent, #c09c78)" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
           <div>
             <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #ffffff;">Revisión Rápida de Fotos</h3>
             <p style="margin: 2px 0 0; font-size: 12px; color: #bcaaa4;" *ngIf="pendingAssetsList.length > 0">
@@ -628,7 +803,13 @@
       <!-- Estado: Todas las fotos revisadas -->
       <div *ngIf="pendingAssetsList.length === 0"
         style="background: #1c1917; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 40px 24px; text-align: center; color: #ffffff;">
-        <span style="font-size: 54px; display: block; margin-bottom: 12px;">🎉</span>
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(34, 197, 94, 0.16); color: #4ade80; margin-bottom: 12px;">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
         <h3 style="margin: 0; font-size: 20px; font-weight: 700;">¡Todo al día!</h3>
         <p style="margin: 8px 0 20px; font-size: 14px; color: #bcaaa4;">
           No hay fotografías pendientes de revisión en este momento.
@@ -643,7 +824,7 @@
       <div *ngIf="pendingAssetsList.length > 0 && currentReviewAsset"
         style="display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%;">
 
-        <!-- Botón Lateral Izquierdo: RECHAZAR (❌) -->
+        <!-- Botón Lateral Izquierdo: RECHAZAR -->
         <button type="button" (click)="triggerQuickAction(currentReviewAsset, 'rejected')"
           title="Rechazar (Flecha Izquierda ←)"
           style="background: rgba(239, 68, 68, 0.15); border: 2px solid #ef4444; color: #ef4444; width: 56px; height: 56px; border-radius: 50%; cursor: pointer; font-size: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.15s ease, background 0.15s ease; box-shadow: 0 4px 14px rgba(239,68,68,0.25);">
@@ -669,13 +850,13 @@
             <!-- Sello Flotante de APROBADO (Verde - Derecha) -->
             <div [style.opacity]="approveOpacity"
               style="position: absolute; top: 24px; left: 24px; z-index: 10; border: 4px solid #22c55e; color: #22c55e; padding: 6px 16px; border-radius: 10px; font-size: 22px; font-weight: 900; transform: rotate(-15deg); pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,0.8); background: rgba(0,0,0,0.3);">
-              APROBAR ✅
+              APROBAR
             </div>
 
             <!-- Sello Flotante de RECHAZADO (Rojo - Izquierda) -->
             <div [style.opacity]="rejectOpacity"
               style="position: absolute; top: 24px; right: 24px; z-index: 10; border: 4px solid #ef4444; color: #ef4444; padding: 6px 16px; border-radius: 10px; font-size: 22px; font-weight: 900; transform: rotate(15deg); pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,0.8); background: rgba(0,0,0,0.3);">
-              RECHAZAR ❌
+              RECHAZAR
             </div>
 
             <!-- Imagen Principal -->
@@ -693,7 +874,12 @@
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span
                   style="font-size: 13px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 6px;">
-                  👤 {{ currentReviewAsset.uploaderName || 'Invitado' }}
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  {{ currentReviewAsset.uploaderName || 'Invitado' }}
                 </span>
                 <span style="font-size: 11px; color: #a89f97;">
                   {{ currentReviewAsset.uploaderEmail || '' }}
@@ -707,7 +893,11 @@
                   [style.color]="hasTag(currentReviewAsset, TAG_SUPER_ENCANTA) ? '#ffffff' : '#fde68a'"
                   [style.border]="hasTag(currentReviewAsset, TAG_SUPER_ENCANTA) ? '1px solid #d97706' : '1px solid rgba(253,230,138,0.3)'"
                   style="flex: 1; height: 36px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease;">
-                  ⭐ Me super encanta
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  Me super encanta
                 </button>
 
                 <button type="button" (click)="toggleTag(currentReviewAsset, TAG_ME_ENCANTA)"
@@ -715,7 +905,11 @@
                   [style.color]="hasTag(currentReviewAsset, TAG_ME_ENCANTA) ? '#ffffff' : '#fbcfe8'"
                   [style.border]="hasTag(currentReviewAsset, TAG_ME_ENCANTA) ? '1px solid #db2777' : '1px solid rgba(251,207,232,0.3)'"
                   style="flex: 1; height: 36px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease;">
-                  ❤️ Me encanta
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  Me encanta
                 </button>
               </div>
 
@@ -759,11 +953,11 @@
 
       <!-- Ayuda de Atajos de Teclado -->
       <div *ngIf="pendingAssetsList.length > 0" style="text-align: center; font-size: 12px; color: #a89f97;">
-        ⌨️ <strong>Atajos:</strong> Desliza la tarjeta o usa <kbd
+        <strong>Atajos:</strong> Desliza la tarjeta o usa <kbd
           style="background: #333; padding: 2px 6px; border-radius: 4px; color: #fff;">←</kbd> Rechazar | <kbd
           style="background: #333; padding: 2px 6px; border-radius: 4px; color: #fff;">→</kbd> Aprobar | <kbd
-          style="background: #333; padding: 2px 6px; border-radius: 4px; color: #fff;">1</kbd> ⭐ Super | <kbd
-          style="background: #333; padding: 2px 6px; border-radius: 4px; color: #fff;">2</kbd> ❤️ Encanta
+          style="background: #333; padding: 2px 6px; border-radius: 4px; color: #fff;">1</kbd> Super | <kbd
+          style="background: #333; padding: 2px 6px; border-radius: 4px; color: #fff;">2</kbd> Encanta
       </div>
     </div>
   </div>
@@ -777,8 +971,13 @@
       <div
         style="padding: 14px 20px; border-bottom: 1px solid #333333; display: flex; justify-content: space-between; align-items: center; background: #1a1a1a;">
         <div>
-          <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #ffffff;">
-            📷 Vista Previa de Fotografía
+          <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 8px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--nw-accent, #c09c78)" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+            Vista Previa de Fotografía
           </h3>
           <p style="margin: 2px 0 0; font-size: 12px; color: #aaaaaa;">
             Subida por: <strong>{{ selectedAsset.uploaderName || 'Invitado' }}</strong> ({{ selectedAsset.uploaderEmail
@@ -801,21 +1000,36 @@
       <div
         style="padding: 12px 20px; background: #181513; border-top: 1px solid #2a2522; display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span style="font-size: 12px; font-weight: 700; color: #bcaaa4;">🏷️ Etiquetas del Álbum:</span>
+          <span style="font-size: 12px; font-weight: 700; color: #bcaaa4; display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            Etiquetas del Álbum:
+          </span>
 
           <!-- Botones Rápidos de Tags -->
           <div style="display: flex; gap: 6px;">
             <button type="button" (click)="toggleTag(selectedAsset, TAG_SUPER_ENCANTA)"
               [style.background]="hasTag(selectedAsset, TAG_SUPER_ENCANTA) ? '#f59e0b' : 'rgba(255,255,255,0.08)'"
               [style.color]="hasTag(selectedAsset, TAG_SUPER_ENCANTA) ? '#ffffff' : '#fde68a'"
-              style="border: 1px solid #f59e0b; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
-              ⭐ Me super encanta
+              style="border: 1px solid #f59e0b; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              Me super encanta
             </button>
             <button type="button" (click)="toggleTag(selectedAsset, TAG_ME_ENCANTA)"
               [style.background]="hasTag(selectedAsset, TAG_ME_ENCANTA) ? '#ec4899' : 'rgba(255,255,255,0.08)'"
               [style.color]="hasTag(selectedAsset, TAG_ME_ENCANTA) ? '#ffffff' : '#fbcfe8'"
-              style="border: 1px solid #ec4899; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
-              ❤️ Me encanta
+              style="border: 1px solid #ec4899; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              Me encanta
             </button>
           </div>
         </div>
@@ -847,33 +1061,39 @@
         style="padding: 14px 20px; background: #1a1a1a; border-top: 1px solid #333333; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
         <span class="nw-pill" [class.warning]="selectedAsset.status === 'pending'"
           [class.success]="selectedAsset.status === 'approved'" [class.danger]="selectedAsset.status === 'rejected'">
-          Estado: {{ selectedAsset.status === 'approved' ? 'Aprobada ✅' : (selectedAsset.status === 'rejected' ?
-          'Rechazada ❌' : 'Pendiente ⏳') }}
+          Estado: {{ selectedAsset.status === 'approved' ? 'Aprobada' : (selectedAsset.status === 'rejected' ?
+          'Rechazada' : 'Pendiente') }}
         </span>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <button type="button" class="nw-btn nw-btn-secondary" (click)="downloadPhotoAsset(selectedAsset, $event)"
-            style="height: 38px; font-size: 13px; font-weight: 600;">
-            📥 Descargar Foto
+            style="height: 38px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Descargar Foto
           </button>
 
           <button type="button" class="nw-btn nw-btn-danger" [disabled]="selectedAsset.status === 'rejected'"
             (click)="updateAlbumAsset(selectedAsset, 'rejected'); closePreviewModal();"
             style="height: 38px; font-size: 13px; font-weight: 600;">
-            {{ selectedAsset.status === 'rejected' ? '✓ Rechazada' : '❌ Rechazar foto' }}
+            {{ selectedAsset.status === 'rejected' ? 'Rechazada' : 'Rechazar foto' }}
           </button>
 
           <button type="button" class="nw-btn nw-btn-primary" [disabled]="selectedAsset.status === 'approved'"
             (click)="updateAlbumAsset(selectedAsset, 'approved'); closePreviewModal();"
             style="height: 38px; font-size: 13px; font-weight: 600;">
-            {{ selectedAsset.status === 'approved' ? '✓ Aprobada' : '✅ Aprobar foto' }}
+            {{ selectedAsset.status === 'approved' ? 'Aprobada' : 'Aprobar foto' }}
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 🔍 MODAL DE CÓDIGO QR EN GRANDE (LIGHTBOX) -->
+  <!-- MODAL DE CÓDIGO QR EN GRANDE (LIGHTBOX) -->
   <div class="nw-swipe-modal-backdrop" *ngIf="selectedQrLink" (click)="closeQrModal()">
     <div (click)="$event.stopPropagation()"
       style="max-width: 420px; width: 90vw; background: var(--nw-surface, #ffffff); border-radius: 18px; padding: 24px; text-align: center; color: var(--nw-text, #2e2621); box-shadow: 0 20px 40px rgba(0,0,0,0.35); position: relative; border: 1px solid var(--nw-border, #eadecc);">
@@ -883,8 +1103,16 @@
         ✕
       </button>
 
-      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--nw-text, #2e2621);">
-        📲 {{ selectedQrLink.label || getRoleTitle(selectedQrLink.role) }}
+      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--nw-text, #2e2621); display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+          <path d="M14 14h3v3h-3z"></path>
+          <path d="M18 18h3v3h-3z"></path>
+        </svg>
+        {{ selectedQrLink.label || getRoleTitle(selectedQrLink.role) }}
       </h3>
       <p style="margin: 0 0 16px; font-size: 13px; color: var(--nw-text-2, #6e6157); line-height: 1.4;">
         {{ getRoleDescription(selectedQrLink.role) }}
@@ -903,13 +1131,24 @@
 
       <div style="display: flex; gap: 10px; justify-content: center;">
         <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="copyAccessLinkUrl(selectedQrLink)"
-          style="font-weight: 700; height: 36px; padding: 0 14px;">
-          📋 Copiar Enlace
+          style="font-weight: 700; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copiar Enlace
         </button>
         <a [href]="getAccessLinkFullUrl(selectedQrLink)" target="_blank" rel="noopener noreferrer"
           class="nw-btn nw-btn-secondary nw-btn-sm"
-          style="text-decoration: none; font-weight: 600; height: 36px; display: inline-flex; align-items: center; padding: 0 14px;">
-          ↗️ Abrir Enlace
+          style="text-decoration: none; font-weight: 600; height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Abrir Enlace
         </a>
       </div>
 

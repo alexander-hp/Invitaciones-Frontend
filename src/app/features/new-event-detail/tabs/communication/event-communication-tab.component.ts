@@ -469,16 +469,16 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     this.externalLinkLabel = link.label?.trim() || roleLabel;
 
     const subjectByRole: Partial<Record<EventAccessRole, string>> = {
-      album_view: `📸 Álbum de fotos - ${eventName}`,
-      photographer: `📷 Acceso Fotógrafo - ${eventName}`,
-      album_review: `🖼️ Moderación de Álbum - ${eventName}`,
-      check_in: `✅ Acceso Check-in - ${eventName}`,
-      dj: `🎵 Acceso Sección DJ - ${eventName}`,
-      client_view: `📋 Vista de Evento - ${eventName}`,
-      guest_ops: `👥 Operación de Invitados - ${eventName}`,
-      integration_api: `🔌 Acceso API - ${eventName}`
+      album_view: `Álbum de fotos - ${eventName}`,
+      photographer: `Acceso Fotógrafo - ${eventName}`,
+      album_review: `Moderación de Álbum - ${eventName}`,
+      check_in: `Acceso Check-in - ${eventName}`,
+      dj: `Acceso Sección DJ - ${eventName}`,
+      client_view: `Vista de Evento - ${eventName}`,
+      guest_ops: `Operación de Invitados - ${eventName}`,
+      integration_api: `Acceso API - ${eventName}`
     };
-    this.customEmailSubject = subjectByRole[link.role] || `🔗 ${this.externalLinkLabel} - ${eventName}`;
+    this.customEmailSubject = subjectByRole[link.role] || `${this.externalLinkLabel} - ${eventName}`;
     this.refreshCustomPreview();
   }
 
@@ -1322,7 +1322,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     const body = this.resolveMessagePlaceholders(rawBody, g);
 
     const activePin = isExternalLink ? '' : this.resolveActivePinForGuest(g);
-    const pinLine = activePin ? `🔑 Tu NIP de acceso: ${activePin}` : '';
+    const pinLine = activePin ? `Tu NIP de acceso: ${activePin}` : '';
     const hasPinInBody = activePin && (body.includes(activePin) || /\{\{\s*(nip|pin)\s*\}\}/i.test(this.customMessageBody));
     const appendPin = activePin && !hasPinInBody;
 
@@ -1349,14 +1349,14 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     const eventName = this.event?.title || 'Nuestro Evento Especial';
     if (type === 'external_link') {
       if (this.customEmailSubject.trim()) return this.customEmailSubject.trim();
-      return `🔗 ${this.externalLinkLabel.trim() || 'Enlace compartido'} - ${eventName}`;
+      return `${this.externalLinkLabel.trim() || 'Enlace compartido'} - ${eventName}`;
     }
     switch (type) {
-      case 'invitation': return `✨ Estás invitado a ${eventName}`;
-      case 'reminder': return `💌 Recordatorio RSVP: ${eventName}`;
-      case 'event_reminder': return `🎉 ¡Falta poco para ${eventName}!`;
-      case 'location_change': return `📍 Actualización de ubicación - ${eventName}`;
-      case 'thanks': return `❤️ ¡Gracias por acompañarnos en ${eventName}!`;
+      case 'invitation': return `Estás invitado a ${eventName}`;
+      case 'reminder': return `Recordatorio RSVP: ${eventName}`;
+      case 'event_reminder': return `¡Falta poco para ${eventName}!`;
+      case 'location_change': return `Actualización de ubicación - ${eventName}`;
+      case 'thanks': return `¡Gracias por acompañarnos en ${eventName}!`;
       default: return `Invitación a ${eventName}`;
     }
   }
@@ -1371,25 +1371,25 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
 
   getEmailPreviewBadge(type: GuestMessageType): string {
     switch (type) {
-      case 'invitation': return '✨ INVITACIÓN DIGITAL';
-      case 'reminder': return '💌 RECORDATORIO RSVP';
-      case 'event_reminder': return '🎉 PRÓXIMO EVENTO';
-      case 'location_change': return '📍 CAMBIO DE UBICACIÓN';
-      case 'thanks': return '❤️ GRACIAS POR CONFIRMAR';
-      case 'external_link': return '🔗 ENLACE COMPARTIDO';
-      default: return '✨ INVITACIÓN DIGITAL';
+      case 'invitation': return 'INVITACIÓN DIGITAL';
+      case 'reminder': return 'RECORDATORIO RSVP';
+      case 'event_reminder': return 'PRÓXIMO EVENTO';
+      case 'location_change': return 'CAMBIO DE UBICACIÓN';
+      case 'thanks': return 'GRACIAS POR CONFIRMAR';
+      case 'external_link': return 'ENLACE COMPARTIDO';
+      default: return 'INVITACIÓN DIGITAL';
     }
   }
 
   getEmailPreviewCta(type: GuestMessageType): string {
     switch (type) {
-      case 'invitation': return '✉️ Ver Mi Invitación Digital';
-      case 'reminder': return '💌 Confirmar Asistencia';
-      case 'event_reminder': return '✨ Ver Detalles del Evento';
-      case 'location_change': return '🗺️ Ver Nueva Ubicación';
-      case 'thanks': return '💖 Ver Detalles del Evento';
-      case 'external_link': return this.externalLinkLabel.trim() ? `🔗 ${this.externalLinkLabel.trim()}` : '🔗 Abrir enlace';
-      default: return '✉️ Ver Mi Invitación Digital';
+      case 'invitation': return 'Ver Mi Invitación Digital';
+      case 'reminder': return 'Confirmar Asistencia';
+      case 'event_reminder': return 'Ver Detalles del Evento';
+      case 'location_change': return 'Ver Nueva Ubicación';
+      case 'thanks': return 'Ver Detalles del Evento';
+      case 'external_link': return this.externalLinkLabel.trim() || 'Abrir enlace';
+      default: return 'Ver Mi Invitación Digital';
     }
   }
 
