@@ -392,7 +392,7 @@ export class EventTutorialService {
       const lastStep = steps[steps.length - 1];
       if (lastStep.popover) {
         const chipsHtml = otherSections
-          .map(s => `<button type="button" class="nw-tour-chip" data-tour-jump="${s.key}">${this.escapeHtml(s.label)}</button>`)
+          .map(s => `<button type="button" class="nw-tour-section-chip" data-tour-jump="${s.key}">${this.escapeHtml(s.label)}</button>`)
           .join('');
         const nextBtnHtml = nextMeta
           ? `<button type="button" class="nw-tour-next-section-btn" data-tour-jump="${nextMeta.key}">
@@ -1195,7 +1195,7 @@ export class EventTutorialService {
       case 'guests':
         return [
           {
-            selectors: ['[data-tour="guests-toolbar"]'],
+            selectors: ['[data-tour="guests-header"]', '[data-tour="guests-toolbar"]'],
             side: 'bottom',
             align: 'start',
             badge: 'SECCIÓN: INVITADOS',
@@ -1274,7 +1274,7 @@ export class EventTutorialService {
             ]
           },
           {
-            selectors: ['[data-tour="tables-quick-assign"]'],
+            selectors: ['[data-tour="tables-quick-assign"]', '[data-event-section="table-assign"]'],
             optional: true,
             side: 'bottom',
             align: 'start',
@@ -1286,7 +1286,7 @@ export class EventTutorialService {
             ]
           },
           {
-            selectors: ['[data-tour="tables-grid"]'],
+            selectors: ['[data-tour="tables-list"]', '[data-tour="tables-grid"]'],
             optional: true,
             side: 'top',
             align: 'start',
@@ -1327,7 +1327,7 @@ export class EventTutorialService {
             ]
           },
           {
-            selectors: ['[data-tour="rsvps-filters"]'],
+            selectors: ['[data-event-section="rsvp-filters"]', '[data-tour="rsvps-filters"]'],
             optional: true,
             side: 'bottom',
             align: 'start',
@@ -1421,40 +1421,54 @@ export class EventTutorialService {
       case 'communication':
         return [
           {
-            selectors: ['[data-tour="comm-tabs"]'],
+            selectors: ['[data-tour="comms-header"]', '[data-tour="comms-jumps"]'],
             side: 'bottom',
             align: 'start',
             badge: 'SECCIÓN: COMUNICACIÓN',
-            title: '¿Cómo funcionan los Envíos e Historial?',
-            howItWorks: 'Es tu centro de mensajería multicanal. Envía invitaciones personalizadas (con el nombre y enlace único de cada invitado), recordatorios de confirmación y pases QR.',
+            title: '¿Cómo funcionan las Invitaciones y Mensajes?',
+            howItWorks: 'Es tu centro de mensajería multicanal. Envía invitaciones personalizadas (con nombre, NIP y enlace único de cada invitado), recordatorios, pases VIP o cualquier enlace externo por WhatsApp y Correo.',
             whatCanYouDo: [
-              'Elegir entre WhatsApp Automatizado, Correo Electrónico o consultar el Historial y Estadísticas de entrega.'
+              'Revisar en la parte superior el estado de WhatsApp y el resumen de invitados por enviar, fallidos y confirmados.',
+              'Desplegar "Resultados y seguimiento" para auditar envíos, entregas, lecturas y confirmaciones.'
             ]
           },
           {
-            selectors: ['[data-tour="comm-wa-connection"]', '[data-tour="comm-email-form"]', '[data-tour="comm-stats-kpis"]'],
+            selectors: ['#comms-config-card'],
             optional: true,
             side: 'bottom',
             align: 'start',
-            badge: 'CANAL ACTIVO',
-            title: 'Conexión y redacción inteligente del mensaje',
-            howItWorks: 'En WhatsApp puedes vincular tu propio número escaneando un QR para envíos directos; en Correo redactas asunto y mensaje con variables dinámicas.',
+            badge: 'MENSAJE Y ENLACES EXTERNOS',
+            title: 'Plantillas, texto personalizado y Enlace externo',
+            howItWorks: 'Elige una plantilla (Invitación, Recordatorio, Agradecimiento o Enlace externo) y revisa en vivo cómo llegará por correo y WhatsApp antes de enviar.',
             whatCanYouDo: [
-              'Insertar variables automáticas (como el nombre del invitado, fecha o su link personal de invitación).',
-              'Elegir plantillas sugeridas de invitación inicial, recordatorio RSVP o agradecimiento.'
+              'Usar "Enlace externo (fotos, álbum, etc.)" para compartir cualquier URL externa o seleccionar directamente uno de tus Accesos Externos ya creados.',
+              'Abrir "Editar mensaje" para personalizar el texto con variables automáticas ({{nombre}}, {{nip}}, {{mesa}}, {{pases}}) y validar el resultado en "Preview interactivo".'
             ]
           },
           {
-            selectors: ['[data-tour="comm-recipients"]', '[data-tour="comm-logs-table"]'],
+            selectors: ['#comms-passes-banner'],
             optional: true,
             side: 'top',
             align: 'start',
-            badge: 'DESTINATARIOS Y TRAZABILIDAD',
-            title: 'Selección precisa de destinatarios y envíos',
-            howItWorks: 'Antes de disparar cualquier envío masivo, eliges exactamente a qué segmento de invitados llegará y revisas la vista previa real.',
+            badge: 'PASES VIP CON QR',
+            title: 'Diseño de Pases y Descarga Masiva',
+            howItWorks: 'Configura si tus envíos y descargas usarán el Pase Genérico o tu Pase Personalizado del Editor Visual.',
             whatCanYouDo: [
-              'Filtrar destinatarios (ej. solo Pendientes que aún no han recibido mensaje o un grupo específico).',
-              'Confirmar el envío seguro y auditar en Historial qué mensajes fueron enviados, abiertos o fallaron.'
+              'Abrir el Editor Visual de Pases para personalizar frente, reverso, QR y formato.',
+              'Descargar todos los pases en un archivo .ZIP o enviar pases con imagen por WhatsApp a tus invitados especiales.'
+            ]
+          },
+          {
+            selectors: ['#comms-recipients-card'],
+            optional: true,
+            side: 'top',
+            align: 'start',
+            badge: 'DESTINATARIOS Y ENVÍO',
+            title: 'Filtros, excepciones y envíos masivos o individuales',
+            howItWorks: 'Antes de disparar cualquier envío masivo, segmenta exactamente a quién llegará y desmarca excepciones si deseas omitir a algún invitado.',
+            whatCanYouDo: [
+              'Filtrar por búsqueda, estado RSVP, seguimiento (Por enviar, Fallidos, Confirmados) o grupo.',
+              'Enviar en lote por Email o WhatsApp, o usar las acciones individuales por invitado (Email, Envío automático o Abrir WA manual).'
             ]
           }
         ];
