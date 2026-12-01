@@ -6,7 +6,8 @@ import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import { BackgroundTasksService } from '../../../../core/background-tasks.service';
 import {
   EventModel, GuestModel, InvitationModel, DashboardMetrics, WhatsAppProvider,
-  WhatsAppMediaAssetModel, WhatsAppMediaInspection, WhatsAppMediaType, GuestMessageType, GuestCommunicationStatus
+  WhatsAppMediaAssetModel, WhatsAppMediaInspection, WhatsAppMediaType, GuestMessageType, GuestCommunicationStatus,
+  EventAccessLinkModel, EventAccessRole
 } from '../../../../core/models';
 import { generateGuestPassHtml } from '../../../new-public-invitation/guest-pass-template';
 import { generateGuestPassImageBlob } from '../../../../core/guest-pass-image';
@@ -99,6 +100,12 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   isMessageEdited = false;
   previewTabMode: 'view' | 'edit' | 'preview' = 'view';
 
+  externalLinkUrl = '';
+  externalLinkLabel = '';
+  customEmailSubject = '';
+  eventAccessLinks: EventAccessLinkModel[] = [];
+  selectedAccessLinkId = '';
+
   whatsappProvider: WhatsAppProvider = 'disabled';
   whatsappFallbackProvider: WhatsAppProvider | '' = '';
   whatsappEnabled = false;
@@ -125,7 +132,8 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     { value: 'reminder', label: 'Recordatorio RSVP' },
     { value: 'event_reminder', label: 'Recordatorio evento' },
     { value: 'location_change', label: 'Cambio de ubicación' },
-    { value: 'thanks', label: 'Agradecimiento' }
+    { value: 'thanks', label: 'Agradecimiento' },
+    { value: 'external_link', label: 'Enlace externo (fotos, álbum, etc.)' }
   ];
 
   previewGuestSearch = '';
@@ -354,6 +362,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       next: res => { this.whatsappMediaAssets = res.assets || []; },
       error: () => { }
     });
+    this.apiService.listEventAccessLinks(id).subscribe({
+      next: res => { this.eventAccessLinks = res.links || []; },
+      error: () => { this.eventAccessLinks = []; }
+    });
   }
 
   private refreshSpecialPassStatus(): void {
@@ -391,21 +403,132 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     return this.whatsappProvider === 'openwa' && this.whatsappReady;
   }
 
+  get isExternalLinkMode(): boolean {
+    return this.selectedMessageType === 'external_link';
+  }
+
+  get activeEventAccessLinks(): EventAccessLinkModel[] {
+    const now = Date.now();
+    return this.eventAccessLinks.filter(l => {
+      if (l.revokedAt) return false;
+      if (l.expiresAt && new Date(l.expiresAt).getTime() <= now) return false;
+      return true;
+    });
+  }
+
+  getAccessLinkId(link: EventAccessLinkModel): string {
+    return String(link._id || link.id || '');
+  }
+
+  getAccessLinkUrl(link: EventAccessLinkModel): string {
+    if (!link) return '';
+    let url = link.url || `/new/external-access/${link._id || link.id}`;
+    if (url.includes('/external-access/') && !url.includes('/new/external-access/')) {
+      url = url.replace('/external-access/', '/new/external-access/');
+    }
+    if (url.startsWith('/')) {
+      url = `${window.location.origin}${url}`;
+    }
+    return url;
+  }
+
+  accessRoleLabel(role: EventAccessRole | string): string {
+    switch (role) {
+      case 'check_in': return 'Check-in';
+      case 'photographer': return 'Fotógrafo (subir y ver fotos)';
+      case 'album_review': return 'Revisión y moderación de álbum';
+      case 'album_view': return 'Ver Álbum (galería de fotos)';
+      case 'client_view': return 'Vista cliente / anfitrión';
+      case 'guest_ops': return 'Operación invitados';
+      case 'dj': return 'Sección DJ (Canciones)';
+      case 'integration_api': return 'API integración externa';
+      default: return String(role || 'Acceso externo');
+    }
+  }
+
+  accessLinkOptionLabel(link: EventAccessLinkModel): string {
+    const roleText = this.accessRoleLabel(link.role);
+    const customLabel = link.label?.trim();
+    const exp = link.expiresAt
+      ? ` · Expira ${new Date(link.expiresAt).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })}`
+      : '';
+    return customLabel && customLabel.toLowerCase() !== roleText.toLowerCase()
+      ? `${customLabel} (${roleText})${exp}`
+      : `${roleText}${exp}`;
+  }
+
+  onAccessLinkSelected(linkId: string): void {
+    this.selectedAccessLinkId = linkId;
+    if (!linkId) return;
+    const link = this.activeEventAccessLinks.find(l => this.getAccessLinkId(l) === linkId);
+    if (!link) return;
+
+    const eventName = this.event?.title || 'el evento';
+    const roleLabel = this.accessRoleLabel(link.role);
+    this.externalLinkUrl = this.getAccessLinkUrl(link);
+    this.externalLinkLabel = link.label?.trim() || roleLabel;
+
+    const subjectByRole: Partial<Record<EventAccessRole, string>> = {
+      album_view: `📸 Álbum de fotos - ${eventName}`,
+      photographer: `📷 Acceso Fotógrafo - ${eventName}`,
+      album_review: `🖼️ Moderación de Álbum - ${eventName}`,
+      check_in: `✅ Acceso Check-in - ${eventName}`,
+      dj: `🎵 Acceso Sección DJ - ${eventName}`,
+      client_view: `📋 Vista de Evento - ${eventName}`,
+      guest_ops: `👥 Operación de Invitados - ${eventName}`,
+      integration_api: `🔌 Acceso API - ${eventName}`
+    };
+    this.customEmailSubject = subjectByRole[link.role] || `🔗 ${this.externalLinkLabel} - ${eventName}`;
+    this.refreshCustomPreview();
+  }
+
+  onExternalUrlManualInput(): void {
+    if (this.selectedAccessLinkId) {
+      const selected = this.activeEventAccessLinks.find(l => this.getAccessLinkId(l) === this.selectedAccessLinkId);
+      if (!selected || this.getAccessLinkUrl(selected) !== this.externalLinkUrl.trim()) {
+        this.selectedAccessLinkId = '';
+      }
+    }
+    this.refreshCustomPreview();
+  }
+
+  get hasValidExternalUrl(): boolean {
+    return /^https?:\/\/.+/i.test(this.externalLinkUrl.trim());
+  }
+
+  get externalUrlForSend(): string | undefined {
+    return this.isExternalLinkMode ? (this.externalLinkUrl.trim() || undefined) : undefined;
+  }
+
+  get externalLinkLabelForSend(): string | undefined {
+    return this.isExternalLinkMode ? (this.externalLinkLabel.trim() || undefined) : undefined;
+  }
+
+  get customSubjectForSend(): string | undefined {
+    return this.isExternalLinkMode ? (this.customEmailSubject.trim() || undefined) : undefined;
+  }
+
   get customMessageForSend(): string | undefined {
     return this.isMessageEdited ? this.customMessageBody.trim() : undefined;
   }
 
   get customWhatsappSupported(): boolean {
-    return !this.isMessageEdited || this.whatsappProvider !== 'meta';
+    return (!this.isMessageEdited && !this.isExternalLinkMode) || this.whatsappProvider !== 'meta';
   }
 
   private canSendEditedMessage(channel: 'email' | 'whatsapp'): boolean {
+    if (this.isExternalLinkMode && !this.hasValidExternalUrl) {
+      this.guestError = 'Ingresa una URL externa válida (que empiece con http:// o https://) antes de enviar.';
+      return false;
+    }
     if (this.isMessageEdited && !this.customMessageBody.trim()) {
       this.guestError = 'Escribe el texto del mensaje o restablece la plantilla antes de enviar.';
       return false;
     }
     if (channel === 'whatsapp' && !this.customWhatsappSupported) {
-      this.guestError = 'Meta solo permite plantillas aprobadas. Restablece el texto o usa OpenWA para enviar uno personalizado.';
+      this.guestError = this.isExternalLinkMode
+        ? 'Meta solo permite plantillas aprobadas. Usa OpenWA o envío por correo para compartir enlaces externos.'
+        : 'Meta solo permite plantillas aprobadas. Restablece el texto o usa OpenWA para enviar uno personalizado.';
       return false;
     }
     return true;
@@ -549,6 +672,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   shouldAttachPassToWhatsapp(g: GuestModel): boolean {
+    if (this.isExternalLinkMode) return false;
     return this.includePassInMessage || (this.deliveryModeWithImage && (this.isSpecialGuestSelected(g) || this.wasSpecialPassSent(g)));
   }
 
@@ -576,6 +700,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       case 'event_reminder': return 'Recordatorio Evento';
       case 'location_change': return 'Cambio Ubicación';
       case 'thanks': return 'Agradecimiento';
+      case 'external_link': return 'Enlace Externo';
       default: return type || '';
     }
   }
@@ -615,6 +740,8 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
         return `Hay una actualización importante sobre la ubicación de ${eventName}. Revisa el mapa y los detalles aquí:`;
       case 'thanks':
         return `¡Muchas gracias por acompañarnos en ${eventName}! Fue un momento inolvidable. Puedes revivir las fotos y detalles aquí:`;
+      case 'external_link':
+        return `Te compartimos este enlace de ${eventName}. Puedes abrirlo directamente aquí:`;
       default:
         return `Te invitamos a ${eventName}:`;
     }
@@ -978,8 +1105,11 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
         eventId: id,
         messageType: this.selectedMessageType,
         messageBody: this.customMessageForSend,
+        externalUrl: this.externalUrlForSend,
+        externalLinkLabel: this.externalLinkLabelForSend,
+        customSubject: this.customSubjectForSend,
         guestIds: recipients.map(g => this.getGuestId(g)),
-        attachPass: this.includePassInMessage
+        attachPass: this.isExternalLinkMode ? false : this.includePassInMessage
       });
     });
   }
@@ -1002,8 +1132,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
         eventId: id,
         messageType: this.selectedMessageType,
         messageBody: this.customMessageForSend,
+        externalUrl: this.externalUrlForSend,
+        externalLinkLabel: this.externalLinkLabelForSend,
         guestIds: recipients.map(g => this.getGuestId(g)),
-        attachPass: this.includePassInMessage
+        attachPass: this.isExternalLinkMode ? false : this.includePassInMessage
       });
     });
   }
@@ -1015,7 +1147,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     this.apiService.sendGuestEmail(gId, {
       messageType: this.selectedMessageType,
       messageBody: this.customMessageForSend,
-      attachPass: this.includePassInMessage
+      externalUrl: this.externalUrlForSend,
+      externalLinkLabel: this.externalLinkLabelForSend,
+      customSubject: this.customSubjectForSend,
+      attachPass: this.isExternalLinkMode ? false : this.includePassInMessage
     }).subscribe({
       next: () => {
         this.emailSending = '';
@@ -1043,6 +1178,8 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     this.apiService.sendGuestWhatsApp(gId, {
       messageType: this.selectedMessageType,
       messageBody: this.customMessageForSend,
+      externalUrl: this.externalUrlForSend,
+      externalLinkLabel: this.externalLinkLabelForSend,
       attachPass
     }).subscribe({
       next: res => {
@@ -1141,30 +1278,50 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     });
   }
 
-  buildMessage(g: GuestModel, type: GuestMessageType): string {
-    const baseUrl = this.invitation?.slug
-      ? `${window.location.origin}/i/${this.invitation.slug}`
-      : (this.event?.mode === 'external_dashboard' && this.event.externalPortalSlug
-        ? `${window.location.origin}/e/${this.event.externalPortalSlug}`
-        : '');
-    const link = baseUrl && g.invitationToken ? `${baseUrl}?t=${encodeURIComponent(g.invitationToken)}` : baseUrl;
-    const links = this.event?.mode === 'external_dashboard'
-      ? [this.event.externalSiteUrl ? `Página del evento: ${this.event.externalSiteUrl}` : '', link ? `RSVP, pase y álbum: ${link}` : '']
-      : [link];
-    let body = this.isMessageEdited ? this.customMessageBody.trim() : this.getBodyTemplateForType(type);
+  private resolveActivePinForGuest(g: GuestModel): string {
     const acc = this.invitation?.content?.accessScreen
       || this.invitation?.publishedContent?.accessScreen
       || this.invitation?.content?.visualDesign?.accessScreen;
-    const activePin = (acc?.requirePin && acc?.pinMode === 'event' && String(acc?.eventPin || '').trim())
-      ? String(acc.eventPin).trim()
-      : (g.accessPin || '');
-    body = body
-      .replace(/\{\{\s*nombre\s*\}\}/gi, g.name || '')
-      .replace(/\{\{\s*mesa\s*\}\}/gi, g.tableName || '')
-      .replace(/\{\{\s*asiento\s*\}\}/gi, g.seatLabel || '')
-      .replace(/\{\{\s*pases\s*\}\}/gi, `${(g.allowedCompanions || 0) + 1}`)
-      .replace(/\{\{\s*(nip|pin)\s*\}\}/gi, activePin);
+    if (acc?.requirePin && acc?.pinMode === 'event' && String(acc?.eventPin || '').trim()) {
+      return String(acc.eventPin).trim();
+    }
+    return g.accessPin || '';
+  }
 
+  private resolveMessagePlaceholders(text: string, g: GuestModel): string {
+    const activePin = this.resolveActivePinForGuest(g);
+    return (text || '')
+      .replace(/\{\{\s*(?:nombre|name)\s*\}\}/gi, g.name || '')
+      .replace(/\{\{\s*(?:mesa|table)\s*\}\}/gi, g.tableName || '')
+      .replace(/\{\{\s*(?:asiento|seat)\s*\}\}/gi, g.seatLabel || '')
+      .replace(/\{\{\s*(?:pases|companions)\s*\}\}/gi, `${(g.allowedCompanions || 0) + 1}`)
+      .replace(/\{\{\s*(?:nip|pin)\s*\}\}/gi, activePin)
+      .replace(/\{\{\s*(?:url|enlace)\s*\}\}/gi, this.externalLinkUrl.trim());
+  }
+
+  buildMessage(g: GuestModel, type: GuestMessageType): string {
+    const isExternalLink = type === 'external_link';
+    let links: string[];
+    if (isExternalLink) {
+      const url = this.externalLinkUrl.trim() || '[Ingresa tu enlace externo arriba]';
+      const label = this.externalLinkLabel.trim();
+      links = [label ? `${label}: ${url}` : url];
+    } else {
+      const baseUrl = this.invitation?.slug
+        ? `${window.location.origin}/i/${this.invitation.slug}`
+        : (this.event?.mode === 'external_dashboard' && this.event.externalPortalSlug
+          ? `${window.location.origin}/e/${this.event.externalPortalSlug}`
+          : '');
+      const link = baseUrl && g.invitationToken ? `${baseUrl}?t=${encodeURIComponent(g.invitationToken)}` : baseUrl;
+      links = this.event?.mode === 'external_dashboard'
+        ? [this.event.externalSiteUrl ? `Página del evento: ${this.event.externalSiteUrl}` : '', link ? `RSVP, pase y álbum: ${link}` : '']
+        : [link];
+    }
+
+    const rawBody = this.isMessageEdited ? this.customMessageBody.trim() : this.getBodyTemplateForType(type);
+    const body = this.resolveMessagePlaceholders(rawBody, g);
+
+    const activePin = isExternalLink ? '' : this.resolveActivePinForGuest(g);
     const pinLine = activePin ? `🔑 Tu NIP de acceso: ${activePin}` : '';
     const hasPinInBody = activePin && (body.includes(activePin) || /\{\{\s*(nip|pin)\s*\}\}/i.test(this.customMessageBody));
     const appendPin = activePin && !hasPinInBody;
@@ -1173,9 +1330,13 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   getEmailPreviewBody(type: GuestMessageType): string {
-    if (this.isMessageEdited) return this.customMessageBody.trim();
+    const guest = this.previewGuest || this.sampleGuest;
+    if (this.isMessageEdited) {
+      return this.resolveMessagePlaceholders(this.customMessageBody.trim(), guest);
+    }
     const title = this.event?.title || 'nuestro evento';
     switch (type) {
+      case 'external_link': return `Te compartimos el siguiente enlace de ${title}. Haz clic en el botón de abajo para acceder:`;
       case 'reminder': return `Te recordamos amablemente confirmar tu asistencia para ${title}. Tu respuesta es muy importante para la organización del evento.`;
       case 'event_reminder': return `¡Falta muy poco para ${title}! Te compartimos la información para que estés listo(a).`;
       case 'location_change': return `Te informamos que hay una actualización importante en la ubicación para ${title}. Revisa los detalles actualizados.`;
@@ -1186,6 +1347,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
 
   getMessageSubject(type: GuestMessageType): string {
     const eventName = this.event?.title || 'Nuestro Evento Especial';
+    if (type === 'external_link') {
+      if (this.customEmailSubject.trim()) return this.customEmailSubject.trim();
+      return `🔗 ${this.externalLinkLabel.trim() || 'Enlace compartido'} - ${eventName}`;
+    }
     switch (type) {
       case 'invitation': return `✨ Estás invitado a ${eventName}`;
       case 'reminder': return `💌 Recordatorio RSVP: ${eventName}`;
@@ -1211,6 +1376,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       case 'event_reminder': return '🎉 PRÓXIMO EVENTO';
       case 'location_change': return '📍 CAMBIO DE UBICACIÓN';
       case 'thanks': return '❤️ GRACIAS POR CONFIRMAR';
+      case 'external_link': return '🔗 ENLACE COMPARTIDO';
       default: return '✨ INVITACIÓN DIGITAL';
     }
   }
@@ -1222,6 +1388,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       case 'event_reminder': return '✨ Ver Detalles del Evento';
       case 'location_change': return '🗺️ Ver Nueva Ubicación';
       case 'thanks': return '💖 Ver Detalles del Evento';
+      case 'external_link': return this.externalLinkLabel.trim() ? `🔗 ${this.externalLinkLabel.trim()}` : '🔗 Abrir enlace';
       default: return '✉️ Ver Mi Invitación Digital';
     }
   }

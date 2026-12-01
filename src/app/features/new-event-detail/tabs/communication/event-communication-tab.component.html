@@ -232,9 +232,9 @@
         WhatsApp desconectado: {{ openWaStatus || 'Servicio no disponible' }}
       </span>
     </div>
-    <p *ngIf="isMessageEdited && whatsappProvider === 'meta'" class="communication-preview-note">
-      WhatsApp Meta no admite este texto libre. Puedes enviarlo por correo; para WhatsApp, restablece el mensaje y usa
-      la plantilla aprobada.
+    <p *ngIf="(isMessageEdited || isExternalLinkMode) && whatsappProvider === 'meta'" class="communication-preview-note">
+      WhatsApp Meta no admite texto libre ni enlaces externos. Puedes enviarlo por correo; para WhatsApp, usa OpenWA o
+      restablece una plantilla aprobada.
     </p>
 
     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
@@ -244,6 +244,61 @@
         </select>
       </label>
       <button class="nw-btn nw-btn-ghost" (click)="showPendingReminders()">Filtrar por enviar</button>
+    </div>
+
+    <!-- Configuración de Enlace Externo (fotos, álbum, Drive, video, etc.) -->
+    <div *ngIf="isExternalLinkMode"
+      style="margin-top:14px; padding:14px; background:var(--nw-surface-2, #f5f1ea); border:1.5px solid var(--nw-accent, #c09c78); border-radius:var(--nw-radius-sm, 10px); display:grid; gap:10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <strong style="font-size:13px; color:var(--nw-text); display:inline-flex; align-items:center; gap:6px;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          Enlace externo para WhatsApp y Correo
+        </strong>
+        <span class="nw-pill" [class.success]="hasValidExternalUrl" [class.warning]="!hasValidExternalUrl"
+          style="font-size:10.5px;">
+          {{ hasValidExternalUrl ? 'URL válida' : 'URL requerida' }}
+        </span>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+        <label class="nw-label" style="grid-column: 1 / -1; margin:0;">
+          Elegir un Acceso Externo ya creado (opcional)
+          <select class="nw-select" [ngModel]="selectedAccessLinkId" (ngModelChange)="onAccessLinkSelected($event)"
+            style="width:100%; box-sizing:border-box; background:#ffffff;">
+            <option value="">— URL manual (pegar cualquier enlace externo) —</option>
+            <option *ngFor="let link of activeEventAccessLinks" [value]="getAccessLinkId(link)">
+              {{ accessLinkOptionLabel(link) }}
+            </option>
+          </select>
+          <span *ngIf="activeEventAccessLinks.length === 0"
+            style="font-size:11px; color:var(--nw-text-3); font-weight:400; margin-top:2px; display:block;">
+            No hay accesos externos activos todavía. Puedes crearlos en Información → Accesos Externos o pegar cualquier
+            URL abajo.
+          </span>
+        </label>
+        <label class="nw-label" style="grid-column: 1 / -1; margin:0;">
+          URL externa (álbum, fotos, Google Drive, video, sitio web o acceso externo) *
+          <input type="url" class="nw-input" [(ngModel)]="externalLinkUrl" (ngModelChange)="onExternalUrlManualInput()"
+            placeholder="https://photos.google.com/share/..." style="width:100%; box-sizing:border-box; background:#ffffff;">
+        </label>
+        <label class="nw-label" style="margin:0;">
+          Texto del botón / etiqueta (opcional)
+          <input type="text" class="nw-input" [(ngModel)]="externalLinkLabel" (ngModelChange)="refreshCustomPreview()"
+            maxlength="120" placeholder="Ej: Ver álbum de fotos" style="width:100%; box-sizing:border-box; background:#ffffff;">
+        </label>
+        <label class="nw-label" style="margin:0;">
+          Asunto del correo (opcional)
+          <input type="text" class="nw-input" [(ngModel)]="customEmailSubject" maxlength="200"
+            placeholder="Ej: 📸 ¡Ya están listas las fotos del evento!" style="width:100%; box-sizing:border-box; background:#ffffff;">
+        </label>
+      </div>
+      <small style="color:var(--nw-text-3); font-size:11.5px;">
+        Este enlace se enviará tanto por WhatsApp como por correo electrónico (con botón directo en el correo). Puedes
+        personalizar el texto en la pestaña “Editar mensaje”.
+      </small>
     </div>
 
     <!-- Sección de Mensaje Vista Previa en 3 Bloques (Ver mensaje / Editar / Preview) -->
@@ -368,7 +423,10 @@
             Mensaje para: <strong style="color:var(--nw-text); word-break:break-word;">{{ previewGuest?.name ||
               sampleGuest.name }}</strong>
           </span>
-          <span class="nw-pill" style="font-size:10px; flex-shrink:0;">Modo lectura</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span *ngIf="isMessageEdited" class="nw-pill accent" style="font-size:10px;">Texto editado activo</span>
+            <span class="nw-pill" style="font-size:10px;">Modo lectura</span>
+          </span>
         </div>
         <p
           style="margin:0; font-size:13.5px; line-height:1.6; color:var(--nw-text); white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;">
@@ -429,7 +487,7 @@
             style="font-family: inherit; font-size: 13px; line-height: 1.5; resize: vertical; width: 100%; box-sizing: border-box; background: #ffffff; word-break: break-word;"></textarea>
         </div>
 
-        <!-- Bloque Fijo: Link de Invitación (Imborrable) -->
+        <!-- Bloque Fijo: Link de Invitación o Enlace Externo (Imborrable) -->
         <div
           style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--nw-text); background: var(--nw-surface); padding: 6px 10px; border-radius: 6px; border: 1px dashed var(--nw-border); flex-wrap: wrap;">
           <span style="color: var(--nw-text-3); font-weight: 500;">Enlace fijo:</span>
@@ -440,10 +498,11 @@
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
             </svg>
-            [Link personalizado a la invitación]
+            {{ isExternalLinkMode ? (externalLinkUrl.trim() || '[Enlace externo configurado arriba]') : '[Link personalizado a la invitación]' }}
           </span>
-          <span style="font-size: 11px; color: var(--nw-text-3); margin-left: auto;">(Token individual por
-            invitado)</span>
+          <span style="font-size: 11px; color: var(--nw-text-3); margin-left: auto;">
+            {{ isExternalLinkMode ? '(Se adjunta automáticamente)' : '(Token individual por invitado)' }}
+          </span>
         </div>
       </div>
 
@@ -516,7 +575,7 @@
                 <p style="margin:0 0 16px; font-size:13.5px; line-height:1.6; color:#524c46; white-space:pre-wrap;">{{
                   getEmailPreviewBody(selectedMessageType) }}</p>
                 <div
-                  *ngIf="getEventDateText() || getEventLocationText() || (previewGuest?.tableName || sampleGuest.tableName)"
+                  *ngIf="!isExternalLinkMode && (getEventDateText() || getEventLocationText() || (previewGuest?.tableName || sampleGuest.tableName))"
                   style="margin:16px 0; background-color:#fcfaf7; border:1px solid #efe4d8; border-radius:10px; padding:12px; font-size:13px; display:grid; gap:6px;">
                   <div *ngIf="getEventDateText()"><strong style="color:#1e1b18;">📅 Fecha:</strong> {{
                     getEventDateText() }}</div>
@@ -535,6 +594,10 @@
                     {{ getEmailPreviewCta(selectedMessageType) }}
                   </button>
                 </div>
+                <p *ngIf="isExternalLinkMode && externalLinkUrl.trim()"
+                  style="margin:12px 0 0; font-size:11.5px; color:#888077; word-break:break-all; text-align:center;">
+                  {{ externalLinkUrl.trim() }}
+                </p>
               </div>
             </div>
           </div>
@@ -564,8 +627,9 @@
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        El nombre del invitado y su enlace personalizado se adjuntan automáticamente en cada mensaje sin riesgo de
-        borrarse.
+        {{ isExternalLinkMode
+          ? 'El nombre del invitado y el enlace externo se adjuntan automáticamente tanto en WhatsApp como en el correo electrónico.'
+          : 'El nombre del invitado y su enlace personalizado se adjuntan automáticamente en cada mensaje sin riesgo de borrarse.' }}
       </small>
     </div>
   </div>
@@ -1430,7 +1494,7 @@
                 getEmailPreviewBody(selectedMessageType) }}</p>
 
               <!-- Details Box -->
-              <div *ngIf="getEventDateText() || getEventLocationText() || previewGuest?.tableName"
+              <div *ngIf="!isExternalLinkMode && (getEventDateText() || getEventLocationText() || previewGuest?.tableName)"
                 style="margin:20px 0; background-color:#fcfaf7; border:1px solid #efe4d8; border-radius:12px; padding:14px; font-size:13.5px; display:grid; gap:8px;">
                 <div *ngIf="getEventDateText()"><strong style="color:#1e1b18;">📅 Fecha:</strong> {{ getEventDateText()
                   }}</div>

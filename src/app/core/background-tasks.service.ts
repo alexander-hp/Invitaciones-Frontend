@@ -124,6 +124,9 @@ export class BackgroundTasksService {
     eventId: string;
     messageType: GuestMessageType;
     messageBody?: string;
+    externalUrl?: string;
+    externalLinkLabel?: string;
+    customSubject?: string;
     guestIds: string[];
     attachPass: boolean;
   }): void {
@@ -143,6 +146,9 @@ export class BackgroundTasksService {
       confirm: true,
       messageType: params.messageType,
       messageBody: params.messageBody,
+      externalUrl: params.externalUrl,
+      externalLinkLabel: params.externalLinkLabel,
+      customSubject: params.customSubject,
       guestIds: params.guestIds,
       attachPass: params.attachPass
     }).subscribe({
@@ -177,6 +183,8 @@ export class BackgroundTasksService {
     eventId: string;
     messageType: GuestMessageType;
     messageBody?: string;
+    externalUrl?: string;
+    externalLinkLabel?: string;
     guestIds: string[];
     attachPass: boolean;
   }): void {
@@ -196,6 +204,8 @@ export class BackgroundTasksService {
       confirm: true,
       messageType: params.messageType,
       messageBody: params.messageBody,
+      externalUrl: params.externalUrl,
+      externalLinkLabel: params.externalLinkLabel,
       guestIds: params.guestIds,
       attachPass: params.attachPass
     }).subscribe({

@@ -980,7 +980,7 @@ export interface RsvpModel extends RsvpPayload {
 
 export type GuestStatus = 'pending' | 'confirmed' | 'declined';
 export type GuestCommunicationStatus = 'pending' | 'sent' | 'delivered' | 'read' | 'opened' | 'failed' | 'confirmed';
-export type GuestMessageType = 'invitation' | 'reminder' | 'event_reminder' | 'location_change' | 'thanks';
+export type GuestMessageType = 'invitation' | 'reminder' | 'event_reminder' | 'location_change' | 'thanks' | 'external_link';
 export type GuestMessageChannel = 'whatsapp' | 'email';
 export type WhatsAppProvider = 'disabled' | 'meta' | 'openwa';
 export type WhatsAppMediaType = 'image' | 'video' | 'audio' | 'document';

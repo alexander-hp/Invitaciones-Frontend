@@ -751,11 +751,11 @@ export class ApiService {
     return this.http.get<{ sentGuestIds: string[] }>(`${this.apiUrl}/guests/event/${eventId}/whatsapp/pass-status`);
   }
 
-  sendGuestWhatsApp(id: string, payload: { messageType: GuestMessageType; text?: string; messageBody?: string; media?: WhatsAppMediaPayload; attachPass?: boolean }): Observable<WhatsAppSendResponse> {
+  sendGuestWhatsApp(id: string, payload: { messageType: GuestMessageType; text?: string; messageBody?: string; externalUrl?: string; externalLinkLabel?: string; media?: WhatsAppMediaPayload; attachPass?: boolean }): Observable<WhatsAppSendResponse> {
     return this.http.post<WhatsAppSendResponse>(`${this.apiUrl}/guests/${id}/whatsapp`, payload);
   }
 
-  sendBulkWhatsApp(eventId: string, payload: { confirm: boolean; messageType: GuestMessageType; messageBody?: string; media?: WhatsAppMediaPayload; attachPass?: boolean; guestIds?: string[]; filters?: { search?: string; status?: string; communicationStatus?: string; group?: string } }): Observable<WhatsAppBulkResponse> {
+  sendBulkWhatsApp(eventId: string, payload: { confirm: boolean; messageType: GuestMessageType; messageBody?: string; externalUrl?: string; externalLinkLabel?: string; media?: WhatsAppMediaPayload; attachPass?: boolean; guestIds?: string[]; filters?: { search?: string; status?: string; communicationStatus?: string; group?: string } }): Observable<WhatsAppBulkResponse> {
     return this.http.post<WhatsAppBulkResponse>(`${this.apiUrl}/guests/event/${eventId}/whatsapp/bulk`, payload);
   }
 
@@ -767,11 +767,11 @@ export class ApiService {
     return this.http.get(`${this.apiUrl}/guests/event/${eventId}/pass-images/zip`, { responseType: 'blob' });
   }
 
-  sendGuestEmail(id: string, payload: { messageType?: GuestMessageType; messageBody?: string; attachPass?: boolean }): Observable<EmailSendResponse> {
+  sendGuestEmail(id: string, payload: { messageType?: GuestMessageType; messageBody?: string; externalUrl?: string; externalLinkLabel?: string; customSubject?: string; attachPass?: boolean }): Observable<EmailSendResponse> {
     return this.http.post<EmailSendResponse>(`${this.apiUrl}/guests/${id}/send-email`, payload);
   }
 
-  sendBulkEmail(eventId: string, payload: { confirm: boolean; messageType?: GuestMessageType; messageBody?: string; guestIds?: string[]; attachPass?: boolean }): Observable<EmailBulkResponse> {
+  sendBulkEmail(eventId: string, payload: { confirm: boolean; messageType?: GuestMessageType; messageBody?: string; externalUrl?: string; externalLinkLabel?: string; customSubject?: string; guestIds?: string[]; attachPass?: boolean }): Observable<EmailBulkResponse> {
     return this.http.post<EmailBulkResponse>(`${this.apiUrl}/events/${eventId}/send-email`, payload);
   }
 
