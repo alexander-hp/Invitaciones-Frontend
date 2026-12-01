@@ -62,7 +62,8 @@ export interface ApiEndpoint {
 
 @Component({
   selector: 'app-event-integration-tab',
-  templateUrl: './event-integration-tab.component.html'
+  templateUrl: './event-integration-tab.component.html',
+  styleUrls: ['./event-integration-tab.component.css']
 })
 export class EventIntegrationTabComponent implements OnInit, OnChanges {
   @Input() event?: EventModel;
@@ -245,7 +246,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_album_get',
       method: 'GET',
       path: '/api/external/{portalSlug}/album',
-      summary: '📸 guestAlbum: Fotos aprobadas del Álbum Colaborativo',
+      summary: 'guestAlbum: Fotos aprobadas del Álbum Colaborativo',
       description: 'Sección 1 (guestAlbum): Lista todas las fotografías tomadas y subidas por los invitados que han sido aprobadas.',
       tag: 'Álbum Interactivo (guestAlbum)',
       authType: 'public',
@@ -265,7 +266,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_album_post',
       method: 'POST',
       path: '/api/external/{portalSlug}/album',
-      summary: '📸 guestAlbum: Subir fotografía al álbum (Multipart)',
+      summary: 'guestAlbum: Subir fotografía al álbum (Multipart)',
       description: 'Sección 1 (guestAlbum): Sube un archivo de imagen (JPG, PNG, WebP máx 8MB) desde la invitación.',
       tag: 'Álbum Interactivo (guestAlbum)',
       authType: 'multipart',
@@ -292,7 +293,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_gallery_get',
       method: 'GET',
       path: '/api/external/{portalSlug}/assets?type=gallery',
-      summary: '🖼️ gallery: Galería Fotográfica Oficial',
+      summary: 'gallery: Galería Fotográfica Oficial',
       description: 'Sección 2 (gallery): Obtiene el catálogo de fotografías oficiales del evento (sesión de fotos / novios / festejado).',
       tag: 'Galería Oficial (gallery)',
       authType: 'public',
@@ -316,7 +317,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_song_lookup',
       method: 'POST',
       path: '/api/external/{portalSlug}/song-lookup',
-      summary: '🎵 songRequests: Buscar canción en Spotify / YouTube',
+      summary: 'songRequests: Buscar canción en Spotify / YouTube',
       description: 'Sección 3 (songRequests): Resuelve metadatos, título, artista y thumbnail para el buscador del módulo DJ.',
       tag: 'Música DJ (songRequests)',
       authType: 'public',
@@ -338,7 +339,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_song_requests',
       method: 'POST',
       path: '/api/external/{portalSlug}/song-requests',
-      summary: '🎵 songRequests: Enviar canción propuesta al DJ',
+      summary: 'songRequests: Enviar canción propuesta al DJ',
       description: 'Sección 3 (songRequests): Envía la canción solicitada y dedicatoria opcional a la lista de reproducción del DJ.',
       tag: 'Música DJ (songRequests)',
       authType: 'public',
@@ -364,7 +365,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_dedications_get',
       method: 'GET',
       path: '/api/external/{portalSlug}/dedications',
-      summary: '💬 dedications: Lista de dedicatorias y muro de firmas',
+      summary: 'dedications: Lista de dedicatorias y muro de firmas',
       description: 'Sección 4 (dedications): Consulta los mensajes y felicitaciones públicas aprobadas.',
       tag: 'Dedicatorias (dedications)',
       authType: 'public',
@@ -384,7 +385,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_dedications_post',
       method: 'POST',
       path: '/api/external/{portalSlug}/dedications',
-      summary: '💬 dedications: Publicar mensaje en el libro de firmas',
+      summary: 'dedications: Publicar mensaje en el libro de firmas',
       description: 'Sección 4 (dedications): Envía una dedicatoria o buenos deseos para los festejados.',
       tag: 'Dedicatorias (dedications)',
       authType: 'public',
@@ -410,7 +411,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_guest_identify',
       method: 'POST',
       path: '/api/external/{portalSlug}/guest/identify',
-      summary: '💌 rsvp: Identificar invitado y obtener Token de Sesión',
+      summary: 'rsvp: Identificar invitado y obtener Token de Sesión',
       description: 'Sección 5 (rsvp): Valida email/teléfono y entrega el guestSessionToken, mesa asignada y límite de acompañantes.',
       tag: 'RSVP & Pases (rsvp)',
       authType: 'public',
@@ -432,7 +433,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_rsvp',
       method: 'POST',
       path: '/api/external/{portalSlug}/rsvp',
-      summary: '💌 rsvp: Registrar confirmación de asistencia',
+      summary: 'rsvp: Registrar confirmación de asistencia',
       description: 'Sección 5 (rsvp): Envía confirmación (confirmed/declined), acompañantes y requerimientos alimenticios.',
       tag: 'RSVP & Pases (rsvp)',
       authType: 'public',
@@ -454,7 +455,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_my_status',
       method: 'GET',
       path: '/api/external/{portalSlug}/my-status',
-      summary: '💌 rsvp: Estado en vivo del invitado autenticado',
+      summary: 'rsvp: Estado en vivo del invitado autenticado',
       description: 'Sección 5 (rsvp): Retorna el pase QR, confirmación RSVP y resumen de interacciones con Bearer token.',
       tag: 'RSVP & Pases (rsvp)',
       authType: 'token',
@@ -479,7 +480,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_story_info',
       method: 'GET',
       path: '/api/external/{portalSlug}/config#story',
-      summary: '📖 story: Datos de Nuestra Historia',
+      summary: 'story: Datos de Nuestra Historia',
       description: 'Sección 6 (story): Los datos de la historia de los festejados se consumen del objeto event.content.story devuelto por /config.',
       tag: 'Nuestra Historia (story)',
       authType: 'public',
@@ -503,7 +504,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_locations_info',
       method: 'GET',
       path: '/api/external/{portalSlug}/config#locations',
-      summary: '📍 locations: Ubicaciones, Recintos y Enlaces GPS',
+      summary: 'locations: Ubicaciones, Recintos y Enlaces GPS',
       description: 'Sección 7 (locations): Las coordenadas y direcciones de misa/recepción con enlaces a Google Maps/Waze se obtienen en event.venue y event.locations.',
       tag: 'Ubicaciones & Mapas (locations)',
       authType: 'public',
@@ -527,7 +528,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_itinerary_info',
       method: 'GET',
       path: '/api/external/{portalSlug}/config#itinerary',
-      summary: '📅 itinerary: Cronograma de Actividades',
+      summary: 'itinerary: Cronograma de Actividades',
       description: 'Sección 8 (itinerary): La agenda con horarios y actividades del evento se obtiene en event.content.itinerary.',
       tag: 'Itinerario & Agenda (itinerary)',
       authType: 'public',
@@ -551,7 +552,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_dresscode_info',
       method: 'GET',
       path: '/api/external/{portalSlug}/config#dressCode',
-      summary: '👔 dressCode: Indicaciones de Etiqueta',
+      summary: 'dressCode: Indicaciones de Etiqueta',
       description: 'Sección 9 (dressCode): El código de vestimenta sugerido (Formal/Rigurosa Etiqueta) y paleta de vestuario se leen en event.content.dressCode.',
       tag: 'Código de Vestimenta (dressCode)',
       authType: 'public',
@@ -575,7 +576,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_gifts',
       method: 'GET',
       path: '/api/external/{portalSlug}/gifts',
-      summary: '🎁 giftRegistry & ✉️ digitalEnvelope: Tiendas & Datos Bancarios',
+      summary: 'giftRegistry & digitalEnvelope: Tiendas & Datos Bancarios',
       description: 'Secciones 10 y 11 (giftRegistry & digitalEnvelope): Obtiene mesas de regalos (Liverpool, Amazon) y CLABE interbancaria para obsequios en efectivo.',
       tag: 'Mesa de Regalos (giftRegistry)',
       authType: 'public',
@@ -595,7 +596,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_envelope_info',
       method: 'GET',
       path: '/api/external/{portalSlug}/gifts#digitalEnvelope',
-      summary: '✉️ digitalEnvelope: Sobre Digital & Datos Bancarios SPEI',
+      summary: 'digitalEnvelope: Sobre Digital & Datos Bancarios SPEI',
       description: 'Sección 11 (digitalEnvelope): Detalle específico del sobre digital dentro del endpoint de regalos.',
       tag: 'Sobre Digital (digitalEnvelope)',
       authType: 'public',
@@ -619,7 +620,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_lodging_info',
       method: 'GET',
       path: '/api/external/{portalSlug}/config#lodging',
-      summary: '🏨 lodging: Hospedaje y Hoteles Recomendados',
+      summary: 'lodging: Hospedaje y Hoteles Recomendados',
       description: 'Sección 12 (lodging): La lista de hoteles convenidos y sugeridos se consulta en event.content.lodging.',
       tag: 'Hospedaje & Hoteles (lodging)',
       authType: 'public',
@@ -643,7 +644,7 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       id: 'ep_ext_embed_manifest',
       method: 'GET',
       path: '/api/external/{portalSlug}/embed-manifest',
-      summary: '🧩 Manifiesto de Widgets e iFrames Embebibles (/new/embed)',
+      summary: 'Manifiesto de Widgets e iFrames Embebibles (/new/embed)',
       description: 'Devuelve URLs directas y snippets HTML para incrustar cualquiera de las 12 secciones en Webflow, WordPress o HTML nativo.',
       tag: 'Widgets Embebibles (/new/embed)',
       authType: 'public',
@@ -828,6 +829,26 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       this.integrationGuideModules = [...this.integrationGuideModules, module];
     }
     this.integrationGuidePrompt = '';
+  }
+
+  selectAllIntegrationModules(): void {
+    this.integrationGuideModules = this.integrationGuideModuleOptions.map(m => m.value);
+    this.integrationGuidePrompt = '';
+  }
+
+  selectEssentialIntegrationModules(): void {
+    this.integrationGuideModules = ['event', 'rsvp', 'guestPass', 'map'];
+    this.integrationGuidePrompt = '';
+  }
+
+  activeIntegrationAnchor = 'sec-ai-guide';
+
+  scrollToIntegrationSection(sectionId: string): void {
+    this.activeIntegrationAnchor = sectionId;
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   generateIntegrationGuide(): void {
