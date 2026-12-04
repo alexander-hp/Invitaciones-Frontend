@@ -39,6 +39,7 @@ import { EventDjTabComponent } from './features/new-event-detail/tabs/dj/event-d
 import { EventDedicationsTabComponent } from './features/new-event-detail/tabs/dedications/event-dedications-tab.component';
 import { EventIntegrationTabComponent } from './features/new-event-detail/tabs/integration/event-integration-tab.component';
 import { EventLogsTabComponent } from './features/new-event-detail/tabs/logs/event-logs-tab.component';
+import { EventGuestPortalTabComponent } from './features/new-event-detail/tabs/guest-portal/event-guest-portal-tab.component';
 
 import { SeatingChartComponent } from './features/seating-chart/seating-chart.component';
 import { TableQrViewComponent } from './features/table-qr-view/table-qr-view.component';
@@ -60,6 +61,7 @@ import { AccessAlbumViewComponent } from './features/new-event-access/views/acce
 import { AccessPhotographerViewComponent } from './features/new-event-access/views/access-photographer-view.component';
 import { AccessAlbumGalleryViewComponent } from './features/new-event-access/views/access-album-gallery-view.component';
 import { AccessIntegrationApiViewComponent } from './features/new-event-access/views/access-integration-api-view.component';
+import { AccessGuestPortalViewComponent } from './features/new-event-access/views/access-guest-portal-view.component';
 import { NewCheckInStaffComponent } from './features/new-check-in-staff/new-check-in-staff.component';
 import { NewExternalEmbedComponent } from './features/new-external-embed/new-external-embed.component';
 import { NewExternalPortalComponent } from './features/new-external-portal/new-external-portal.component';
@@ -174,6 +176,7 @@ import { environment } from '../environments/environment';
     EventDedicationsTabComponent,
     EventIntegrationTabComponent,
     EventLogsTabComponent,
+    EventGuestPortalTabComponent,
     SeatingChartComponent,
     TableQrViewComponent,
     PasswordResetConfirmComponent,
@@ -218,6 +221,7 @@ import { environment } from '../environments/environment';
     AccessPhotographerViewComponent,
     AccessAlbumGalleryViewComponent,
     AccessIntegrationApiViewComponent,
+    AccessGuestPortalViewComponent,
     NewCheckInStaffComponent,
     NewExternalEmbedComponent,
     NewExternalPortalComponent

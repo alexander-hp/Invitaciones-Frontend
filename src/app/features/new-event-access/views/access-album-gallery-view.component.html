@@ -645,13 +645,21 @@
   <div *ngIf="viewMode !== 'book'" style="margin-bottom: 18px;">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
       <span
-        style="font-size: 13px; font-weight: 700; color: var(--nw-text-2, #6e6157); text-transform: uppercase; letter-spacing: 0.5px;">
-        📂 Álbumes Temáticos
+        style="font-size: 13px; font-weight: 700; color: var(--nw-text-2, #6e6157); text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Álbumes Temáticos
       </span>
       <span *ngIf="selectedTagFilter !== 'all'"
-        style="font-size: 12px; color: var(--nw-accent, #c09c78); cursor: pointer; font-weight: 600;"
+        style="font-size: 12px; color: var(--nw-accent, #c09c78); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;"
         (click)="setTagFilter('all')">
-        Ver todos los recuerdos ✕
+        Ver todos los recuerdos
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </span>
     </div>
 
@@ -659,12 +667,12 @@
     <div class="nw-mobile-status-select" style="width: 100%;">
       <select class="nw-select" [ngModel]="selectedTagFilter" (ngModelChange)="setTagFilter($event)"
         style="height: 40px; font-size: 13px; font-weight: 600; padding: 0 12px; width: 100%; border-color: var(--nw-border, #eadecc); background: var(--nw-surface, #ffffff); cursor: pointer;">
-        <option value="all">🖼️ Todos los Álbumes ({{ allApprovedAssets.length }})</option>
-        <option [value]="TAG_SUPER_ENCANTA">⭐ Me super encanta ({{ getTagCount(TAG_SUPER_ENCANTA) }})</option>
-        <option [value]="TAG_ME_ENCANTA">❤️ Me encanta ({{ getTagCount(TAG_ME_ENCANTA) }})</option>
+        <option value="all">Todos los Álbumes ({{ allApprovedAssets.length }})</option>
+        <option [value]="TAG_SUPER_ENCANTA">Me super encanta ({{ getTagCount(TAG_SUPER_ENCANTA) }})</option>
+        <option [value]="TAG_ME_ENCANTA">Me encanta ({{ getTagCount(TAG_ME_ENCANTA) }})</option>
         <ng-container *ngFor="let tag of availableTags">
           <option *ngIf="tag !== TAG_SUPER_ENCANTA && tag !== TAG_ME_ENCANTA" [value]="tag">
-            🏷️ {{ tag }} ({{ getTagCount(tag) }})
+            {{ tag }} ({{ getTagCount(tag) }})
           </option>
         </ng-container>
       </select>
@@ -678,7 +686,13 @@
         [style.color]="selectedTagFilter === 'all' ? '#ffffff' : 'var(--nw-text, #2e2621)'"
         [style.border]="selectedTagFilter === 'all' ? '1px solid var(--nw-accent, #c09c78)' : '1px solid var(--nw-border, #eadecc)'"
         style="height: 36px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-        🖼️ Todos los Álbumes ({{ allApprovedAssets.length }})
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        Todos los Álbumes ({{ allApprovedAssets.length }})
       </button>
 
       <!-- Álbum: Me super encanta -->
@@ -687,7 +701,11 @@
         [style.color]="selectedTagFilter === TAG_SUPER_ENCANTA ? '#ffffff' : '#b45309'"
         [style.border]="selectedTagFilter === TAG_SUPER_ENCANTA ? '1px solid #d97706' : '1px solid #fde68a'"
         style="height: 36px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-        ⭐ Me super encanta ({{ getTagCount(TAG_SUPER_ENCANTA) }})
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        Me super encanta ({{ getTagCount(TAG_SUPER_ENCANTA) }})
       </button>
 
       <!-- Álbum: Me encanta -->
@@ -696,7 +714,11 @@
         [style.color]="selectedTagFilter === TAG_ME_ENCANTA ? '#ffffff' : '#be185d'"
         [style.border]="selectedTagFilter === TAG_ME_ENCANTA ? '1px solid #db2777' : '1px solid #fbcfe8'"
         style="height: 36px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-        ❤️ Me encanta ({{ getTagCount(TAG_ME_ENCANTA) }})
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        Me encanta ({{ getTagCount(TAG_ME_ENCANTA) }})
       </button>
 
       <!-- Álbumes de Tags Personalizados -->
@@ -707,7 +729,12 @@
           [style.color]="selectedTagFilter === tag ? '#ffffff' : 'var(--nw-text, #2e2621)'"
           [style.border]="selectedTagFilter === tag ? '1px solid var(--nw-text, #2e2621)' : '1px solid var(--nw-border, #eadecc)'"
           style="height: 36px; font-size: 13px; font-weight: 600; border-radius: 20px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;">
-          🏷️ {{ tag }} ({{ getTagCount(tag) }})
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          {{ tag }} ({{ getTagCount(tag) }})
         </button>
       </ng-container>
     </div>
@@ -927,7 +954,10 @@
         <div *ngIf="asset.tags && asset.tags.length > 0" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
           <span *ngFor="let t of asset.tags" class="nw-gallery-tag-chip" [class.tag-super]="t === TAG_SUPER_ENCANTA"
             [class.tag-encanta]="t === TAG_ME_ENCANTA">
-            {{ t === TAG_SUPER_ENCANTA ? '⭐ Super' : (t === TAG_ME_ENCANTA ? '❤️ Me encanta' : '🏷️ ' + t) }}
+            <svg *ngIf="t === TAG_SUPER_ENCANTA" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg *ngIf="t === TAG_ME_ENCANTA" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <svg *ngIf="t !== TAG_SUPER_ENCANTA && t !== TAG_ME_ENCANTA" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            <span>{{ t === TAG_SUPER_ENCANTA ? 'Super' : (t === TAG_ME_ENCANTA ? 'Me encanta' : t) }}</span>
           </span>
         </div>
       </div>
@@ -976,7 +1006,10 @@
             <!-- Chips de Tags en Lista -->
             <span *ngFor="let t of asset.tags" class="nw-gallery-tag-chip" [class.tag-super]="t === TAG_SUPER_ENCANTA"
               [class.tag-encanta]="t === TAG_ME_ENCANTA">
-              {{ t === TAG_SUPER_ENCANTA ? '⭐ Super' : (t === TAG_ME_ENCANTA ? '❤️ Me encanta' : '🏷️ ' + t) }}
+              <svg *ngIf="t === TAG_SUPER_ENCANTA" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg *ngIf="t === TAG_ME_ENCANTA" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <svg *ngIf="t !== TAG_SUPER_ENCANTA && t !== TAG_ME_ENCANTA" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+              <span>{{ t === TAG_SUPER_ENCANTA ? 'Super' : (t === TAG_ME_ENCANTA ? 'Me encanta' : t) }}</span>
             </span>
           </div>
         </div>
@@ -1022,8 +1055,9 @@
 
     <div style="display: flex; align-items: center; gap: 6px;" *ngIf="totalPages > 1">
       <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="prevPage()" [disabled]="currentPage === 1"
-        style="height: 34px; padding: 0 12px; font-weight: 600; font-size: 12.5px;">
-        ◄ Anterior
+        style="height: 34px; padding: 0 12px; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>Anterior</span>
       </button>
 
       <span style="font-size: 13px; font-weight: 700; color: var(--nw-text, #2e2621); padding: 0 8px;">
@@ -1032,8 +1066,9 @@
 
       <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="nextPage()"
         [disabled]="currentPage === totalPages"
-        style="height: 34px; padding: 0 12px; font-weight: 600; font-size: 12.5px;">
-        Siguiente ►
+        style="height: 34px; padding: 0 12px; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
+        <span>Siguiente</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
     </div>
   </div>
@@ -1074,9 +1109,12 @@
         </div>
       </div>
       <button type="button" (click)="closeLightbox()"
-        style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 16px; cursor: pointer; color: #ffffff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s;"
+        style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer; color: #ffffff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s;"
         title="Cerrar">
-        ✕
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
     </div>
 
@@ -1125,7 +1163,10 @@
           style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
           <span *ngFor="let t of selectedAsset?.tags" class="nw-gallery-tag-chip"
             [class.tag-super]="t === TAG_SUPER_ENCANTA" [class.tag-encanta]="t === TAG_ME_ENCANTA">
-            {{ t === TAG_SUPER_ENCANTA ? '⭐ Me super encanta' : (t === TAG_ME_ENCANTA ? '❤️ Me encanta' : '🏷️ ' + t) }}
+            <svg *ngIf="t === TAG_SUPER_ENCANTA" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg *ngIf="t === TAG_ME_ENCANTA" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <svg *ngIf="t !== TAG_SUPER_ENCANTA && t !== TAG_ME_ENCANTA" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            <span>{{ t === TAG_SUPER_ENCANTA ? 'Me super encanta' : (t === TAG_ME_ENCANTA ? 'Me encanta' : t) }}</span>
           </span>
         </div>
       </div>
@@ -1144,7 +1185,11 @@
 
         <button type="button" (click)="closeLightbox()"
           style="background: rgba(255, 255, 255, 0.15); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 20px; padding: 0 18px; height: 38px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-          ✕ Cerrar
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Cerrar</span>
         </button>
       </div>
     </div>

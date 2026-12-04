@@ -14,7 +14,7 @@ export class AuthTokenInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const token = localStorage.getItem(TOKEN_KEY);
     const isApiRequest = req.url.startsWith(environment.apiUrl);
-    const isPublicGuestRequest = /\/(public|external)\//.test(req.url);
+    const isPublicGuestRequest = /\/(public|external|event-access)\//.test(req.url);
     const isMediaUpload = /\/api\/media\//.test(req.url) || req.url.includes('X-Amz-');
     const authReq = token && isApiRequest && !isPublicGuestRequest && !isMediaUpload && !req.headers.has('Authorization')
       ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
@@ -30,7 +30,7 @@ export class AuthTokenInterceptor implements HttpInterceptor {
       }),
       catchError((error: HttpErrorResponse) => {
         const isAuthEntryPoint = ['/auth/login', '/auth/register', '/auth/social'].some((path) => req.url.includes(path));
-        const isPublicGuestUrl = ['/public/', '/external/'].some((path) => req.url.includes(path));
+        const isPublicGuestUrl = ['/public/', '/external/', '/event-access/'].some((path) => req.url.includes(path));
         const isCurrentRoutePublic = ['/i/', '/new/i/', '/e/', '/new/e/', '/external-access/', '/new/external-access/', '/check-in/'].some((p) => this.router.url.includes(p));
 
         if (isApiRequest && error.status === 401 && !isAuthEntryPoint && !isPublicGuestUrl && !isCurrentRoutePublic) {

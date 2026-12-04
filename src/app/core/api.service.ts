@@ -40,6 +40,7 @@ import {
   ExternalAssetsResponse,
   ExternalConfigResponse,
   ExternalGuestStatusResponse,
+  GuestPortalActivityResponse,
   GuestModel,
   GuestAccessResponse,
   GuestCommunicationStatus,
@@ -528,6 +529,107 @@ export class ApiService {
 
   addEventAccessSong(token: string, payload: { title?: string; artist?: string; sourceUrl?: string; query?: string; dedication?: string; requesterName?: string }): Observable<{ songRequest: SongRequestModel }> {
     return this.http.post<{ songRequest: SongRequestModel }>(`${this.apiUrl}/event-access/${token}/song-requests`, payload);
+  }
+
+  private buildEventAccessGuestHeaders(opts?: { guestSessionToken?: string; deviceToken?: string }): Record<string, string> {
+    const headers: Record<string, string> = {};
+    if (opts?.guestSessionToken) headers['Authorization'] = `Bearer ${opts.guestSessionToken}`;
+    if (opts?.deviceToken) headers['x-guest-device'] = opts.deviceToken;
+    return headers;
+  }
+
+  identifyEventAccessGuest(token: string, payload: { identifier: string; deviceToken?: string }): Observable<{ message: string; guest: NonNullable<GuestPortalActivityResponse['guest']>; guestSessionToken: string }> {
+    const headers = this.buildEventAccessGuestHeaders({ deviceToken: payload.deviceToken });
+    return this.http.post<{ message: string; guest: NonNullable<GuestPortalActivityResponse['guest']>; guestSessionToken: string }>(
+      `${this.apiUrl}/event-access/${token}/guest/identify`,
+      payload,
+      { headers }
+    );
+  }
+
+  getEventAccessGuestMe(token: string, opts?: { guestSessionToken?: string; deviceToken?: string }): Observable<GuestPortalActivityResponse> {
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.get<GuestPortalActivityResponse>(`${this.apiUrl}/event-access/${token}/guest/me`, { headers });
+  }
+
+  uploadEventAccessGuestPhoto(
+    token: string,
+    file: File,
+    opts: { uploaderName?: string; uploaderEmail?: string; guestSessionToken?: string; deviceToken?: string } = {}
+  ): Observable<{ asset: AlbumAssetModel }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (opts.uploaderName) formData.append('uploaderName', opts.uploaderName);
+    if (opts.uploaderEmail) formData.append('uploaderEmail', opts.uploaderEmail);
+    if (opts.deviceToken) formData.append('deviceToken', opts.deviceToken);
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/event-access/${token}/guest/album`, formData, { headers });
+  }
+
+  removeEventAccessGuestPhoto(token: string, assetId: string, opts?: { guestSessionToken?: string; deviceToken?: string }): Observable<MessageResponse> {
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.delete<MessageResponse>(`${this.apiUrl}/event-access/${token}/guest/album/${assetId}`, { headers });
+  }
+
+  lookupEventAccessGuestSong(
+    token: string,
+    query: string,
+    opts?: { guestSessionToken?: string; deviceToken?: string }
+  ): Observable<{ video?: { videoId: string; sourceUrl: string; thumbnailUrl: string; title: string; artist: string } | null }> {
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.post<{ video?: { videoId: string; sourceUrl: string; thumbnailUrl: string; title: string; artist: string } | null }>(
+      `${this.apiUrl}/event-access/${token}/guest/song-lookup`,
+      { query },
+      { headers }
+    ).pipe(catchError(() => of({ video: null })));
+  }
+
+  createEventAccessGuestSong(
+    token: string,
+    payload: {
+      title?: string;
+      artist?: string;
+      query?: string;
+      sourceUrl?: string;
+      thumbnailUrl?: string;
+      dedication?: string;
+      requesterName?: string;
+      requesterEmail?: string;
+      deviceToken?: string;
+    },
+    opts?: { guestSessionToken?: string; deviceToken?: string }
+  ): Observable<{ songRequest: SongRequestModel }> {
+    const headers = this.buildEventAccessGuestHeaders({ guestSessionToken: opts?.guestSessionToken, deviceToken: opts?.deviceToken || payload.deviceToken });
+    return this.http.post<{ songRequest: SongRequestModel }>(`${this.apiUrl}/event-access/${token}/guest/song-requests`, payload, { headers });
+  }
+
+  removeEventAccessGuestSong(token: string, songRequestId: string, opts?: { guestSessionToken?: string; deviceToken?: string }): Observable<MessageResponse> {
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.delete<MessageResponse>(`${this.apiUrl}/event-access/${token}/guest/song-requests/${songRequestId}`, { headers });
+  }
+
+  createEventAccessGuestDedication(
+    token: string,
+    payload: { publicName?: string; email?: string; message: string; type?: string; visibility?: string; deviceToken?: string },
+    opts?: { guestSessionToken?: string; deviceToken?: string }
+  ): Observable<{ dedication: DedicationModel }> {
+    const headers = this.buildEventAccessGuestHeaders({ guestSessionToken: opts?.guestSessionToken, deviceToken: opts?.deviceToken || payload.deviceToken });
+    return this.http.post<{ dedication: DedicationModel }>(`${this.apiUrl}/event-access/${token}/guest/dedications`, payload, { headers });
+  }
+
+  updateEventAccessGuestDedication(
+    token: string,
+    dedicationId: string,
+    payload: { publicName?: string; message: string; visibility?: string },
+    opts?: { guestSessionToken?: string; deviceToken?: string }
+  ): Observable<{ dedication: DedicationModel }> {
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.patch<{ dedication: DedicationModel }>(`${this.apiUrl}/event-access/${token}/guest/dedications/${dedicationId}`, payload, { headers });
+  }
+
+  removeEventAccessGuestDedication(token: string, dedicationId: string, opts?: { guestSessionToken?: string; deviceToken?: string }): Observable<MessageResponse> {
+    const headers = this.buildEventAccessGuestHeaders(opts);
+    return this.http.delete<MessageResponse>(`${this.apiUrl}/event-access/${token}/guest/dedications/${dedicationId}`, { headers });
   }
 
   createCheckInLink(eventId: string, payload: { label?: string; days?: number }): Observable<{ token: string; url: string; expiresAt: string }> {

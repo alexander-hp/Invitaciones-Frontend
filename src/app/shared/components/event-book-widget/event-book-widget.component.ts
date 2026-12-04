@@ -100,19 +100,21 @@ export class EventBookWidgetComponent implements OnDestroy {
     return Array.isArray(asset.tags) && asset.tags.includes(tag);
   }
 
-  get bookPages(): Array<{ title: string; icon: string; tag: string; assets: AlbumAssetModel[] }> {
+  get bookPages(): Array<{ title: string; icon: string; iconType: 'heart' | 'star' | 'tag'; tag: string; assets: AlbumAssetModel[] }> {
     const assetsList = this.availableAssets;
 
-    const pages = [
+    const pages: Array<{ title: string; icon: string; iconType: 'heart' | 'star' | 'tag'; tag: string; assets: AlbumAssetModel[] }> = [
       {
         title: 'Me encanta',
-        icon: '❤️',
+        icon: '',
+        iconType: 'heart',
         tag: this.TAG_ME_ENCANTA,
         assets: assetsList.filter(a => Array.isArray(a.tags) && a.tags.includes(this.TAG_ME_ENCANTA))
       },
       {
         title: 'Me super encanta',
-        icon: '⭐',
+        icon: '',
+        iconType: 'star',
         tag: this.TAG_SUPER_ENCANTA,
         assets: assetsList.filter(a => Array.isArray(a.tags) && a.tags.includes(this.TAG_SUPER_ENCANTA))
       }
@@ -122,7 +124,8 @@ export class EventBookWidgetComponent implements OnDestroy {
     for (const tag of customTags) {
       pages.push({
         title: tag,
-        icon: '🏷️',
+        icon: '',
+        iconType: 'tag',
         tag: tag,
         assets: assetsList.filter(a => Array.isArray(a.tags) && a.tags.includes(tag))
       });

@@ -388,6 +388,9 @@ export class NewEventAccessComponent implements OnInit {
     if (permission === 'album_view' || permission === 'view_album') {
       return role === 'album_view' || perms.includes('album_view') || perms.includes('view_album');
     }
+    if (permission === 'guest_portal') {
+      return role === 'guest_portal' || perms.includes('guest_portal');
+    }
     if (permission === 'client_view') {
       return role === 'client_view' || perms.includes('client_view');
     }
@@ -406,6 +409,7 @@ export class NewEventAccessComponent implements OnInit {
       case 'album_view': return 'Álbum Oficial del Evento';
       case 'client_view': return 'Resumen del Anfitrión';
       case 'guest_ops': return 'Operación de Invitados';
+      case 'guest_portal': return 'Espacio del Invitado';
       case 'integration_api': return 'API Integración';
       default: return role || 'Acceso Externo';
     }

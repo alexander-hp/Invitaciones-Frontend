@@ -121,6 +121,16 @@
         <span class="nw-pill" style="margin-left:auto">{{ dedicationsCount }}</span>
       </a>
 
+      <a *ngIf="canOpenTab('guest-portal')" (click)="selectTab('guest-portal')" [class.active]="activeTab === 'guest-portal'" style="cursor:pointer">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </span>
+        <span>Portal Invitado</span>
+      </a>
+
       <a *ngIf="event.mode === 'external_dashboard' && canOpenTab('integration')" (click)="selectTab('integration')" [class.active]="activeTab === 'integration'" style="cursor:pointer">
         <span class="nav-icon">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -262,6 +272,14 @@
             <span class="nw-tab-badge" *ngIf="dedicationsCount > 0">{{ dedicationsCount }}</span>
           </button>
 
+          <button *ngIf="canOpenTab('guest-portal')" class="nw-tab" [class.active]="activeTab === 'guest-portal'" (click)="selectTab('guest-portal')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+            <span>Portal Invitado</span>
+          </button>
+
           <button *ngIf="event.mode === 'external_dashboard' && canOpenTab('integration')" class="nw-tab" [class.active]="activeTab === 'integration'" (click)="selectTab('integration')">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
@@ -312,6 +330,16 @@
       <app-event-dj-tab *ngIf="activeTab === 'dj'" [eventId]="eventId" [canEditInvitation]="can('edit_event')"></app-event-dj-tab>
 
       <app-event-dedications-tab *ngIf="activeTab === 'dedications'" [eventId]="eventId"></app-event-dedications-tab>
+
+      <app-event-guest-portal-tab
+        *ngIf="activeTab === 'guest-portal'"
+        [eventId]="eventId"
+        [event]="event"
+        [pendingAlbumAssets]="pendingAlbumAssets"
+        [songRequestsCount]="songRequestsCount"
+        [dedicationsCount]="dedicationsCount"
+        (navigateToTab)="selectTab($event)">
+      </app-event-guest-portal-tab>
 
       <app-event-integration-tab *ngIf="activeTab === 'integration' && event.mode === 'external_dashboard'" [event]="event" [invitation]="invitation"></app-event-integration-tab>
 

@@ -1,0 +1,522 @@
+<style>
+  .egp-hero-card {
+    background: linear-gradient(155deg, #ffffff 0%, #faf6ef 100%);
+    border: 1px solid var(--nw-border);
+    border-top: 4px solid var(--nw-accent);
+    border-radius: var(--nw-radius);
+    padding: 24px;
+    box-shadow: var(--nw-shadow-sm);
+    display: grid;
+    gap: 22px;
+  }
+
+  .egp-hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .egp-qr-spotlight {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    background: var(--nw-surface);
+    border: 1px solid var(--nw-border);
+    border-radius: 14px;
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  .egp-qr-thumb {
+    width: 78px;
+    height: 78px;
+    border-radius: 10px;
+    border: 1px solid var(--nw-border);
+    padding: 4px;
+    background: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+  }
+
+  .egp-qr-thumb:hover {
+    transform: scale(1.04);
+  }
+
+  .egp-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .egp-module-card {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--nw-surface);
+    border: 1px solid var(--nw-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .egp-module-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--nw-border-2);
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  .egp-module-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--nw-surface-2);
+    border: 1px solid var(--nw-border);
+    color: var(--nw-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .egp-link-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+    border: 1px solid var(--nw-border);
+    border-radius: 14px;
+    background: var(--nw-surface);
+    box-shadow: var(--nw-shadow-sm);
+    transition: border-color 0.18s ease;
+  }
+
+  .egp-link-card:hover {
+    border-color: var(--nw-border-2);
+  }
+
+  @media (max-width: 960px) {
+    .egp-hero-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .egp-bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .egp-bento-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div style="display: grid; gap: 20px;">
+  <!-- Notificaciones Flotantes con SVG -->
+  <div class="nw-toast-container" *ngIf="message || error">
+    <div *ngIf="message" class="nw-toast success">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>{{ message }}</span>
+      <button type="button" class="nw-toast-close" (click)="message = ''" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div *ngIf="error" class="nw-toast error">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ error }}</span>
+      <button type="button" class="nw-toast-close" (click)="error = ''" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. Cabecera Principal del Portal Invitado -->
+  <section class="egp-hero-card">
+    <div class="egp-hero-layout">
+      <div>
+        <span class="nw-pill accent" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 5px;">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span>Acceso Externo de Invitados</span>
+        </span>
+        <h2 style="margin: 2px 0 8px; font-family: var(--nw-font-display); font-size: 24px; font-weight: 800; color: var(--nw-text); letter-spacing: -0.01em;">
+          Portal de Gestión del Invitado
+        </h2>
+        <p style="margin: 0; font-size: 13.5px; color: var(--nw-text-2); line-height: 1.55; max-width: 650px;">
+          Un espacio interactivo externo para que cada asistente vea las fotos que ha enviado, explore el álbum oficial, pida canciones al DJ, deje dedicatorias y consulte su pase QR y mesa asignada.
+        </p>
+      </div>
+
+      <!-- Tarjeta destacada del enlace principal cuando existe -->
+      <div *ngIf="primaryPortalLink as mainLink" class="egp-qr-spotlight">
+        <img [src]="getQrImageUrl(mainLink, '180x180')" alt="QR Portal Invitados" class="egp-qr-thumb" (click)="selectedQrLink = mainLink" title="Ampliar código QR">
+        <div style="display: grid; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="nw-pill success" style="font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Portal activo</span>
+            </span>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <a [href]="getFullUrl(mainLink)" target="_blank" rel="noreferrer" class="nw-btn nw-btn-primary nw-btn-sm" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none;">
+              <span>Vista previa</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+            <button type="button" class="nw-btn nw-btn-gold nw-btn-sm" (click)="selectedQrLink = mainLink" style="display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <path d="M14 14h3v3h-3z"></path>
+              </svg>
+              <span>QR</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Módulos del Portal y Moderación Directa -->
+    <div class="egp-bento-grid">
+      <article class="egp-module-card">
+        <div style="display: grid; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div class="egp-module-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <span *ngIf="pendingAlbumAssets > 0" class="nw-pill warning" style="font-size: 10.5px; font-weight: 700;">
+              {{ pendingAlbumAssets }} por revisar
+            </span>
+          </div>
+          <div>
+            <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Mis Fotos y Álbum</strong>
+            <span style="font-size: 12px; color: var(--nw-text-2); line-height: 1.45; display: block;">
+              Suben fotografías, ven su estado en vivo y navegan la galería aprobada.
+            </span>
+          </div>
+        </div>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="navigateToTab.emit('album')" style="justify-self: start; display: inline-flex; align-items: center; gap: 5px;">
+          <span>Moderar álbum</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </article>
+
+      <article class="egp-module-card">
+        <div style="display: grid; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div class="egp-module-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <span *ngIf="songRequestsCount > 0" class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">
+              {{ songRequestsCount }} en cola
+            </span>
+          </div>
+          <div>
+            <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Peticiones al DJ</strong>
+            <span style="font-size: 12px; color: var(--nw-text-2); line-height: 1.45; display: block;">
+              Buscan temas con vista previa, siguen la fila del DJ y cancelan pendientes.
+            </span>
+          </div>
+        </div>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="navigateToTab.emit('dj')" style="justify-self: start; display: inline-flex; align-items: center; gap: 5px;">
+          <span>Abrir cabina DJ</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </article>
+
+      <article class="egp-module-card">
+        <div style="display: grid; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div class="egp-module-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <span *ngIf="dedicationsCount > 0" class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">
+              {{ dedicationsCount }} mensajes
+            </span>
+          </div>
+          <div>
+            <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Dedicatorias</strong>
+            <span style="font-size: 12px; color: var(--nw-text-2); line-height: 1.45; display: block;">
+              Escriben buenos deseos públicos o privados y leen el muro del evento.
+            </span>
+          </div>
+        </div>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="navigateToTab.emit('dedications')" style="justify-self: start; display: inline-flex; align-items: center; gap: 5px;">
+          <span>Ver dedicatorias</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </article>
+
+      <article class="egp-module-card">
+        <div style="display: grid; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div class="egp-module-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <path d="M14 14h3v3h-3z"></path>
+              </svg>
+            </div>
+            <span class="nw-pill success" style="font-size: 10.5px; font-weight: 700;">Híbrido</span>
+          </div>
+          <div>
+            <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Pase QR y Mesa</strong>
+            <span style="font-size: 12px; color: var(--nw-text-2); line-height: 1.45; display: block;">
+              Entrada rápida con nombre o vinculada por teléfono/correo para mostrar su QR.
+            </span>
+          </div>
+        </div>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="navigateToTab.emit('guests')" style="justify-self: start; display: inline-flex; align-items: center; gap: 5px;">
+          <span>Lista de invitados</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <!-- 2. Generador y Lista de Enlaces Externos -->
+  <section class="nw-card" style="display: grid; gap: 18px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="egp-module-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </div>
+        <div>
+          <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 18px; font-weight: 800; color: var(--nw-text);">
+            Enlaces Externos del Portal
+          </h3>
+          <p style="margin: 2px 0 0; font-size: 13px; color: var(--nw-text-2);">
+            Genera tu enlace de acceso externo ahora y compártelo por código QR, pantalla o mensaje el día del evento.
+          </p>
+        </div>
+      </div>
+      <span class="nw-pill info" style="font-weight: 700;">{{ portalLinks.length }} {{ portalLinks.length === 1 ? 'activo' : 'activos' }}</span>
+    </div>
+
+    <!-- Formulario Crear Enlace -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding: 18px; background: var(--nw-surface-2); border-radius: 14px; border: 1px solid var(--nw-border); align-items: end;">
+      <div>
+        <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+          Nombre o etiqueta del enlace
+        </label>
+        <input class="nw-input" [(ngModel)]="createForm.label" placeholder="Ej. QR Mesas / Acceso General" style="height: 40px;">
+      </div>
+      <div>
+        <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+          Días de vigencia
+        </label>
+        <input class="nw-input" type="number" min="1" max="90" [(ngModel)]="createForm.days" style="height: 40px; text-align: center;">
+      </div>
+      <div>
+        <button type="button" class="nw-btn nw-btn-primary" [disabled]="creating" (click)="createPortalLink()" style="height: 40px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>{{ creating ? 'Generando...' : 'Generar enlace externo' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="!loading && !portalLinks.length" style="padding: 34px 20px; text-align: center; background: var(--nw-surface-2); border-radius: 14px; border: 1px dashed var(--nw-border-2);">
+      <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--nw-surface); border: 1px solid var(--nw-border); color: var(--nw-accent); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+          <path d="M14 14h3v3h-3z"></path>
+          <path d="M18 18h3v3h-3z"></path>
+        </svg>
+      </div>
+      <strong style="display: block; font-size: 15px; color: var(--nw-text);">Sin enlaces externos activos todavía</strong>
+      <p style="margin: 6px auto 0; max-width: 440px; font-size: 13px; color: var(--nw-text-2);">
+        Genera un enlace arriba para obtener tu URL y código QR listos para probar o compartir con tus invitados.
+      </p>
+    </div>
+
+    <!-- Lista de Enlaces Activos con Mini QR -->
+    <div *ngIf="portalLinks.length > 0" style="display: grid; gap: 12px;">
+      <div *ngFor="let link of portalLinks" class="egp-link-card">
+        <div style="display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1;">
+          <img [src]="getQrImageUrl(link, '140x140')" alt="QR" class="egp-qr-thumb" style="width: 64px; height: 64px;" (click)="selectedQrLink = link" title="Ver QR en grande">
+
+          <div style="min-width: 0; flex: 1; display: grid; gap: 5px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 14.5px; color: var(--nw-text);">{{ link.label || 'Portal de Invitados' }}</strong>
+              <span class="nw-pill success" style="font-size: 10.5px; font-weight: 700;">Activo</span>
+              <span style="font-size: 12px; color: var(--nw-text-3); display: inline-flex; align-items: center; gap: 4px;">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Vence: {{ link.expiresAt | date:'mediumDate' }}</span>
+              </span>
+            </div>
+
+            <div (click)="copyLink(link)" style="cursor: pointer; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--nw-accent); background: var(--nw-surface-2); border: 1px solid var(--nw-border); padding: 4px 9px; border-radius: 6px; word-break: break-all; width: fit-content; max-width: 100%;" title="Clic para copiar">
+              {{ getFullUrl(link) }}
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a class="nw-btn nw-btn-primary nw-btn-sm" [href]="getFullUrl(link)" target="_blank" rel="noreferrer" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none;">
+            <span>Abrir</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="copyLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copiar</span>
+          </button>
+
+          <button type="button" class="nw-btn nw-btn-gold nw-btn-sm" (click)="selectedQrLink = link" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+            </svg>
+            <span>Código QR</span>
+          </button>
+
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="shareLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Compartir</span>
+          </button>
+
+          <button type="button" class="nw-btn nw-btn-danger nw-btn-sm" (click)="revokeLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            <span>Revocar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Historial de enlaces inactivos -->
+    <div *ngIf="revokedLinks.length > 0" style="border-top: 1px solid var(--nw-border); padding-top: 12px;">
+      <button type="button" class="nw-collapse-btn" (click)="showRevoked = !showRevoked" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" [style.transform]="showRevoked ? 'rotate(180deg)' : 'none'" style="transition: transform 0.2s ease;">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+        <span>{{ showRevoked ? 'Ocultar enlaces anteriores' : 'Enlaces revocados o expirados (' + revokedLinks.length + ')' }}</span>
+      </button>
+
+      <div *ngIf="showRevoked" style="margin-top: 10px; display: grid; gap: 8px;">
+        <div *ngFor="let old of revokedLinks" style="padding: 10px 14px; border-radius: 10px; background: var(--nw-surface-2); border: 1px solid var(--nw-border); opacity: 0.65; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px;">
+          <span><strong>{{ old.label || 'Portal de Invitados' }}</strong> · {{ old.tokenPreview }}</span>
+          <span class="nw-pill danger" style="font-size: 10px;">Inactivo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Código QR listo para imprimir o proyectar -->
+<div *ngIf="selectedQrLink as qrLink" class="nw-modal-backdrop" (click)="selectedQrLink = undefined">
+  <div class="nw-modal" style="max-width: 420px; width: 92%; padding: 24px; border-radius: 20px; text-align: center; display: grid; gap: 16px;" (click)="$event.stopPropagation()">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <strong style="font-family: var(--nw-font-display); font-size: 18px; color: var(--nw-text);">{{ qrLink.label || 'Portal de Invitados' }}</strong>
+      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="selectedQrLink = undefined" aria-label="Cerrar" style="padding: 6px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid var(--nw-border); border-radius: 16px; padding: 18px; display: inline-flex; margin: 0 auto; box-shadow: var(--nw-shadow-sm);">
+      <img [src]="getQrImageUrl(qrLink, '260x260')" alt="QR Portal de Invitados" style="width: 236px; height: 236px; display: block;">
+    </div>
+
+    <p style="margin: 0; font-size: 13px; color: var(--nw-text-2); line-height: 1.5;">
+      Al escanear este código, los asistentes abrirán directamente su pestaña de fotos, álbum oficial, peticiones al DJ y pase.
+    </p>
+
+    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="nw-btn nw-btn-primary" (click)="downloadQr(qrLink)" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Descargar PNG</span>
+      </button>
+      <button type="button" class="nw-btn nw-btn-ghost" (click)="copyLink(qrLink)" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copiar enlace</span>
+      </button>
+    </div>
+  </div>
+</div>

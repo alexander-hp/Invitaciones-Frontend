@@ -1392,7 +1392,7 @@ export interface StaffCheckInSession {
   expiresAt: string;
 }
 
-export type EventAccessRole = 'check_in' | 'album_review' | 'photographer' | 'album_view' | 'client_view' | 'guest_ops' | 'dj' | 'integration_api';
+export type EventAccessRole = 'check_in' | 'album_review' | 'photographer' | 'album_view' | 'client_view' | 'guest_ops' | 'dj' | 'integration_api' | 'guest_portal';
 
 export interface EventAccessLinkModel {
   id?: string;
@@ -1411,13 +1411,27 @@ export interface EventAccessLinkModel {
 export interface EventAccessSession {
   role: EventAccessRole;
   permissions: string[];
-  event: Pick<EventModel, 'title' | 'type' | 'date' | 'venue' | 'mode' | 'externalSiteUrl' | 'externalSiteLabel' | 'externalPortalSlug'>;
+  invitationSlug?: string;
+  invitation?: { slug: string; status: string } | null;
+  event: Pick<EventModel, 'title' | 'type' | 'date' | 'time' | 'hosts' | 'venue' | 'mode' | 'externalSiteUrl' | 'externalSiteLabel' | 'externalPortalSlug' | 'externalContent'>;
   guests: GuestModel[];
   rsvps: RsvpModel[];
   tables: EventTableModel[];
   albumAssets: AlbumAssetModel[];
+  publicDedications?: DedicationModel[];
   songRequests?: SongRequestModel[];
   expiresAt: string;
+}
+
+export interface GuestPortalActivityResponse {
+  guest: (GuestAccessResponse['guest'] & { phone?: string; checkedIn?: boolean; checkedInAt?: string }) | null;
+  rsvp: RsvpModel | null;
+  albumUploads: AlbumAssetModel[];
+  songRequests: SongRequestModel[];
+  dedications: DedicationModel[];
+  approvedAlbumAssets?: AlbumAssetModel[];
+  publicDedications?: DedicationModel[];
+  publicSongs?: SongRequestModel[];
 }
 
 export interface ExternalConfigResponse {

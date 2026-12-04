@@ -1,0 +1,1099 @@
+<div class="gp-shell">
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- 1. CABECERA EDITORIAL DEL EVENTO + PERFIL ACTIVO DEL INVITADO       -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <header class="gp-hero">
+    <div *ngIf="coverBannerUrl" class="gp-hero-backdrop" [style.background-image]="'url(' + coverBannerUrl + ')'"></div>
+    <div class="gp-hero-gradient"></div>
+
+    <div class="gp-hero-inner">
+      <div class="gp-hero-top">
+        <div>
+          <span class="gp-eyebrow">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>
+            </svg>
+            <span>Espacio del Invitado</span>
+          </span>
+          <h1 class="gp-hero-title">{{ session?.event?.title || 'Evento' }}</h1>
+          <p *ngIf="hostsDisplay" class="gp-hero-hosts">Anfitriones: {{ hostsDisplay }}</p>
+        </div>
+
+        <a *ngIf="session?.invitation?.slug && session?.invitation?.status === 'published'"
+          [routerLink]="['/new/i', session.invitation!.slug]"
+          target="_blank"
+          class="nw-btn nw-btn-sm"
+          style="background: rgba(255,255,255,0.12); color: #ffffff; border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(8px); display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>Ver invitación</span>
+        </a>
+      </div>
+
+      <!-- Chips de Fecha, Hora y Sede -->
+      <div class="gp-meta-chips" *ngIf="session?.event?.date || session?.event?.time || session?.event?.venue?.name">
+        <span class="gp-meta-chip" *ngIf="session?.event?.date">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>{{ session.event.date | date:'longDate' }}</span>
+        </span>
+
+        <span class="gp-meta-chip" *ngIf="session?.event?.time">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>{{ session.event.time }}</span>
+        </span>
+
+        <span class="gp-meta-chip" *ngIf="session?.event?.venue?.name">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>{{ session.event.venue.name }}</span>
+        </span>
+      </div>
+
+      <!-- Franja de Identidad Activa -->
+      <div *ngIf="hasIdentityReady && !editingQuickProfile" class="gp-identity-bar">
+        <div class="gp-identity-user">
+          <div class="gp-avatar">{{ displayInitials }}</div>
+          <div class="gp-identity-copy">
+            <div class="gp-identity-name-row">
+              <strong>{{ displayGuestName }}</strong>
+              <span *ngIf="linkedGuest" class="nw-pill success" style="font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Pase vinculado{{ linkedGuest.tableName ? ' · ' + linkedGuest.tableName : '' }}</span>
+              </span>
+              <span *ngIf="!linkedGuest" class="nw-pill info" style="font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+                <span>Sesión en este dispositivo</span>
+              </span>
+            </div>
+            <span class="gp-identity-sub">
+              {{ linkedGuest ? (linkedGuest.group || linkedGuest.relationshipLabel || linkedGuest.email || 'Invitado en lista oficial') : 'Tus fotografías y peticiones se actualizan automáticamente' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-identity-actions">
+          <button *ngIf="!linkedGuest" type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="showLinkModal = true" style="display: inline-flex; align-items: center; gap: 6px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+              <path d="M18 18h3v3h-3z"></path>
+            </svg>
+            <span>Vincular pase / mesa</span>
+          </button>
+
+          <button *ngIf="!linkedGuest" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openEditProfile()" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span>Editar nombre</span>
+          </button>
+
+          <button *ngIf="linkedGuest" type="button" class="nw-btn nw-btn-gold nw-btn-sm" (click)="selectTab('pass')" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+            </svg>
+            <span>Mi QR</span>
+          </button>
+
+          <button *ngIf="linkedGuest" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="unlinkGuestSession()" style="display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Cambiar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- 2. BIENVENIDA / IDENTIFICACIÓN HÍBRIDA (2 COLUMNAS EDITORIALES)     -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <section *ngIf="!hasIdentityReady || editingQuickProfile" class="gp-welcome-grid">
+    <!-- Columna Izquierda: Qué incluye el portal -->
+    <aside class="gp-welcome-aside">
+      <div>
+        <span class="nw-pill accent" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
+          Todo en un solo lugar
+        </span>
+        <h2 style="margin: 10px 0 6px; font-family: var(--nw-font-display); font-size: 22px; font-weight: 800; color: var(--nw-text);">
+          Participa y sigue tus envíos en vivo
+        </h2>
+        <p style="margin: 0; font-size: 13px; color: var(--nw-text-2); line-height: 1.5;">
+          Comparte recuerdos desde tu teléfono y consulta su aprobación en tiempo real.
+        </p>
+      </div>
+
+      <div class="gp-feature-list">
+        <div class="gp-feature-item">
+          <div class="gp-feature-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <strong>Mis fotografías y Álbum Oficial</strong>
+            <span>Sube tus fotos, revisa cuáles se publicaron y explora toda la galería.</span>
+          </div>
+        </div>
+
+        <div class="gp-feature-item">
+          <div class="gp-feature-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <strong>Peticiones musicales al DJ</strong>
+            <span>Busca canciones para la pista y mira cuándo entran en fila o suenan.</span>
+          </div>
+        </div>
+
+        <div class="gp-feature-item">
+          <div class="gp-feature-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Pase QR, Mesa y Dedicatorias</strong>
+            <span>Deja un mensaje a los anfitriones y consulta tu lugar asignado.</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Columna Derecha: Formulario de acceso rápido o vinculado -->
+    <div class="gp-welcome-form-col">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <div>
+          <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 20px; font-weight: 800; color: var(--nw-text);">
+            {{ editingQuickProfile ? 'Actualizar mis datos' : '¿Cómo deseas ingresar?' }}
+          </h3>
+          <p style="margin: 3px 0 0; font-size: 13px; color: var(--nw-text-2);">
+            Elige entrada rápida con tu nombre o vincula tu registro de invitado.
+          </p>
+        </div>
+        <button *ngIf="editingQuickProfile" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="editingQuickProfile = false">
+          Cancelar
+        </button>
+      </div>
+
+      <div class="gp-mode-switch" role="tablist">
+        <button type="button" class="gp-mode-btn" [class.active]="entryMode === 'quick'" (click)="entryMode = 'quick'">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>Entrada rápida</span>
+        </button>
+        <button type="button" class="gp-mode-btn" [class.active]="entryMode === 'link'" (click)="entryMode = 'link'">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+          </svg>
+          <span>Vincular mi pase</span>
+        </button>
+      </div>
+
+      <!-- Entrada rápida -->
+      <form *ngIf="entryMode === 'quick'" (ngSubmit)="saveQuickIdentity()" style="display: grid; gap: 14px;">
+        <div>
+          <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+            Tu nombre para firmar tus fotos y canciones *
+          </label>
+          <div class="gp-input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input class="nw-input" [(ngModel)]="quickFormName" name="gpQuickName" placeholder="Ej. Ana García" required>
+          </div>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+            Correo electrónico (opcional)
+          </label>
+          <div class="gp-input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <input class="nw-input" type="email" [(ngModel)]="quickFormEmail" name="gpQuickEmail" placeholder="tu@correo.com">
+          </div>
+        </div>
+
+        <button type="submit" class="nw-btn nw-btn-primary" style="height: 44px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
+          <span>{{ editingQuickProfile ? 'Guardar cambios' : 'Continuar al espacio del evento' }}</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Vincular con lista de invitados -->
+      <form *ngIf="entryMode === 'link'" (ngSubmit)="identifyFromGuestList()" style="display: grid; gap: 14px;">
+        <div>
+          <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+            Teléfono (10 dígitos), correo o código QR de tu pase *
+          </label>
+          <div class="gp-input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpLinkIdentifier" placeholder="Ej. 5512345678, correo@ejemplo.com o código QR" required>
+          </div>
+          <small style="display: block; margin-top: 6px; font-size: 11.5px; color: var(--nw-text-3);">
+            Al vincularte podrás consultar tu código QR de recepción, tu mesa asignada y tus envíos previos.
+          </small>
+        </div>
+
+        <button type="submit" class="nw-btn nw-btn-primary" [disabled]="identifying" style="height: 44px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
+          <span>{{ identifying ? 'Verificando en lista...' : 'Vincular mi pase ahora' }}</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- 3. PANEL PRINCIPAL DE GESTIÓN DEL INVITADO                          -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="hasIdentityReady && !editingQuickProfile">
+
+    <!-- Bento KPI Cards con Iconos SVG -->
+    <div class="gp-bento-row">
+      <button type="button" class="gp-bento-card" [class.active]="activeTab === 'my-photos'" (click)="selectTab('my-photos')">
+        <div class="gp-bento-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div class="gp-bento-info">
+          <span>Mis fotos</span>
+          <strong>{{ myPhotos.length }}</strong>
+        </div>
+      </button>
+
+      <button type="button" class="gp-bento-card" [class.active]="activeTab === 'album'" (click)="selectTab('album')">
+        <div class="gp-bento-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <div class="gp-bento-info">
+          <span>Álbum oficial</span>
+          <strong>{{ approvedAlbumCount }}</strong>
+        </div>
+      </button>
+
+      <button type="button" class="gp-bento-card" [class.active]="activeTab === 'songs'" (click)="selectTab('songs')">
+        <div class="gp-bento-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div class="gp-bento-info">
+          <span>Mis canciones</span>
+          <strong>{{ mySongs.length }}</strong>
+        </div>
+      </button>
+
+      <button type="button" class="gp-bento-card" [class.active]="activeTab === 'dedications'" (click)="selectTab('dedications')">
+        <div class="gp-bento-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="gp-bento-info">
+          <span>Dedicatorias</span>
+          <strong>{{ myDedications.length }}</strong>
+        </div>
+      </button>
+    </div>
+
+    <!-- Barra de Pestañas Segmentada -->
+    <nav class="gp-tabs-bar" role="tablist" aria-label="Secciones del invitado">
+      <button type="button" class="gp-tab-btn" [class.active]="activeTab === 'my-photos'" (click)="selectTab('my-photos')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+          <circle cx="12" cy="13" r="3"></circle>
+        </svg>
+        <span>Mis Fotos</span>
+        <span class="gp-tab-count" *ngIf="myPhotos.length">{{ myPhotos.length }}</span>
+      </button>
+
+      <button type="button" class="gp-tab-btn" [class.active]="activeTab === 'album'" (click)="selectTab('album')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>Álbum del Evento</span>
+        <span class="gp-tab-count" *ngIf="approvedAlbumCount">{{ approvedAlbumCount }}</span>
+      </button>
+
+      <button type="button" class="gp-tab-btn" [class.active]="activeTab === 'songs'" (click)="selectTab('songs')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span>Canciones</span>
+        <span class="gp-tab-count" *ngIf="mySongs.length">{{ mySongs.length }}</span>
+      </button>
+
+      <button type="button" class="gp-tab-btn" [class.active]="activeTab === 'dedications'" (click)="selectTab('dedications')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Dedicatorias</span>
+        <span class="gp-tab-count" *ngIf="myDedications.length">{{ myDedications.length }}</span>
+      </button>
+
+      <button type="button" class="gp-tab-btn" [class.active]="activeTab === 'pass'" (click)="selectTab('pass')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+          <path d="M14 14h3v3h-3z"></path>
+          <path d="M18 18h3v3h-3z"></path>
+        </svg>
+        <span>Mi Pase y Mesa</span>
+      </button>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- PESTAÑA 1: MIS FOTOS ENVIADAS                                     -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <section *ngIf="activeTab === 'my-photos'" class="nw-card" style="display: grid; gap: 20px;">
+      <div class="gp-section-head">
+        <div class="gp-section-title">
+          <div class="gp-section-title-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h3>Mis fotografías enviadas</h3>
+            <p>Sube tus capturas del evento y sigue cuáles ya se publicaron en la galería oficial.</p>
+          </div>
+        </div>
+
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="selectTab('album')" style="display: inline-flex; align-items: center; gap: 6px;">
+          <span>Explorar álbum ({{ approvedAlbumCount }})</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Dropzone Táctil -->
+      <label class="gp-upload-zone">
+        <input type="file" accept="image/*" multiple (change)="onPhotoFilesSelected($event)" [disabled]="uploadingPhotos" style="display: none;">
+        <div class="gp-upload-orb">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <strong style="font-size: 15px; font-weight: 700; color: var(--nw-text);">
+          {{ uploadingPhotos ? uploadProgressText : 'Toca para tomar o seleccionar fotografías' }}
+        </strong>
+        <span style="font-size: 12.5px; color: var(--nw-text-3);">
+          Selección múltiple habilitada · Formatos JPG, PNG o WEBP (máx. 8MB por imagen)
+        </span>
+      </label>
+
+      <!-- Filtros por estado -->
+      <div *ngIf="myPhotos.length > 0" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div class="gp-filter-pills">
+          <button type="button" class="gp-filter-pill" [class.active]="photoFilter === 'all'" (click)="photoFilter = 'all'">
+            <span>Todas ({{ myPhotos.length }})</span>
+          </button>
+          <button type="button" class="gp-filter-pill" [class.active]="photoFilter === 'approved'" (click)="photoFilter = 'approved'">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--nw-success)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Publicadas ({{ myApprovedPhotosCount }})</span>
+          </button>
+          <button type="button" class="gp-filter-pill" [class.active]="photoFilter === 'pending'" (click)="photoFilter = 'pending'">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--nw-warning)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>En revisión ({{ myPendingPhotosCount }})</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vacío -->
+      <div *ngIf="!myPhotos.length && !activityLoading" class="gp-empty-box">
+        <div class="gp-empty-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <strong style="font-size: 14.5px; color: var(--nw-text);">Aún no has subido fotografías</strong>
+        <span style="font-size: 13px; color: var(--nw-text-2); max-width: 380px;">
+          Tus fotos aparecerán aquí con su estado de moderación en tiempo real.
+        </span>
+      </div>
+
+      <!-- Cuadrícula de Mis Fotos -->
+      <div *ngIf="filteredMyPhotos.length > 0" class="gp-photo-grid">
+        <article *ngFor="let photo of filteredMyPhotos" class="gp-photo-card">
+          <div class="gp-photo-thumb" (click)="selectedLightboxPhoto = photo">
+            <img [src]="photo.url" alt="Fotografía enviada" loading="lazy">
+            <span class="gp-photo-status" [attr.data-status]="photo.status">
+              <svg *ngIf="photo.status === 'approved'" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <svg *ngIf="photo.status === 'pending'" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <svg *ngIf="photo.status === 'rejected'" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+              <span>{{ photoStatusLabel(photo.status) }}</span>
+            </span>
+          </div>
+
+          <div class="gp-photo-footer">
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>{{ photo.createdAt ? (photo.createdAt | date:'shortTime') : 'Reciente' }}</span>
+            </span>
+
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="gp-icon-btn" (click)="downloadPhoto(photo, $event)" title="Descargar fotografía" aria-label="Descargar fotografía">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </button>
+
+              <button *ngIf="photo.status === 'pending'" type="button" class="gp-icon-btn danger" (click)="removePendingPhoto(photo)" title="Retirar fotografía pendiente" aria-label="Retirar fotografía pendiente">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- PESTAÑA 2: ÁLBUM GENERAL DEL EVENTO                               -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <section *ngIf="activeTab === 'album'" style="display: grid; gap: 14px;">
+      <div class="nw-card" style="padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <span style="font-size: 13px; color: var(--nw-text-2); display: inline-flex; align-items: center; gap: 8px;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--nw-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+            <circle cx="12" cy="13" r="3"></circle>
+          </svg>
+          <span>¿Capturaste un gran momento? Súbelo para que aparezca en el álbum oficial.</span>
+        </span>
+        <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="selectTab('my-photos')" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Subir mis fotos</span>
+        </button>
+      </div>
+
+      <app-access-album-gallery-view [session]="session"></app-access-album-gallery-view>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- PESTAÑA 3: CANCIONES Y PETICIONES AL DJ                           -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <section *ngIf="activeTab === 'songs'" class="gp-two-col">
+      <!-- Columna Izquierda: Solicitar canción -->
+      <div class="nw-card" style="display: grid; gap: 16px;">
+        <div class="gp-section-title">
+          <div class="gp-section-title-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h3>Pedir canción al DJ</h3>
+            <p>Busca el tema o escríbelo manualmente para enviarlo a cabina.</p>
+          </div>
+        </div>
+
+        <!-- Buscador inteligente -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <div class="gp-input-wrap" style="flex: 1; min-width: 190px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input class="nw-input" [(ngModel)]="songLookupQuery" name="gpSongLookup" placeholder="Buscar canción y artista..." (keydown.enter)="$event.preventDefault(); searchSongOnYouTube()">
+          </div>
+          <button type="button" class="nw-btn nw-btn-gold" [disabled]="lookingUpSong || !songLookupQuery.trim()" (click)="searchSongOnYouTube()" style="display: inline-flex; align-items: center; gap: 6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>{{ lookingUpSong ? 'Buscando...' : 'Buscar' }}</span>
+          </button>
+        </div>
+
+        <!-- Resultado encontrado -->
+        <div *ngIf="songLookupPreview" class="gp-song-preview-card">
+          <img *ngIf="songLookupPreview.thumbnailUrl" [src]="songLookupPreview.thumbnailUrl" alt="Portada" class="gp-song-cover">
+          <div style="flex: 1; min-width: 0;">
+            <strong style="display: block; font-size: 13.5px; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ songLookupPreview.title }}</strong>
+            <span style="font-size: 12px; color: var(--nw-text-2);">{{ songLookupPreview.artist || 'YouTube' }}</span>
+          </div>
+          <button type="button" class="gp-icon-btn" (click)="playSongEvent.emit(songLookupPreview)" title="Escuchar vista previa">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+          <button type="button" class="gp-icon-btn" (click)="clearSongPreview()" title="Quitar selección">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="submitSongRequest()" style="display: grid; gap: 12px;">
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 5px;">Título de la canción *</label>
+            <input class="nw-input" [(ngModel)]="songForm.title" name="gpSongTitle" placeholder="Ej. Suavemente" required>
+          </div>
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 5px;">Artista o agrupación</label>
+            <input class="nw-input" [(ngModel)]="songForm.artist" name="gpSongArtist" placeholder="Ej. Elvis Crespo">
+          </div>
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 5px;">Nota opcional para cabina</label>
+            <input class="nw-input" [(ngModel)]="songForm.dedication" name="gpSongDedication" placeholder="Ej. Para bailar con toda la familia">
+          </div>
+          <button type="submit" class="nw-btn nw-btn-primary" [disabled]="submittingSong" style="height: 42px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span>{{ submittingSong ? 'Enviando...' : 'Enviar petición al DJ' }}</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Columna Derecha: Mis peticiones y fila del evento -->
+      <div class="nw-card" style="display: grid; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 18px; font-weight: 800; color: var(--nw-text);">
+            Mis peticiones ({{ mySongs.length }})
+          </h3>
+          <button *ngIf="publicSongs.length > 0" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showPublicQueue = !showPublicQueue">
+            {{ showPublicQueue ? 'Ocultar fila general' : 'Fila del evento (' + publicSongs.length + ')' }}
+          </button>
+        </div>
+
+        <div *ngIf="!mySongs.length" class="gp-empty-box">
+          <div class="gp-empty-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <strong style="font-size: 14px; color: var(--nw-text);">Sin canciones solicitadas aún</strong>
+          <span style="font-size: 12.5px; color: var(--nw-text-2);">Tus peticiones mostrarán aquí si están en revisión, en fila o ya sonaron.</span>
+        </div>
+
+        <div *ngIf="mySongs.length > 0" style="display: grid; gap: 10px;">
+          <article *ngFor="let song of mySongs" class="gp-song-item">
+            <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
+              <img *ngIf="song.thumbnailUrl" [src]="song.thumbnailUrl" alt="Portada" class="gp-song-cover">
+              <div *ngIf="!song.thumbnailUrl" class="gp-song-cover">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <div style="min-width: 0;">
+                <strong style="display: block; font-size: 14px; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ song.title }}</strong>
+                <span *ngIf="song.artist" style="font-size: 12.5px; color: var(--nw-text-2); display: block;">{{ song.artist }}</span>
+                <small *ngIf="song.dedication" style="font-size: 11.5px; color: var(--nw-text-3); display: block; margin-top: 2px;">{{ song.dedication }}</small>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span class="nw-pill"
+                [class.success]="song.status === 'approved' || song.status === 'played'"
+                [class.warning]="song.status === 'pending'"
+                [class.danger]="song.status === 'rejected'"
+                style="font-size: 11px; font-weight: 700;">
+                {{ songStatusLabel(song.status) }}
+              </span>
+
+              <button *ngIf="song.sourceUrl || song.previewUrl" type="button" class="gp-icon-btn" (click)="playSongEvent.emit(song)" title="Reproducir vista previa">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="none">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </button>
+
+              <button *ngIf="song.status === 'pending'" type="button" class="gp-icon-btn danger" (click)="cancelPendingSong(song)" title="Cancelar solicitud">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Fila aprobada del evento -->
+        <div *ngIf="showPublicQueue && publicSongs.length > 0" style="margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--nw-border); display: grid; gap: 8px;">
+          <strong style="font-size: 11.5px; color: var(--nw-text-3); text-transform: uppercase; letter-spacing: 0.06em;">Fila musical aprobada</strong>
+          <div *ngFor="let item of publicSongs" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--nw-surface-2); border-radius: 10px; font-size: 12.5px;">
+            <div style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <strong style="color: var(--nw-text);">{{ item.title }}</strong>
+              <span *ngIf="item.artist" style="color: var(--nw-text-2);"> · {{ item.artist }}</span>
+            </div>
+            <span class="nw-pill" [class.success]="item.status === 'played'" [class.info]="item.status === 'approved'" style="font-size: 10px; font-weight: 700;">
+              {{ item.status === 'played' ? 'Reproducida' : 'En fila' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- PESTAÑA 4: DEDICATORIAS Y MURO DE FELICITACIONES                  -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <section *ngIf="activeTab === 'dedications'" style="display: grid; gap: 18px;">
+      <div class="gp-two-col">
+        <!-- Escribir mensaje -->
+        <div class="nw-card" style="display: grid; gap: 14px;">
+          <div class="gp-section-title">
+            <div class="gp-section-title-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Escribir dedicatoria</h3>
+              <p>Dedica unas palabras especiales para el recuerdo del evento.</p>
+            </div>
+          </div>
+
+          <form (ngSubmit)="submitDedication()" style="display: grid; gap: 12px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="display: block; font-size: 12px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 5px;">Categoría</label>
+                <select class="nw-select" [(ngModel)]="dedicationForm.type" name="gpDedicationType">
+                  <option value="dedication">Dedicatoria</option>
+                  <option value="wish">Buen deseo</option>
+                  <option value="memory">Recuerdo</option>
+                  <option value="toast">Brindis</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 12px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 5px;">Privacidad</label>
+                <select class="nw-select" [(ngModel)]="dedicationForm.visibility" name="gpDedicationVisibility">
+                  <option value="public">Muro público</option>
+                  <option value="hosts_only">Solo anfitriones</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 12px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 5px;">Mensaje *</label>
+              <textarea class="nw-input" rows="4" [(ngModel)]="dedicationForm.message" name="gpDedicationMessage" placeholder="Escribe aquí tus felicitaciones o buenos deseos..." style="height: auto; padding: 12px;" required></textarea>
+            </div>
+
+            <button type="submit" class="nw-btn nw-btn-primary" [disabled]="submittingDedication" style="height: 42px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              <span>{{ submittingDedication ? 'Enviando...' : 'Publicar dedicatoria' }}</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Mis mensajes enviados -->
+        <div class="nw-card" style="display: grid; gap: 12px;">
+          <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 18px; font-weight: 800; color: var(--nw-text);">
+            Mis mensajes ({{ myDedications.length }})
+          </h3>
+
+          <div *ngIf="!myDedications.length" class="gp-empty-box">
+            <div class="gp-empty-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <strong style="font-size: 14px; color: var(--nw-text);">Aún no has enviado mensajes</strong>
+            <span style="font-size: 12.5px; color: var(--nw-text-2);">Puedes editar o retirar cualquier mensaje mientras esté en revisión.</span>
+          </div>
+
+          <div *ngFor="let item of myDedications" style="padding: 14px 16px; border-radius: 14px; border: 1px solid var(--nw-border); background: var(--nw-surface); display: grid; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">{{ dedicationTypeLabel(item.type) }}</span>
+                <span *ngIf="item.visibility === 'hosts_only'" class="nw-pill" style="font-size: 10.5px; display: inline-flex; align-items: center; gap: 4px;">
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>Privada</span>
+                </span>
+              </div>
+              <span class="nw-pill"
+                [class.success]="item.status === 'approved'"
+                [class.warning]="item.status === 'pending'"
+                [class.danger]="item.status === 'rejected'"
+                style="font-size: 11px; font-weight: 700;">
+                {{ dedicationStatusLabel(item.status) }}
+              </span>
+            </div>
+
+            <ng-container *ngIf="editingDedicationId !== (item._id || item.id); else editDedicationTpl">
+              <p style="margin: 0; font-size: 13.5px; color: var(--nw-text); line-height: 1.55; white-space: pre-wrap;">{{ item.message }}</p>
+            </ng-container>
+
+            <ng-template #editDedicationTpl>
+              <textarea class="nw-input" rows="3" [(ngModel)]="editingDedicationText" style="height: auto; padding: 10px;"></textarea>
+            </ng-template>
+
+            <div *ngIf="item.status === 'pending'" style="display: flex; justify-content: flex-end; gap: 6px;">
+              <button *ngIf="editingDedicationId !== (item._id || item.id)" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="startEditDedication(item)">
+                Editar
+              </button>
+              <button *ngIf="editingDedicationId === (item._id || item.id)" type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="saveEditedDedication(item)">
+                Guardar
+              </button>
+              <button *ngIf="editingDedicationId === (item._id || item.id)" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="cancelEditDedication()">
+                Cancelar
+              </button>
+              <button type="button" class="nw-btn nw-btn-danger nw-btn-sm" (click)="removePendingDedication(item)">
+                Retirar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Muro público del evento -->
+      <div *ngIf="publicDedications.length > 0" class="nw-card" style="display: grid; gap: 14px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--nw-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 18px; font-weight: 800; color: var(--nw-text);">
+            Muro del Evento ({{ publicDedications.length }})
+          </h3>
+        </div>
+
+        <div class="gp-quote-grid">
+          <article *ngFor="let pub of publicDedications" class="gp-quote-card">
+            <p style="margin: 0; font-size: 13.5px; color: var(--nw-text); line-height: 1.55;">{{ pub.message }}</p>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--nw-border); padding-top: 10px;">
+              <strong style="font-size: 12.5px; color: var(--nw-accent);">{{ pub.publicName || 'Invitado' }}</strong>
+              <span style="font-size: 11px; color: var(--nw-text-3);">{{ dedicationTypeLabel(pub.type) }}</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- PESTAÑA 5: MI PASE VIP QR Y MESA ASIGNADA                         -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <section *ngIf="activeTab === 'pass'">
+      <!-- Si aún no ha vinculado su pase -->
+      <div *ngIf="!linkedGuest" class="nw-card" style="display: grid; gap: 18px; max-width: 680px; margin: 0 auto;">
+        <div class="gp-section-title">
+          <div class="gp-section-title-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3>Desbloquea tu Pase QR y Mesa Asignada</h3>
+            <p>Ingresa el teléfono, correo o código con el que estás registrado en la lista del evento.</p>
+          </div>
+        </div>
+
+        <form (ngSubmit)="identifyFromGuestList()" style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <div class="gp-input-wrap" style="flex: 1; min-width: 220px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpPassIdentifier" placeholder="Teléfono (10 dígitos), correo o código QR" required>
+          </div>
+          <button type="submit" class="nw-btn nw-btn-primary" [disabled]="identifying" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 20px;">
+            <span>{{ identifying ? 'Verificando...' : 'Consultar mi pase' }}</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Ticket VIP Desbloqueado -->
+      <div *ngIf="linkedGuest as guest" class="gp-vip-ticket">
+        <div class="gp-vip-stub">
+          <span style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.14em; color: #d7b48f; font-weight: 700;">
+            Pase Personal de Acceso
+          </span>
+          <div class="gp-qr-frame" *ngIf="passQrUrl">
+            <img [src]="passQrUrl" alt="Código QR de invitado">
+          </div>
+          <span class="gp-code-chip" *ngIf="guest.checkInCode">{{ guest.checkInCode }}</span>
+          <span style="font-size: 12px; color: rgba(250, 247, 242, 0.72); line-height: 1.4;">
+            Presenta este código QR al personal de recepción al llegar
+          </span>
+        </div>
+
+        <div class="gp-vip-body">
+          <div style="display: grid; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+              <div>
+                <span class="nw-pill" [class.success]="guest.checkedIn" [class.info]="!guest.checkedIn" style="font-size: 11px; font-weight: 700; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 5px;">
+                  <svg *ngIf="guest.checkedIn" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <svg *ngIf="!guest.checkedIn" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>{{ guest.checkedIn ? 'Entrada registrada en recepción' : 'Pase activo listo para check-in' }}</span>
+                </span>
+                <h3 style="margin: 2px 0 4px; font-family: var(--nw-font-display); font-size: 26px; font-weight: 800; color: var(--nw-text);">
+                  {{ guest.name }}
+                </h3>
+                <p *ngIf="guest.group || guest.relationshipLabel" style="margin: 0; font-size: 13.5px; color: var(--nw-text-2);">
+                  {{ guest.group || guest.relationshipLabel }}
+                </p>
+              </div>
+            </div>
+
+            <div class="gp-detail-grid">
+              <div class="gp-detail-tile">
+                <div class="gp-detail-tile-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <path d="M3 9h18"></path>
+                    <path d="M9 21V9"></path>
+                  </svg>
+                </div>
+                <div>
+                  <small>Mesa asignada</small>
+                  <strong>{{ guest.tableName || 'Por asignar' }}</strong>
+                </div>
+              </div>
+
+              <div class="gp-detail-tile" *ngIf="guest.seatLabel">
+                <div class="gp-detail-tile-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <small>Asiento</small>
+                  <strong>{{ guest.seatLabel }}</strong>
+                </div>
+              </div>
+
+              <div class="gp-detail-tile">
+                <div class="gp-detail-tile-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+                <div>
+                  <small>Lugares asignados</small>
+                  <strong>{{ 1 + (guest.allowedCompanions || 0) }} {{ (1 + (guest.allowedCompanions || 0)) === 1 ? 'lugar' : 'lugares' }}</strong>
+                </div>
+              </div>
+
+              <div class="gp-detail-tile">
+                <div class="gp-detail-tile-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <small>Confirmación RSVP</small>
+                  <strong>{{ rsvpStatusLabel() }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="session?.invitation?.slug && session?.invitation?.status === 'published'" style="padding-top: 8px; border-top: 1px solid var(--nw-border); display: flex; justify-content: flex-end;">
+            <a [routerLink]="['/new/i', session.invitation!.slug]" target="_blank" class="nw-btn nw-btn-ghost nw-btn-sm" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+              <span>Abrir invitación digital completa</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<!-- MODAL VINCULAR PASE DESDE MODO RÁPIDO -->
+<div *ngIf="showLinkModal" class="gp-lightbox-backdrop" (click)="showLinkModal = false">
+  <div class="nw-card" style="max-width: 460px; width: 100%; display: grid; gap: 16px; padding: 24px;" (click)="$event.stopPropagation()">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 19px; font-weight: 800; color: var(--nw-text);">Vincular mi pase de invitado</h3>
+      <button type="button" class="gp-icon-btn" (click)="showLinkModal = false" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <p style="margin: 0; font-size: 13.5px; color: var(--nw-text-2); line-height: 1.5;">
+      Ingresa tu teléfono, correo o código QR para desbloquear tu mesa asignada y unificar tus envíos con tu invitación.
+    </p>
+    <form (ngSubmit)="identifyFromGuestList()" style="display: grid; gap: 12px;">
+      <div class="gp-input-wrap">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpModalIdentifier" placeholder="Teléfono, correo o código QR" required>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="nw-btn nw-btn-ghost" (click)="showLinkModal = false">Cancelar</button>
+        <button type="submit" class="nw-btn nw-btn-primary" [disabled]="identifying">
+          {{ identifying ? 'Buscando...' : 'Vincular ahora' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- LIGHTBOX DE MIS FOTOS -->
+<div *ngIf="selectedLightboxPhoto as photo" class="gp-lightbox-backdrop" (click)="selectedLightboxPhoto = undefined">
+  <div class="gp-lightbox-card" (click)="$event.stopPropagation()">
+    <div class="gp-lightbox-img-wrap">
+      <img [src]="photo.url" alt="Vista ampliada">
+    </div>
+    <div style="padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="nw-pill"
+          [class.success]="photo.status === 'approved'"
+          [class.warning]="photo.status === 'pending'"
+          [class.danger]="photo.status === 'rejected'"
+          style="font-size: 11px; font-weight: 700;">
+          {{ photoStatusLabel(photo.status) }}
+        </span>
+        <span style="font-size: 12.5px; color: var(--nw-text-3);">{{ photo.createdAt | date:'medium' }}</span>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="downloadPhoto(photo, $event)" style="display: inline-flex; align-items: center; gap: 5px;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Descargar</span>
+        </button>
+        <button *ngIf="photo.status === 'pending'" type="button" class="nw-btn nw-btn-danger nw-btn-sm" (click)="removePendingPhoto(photo)" style="display: inline-flex; align-items: center; gap: 5px;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Retirar</span>
+        </button>
+        <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="selectedLightboxPhoto = undefined" style="display: inline-flex; align-items: center; gap: 5px;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Cerrar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -7,7 +7,7 @@ import {
   EventModel, DashboardMetrics, GuestModel, EventTableModel, InvitationModel, EventPermission
 } from '../../core/models';
 
-type Tab = 'info' | 'guests' | 'tables' | 'rsvps' | 'album' | 'communication' | 'dedications' | 'dj' | 'integration' | 'logs' | 'guide';
+type Tab = 'info' | 'guests' | 'tables' | 'rsvps' | 'album' | 'communication' | 'dedications' | 'dj' | 'guest-portal' | 'integration' | 'logs' | 'guide';
 
 interface WizardSectionDef {
   key: string;
@@ -170,7 +170,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   private isValidTab(tab: string): tab is Tab {
-    return ['info', 'guests', 'tables', 'rsvps', 'album', 'communication', 'dedications', 'dj', 'integration', 'logs', 'guide'].includes(tab);
+    return ['info', 'guests', 'tables', 'rsvps', 'album', 'communication', 'dedications', 'dj', 'guest-portal', 'integration', 'logs', 'guide'].includes(tab);
   }
 
   private isSectionForTab(tab: Tab, section: string): boolean {
@@ -399,7 +399,8 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
       { key: 'whatsapp-send', label: 'Enviar WhatsApp masivo', description: 'Revisar destinatarios y preparar el envío. Requiere WhatsApp conectado.', group: 'Comunicación', keywords: 'mensaje invitación lote', tab: 'communication', section: 'whatsapp-send' },
       { key: 'email-send', label: 'Enviar correo masivo', description: 'Revisar destinatarios y preparar el envío por email.', group: 'Comunicación', keywords: 'email mensaje invitación lote', tab: 'communication', section: 'email-send' },
       { key: 'dj', label: 'Peticiones al DJ', description: 'Revisar canciones y gestionar la cola musical.', group: 'Contenido', keywords: 'música canciones spotify youtube solicitudes', tab: 'dj' },
-      { key: 'dedications', label: 'Dedicatorias', description: 'Moderación del libro de mensajes.', group: 'Contenido', keywords: 'muro deseos mensajes aprobar', tab: 'dedications' }
+      { key: 'dedications', label: 'Dedicatorias', description: 'Moderación del libro de mensajes.', group: 'Contenido', keywords: 'muro deseos mensajes aprobar', tab: 'dedications' },
+      { key: 'guest-portal', label: 'Portal del invitado', description: 'Acceso externo para que el invitado vea sus fotos, álbum, canciones y pase.', group: 'Contenido', keywords: 'portal invitado acceso externo qr mis fotos mis canciones gestion', tab: 'guest-portal' }
     ];
     if (this.event.mode === 'external_dashboard') {
       tabs.push({ key: 'integration', label: 'Integración externa', description: 'Portal, widgets y API para tu página externa.', group: 'Diseño', keywords: 'pagina web código embed iframe token', tab: 'integration' });
@@ -438,6 +439,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     const labels: Partial<Record<Tab, string>> = {
       guests: 'Invitados', tables: 'Mesas', rsvps: 'Confirmaciones', album: 'Álbum',
       communication: 'Comunicación', dj: 'DJ', dedications: 'Dedicatorias',
+      'guest-portal': 'Portal del invitado',
       integration: 'Integración externa', logs: 'Historial', guide: 'Guía'
     };
     return labels[this.activeTab] || 'Información';
@@ -646,6 +648,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     if (tab === 'album') return this.can('review_album');
     if (tab === 'dedications') return this.can('review_dedications');
     if (tab === 'dj') return this.can('manage_songs');
+    if (tab === 'guest-portal') return this.isOwner();
     if (tab === 'integration') return this.isOwner() && this.event?.mode === 'external_dashboard';
     if (tab === 'logs') return true;
     return false;
