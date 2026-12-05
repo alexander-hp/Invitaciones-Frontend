@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../../core/api.service';
 import { ConfirmDialogService } from '../../../core/confirm-dialog.service';
 import {
@@ -36,10 +37,13 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
   quickFormName = '';
   quickFormEmail = '';
 
-  // Vinculación con lista de invitados
+  // Vinculación con lista de invitados y seguridad
   guestSessionToken = '';
   linkIdentifier = '';
+  linkPin = '';
   identifying = false;
+  autoLoggingIn = false;
+  showQrScanner = false;
 
   // Datos de actividad del usuario
   activityLoading = false;
@@ -90,16 +94,31 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
   private pollTimer?: ReturnType<typeof setInterval>;
 
   constructor(
+    private route: ActivatedRoute,
     private api: ApiService,
     private confirmDialog: ConfirmDialogService
   ) {}
 
   ngOnInit(): void {
     this.initIdentityFromStorage();
+    if (this.isRestrictedEvent) {
+      this.entryMode = 'link';
+    }
     this.publicDedications = this.session?.publicDedications || [];
     this.publicSongs = this.session?.songRequests || [];
-    this.refreshActivity();
-    this.pollTimer = setInterval(() => this.refreshActivity(true), 15000);
+
+    const urlGuestToken = (this.route.snapshot.queryParamMap.get('t') || '').trim();
+    if (urlGuestToken) {
+      this.autoIdentifyByToken(urlGuestToken);
+    } else if (!this.isRestrictedEvent || this.guestSessionToken) {
+      this.refreshActivity();
+    }
+
+    this.pollTimer = setInterval(() => {
+      if (!this.isRestrictedEvent || this.guestSessionToken) {
+        this.refreshActivity(true);
+      }
+    }, 15000);
   }
 
   ngOnDestroy(): void {
@@ -166,7 +185,33 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
     return `gp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
   }
 
+  get isRestrictedEvent(): boolean {
+    return Boolean(this.session?.portalSecurity?.isRestricted);
+  }
+
+  get requirePin(): boolean {
+    return Boolean(this.session?.portalSecurity?.requirePin);
+  }
+
+  get pinInputLabel(): string {
+    return this.session?.portalSecurity?.pinInputLabel || 'NIP de acceso';
+  }
+
+  get pinInputPlaceholder(): string {
+    return this.session?.portalSecurity?.pinInputPlaceholder || 'Ingresa tu NIP';
+  }
+
+  get accessModeLabel(): string {
+    const mode = this.session?.portalSecurity?.accessMode;
+    if (mode === 'specific_users') return 'Acceso reservado por grupo / rol';
+    if (mode === 'guest_list') return 'Evento privado · Lista cerrada';
+    return 'Evento de acceso abierto';
+  }
+
   get hasIdentityReady(): boolean {
+    if (this.isRestrictedEvent) {
+      return Boolean(this.linkedGuest);
+    }
     return Boolean(this.linkedGuest || this.quickName.trim());
   }
 
@@ -244,15 +289,86 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
     this.editingQuickProfile = true;
   }
 
+  private autoIdentifyByToken(guestToken: string): void {
+    this.autoLoggingIn = true;
+    this.api.identifyEventAccessGuest(this.token, {
+      guestToken,
+      deviceToken: this.deviceToken
+    }).subscribe({
+      next: (res) => {
+        this.autoLoggingIn = false;
+        this.linkedGuest = res.guest;
+        this.guestSessionToken = res.guestSessionToken;
+        localStorage.setItem(this.sessionTokenKey, res.guestSessionToken);
+        if (res.guest?.name) {
+          this.quickName = res.guest.name;
+          this.quickEmail = res.guest.email || this.quickEmail;
+          localStorage.setItem(this.quickProfileKey, JSON.stringify({ name: this.quickName, email: this.quickEmail }));
+        }
+        this.stripTokenFromAddressBar();
+        this.notifySuccess.emit(res.message || `¡Bienvenido(a), ${res.guest.name}!`);
+        this.refreshActivity(true);
+      },
+      error: (err) => {
+        this.autoLoggingIn = false;
+        this.stripTokenFromAddressBar();
+        this.notifyError.emit(err?.error?.message || 'No se pudo validar tu enlace personal. Ingresa tus datos para continuar.');
+        if (!this.isRestrictedEvent || this.guestSessionToken) {
+          this.refreshActivity(true);
+        }
+      }
+    });
+  }
+
+  private stripTokenFromAddressBar(): void {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('t')) {
+        url.searchParams.delete('t');
+        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  openQrScanner(): void {
+    this.showQrScanner = true;
+  }
+
+  onPassQrScanned(scannedValue: string): void {
+    this.showQrScanner = false;
+    const raw = String(scannedValue || '').trim();
+    if (!raw) return;
+
+    // Si el QR contiene una URL con ?t=<token>, usarlo como auto-login directo
+    try {
+      if (/^https?:\/\//i.test(raw)) {
+        const parsed = new URL(raw);
+        const tokenParam = parsed.searchParams.get('t');
+        if (tokenParam) {
+          this.autoIdentifyByToken(tokenParam);
+          return;
+        }
+      }
+    } catch {
+      // fallback a código plano
+    }
+
+    this.linkIdentifier = raw;
+    this.identifyFromGuestList();
+  }
+
   identifyFromGuestList(): void {
     const identifier = this.linkIdentifier.trim();
     if (!identifier) {
-      this.notifyError.emit('Ingresa tu correo, teléfono o código de pase.');
+      this.notifyError.emit('Ingresa tu correo, teléfono o código QR del pase.');
       return;
     }
     this.identifying = true;
     this.api.identifyEventAccessGuest(this.token, {
       identifier,
+      pin: this.linkPin.trim() || undefined,
       deviceToken: this.deviceToken
     }).subscribe({
       next: (res) => {
@@ -266,6 +382,7 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
           localStorage.setItem(this.quickProfileKey, JSON.stringify({ name: this.quickName, email: this.quickEmail }));
         }
         this.linkIdentifier = '';
+        this.linkPin = '';
         this.showLinkModal = false;
         this.notifySuccess.emit(res.message || `¡Bienvenido(a), ${res.guest.name}!`);
         this.refreshActivity(true);
@@ -282,8 +399,21 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
     this.guestSessionToken = '';
     this.linkedGuest = null;
     this.myRsvp = null;
-    this.notifySuccess.emit('Se desvinculó el pase de este dispositivo.');
-    this.refreshActivity(true);
+    if (this.isRestrictedEvent) {
+      this.myPhotos = [];
+      this.mySongs = [];
+      this.myDedications = [];
+      this.publicDedications = [];
+      this.publicSongs = [];
+      if (this.session) {
+        this.session.albumAssets = [];
+      }
+      this.entryMode = 'link';
+    }
+    this.notifySuccess.emit('Se cerró la sesión del invitado en este dispositivo.');
+    if (!this.isRestrictedEvent) {
+      this.refreshActivity(true);
+    }
   }
 
   refreshActivity(silent = false): void {

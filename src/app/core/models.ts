@@ -1408,11 +1408,21 @@ export interface EventAccessLinkModel {
   url: string;
 }
 
+export interface GuestPortalSecurityConfig {
+  accessMode: InvitationAccessMode;
+  isRestricted: boolean;
+  requirePin: boolean;
+  pinMode: 'individual' | 'event';
+  pinInputLabel: string;
+  pinInputPlaceholder: string;
+}
+
 export interface EventAccessSession {
   role: EventAccessRole;
   permissions: string[];
   invitationSlug?: string;
   invitation?: { slug: string; status: string } | null;
+  portalSecurity?: GuestPortalSecurityConfig;
   event: Pick<EventModel, 'title' | 'type' | 'date' | 'time' | 'hosts' | 'venue' | 'mode' | 'externalSiteUrl' | 'externalSiteLabel' | 'externalPortalSlug' | 'externalContent'>;
   guests: GuestModel[];
   rsvps: RsvpModel[];

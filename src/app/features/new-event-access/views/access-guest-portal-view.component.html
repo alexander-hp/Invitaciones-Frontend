@@ -133,20 +133,44 @@
   </header>
 
   <!-- ════════════════════════════════════════════════════════════════════ -->
-  <!-- 2. BIENVENIDA / IDENTIFICACIÓN HÍBRIDA (2 COLUMNAS EDITORIALES)     -->
+  <!-- 2. AUTO-LOGIN DESDE ENLACE PERSONAL (?t=...)                        -->
   <!-- ════════════════════════════════════════════════════════════════════ -->
-  <section *ngIf="!hasIdentityReady || editingQuickProfile" class="gp-welcome-grid">
+  <section *ngIf="autoLoggingIn" class="nw-card" style="padding: 36px 24px; text-align: center; display: grid; gap: 10px; justify-items: center;">
+    <div class="gp-upload-orb">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    </div>
+    <strong style="font-size: 16px; color: var(--nw-text);">Validando tu acceso personal...</strong>
+    <span style="font-size: 13px; color: var(--nw-text-2);">Estamos vinculando tu pase, fotos y peticiones del evento.</span>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- 2B. BIENVENIDA / CONTROL DE ACCESO SEGÚN MODALIDAD DEL EVENTO       -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <section *ngIf="!autoLoggingIn && (!hasIdentityReady || editingQuickProfile)" class="gp-welcome-grid">
     <!-- Columna Izquierda: Qué incluye el portal -->
     <aside class="gp-welcome-aside">
       <div>
-        <span class="nw-pill accent" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
-          Todo en un solo lugar
+        <span class="nw-pill" [class.warning]="isRestrictedEvent" [class.accent]="!isRestrictedEvent"
+          style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 5px;">
+          <svg *ngIf="isRestrictedEvent" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <svg *ngIf="!isRestrictedEvent" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>{{ accessModeLabel }}</span>
         </span>
         <h2 style="margin: 10px 0 6px; font-family: var(--nw-font-display); font-size: 22px; font-weight: 800; color: var(--nw-text);">
           Participa y sigue tus envíos en vivo
         </h2>
         <p style="margin: 0; font-size: 13px; color: var(--nw-text-2); line-height: 1.5;">
-          Comparte recuerdos desde tu teléfono y consulta su aprobación en tiempo real.
+          {{ isRestrictedEvent ? 'Por seguridad del evento, valida tu invitación para acceder al álbum, subir fotografías y solicitar canciones.' : 'Comparte recuerdos desde tu teléfono y consulta su aprobación en tiempo real.' }}
         </p>
       </div>
 
@@ -195,15 +219,15 @@
       </div>
     </aside>
 
-    <!-- Columna Derecha: Formulario de acceso rápido o vinculado -->
+    <!-- Columna Derecha: Formulario adaptado a Acceso Público o Lista Cerrada -->
     <div class="gp-welcome-form-col">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
         <div>
           <h3 style="margin: 0; font-family: var(--nw-font-display); font-size: 20px; font-weight: 800; color: var(--nw-text);">
-            {{ editingQuickProfile ? 'Actualizar mis datos' : '¿Cómo deseas ingresar?' }}
+            {{ editingQuickProfile ? 'Actualizar mis datos' : (isRestrictedEvent ? 'Verifica tu invitación' : '¿Cómo deseas ingresar?') }}
           </h3>
           <p style="margin: 3px 0 0; font-size: 13px; color: var(--nw-text-2);">
-            Elige entrada rápida con tu nombre o vincula tu registro de invitado.
+            {{ isRestrictedEvent ? 'Escanea el QR de tu pase o ingresa tu correo/teléfono registrado.' : 'Elige entrada rápida con tu nombre o vincula tu registro de invitado.' }}
           </p>
         </div>
         <button *ngIf="editingQuickProfile" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="editingQuickProfile = false">
@@ -211,7 +235,8 @@
         </button>
       </div>
 
-      <div class="gp-mode-switch" role="tablist">
+      <!-- Selector solo visible cuando el evento es Público / Abierto -->
+      <div *ngIf="!isRestrictedEvent" class="gp-mode-switch" role="tablist">
         <button type="button" class="gp-mode-btn" [class.active]="entryMode === 'quick'" (click)="entryMode = 'quick'">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -229,8 +254,8 @@
         </button>
       </div>
 
-      <!-- Entrada rápida -->
-      <form *ngIf="entryMode === 'quick'" (ngSubmit)="saveQuickIdentity()" style="display: grid; gap: 14px;">
+      <!-- Entrada rápida (solo eventos públicos/abiertos) -->
+      <form *ngIf="!isRestrictedEvent && entryMode === 'quick'" (ngSubmit)="saveQuickIdentity()" style="display: grid; gap: 14px;">
         <div>
           <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
             Tu nombre para firmar tus fotos y canciones *
@@ -266,26 +291,52 @@
         </button>
       </form>
 
-      <!-- Vincular con lista de invitados -->
-      <form *ngIf="entryMode === 'link'" (ngSubmit)="identifyFromGuestList()" style="display: grid; gap: 14px;">
+      <!-- Verificación con Lista de Invitados (Obligatorio en Lista Cerrada / Grupos, Opcional en Público) -->
+      <form *ngIf="isRestrictedEvent || entryMode === 'link'" (ngSubmit)="identifyFromGuestList()" style="display: grid; gap: 14px;">
         <div>
           <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
-            Teléfono (10 dígitos), correo o código QR de tu pase *
+            Correo, teléfono (10 dígitos) o código QR del pase *
+          </label>
+          <div style="display: flex; gap: 8px; align-items: stretch;">
+            <div class="gp-input-wrap" style="flex: 1;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpLinkIdentifier" placeholder="Correo, teléfono o código QR" required>
+            </div>
+            <button type="button" class="nw-btn nw-btn-gold" (click)="openQrScanner()" title="Escanear código QR del pase" style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 0 14px;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <path d="M14 14h3v3h-3z"></path>
+                <path d="M18 18h3v3h-3z"></path>
+              </svg>
+              <span>QR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo NIP cuando está activa la seguridad por NIP -->
+        <div *ngIf="requirePin">
+          <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+            {{ pinInputLabel }} *
           </label>
           <div class="gp-input-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpLinkIdentifier" placeholder="Ej. 5512345678, correo@ejemplo.com o código QR" required>
+            <input class="nw-input" [(ngModel)]="linkPin" name="gpLinkPin" [placeholder]="pinInputPlaceholder" autocomplete="one-time-code">
           </div>
-          <small style="display: block; margin-top: 6px; font-size: 11.5px; color: var(--nw-text-3);">
-            Al vincularte podrás consultar tu código QR de recepción, tu mesa asignada y tus envíos previos.
+          <small style="display: block; margin-top: 5px; font-size: 11.5px; color: var(--nw-text-3);">
+            Requerido al ingresar con correo o teléfono. Si escaneas el QR de tu pase, entras directamente.
           </small>
         </div>
 
         <button type="submit" class="nw-btn nw-btn-primary" [disabled]="identifying" style="height: 44px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
-          <span>{{ identifying ? 'Verificando en lista...' : 'Vincular mi pase ahora' }}</span>
+          <span>{{ identifying ? 'Verificando en lista...' : (isRestrictedEvent ? 'Ingresar al portal del evento' : 'Vincular mi pase ahora') }}</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
@@ -890,21 +941,41 @@
           </div>
         </div>
 
-        <form (ngSubmit)="identifyFromGuestList()" style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <div class="gp-input-wrap" style="flex: 1; min-width: 220px;">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpPassIdentifier" placeholder="Teléfono (10 dígitos), correo o código QR" required>
+        <form (ngSubmit)="identifyFromGuestList()" style="display: grid; gap: 12px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div class="gp-input-wrap" style="flex: 1; min-width: 220px;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpPassIdentifier" placeholder="Teléfono (10 dígitos), correo o código QR" required>
+            </div>
+            <button type="button" class="nw-btn nw-btn-gold" (click)="openQrScanner()" style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <path d="M14 14h3v3h-3z"></path>
+              </svg>
+              <span>Escanear QR</span>
+            </button>
           </div>
-          <button type="submit" class="nw-btn nw-btn-primary" [disabled]="identifying" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 20px;">
-            <span>{{ identifying ? 'Verificando...' : 'Consultar mi pase' }}</span>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
+          <div *ngIf="requirePin" class="gp-input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-          </button>
+            <input class="nw-input" [(ngModel)]="linkPin" name="gpPassPin" [placeholder]="pinInputPlaceholder" autocomplete="one-time-code">
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="nw-btn nw-btn-primary" [disabled]="identifying" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 20px;">
+              <span>{{ identifying ? 'Verificando...' : 'Consultar mi pase' }}</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
         </form>
       </div>
 
@@ -1036,12 +1107,29 @@
       Ingresa tu teléfono, correo o código QR para desbloquear tu mesa asignada y unificar tus envíos con tu invitación.
     </p>
     <form (ngSubmit)="identifyFromGuestList()" style="display: grid; gap: 12px;">
-      <div class="gp-input-wrap">
+      <div style="display: flex; gap: 8px;">
+        <div class="gp-input-wrap" style="flex: 1;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpModalIdentifier" placeholder="Teléfono, correo o código QR" required>
+        </div>
+        <button type="button" class="nw-btn nw-btn-gold" (click)="openQrScanner()" title="Escanear QR del pase" style="padding: 0 12px;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+          </svg>
+        </button>
+      </div>
+      <div *ngIf="requirePin" class="gp-input-wrap">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
-        <input class="nw-input" [(ngModel)]="linkIdentifier" name="gpModalIdentifier" placeholder="Teléfono, correo o código QR" required>
+        <input class="nw-input" [(ngModel)]="linkPin" name="gpModalPin" [placeholder]="pinInputPlaceholder" autocomplete="one-time-code">
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button type="button" class="nw-btn nw-btn-ghost" (click)="showLinkModal = false">Cancelar</button>
@@ -1052,6 +1140,14 @@
     </form>
   </div>
 </div>
+
+<!-- MODAL ESCÁNER QR PARA PASE DE INVITADO -->
+<app-qr-scanner-modal
+  *ngIf="showQrScanner"
+  [isOpen]="true"
+  (close)="showQrScanner = false"
+  (codeScanned)="onPassQrScanned($event)">
+</app-qr-scanner-modal>
 
 <!-- LIGHTBOX DE MIS FOTOS -->
 <div *ngIf="selectedLightboxPhoto as photo" class="gp-lightbox-backdrop" (click)="selectedLightboxPhoto = undefined">

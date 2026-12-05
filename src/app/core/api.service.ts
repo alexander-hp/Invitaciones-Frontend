@@ -538,7 +538,7 @@ export class ApiService {
     return headers;
   }
 
-  identifyEventAccessGuest(token: string, payload: { identifier: string; deviceToken?: string }): Observable<{ message: string; guest: NonNullable<GuestPortalActivityResponse['guest']>; guestSessionToken: string }> {
+  identifyEventAccessGuest(token: string, payload: { identifier?: string; pin?: string; guestToken?: string; deviceToken?: string }): Observable<{ message: string; guest: NonNullable<GuestPortalActivityResponse['guest']>; guestSessionToken: string }> {
     const headers = this.buildEventAccessGuestHeaders({ deviceToken: payload.deviceToken });
     return this.http.post<{ message: string; guest: NonNullable<GuestPortalActivityResponse['guest']>; guestSessionToken: string }>(
       `${this.apiUrl}/event-access/${token}/guest/identify`,

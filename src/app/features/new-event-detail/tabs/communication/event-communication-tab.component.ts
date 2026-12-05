@@ -440,6 +440,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       case 'album_view': return 'Ver Álbum (galería de fotos)';
       case 'client_view': return 'Vista cliente / anfitrión';
       case 'guest_ops': return 'Operación invitados';
+      case 'guest_portal': return 'Portal del Invitado (Auto-login)';
       case 'dj': return 'Sección DJ (Canciones)';
       case 'integration_api': return 'API integración externa';
       default: return String(role || 'Acceso externo');
@@ -476,6 +477,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       dj: `Acceso Sección DJ - ${eventName}`,
       client_view: `Vista de Evento - ${eventName}`,
       guest_ops: `Operación de Invitados - ${eventName}`,
+      guest_portal: `Tu espacio del evento (Fotos, Álbum y DJ) - ${eventName}`,
       integration_api: `Acceso API - ${eventName}`
     };
     this.customEmailSubject = subjectByRole[link.role] || `${this.externalLinkLabel} - ${eventName}`;
@@ -1299,11 +1301,28 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
       .replace(/\{\{\s*(?:url|enlace)\s*\}\}/gi, this.externalLinkUrl.trim());
   }
 
+  private personalizeExternalUrlForGuest(rawUrl: string, g?: GuestModel): string {
+    const clean = (rawUrl || '').trim();
+    const token = (g?.invitationToken || '').trim();
+    if (!clean || !token || !/\/(?:new\/)?external-access\/[^/?#]+/i.test(clean)) return clean;
+    try {
+      const parsed = new URL(clean);
+      if (!parsed.searchParams.has('t')) {
+        parsed.searchParams.set('t', token);
+      }
+      return parsed.toString();
+    } catch {
+      if (/[?&]t=/i.test(clean)) return clean;
+      return `${clean}${clean.includes('?') ? '&' : '?'}t=${encodeURIComponent(token)}`;
+    }
+  }
+
   buildMessage(g: GuestModel, type: GuestMessageType): string {
     const isExternalLink = type === 'external_link';
     let links: string[];
     if (isExternalLink) {
-      const url = this.externalLinkUrl.trim() || '[Ingresa tu enlace externo arriba]';
+      const rawUrl = this.externalLinkUrl.trim();
+      const url = rawUrl ? this.personalizeExternalUrlForGuest(rawUrl, g) : '[Ingresa tu enlace externo arriba]';
       const label = this.externalLinkLabel.trim();
       links = [label ? `${label}: ${url}` : url];
     } else {
