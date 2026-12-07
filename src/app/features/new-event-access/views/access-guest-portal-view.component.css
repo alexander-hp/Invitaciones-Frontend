@@ -298,6 +298,9 @@
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .gp-input-wrap > svg {
@@ -310,6 +313,9 @@
 .gp-input-wrap .nw-input {
   padding-left: 38px;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* ═══════════════════════════════════════════════════
@@ -657,6 +663,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -685,6 +692,30 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 18px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gp-two-col > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.gp-two-col > .nw-card > *,
+.gp-two-col form > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.gp-two-col .nw-input,
+.gp-two-col .nw-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .gp-song-preview-card {
@@ -695,6 +726,11 @@
   border-radius: 14px;
   background: var(--nw-surface-2);
   border: 1px solid var(--nw-accent);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .gp-song-cover {
@@ -721,6 +757,11 @@
   background: var(--nw-surface);
   transition: border-color 0.15s ease;
   flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .gp-song-item:hover {
