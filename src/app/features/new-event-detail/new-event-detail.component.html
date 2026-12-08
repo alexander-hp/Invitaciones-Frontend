@@ -335,9 +335,11 @@
         *ngIf="activeTab === 'guest-portal'"
         [eventId]="eventId"
         [event]="event"
+        [invitation]="invitation"
         [pendingAlbumAssets]="pendingAlbumAssets"
         [songRequestsCount]="songRequestsCount"
         [dedicationsCount]="dedicationsCount"
+        (eventUpdated)="onEventUpdated()"
         (navigateToTab)="selectTab($event)">
       </app-event-guest-portal-tab>
 

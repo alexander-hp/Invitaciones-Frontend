@@ -101,8 +101,11 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initIdentityFromStorage();
+    this.ensureValidActiveTab();
     if (this.isRestrictedEvent) {
       this.entryMode = 'link';
+    } else if (!this.isPassEnabled && this.entryMode === 'link') {
+      this.entryMode = 'quick';
     }
     this.publicDedications = this.session?.publicDedications || [];
     this.publicSongs = this.session?.songRequests || [];
@@ -264,7 +267,60 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
     return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(code)}`;
   }
 
+  get isAlbumEnabled(): boolean {
+    return this.session?.portalSections?.album !== false;
+  }
+
+  get isSongsEnabled(): boolean {
+    return this.session?.portalSections?.songs !== false;
+  }
+
+  get isDedicationsEnabled(): boolean {
+    return this.session?.portalSections?.dedications !== false;
+  }
+
+  get isPassEnabled(): boolean {
+    return this.session?.portalSections?.pass !== false;
+  }
+
+  get enabledTabs(): GuestPortalTab[] {
+    const tabs: GuestPortalTab[] = [];
+    if (this.isAlbumEnabled) {
+      tabs.push('my-photos', 'album');
+    }
+    if (this.isSongsEnabled) {
+      tabs.push('songs');
+    }
+    if (this.isDedicationsEnabled) {
+      tabs.push('dedications');
+    }
+    if (this.isPassEnabled) {
+      tabs.push('pass');
+    }
+    return tabs;
+  }
+
+  get hasAnyPortalSection(): boolean {
+    return this.enabledTabs.length > 0;
+  }
+
+  get hasAnyBentoCard(): boolean {
+    return this.isAlbumEnabled || this.isSongsEnabled || this.isDedicationsEnabled;
+  }
+
+  ensureValidActiveTab(): void {
+    const allowed = this.enabledTabs;
+    if (allowed.length > 0 && !allowed.includes(this.activeTab)) {
+      this.activeTab = allowed[0];
+      localStorage.setItem(this.activeTabKey, this.activeTab);
+    }
+  }
+
   selectTab(tab: GuestPortalTab): void {
+    if (!this.enabledTabs.includes(tab)) {
+      this.ensureValidActiveTab();
+      return;
+    }
     this.activeTab = tab;
     localStorage.setItem(this.activeTabKey, tab);
   }
@@ -426,6 +482,10 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
     }).subscribe({
       next: (res) => {
         this.activityLoading = false;
+        if (res.portalSections && this.session) {
+          this.session.portalSections = res.portalSections;
+          this.ensureValidActiveTab();
+        }
         this.linkedGuest = res.guest;
         this.myRsvp = res.rsvp;
         this.myPhotos = res.albumUploads || [];

@@ -118,6 +118,7 @@ export interface EventModel {
   externalPortalSlug?: string;
   externalPortalEnabled?: boolean;
   externalPortalSettings?: ExternalPortalSettings;
+  guestPortalSettings?: GuestPortalSettings;
   externalContent?: ExternalContent;
   type: EventType;
   title: string;
@@ -172,6 +173,7 @@ export interface EventPayload {
   externalPortalSlug?: string;
   externalPortalEnabled?: boolean;
   externalPortalSettings?: ExternalPortalSettings;
+  guestPortalSettings?: GuestPortalSettings;
   externalContent?: ExternalContent;
   type: EventType;
   title: string;
@@ -197,6 +199,24 @@ export interface ExternalPortalSettings {
   showLocation?: boolean;
   brandLabel?: string;
   welcomeMessage?: string;
+}
+
+export interface GuestPortalSettings {
+  albumEnabled?: boolean;
+  songsEnabled?: boolean;
+  dedicationsEnabled?: boolean;
+  passEnabled?: boolean;
+}
+
+export interface ExternalAccessSections {
+  album?: boolean;
+  songs?: boolean;
+  dedications?: boolean;
+  pass?: boolean;
+  checkIn?: boolean;
+  dj?: boolean;
+  clientView?: boolean;
+  integrationApi?: boolean;
 }
 
 export interface SectionSettings {
@@ -1399,6 +1419,7 @@ export interface EventAccessLinkModel {
   _id?: string;
   role: EventAccessRole;
   label?: string;
+  sections?: ExternalAccessSections;
   tokenPreview?: string;
   accessToken?: string;
   expiresAt: string;
@@ -1423,7 +1444,8 @@ export interface EventAccessSession {
   invitationSlug?: string;
   invitation?: { slug: string; status: string } | null;
   portalSecurity?: GuestPortalSecurityConfig;
-  event: Pick<EventModel, 'title' | 'type' | 'date' | 'time' | 'hosts' | 'venue' | 'mode' | 'externalSiteUrl' | 'externalSiteLabel' | 'externalPortalSlug' | 'externalContent'>;
+  portalSections?: ExternalAccessSections;
+  event: Pick<EventModel, 'title' | 'type' | 'date' | 'time' | 'hosts' | 'venue' | 'mode' | 'externalSiteUrl' | 'externalSiteLabel' | 'externalPortalSlug' | 'externalContent' | 'guestPortalSettings'>;
   guests: GuestModel[];
   rsvps: RsvpModel[];
   tables: EventTableModel[];
@@ -1435,6 +1457,7 @@ export interface EventAccessSession {
 
 export interface GuestPortalActivityResponse {
   guest: (GuestAccessResponse['guest'] & { phone?: string; checkedIn?: boolean; checkedInAt?: string }) | null;
+  portalSections?: ExternalAccessSections;
   rsvp: RsvpModel | null;
   albumUploads: AlbumAssetModel[];
   songRequests: SongRequestModel[];

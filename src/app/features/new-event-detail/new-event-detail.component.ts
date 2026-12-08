@@ -899,7 +899,21 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
           requireApproval: true
         };
 
-        this.apiService.updateEvent(evId, { externalContent: { ...(this.event?.externalContent || {}), songRequestSettings } }).subscribe({
+        const guestPortalSettings = {
+          albumEnabled: Boolean(this.wizardSections['guestAlbum']),
+          songsEnabled: Boolean(this.wizardSections['songRequests']),
+          dedicationsEnabled: Boolean(this.wizardSections['dedications']),
+          passEnabled: true
+        };
+
+        this.apiService.updateEvent(evId, {
+          guestPortalSettings,
+          externalContent: {
+            ...(this.event?.externalContent || {}),
+            songRequestSettings,
+            dedicationSettings
+          }
+        }).subscribe({
           next: () => {
             this.saving = false;
             this.showCreateWizardModal = false;

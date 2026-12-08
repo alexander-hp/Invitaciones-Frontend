@@ -7,7 +7,7 @@ import { normalizeMediaUrl } from '../../../../core/utils/media-url';
 import {
   EventModel, DashboardMetrics, InvitationModel, PlanDefinition,
   EventMemberModel, EventPermission, EventMemberRole, EventAccessLinkModel, EventAccessRole,
-  EventType, EventMode
+  ExternalAccessSections, EventType, EventMode
 } from '../../../../core/models';
 
 @Component({
@@ -137,6 +137,35 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     label: '',
     days: 7
   };
+
+  accessLinkSections: Record<string, boolean> = {
+    album: true,
+    songs: true,
+    dedications: true,
+    pass: true,
+    checkIn: true,
+    dj: true,
+    clientView: true,
+    integrationApi: true
+  };
+
+  expandedAccessLinkId = '';
+  updatingAccessLinkId = '';
+
+  readonly guestPortalSectionDefs: Array<{ key: keyof ExternalAccessSections; label: string }> = [
+    { key: 'album', label: 'Mis Fotos y Álbum' },
+    { key: 'songs', label: 'Peticiones al DJ' },
+    { key: 'dedications', label: 'Dedicatorias' },
+    { key: 'pass', label: 'Pase QR y Mesa' }
+  ];
+
+  readonly guestOpsSectionDefs: Array<{ key: keyof ExternalAccessSections; label: string }> = [
+    { key: 'checkIn', label: 'Check-in e Invitados' },
+    { key: 'album', label: 'Fotografías y Álbum' },
+    { key: 'dj', label: 'Cabina de DJ / Música' },
+    { key: 'clientView', label: 'Resumen Anfitrión' },
+    { key: 'integrationApi', label: 'API Integración' }
+  ];
 
   constructor(
     private apiService: ApiService,
@@ -686,12 +715,110 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     });
   }
 
+  hasConfigurableLinkSections(role?: EventAccessRole): boolean {
+    return role === 'guest_portal' || role === 'guest_ops';
+  }
+
+  getSectionDefsForRole(role?: EventAccessRole): Array<{ key: keyof ExternalAccessSections; label: string }> {
+    if (role === 'guest_portal') return this.guestPortalSectionDefs;
+    if (role === 'guest_ops') return this.guestOpsSectionDefs;
+    return [];
+  }
+
+  private getBaseSectionDefault(key: keyof ExternalAccessSections): boolean {
+    const primaryInv = this.invitations.find(i => i.status === 'published') || this.invitations[0];
+    const invSec = primaryInv?.content?.sectionSettings;
+    const gp = this.event?.guestPortalSettings;
+
+    if (key === 'album') {
+      if (typeof gp?.albumEnabled === 'boolean') return gp.albumEnabled;
+      if (typeof invSec?.guestAlbum === 'boolean') return invSec.guestAlbum;
+      if (typeof primaryInv?.content?.privateAlbumEnabled === 'boolean') return primaryInv.content.privateAlbumEnabled;
+      return true;
+    }
+    if (key === 'songs' || key === 'dj') {
+      if (typeof gp?.songsEnabled === 'boolean') return gp.songsEnabled;
+      if (typeof invSec?.songRequests === 'boolean') return invSec.songRequests;
+      if (typeof primaryInv?.content?.songRequestSettings?.enabled === 'boolean') return primaryInv.content.songRequestSettings.enabled;
+      return this.event?.externalContent?.songRequestSettings?.enabled !== false;
+    }
+    if (key === 'dedications') {
+      if (typeof gp?.dedicationsEnabled === 'boolean') return gp.dedicationsEnabled;
+      if (typeof invSec?.dedications === 'boolean') return invSec.dedications;
+      if (typeof primaryInv?.content?.dedicationSettings?.enabled === 'boolean') return primaryInv.content.dedicationSettings.enabled;
+      return this.event?.externalContent?.dedicationSettings?.enabled !== false;
+    }
+    if (key === 'pass') {
+      if (typeof gp?.passEnabled === 'boolean') return gp.passEnabled;
+      return true;
+    }
+    return true;
+  }
+
+  onAccessRoleChange(): void {
+    const defs = this.getSectionDefsForRole(this.accessLinkForm.role);
+    for (const def of defs) {
+      this.accessLinkSections[def.key] = this.getBaseSectionDefault(def.key);
+    }
+  }
+
+  isExistingLinkSectionActive(link: EventAccessLinkModel, key: keyof ExternalAccessSections): boolean {
+    if (typeof link?.sections?.[key] === 'boolean') {
+      return Boolean(link.sections[key]);
+    }
+    return this.getBaseSectionDefault(key);
+  }
+
+  getActiveExistingLinkSectionsCount(link: EventAccessLinkModel): number {
+    return this.getSectionDefsForRole(link.role).filter(d => this.isExistingLinkSectionActive(link, d.key)).length;
+  }
+
+  toggleExistingLinkSectionsPanel(link: EventAccessLinkModel): void {
+    const lId = link._id || link.id || '';
+    if (!lId) return;
+    this.expandedAccessLinkId = this.expandedAccessLinkId === lId ? '' : lId;
+  }
+
+  toggleExistingLinkSection(link: EventAccessLinkModel, key: keyof ExternalAccessSections, enabled: boolean): void {
+    const id = (this.event._id || this.event.id)!;
+    const lId = (link._id || link.id)!;
+    if (!id || !lId) return;
+
+    const defs = this.getSectionDefsForRole(link.role);
+    const nextSections: ExternalAccessSections = {};
+    for (const def of defs) {
+      nextSections[def.key] = def.key === key ? enabled : this.isExistingLinkSectionActive(link, def.key);
+    }
+
+    this.updatingAccessLinkId = lId;
+    this.apiService.updateEventAccessLink(id, lId, { sections: nextSections }).subscribe({
+      next: ({ link: updated }) => {
+        this.updatingAccessLinkId = '';
+        link.sections = updated.sections;
+        this.showSuccess(`Sección ${enabled ? 'activada' : 'desactivada'} en el acceso externo`);
+      },
+      error: err => {
+        this.updatingAccessLinkId = '';
+        this.showError(err?.error?.message || 'Error al actualizar secciones del enlace');
+      }
+    });
+  }
+
   createAccessLink(): void {
     const id = (this.event._id || this.event.id)!;
+    let sectionsPayload: ExternalAccessSections | undefined;
+    if (this.hasConfigurableLinkSections(this.accessLinkForm.role)) {
+      sectionsPayload = {};
+      for (const def of this.getSectionDefsForRole(this.accessLinkForm.role)) {
+        sectionsPayload[def.key] = Boolean(this.accessLinkSections[def.key]);
+      }
+    }
+
     this.apiService.createEventAccessLink(id, {
       role: this.accessLinkForm.role,
       label: this.accessLinkForm.label || undefined,
-      days: this.accessLinkForm.days
+      days: this.accessLinkForm.days,
+      ...(sectionsPayload ? { sections: sectionsPayload } : {})
     }).subscribe({
       next: res => {
         this.eventAccessLinks.unshift(res.link);

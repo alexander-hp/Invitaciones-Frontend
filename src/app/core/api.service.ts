@@ -31,6 +31,7 @@ import {
   EventAccessLinkModel,
   EventAccessRole,
   EventAccessSession,
+  ExternalAccessSections,
   EventLogModel,
   EventLogResponse,
   EventPayload,
@@ -443,8 +444,12 @@ export class ApiService {
     return this.http.get<{ links: EventAccessLinkModel[] }>(`${this.apiUrl}/events/${eventId}/access-links`);
   }
 
-  createEventAccessLink(eventId: string, payload: { role: EventAccessRole; label?: string; days?: number }): Observable<{ link: EventAccessLinkModel }> {
+  createEventAccessLink(eventId: string, payload: { role: EventAccessRole; label?: string; days?: number; sections?: ExternalAccessSections }): Observable<{ link: EventAccessLinkModel }> {
     return this.http.post<{ link: EventAccessLinkModel }>(`${this.apiUrl}/events/${eventId}/access-links`, payload);
+  }
+
+  updateEventAccessLink(eventId: string, linkId: string, payload: { label?: string; sections?: ExternalAccessSections | null }): Observable<{ link: EventAccessLinkModel }> {
+    return this.http.patch<{ link: EventAccessLinkModel }>(`${this.apiUrl}/events/${eventId}/access-links/${linkId}`, payload);
   }
 
   revokeEventAccessLink(eventId: string, linkId: string): Observable<MessageResponse> {

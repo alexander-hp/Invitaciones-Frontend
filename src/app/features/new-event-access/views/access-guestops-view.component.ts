@@ -47,6 +47,12 @@ export class AccessGuestopsViewComponent {
     this.collapsedSections[sectionName] = !this.collapsedSections[sectionName];
   }
 
+  isSectionEnabled(key: 'checkIn' | 'album' | 'dj' | 'clientView' | 'integrationApi'): boolean {
+    const sections = this.session?.portalSections;
+    if (!sections) return true;
+    return sections[key] !== false;
+  }
+
   onSearchInput(val: string): void {
     this.searchChange.emit(val);
   }

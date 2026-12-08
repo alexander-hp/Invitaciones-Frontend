@@ -7,7 +7,7 @@
     padding: 24px;
     box-shadow: var(--nw-shadow-sm);
     display: grid;
-    gap: 22px;
+    gap: 20px;
   }
 
   .egp-hero-layout {
@@ -44,6 +44,18 @@
     transform: scale(1.04);
   }
 
+  .egp-sections-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--nw-surface-2);
+    border: 1px solid var(--nw-border);
+    border-radius: 12px;
+  }
+
   .egp-bento-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -54,12 +66,23 @@
     padding: 16px;
     border-radius: 14px;
     background: var(--nw-surface);
-    border: 1px solid var(--nw-border);
+    border: 1.5px solid var(--nw-border);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 12px;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, background-color 0.18s ease;
+  }
+
+  .egp-module-card.is-active {
+    border-color: rgba(192, 156, 120, 0.45);
+    background: #ffffff;
+  }
+
+  .egp-module-card.is-inactive {
+    background: var(--nw-surface-2);
+    border-style: dashed;
+    opacity: 0.78;
   }
 
   .egp-module-card:hover {
@@ -81,12 +104,14 @@
     flex-shrink: 0;
   }
 
+  .egp-module-card.is-inactive .egp-module-icon {
+    color: var(--nw-text-3);
+    background: var(--nw-surface);
+  }
+
   .egp-link-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    display: grid;
+    gap: 12px;
     padding: 16px 18px;
     border: 1px solid var(--nw-border);
     border-radius: 14px;
@@ -97,6 +122,34 @@
 
   .egp-link-card:hover {
     border-color: var(--nw-border-2);
+  }
+
+  .egp-link-main-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .egp-inline-switches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .egp-switch-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--nw-surface);
+    border: 1px solid var(--nw-border);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--nw-text);
   }
 
   @media (max-width: 960px) {
@@ -201,9 +254,37 @@
       </div>
     </div>
 
-    <!-- Módulos del Portal y Moderación Directa -->
+    <!-- Barra de Control de Secciones Activas -->
+    <div class="egp-sections-toolbar">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--nw-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span style="font-size: 12.5px; font-weight: 700; color: var(--nw-text);">
+          Activa o desactiva las secciones visibles en el acceso externo
+        </span>
+        <span class="nw-pill" [class.success]="activeSectionsCount > 0" [class.warning]="activeSectionsCount === 0" style="font-size: 11px; font-weight: 700;">
+          {{ activeSectionsCount }} de 4 secciones activas
+        </span>
+      </div>
+
+      <button *ngIf="invitation" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" [disabled]="savingSections" (click)="syncFromInvitation()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px;" title="Iguala las secciones activas a las que elegiste en tu invitación">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>Sincronizar con invitación</span>
+      </button>
+    </div>
+
+    <!-- Módulos del Portal con Switch de Activación y Moderación Directa -->
     <div class="egp-bento-grid">
-      <article class="egp-module-card">
+      <!-- 1. Mis Fotos y Álbum -->
+      <article class="egp-module-card" [class.is-active]="portalSections.album" [class.is-inactive]="!portalSections.album">
         <div style="display: grid; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div class="egp-module-icon">
@@ -212,9 +293,18 @@
                 <circle cx="12" cy="13" r="3"></circle>
               </svg>
             </div>
-            <span *ngIf="pendingAlbumAssets > 0" class="nw-pill warning" style="font-size: 10.5px; font-weight: 700;">
-              {{ pendingAlbumAssets }} por revisar
-            </span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span *ngIf="portalSections.album && pendingAlbumAssets > 0" class="nw-pill warning" style="font-size: 10.5px; font-weight: 700;">
+                {{ pendingAlbumAssets }} por revisar
+              </span>
+              <span *ngIf="!portalSections.album" class="nw-pill" style="font-size: 10px; font-weight: 700; color: var(--nw-text-3);">
+                Oculta
+              </span>
+              <label class="nw-switch" title="Activar o desactivar Mis Fotos y Álbum en el portal">
+                <input type="checkbox" [checked]="portalSections.album" [disabled]="savingSections" (change)="togglePortalSection('album', $any($event.target).checked)">
+                <span class="nw-slider"></span>
+              </label>
+            </div>
           </div>
           <div>
             <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Mis Fotos y Álbum</strong>
@@ -232,7 +322,8 @@
         </button>
       </article>
 
-      <article class="egp-module-card">
+      <!-- 2. Peticiones al DJ -->
+      <article class="egp-module-card" [class.is-active]="portalSections.songs" [class.is-inactive]="!portalSections.songs">
         <div style="display: grid; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div class="egp-module-icon">
@@ -242,9 +333,18 @@
                 <circle cx="18" cy="16" r="3"></circle>
               </svg>
             </div>
-            <span *ngIf="songRequestsCount > 0" class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">
-              {{ songRequestsCount }} en cola
-            </span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span *ngIf="portalSections.songs && songRequestsCount > 0" class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">
+                {{ songRequestsCount }} en cola
+              </span>
+              <span *ngIf="!portalSections.songs" class="nw-pill" style="font-size: 10px; font-weight: 700; color: var(--nw-text-3);">
+                Oculta
+              </span>
+              <label class="nw-switch" title="Activar o desactivar Peticiones al DJ en el portal">
+                <input type="checkbox" [checked]="portalSections.songs" [disabled]="savingSections" (change)="togglePortalSection('songs', $any($event.target).checked)">
+                <span class="nw-slider"></span>
+              </label>
+            </div>
           </div>
           <div>
             <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Peticiones al DJ</strong>
@@ -262,7 +362,8 @@
         </button>
       </article>
 
-      <article class="egp-module-card">
+      <!-- 3. Dedicatorias -->
+      <article class="egp-module-card" [class.is-active]="portalSections.dedications" [class.is-inactive]="!portalSections.dedications">
         <div style="display: grid; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div class="egp-module-icon">
@@ -270,9 +371,18 @@
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
-            <span *ngIf="dedicationsCount > 0" class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">
-              {{ dedicationsCount }} mensajes
-            </span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span *ngIf="portalSections.dedications && dedicationsCount > 0" class="nw-pill info" style="font-size: 10.5px; font-weight: 700;">
+                {{ dedicationsCount }} mensajes
+              </span>
+              <span *ngIf="!portalSections.dedications" class="nw-pill" style="font-size: 10px; font-weight: 700; color: var(--nw-text-3);">
+                Oculta
+              </span>
+              <label class="nw-switch" title="Activar o desactivar Dedicatorias en el portal">
+                <input type="checkbox" [checked]="portalSections.dedications" [disabled]="savingSections" (change)="togglePortalSection('dedications', $any($event.target).checked)">
+                <span class="nw-slider"></span>
+              </label>
+            </div>
           </div>
           <div>
             <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Dedicatorias</strong>
@@ -290,7 +400,8 @@
         </button>
       </article>
 
-      <article class="egp-module-card">
+      <!-- 4. Pase QR y Mesa -->
+      <article class="egp-module-card" [class.is-active]="portalSections.pass" [class.is-inactive]="!portalSections.pass">
         <div style="display: grid; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div class="egp-module-icon">
@@ -301,7 +412,14 @@
                 <path d="M14 14h3v3h-3z"></path>
               </svg>
             </div>
-            <span class="nw-pill success" style="font-size: 10.5px; font-weight: 700;">Híbrido</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span *ngIf="portalSections.pass" class="nw-pill success" style="font-size: 10.5px; font-weight: 700;">Híbrido</span>
+              <span *ngIf="!portalSections.pass" class="nw-pill" style="font-size: 10px; font-weight: 700; color: var(--nw-text-3);">Oculta</span>
+              <label class="nw-switch" title="Activar o desactivar Pase QR y Mesa en el portal">
+                <input type="checkbox" [checked]="portalSections.pass" [disabled]="savingSections" (change)="togglePortalSection('pass', $any($event.target).checked)">
+                <span class="nw-slider"></span>
+              </label>
+            </div>
           </div>
           <div>
             <strong style="display: block; font-size: 14px; color: var(--nw-text); margin-bottom: 3px;">Pase QR y Mesa</strong>
@@ -344,27 +462,62 @@
     </div>
 
     <!-- Formulario Crear Enlace -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding: 18px; background: var(--nw-surface-2); border-radius: 14px; border: 1px solid var(--nw-border); align-items: end;">
-      <div>
-        <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
-          Nombre o etiqueta del enlace
-        </label>
-        <input class="nw-input" [(ngModel)]="createForm.label" placeholder="Ej. QR Mesas / Acceso General" style="height: 40px;">
+    <div style="display: grid; gap: 14px; padding: 18px; background: var(--nw-surface-2); border-radius: 14px; border: 1px solid var(--nw-border);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end;">
+        <div>
+          <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+            Nombre o etiqueta del enlace
+          </label>
+          <input class="nw-input" [(ngModel)]="createForm.label" placeholder="Ej. QR Mesas / Acceso General" style="height: 40px;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
+            Días de vigencia
+          </label>
+          <input class="nw-input" type="number" min="1" max="90" [(ngModel)]="createForm.days" style="height: 40px; text-align: center;">
+        </div>
+        <div>
+          <button type="button" class="nw-btn nw-btn-primary" [disabled]="creating" (click)="createPortalLink()" style="height: 40px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700;">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>{{ creating ? 'Generando...' : 'Generar enlace externo' }}</span>
+          </button>
+        </div>
       </div>
-      <div>
-        <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--nw-text-2); margin-bottom: 6px;">
-          Días de vigencia
-        </label>
-        <input class="nw-input" type="number" min="1" max="90" [(ngModel)]="createForm.days" style="height: 40px; text-align: center;">
-      </div>
-      <div>
-        <button type="button" class="nw-btn nw-btn-primary" [disabled]="creating" (click)="createPortalLink()" style="height: 40px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700;">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>{{ creating ? 'Generando...' : 'Generar enlace externo' }}</span>
-        </button>
+
+      <!-- Opción para personalizar secciones específicas para el enlace nuevo -->
+      <div style="display: grid; gap: 10px; border-top: 1px solid var(--nw-border); padding-top: 10px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--nw-text-2);">
+            {{ customizeCreateSections ? 'Elige qué secciones tendrá habilitadas este enlace específico:' : 'Por defecto, el enlace usará las secciones activas arriba (' + activeSectionsCount + ' de 4).' }}
+          </span>
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="toggleCustomizeCreateSections()" style="font-size: 12px; display: inline-flex; align-items: center; gap: 5px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>{{ customizeCreateSections ? 'Usar secciones del portal' : 'Personalizar secciones para este enlace' }}</span>
+          </button>
+        </div>
+
+        <div *ngIf="customizeCreateSections" class="egp-inline-switches">
+          <div *ngFor="let key of sectionKeys" class="egp-switch-tile">
+            <span>{{ sectionLabels[key] }}</span>
+            <label class="nw-switch">
+              <input type="checkbox" [(ngModel)]="createSections[key]">
+              <span class="nw-slider"></span>
+            </label>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -385,86 +538,131 @@
       </p>
     </div>
 
-    <!-- Lista de Enlaces Activos con Mini QR -->
+    <!-- Lista de Enlaces Activos con Mini QR y Switches de Secciones -->
     <div *ngIf="portalLinks.length > 0" style="display: grid; gap: 12px;">
       <div *ngFor="let link of portalLinks" class="egp-link-card">
-        <div style="display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1;">
-          <img [src]="getQrImageUrl(link, '140x140')" alt="QR" class="egp-qr-thumb" style="width: 64px; height: 64px;" (click)="selectedQrLink = link" title="Ver QR en grande">
+        <div class="egp-link-main-row">
+          <div style="display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1;">
+            <img [src]="getQrImageUrl(link, '140x140')" alt="QR" class="egp-qr-thumb" style="width: 64px; height: 64px;" (click)="selectedQrLink = link" title="Ver QR en grande">
 
-          <div style="min-width: 0; flex: 1; display: grid; gap: 5px;">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <strong style="font-size: 14.5px; color: var(--nw-text);">{{ link.label || 'Portal de Invitados' }}</strong>
-              <span class="nw-pill success" style="font-size: 10.5px; font-weight: 700;">Activo</span>
-              <span style="font-size: 12px; color: var(--nw-text-3); display: inline-flex; align-items: center; gap: 4px;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <span>Vence: {{ link.expiresAt | date:'mediumDate' }}</span>
-              </span>
-            </div>
+            <div style="min-width: 0; flex: 1; display: grid; gap: 5px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <strong style="font-size: 14.5px; color: var(--nw-text);">{{ link.label || 'Portal de Invitados' }}</strong>
+                <span class="nw-pill success" style="font-size: 10.5px; font-weight: 700;">Activo</span>
+                <span *ngIf="hasCustomLinkSections(link)" class="nw-pill accent" style="font-size: 10px; font-weight: 700;">
+                  Secciones personalizadas ({{ getActiveLinkSectionKeys(link).length }}/4)
+                </span>
+                <span style="font-size: 12px; color: var(--nw-text-3); display: inline-flex; align-items: center; gap: 4px;">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>Vence: {{ link.expiresAt | date:'mediumDate' }}</span>
+                </span>
+              </div>
 
-            <div (click)="copyLink(link)" style="cursor: pointer; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--nw-accent); background: var(--nw-surface-2); border: 1px solid var(--nw-border); padding: 4px 9px; border-radius: 6px; word-break: break-all; width: fit-content; max-width: 100%;" title="Clic para copiar">
-              {{ getFullUrl(link) }}
+              <div (click)="copyLink(link)" style="cursor: pointer; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--nw-accent); background: var(--nw-surface-2); border: 1px solid var(--nw-border); padding: 4px 9px; border-radius: 6px; word-break: break-all; width: fit-content; max-width: 100%;" title="Clic para copiar">
+                {{ getFullUrl(link) }}
+              </div>
             </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <a class="nw-btn nw-btn-primary nw-btn-sm" [href]="getFullUrl(link)" target="_blank" rel="noreferrer" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none;">
+              <span>Abrir</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="toggleLinkSectionsPanel(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span>Secciones ({{ getActiveLinkSectionKeys(link).length }})</span>
+            </button>
+
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="copyLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copiar</span>
+            </button>
+
+            <button type="button" class="nw-btn nw-btn-gold nw-btn-sm" (click)="selectedQrLink = link" style="display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <path d="M14 14h3v3h-3z"></path>
+              </svg>
+              <span>Código QR</span>
+            </button>
+
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="shareLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Compartir</span>
+            </button>
+
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="navigateToTab.emit('communication')" style="display: inline-flex; align-items: center; gap: 5px;" title="Enviar enlace personalizado con auto-login por WhatsApp o correo">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              <span>Enviar en Comunicación</span>
+            </button>
+
+            <button type="button" class="nw-btn nw-btn-danger nw-btn-sm" (click)="revokeLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+              <span>Revocar</span>
+            </button>
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <a class="nw-btn nw-btn-primary nw-btn-sm" [href]="getFullUrl(link)" target="_blank" rel="noreferrer" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none;">
-            <span>Abrir</span>
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </a>
+        <!-- Panel Desplegable de Switches de Secciones por Enlace -->
+        <div *ngIf="expandedLinkSectionsId === (link._id || link.id)" style="border-top: 1px solid var(--nw-border); padding-top: 12px; display: grid; gap: 10px; background: var(--nw-surface-2); margin: 0 -4px; padding: 12px; border-radius: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <strong style="font-size: 12.5px; color: var(--nw-text);">
+              Secciones visibles en "{{ link.label || 'Portal de Invitados' }}"
+            </strong>
+            <button *ngIf="hasCustomLinkSections(link)" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" [disabled]="updatingLinkId === (link._id || link.id)" (click)="resetLinkSectionsToPortal(link)" style="font-size: 11.5px; height: 28px; padding: 0 10px;">
+              Usar secciones generales del portal
+            </button>
+          </div>
 
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="copyLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Copiar</span>
-          </button>
-
-          <button type="button" class="nw-btn nw-btn-gold nw-btn-sm" (click)="selectedQrLink = link" style="display: inline-flex; align-items: center; gap: 5px;">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-              <path d="M14 14h3v3h-3z"></path>
-            </svg>
-            <span>Código QR</span>
-          </button>
-
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="shareLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-            <span>Compartir</span>
-          </button>
-
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="navigateToTab.emit('communication')" style="display: inline-flex; align-items: center; gap: 5px;" title="Enviar enlace personalizado con auto-login por WhatsApp o correo">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-            <span>Enviar en Comunicación</span>
-          </button>
-
-          <button type="button" class="nw-btn nw-btn-danger nw-btn-sm" (click)="revokeLink(link)" style="display: inline-flex; align-items: center; gap: 5px;">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="15" y1="9" x2="9" y2="15"></line>
-              <line x1="9" y1="9" x2="15" y2="15"></line>
-            </svg>
-            <span>Revocar</span>
-          </button>
+          <div class="egp-inline-switches">
+            <div *ngFor="let key of sectionKeys" class="egp-switch-tile">
+              <span>{{ sectionLabels[key] }}</span>
+              <label class="nw-switch">
+                <input type="checkbox"
+                  [checked]="isLinkSectionActive(link, key)"
+                  [disabled]="updatingLinkId === (link._id || link.id)"
+                  (change)="toggleLinkSection(link, key, $any($event.target).checked)">
+                <span class="nw-slider"></span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -506,7 +704,7 @@
     </div>
 
     <p style="margin: 0; font-size: 13px; color: var(--nw-text-2); line-height: 1.5;">
-      Al escanear este código, los asistentes abrirán directamente su pestaña de fotos, álbum oficial, peticiones al DJ y pase.
+      Al escanear este código, los asistentes abrirán directamente las secciones habilitadas de su portal.
     </p>
 
     <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
