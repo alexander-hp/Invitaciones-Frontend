@@ -9,14 +9,26 @@
   </div>
   <div class="nw-card-body" style="padding-top:16px;">
     <div class="nw-form-grid" style="gap:16px;">
-      <label class="nw-label nw-form-wide">Slug (URL)
-        <input class="nw-input" [(ngModel)]="invitation.slug" required placeholder="mi-boda">
-      </label>
+      <div class="nw-form-wide">
+        <label class="nw-label">Slug (URL personalizada)
+          <input class="nw-input" [(ngModel)]="invitation.slug" [readonly]="!canUseCustomSlug" (click)="onCustomSlugAttempt()" required placeholder="mi-boda">
+        </label>
+        <app-plan-locked-section
+          *ngIf="!canUseCustomSlug"
+          featureKey="custom_slug"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [invitationId]="invitation._id || invitation.id"
+          [compact]="true"
+          title="URL personalizada disponible desde Essential"
+          description="En el plan Free se asigna un enlace automático. Cambia a Essential ($99 MXN) para personalizar tu URL.">
+        </app-plan-locked-section>
+      </div>
       <label class="nw-label">Acceso y Confirmación
-        <select class="nw-select" [(ngModel)]="invitation.accessMode">
+        <select class="nw-select" [ngModel]="invitation.accessMode" (ngModelChange)="onAccessModeChange($event)">
           <option value="public">Pública: todos pueden verla y confirmar</option>
-          <option value="guest_list">Lista cerrada: solo invitados registrados</option>
-          <option value="specific_users">Por rol específico o grupo</option>
+          <option value="guest_list">Lista cerrada: solo invitados registrados (Essential+)</option>
+          <option value="specific_users">Por rol específico o grupo (Essential+)</option>
           <option value="open">Abierta: cualquiera con el enlace</option>
         </select>
       </label>
@@ -292,14 +304,25 @@
 
       <div class="nw-toggle-row nw-form-wide">
         <div class="nw-toggle-info">
-          <strong>Ocultar marca Velisse by KyndraSoft</strong>
+          <strong>Ocultar marca Velisse</strong>
           <span *ngIf="canUseWhiteLabel">Incluido en tu plan actual. Remueve la marca y los créditos de Velisse.</span>
-          <span *ngIf="!canUseWhiteLabel">Disponible con Planner Pro. La marca seguirá visible en la invitación pública.</span>
+          <span *ngIf="!canUseWhiteLabel">Incluido desde el plan Signature ($249 MXN) o como complemento Extra en Essential.</span>
         </div>
         <label class="nw-switch">
           <input type="checkbox" [(ngModel)]="invitation.content.hideBranding" [disabled]="!canUseWhiteLabel">
           <span class="nw-slider"></span>
         </label>
+      </div>
+      <div class="nw-form-wide" *ngIf="!canUseWhiteLabel">
+        <app-plan-locked-section
+          featureKey="white_label"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [invitationId]="invitation._id || invitation.id"
+          [compact]="true"
+          title="Ocultar marca Velisse disponible desde Signature"
+          description="Cambia a Signature ($249 MXN), Experience ($449 MXN) o Planner Studio para publicar sin la firma de Velisse.">
+        </app-plan-locked-section>
       </div>
     </div>
     <p *ngIf="invitation.accessMode === 'guest_list'" style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">
@@ -311,8 +334,6 @@
     <p *ngIf="invitation.accessMode === 'open' || invitation.accessMode === 'public'"
       style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">En modo público, cualquiera con el enlace puede
       ver la invitación y responder o confirmar asistencia.</p>
-    <p *ngIf="!canUseWhiteLabel" style="font-size:13px; color:var(--nw-warning); margin:8px 0 0;">Marca blanca
-      requiere plan Pro.</p>
 
     <!-- Variantes de texto -->
     <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:center;">

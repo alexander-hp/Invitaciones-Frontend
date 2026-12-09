@@ -63,6 +63,17 @@
     </div>
   </header>
 
+  <div *ngIf="isVipEditorLocked" style="padding: 10px 18px 0;">
+    <app-plan-locked-section
+      featureKey="vip_editor"
+      [currentPlan]="currentPlan"
+      [eventId]="activeEventId"
+      [eventTitle]="event?.title"
+      [invitationId]="invitationId"
+      [compact]="true">
+    </app-plan-locked-section>
+  </div>
+
   <!-- ════════ SUBBAR (Lienzo, Formato, Zoom y Simulación de Invitado) ════════ -->
   <div class="vpe-subbar" data-tour="vpe-subbar">
     <div class="vpe-subbar-left">

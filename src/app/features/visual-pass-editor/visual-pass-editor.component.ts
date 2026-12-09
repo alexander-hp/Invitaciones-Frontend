@@ -9,6 +9,7 @@ import {
   EventModel,
   GuestModel,
   InvitationModel,
+  PlanDefinition,
   VisualCanvasSize,
   VisualInvitationDesign,
   VisualInvitationLayer,
@@ -17,6 +18,7 @@ import {
   VisualLayerType,
   WebImageSearchResult
 } from '../../core/models';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { VISUAL_ICON_CATALOG, VisualIconOption } from '../../shared/components/visual-invitation-renderer/visual-icon-catalog';
 import {
   buildDefaultPassDesign,
@@ -58,6 +60,7 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
   invitationId = '';
   invitation?: InvitationModel;
   event?: EventModel;
+  currentPlan?: PlanDefinition;
   guests: GuestModel[] = [];
   previewGuest?: GuestModel;
 
@@ -299,8 +302,31 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
     private router: Router,
     private apiService: ApiService,
     private confirmDialogService: ConfirmDialogService,
+    public planPermissions: PlanPermissionsService,
     @Optional() private tutorialService?: EventTutorialService
   ) { }
+
+  get activeEventId(): string | undefined {
+    if (this.event) return this.event._id || this.event.id;
+    if (!this.invitation?.event) return undefined;
+    return typeof this.invitation.event === 'string'
+      ? this.invitation.event
+      : (this.invitation.event._id || this.invitation.event.id);
+  }
+
+  get isVipEditorLocked(): boolean {
+    return Boolean(this.currentPlan && !this.planPermissions.hasFeature(this.currentPlan, 'vip_editor'));
+  }
+
+  openVipUpgradeModal(): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey: 'vip_editor',
+      currentPlan: this.currentPlan,
+      eventId: this.activeEventId,
+      eventTitle: this.event?.title,
+      invitationId: this.invitationId
+    });
+  }
 
   openTutorial(): void {
     void this.tutorialService?.runPageTour('pass-editor');
@@ -554,6 +580,14 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
         } catch {
           // No bloquea el editor
         }
+        try {
+          const payRes = await firstValueFrom(this.apiService.getPaymentStatus(eventId));
+          this.currentPlan = this.planPermissions.resolvePlanDefinition(
+            payRes.eventPlanDefinition || payRes.planDefinition
+          );
+        } catch {
+          // Si falla la consulta de plan, se permite usar respaldo del backend
+        }
       }
 
       this.initPassDesign();
@@ -691,7 +725,7 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
       clearTimeout(this.autosaveTimer);
     }
     this.autosaveTimer = setTimeout(() => {
-      if (this.autosaveState === 'Cambios pendientes' && !this.saving && !this.publishing) {
+      if (this.autosaveState === 'Cambios pendientes' && !this.saving && !this.publishing && !this.isVipEditorLocked) {
         this.saveDraft(true);
       }
     }, 3500);
@@ -1348,6 +1382,10 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
 
   // ═══ CANVA EXPORT (PNG / PDF) ═══
   async exportPass(format: 'png' | 'pdf' = 'png'): Promise<void> {
+    if (this.isVipEditorLocked) {
+      this.openVipUpgradeModal();
+      return;
+    }
     const cardEl = document.querySelector('.vpe-card-sheet.active-sheet') as HTMLElement;
     if (!cardEl) return;
     this.exporting = true;
@@ -2123,6 +2161,12 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
 
   // ═══ PERSISTENCE ═══
   async saveDraft(silent = false): Promise<void> {
+    if (this.isVipEditorLocked) {
+      if (!silent) {
+        this.openVipUpgradeModal();
+      }
+      return;
+    }
     if (this.saving) return;
     this.saving = true;
     this.autosaveState = 'Guardando...';
@@ -2174,6 +2218,10 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
   }
 
   async publishPass(): Promise<void> {
+    if (this.isVipEditorLocked) {
+      this.openVipUpgradeModal();
+      return;
+    }
     if (this.publishing) return;
     const confirmed = await this.confirmDialogService.confirm({
       title: 'Publicar Pase Oficial',

@@ -2,8 +2,9 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChange
 import { ApiService } from '../../../../core/api.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import { GuestExcelService } from '../../../../core/guest-excel.service';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import {
-  GuestModel, GuestPayload, EventTableModel, InvitationModel
+  GuestModel, GuestPayload, EventTableModel, InvitationModel, PlanDefinition
 } from '../../../../core/models';
 
 @Component({
@@ -12,6 +13,7 @@ import {
 })
 export class EventGuestsTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
+  @Input() currentPlan?: PlanDefinition;
   @Input() tables: EventTableModel[] = [];
   @Input() invitation?: InvitationModel;
   @Input() focusSection = '';
@@ -184,7 +186,8 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
   constructor(
     private apiService: ApiService,
     private confirmDialogService: ConfirmDialogService,
-    private guestExcelService: GuestExcelService
+    private guestExcelService: GuestExcelService,
+    public planPermissions: PlanPermissionsService
   ) {}
 
   ngOnInit(): void {
@@ -473,6 +476,16 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
   }
 
   openGuestForm(guest?: GuestModel): void {
+    if (!guest && this.guests.length >= this.maxGuestsLimit) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'guests',
+        featureLabel: 'Capacidad de invitados',
+        customMessage: `Tu plan ${this.currentPlan?.name || 'actual'} permite hasta ${this.maxGuestsLimit} invitados. Cambia de plan para ampliar la capacidad de tu evento.`,
+        currentPlan: this.currentPlan,
+        eventId: this.eventId
+      });
+      return;
+    }
     this.guestError = '';
     this.guestMessage = '';
     this.countrySearchQuery = '';
@@ -838,7 +851,30 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
     this.downloadExcelTemplate();
   }
 
-  openScanner(): void { this.showScanner = true; }
+  get maxGuestsLimit(): number {
+    return this.planPermissions.getNumericLimit(this.currentPlan, 'guests') || 25;
+  }
+
+  hasPlanFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan, featureKey);
+  }
+
+  openUpgradeFor(featureKey: string, featureLabel?: string): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      currentPlan: this.currentPlan,
+      eventId: this.eventId
+    });
+  }
+
+  openScanner(): void {
+    if (!this.hasPlanFeature('qr_checkin')) {
+      this.openUpgradeFor('qr_checkin', 'Check-in QR');
+      return;
+    }
+    this.showScanner = true;
+  }
   closeScanner(): void { this.showScanner = false; }
 
   onQrScanned(code: string): void {
@@ -847,6 +883,10 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
   }
 
   checkInGuest(): void {
+    if (!this.hasPlanFeature('qr_checkin')) {
+      this.openUpgradeFor('qr_checkin', 'Check-in QR');
+      return;
+    }
     if (!this.checkInCode.trim()) return;
     this.apiService.checkInGuest(this.checkInCode.trim()).subscribe({
       next: res => {

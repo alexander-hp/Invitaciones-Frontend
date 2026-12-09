@@ -4,10 +4,11 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../../core/api.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import { BackgroundTasksService } from '../../../../core/background-tasks.service';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import {
   EventModel, GuestModel, InvitationModel, DashboardMetrics, WhatsAppProvider,
   WhatsAppMediaAssetModel, WhatsAppMediaInspection, WhatsAppMediaType, GuestMessageType, GuestCommunicationStatus,
-  EventAccessLinkModel, EventAccessRole
+  EventAccessLinkModel, EventAccessRole, PlanDefinition
 } from '../../../../core/models';
 import { generateGuestPassHtml } from '../../../new-public-invitation/guest-pass-template';
 import { generateGuestPassImageBlob } from '../../../../core/guest-pass-image';
@@ -38,6 +39,7 @@ export interface ProgressModalState {
 })
 export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDestroy {
   @Input() event?: EventModel;
+  @Input() currentPlan?: PlanDefinition;
   @Input() guests: GuestModel[] = [];
   @Input() invitation?: InvitationModel;
   @Input() eventMetrics: Partial<DashboardMetrics> = {};
@@ -217,8 +219,24 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     private apiService: ApiService,
     private confirmDialogService: ConfirmDialogService,
     private sanitizer: DomSanitizer,
-    private backgroundTasks: BackgroundTasksService
+    private backgroundTasks: BackgroundTasksService,
+    public planPermissions: PlanPermissionsService
   ) { }
+
+  hasPlanFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+  }
+
+  openUpgradeFor(featureKey: string, featureLabel?: string): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      currentPlan: this.currentPlan,
+      eventId: this.event?._id || this.event?.id,
+      eventTitle: this.event?.title,
+      invitationId: this.invitation?._id || this.invitation?.id
+    });
+  }
 
   ngOnInit(): void {
     const id = this.event?._id || this.event?.id;
@@ -1017,6 +1035,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   sendSpecialGuestsPasses(): void {
+    if (!this.hasPlanFeature('send_vip')) {
+      this.openUpgradeFor('send_vip', 'Envío de pases VIP');
+      return;
+    }
     const id = this.event?._id || this.event?.id;
     const count = this.selectedSpecialGuestCount;
     if (!id || count === 0 || this.specialPassesAlreadySent || !this.canSendEditedMessage('whatsapp')) return;
@@ -1050,6 +1072,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   resendSpecialGuestPass(g: GuestModel): void {
+    if (!this.hasPlanFeature('send_vip')) {
+      this.openUpgradeFor('send_vip', 'Envío de pases VIP');
+      return;
+    }
     const guestId = this.getGuestId(g);
     if (!guestId || !g.phone || !this.wasSpecialPassSent(g) || this.resendingSpecialGuestId || !this.canSendEditedMessage('whatsapp')) return;
     if (!this.passImageReady) {
@@ -1117,6 +1143,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   sendBulkWhatsapp(): void {
+    if (!this.hasPlanFeature('campaigns')) {
+      this.openUpgradeFor('campaigns', 'Campañas de comunicación y envío masivo');
+      return;
+    }
     const id = (this.event?._id || this.event?.id);
     const recipients = this.activeWhatsappRecipients;
     if (!id || !recipients.length || !this.canSendEditedMessage('whatsapp')) return;
@@ -1169,6 +1199,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   sendRealWhatsapp(g: GuestModel): void {
+    if (!this.hasPlanFeature('orchestrator')) {
+      this.openUpgradeFor('orchestrator', 'Orquestador de mensajería WhatsApp');
+      return;
+    }
     const gId = this.getGuestId(g);
     if (!gId || !this.canSendEditedMessage('whatsapp')) return;
     const attachPass = this.shouldAttachPassToWhatsapp(g);
@@ -1216,6 +1250,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   uploadWhatsappMedia(): void {
+    if (!this.hasPlanFeature('attachments')) {
+      this.openUpgradeFor('attachments', 'Archivos adjuntos en mensajería');
+      return;
+    }
     const id = (this.event?._id || this.event?.id);
     if (!id || !this.selectedWhatsappMediaFile) return;
     this.whatsappMediaUploading = true;
@@ -1450,6 +1488,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   async downloadGuestPass(g: GuestModel): Promise<void> {
+    if (!this.hasPlanFeature('vip_passes')) {
+      this.openUpgradeFor('vip_passes', 'Pases VIP personalizados');
+      return;
+    }
     const gId = this.getGuestId(g);
     if (!gId) return;
     this.downloadingPass = gId;
@@ -1496,6 +1538,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   async downloadAllPassesZip(): Promise<void> {
+    if (!this.hasPlanFeature('bulk_passes')) {
+      this.openUpgradeFor('bulk_passes', 'Descarga masiva de pases');
+      return;
+    }
     const id = this.event?._id || this.event?.id;
     if (!id || !this.guests.length || this.downloadingZip) return;
 

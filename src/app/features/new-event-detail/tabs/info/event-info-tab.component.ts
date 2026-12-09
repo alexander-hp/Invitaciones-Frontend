@@ -3,9 +3,10 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ApiService } from '../../../../core/api.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import { normalizeMediaUrl } from '../../../../core/utils/media-url';
 import {
-  EventModel, DashboardMetrics, InvitationModel, PlanDefinition,
+  EventModel, DashboardMetrics, InvitationModel, PlanDefinition, PaymentPackage,
   EventMemberModel, EventPermission, EventMemberRole, EventAccessLinkModel, EventAccessRole,
   ExternalAccessSections, EventType, EventMode
 } from '../../../../core/models';
@@ -169,7 +170,8 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   constructor(
     private apiService: ApiService,
-    private confirmDialogService: ConfirmDialogService
+    private confirmDialogService: ConfirmDialogService,
+    public planPermissions: PlanPermissionsService
   ) {}
 
   ngOnInit(): void {
@@ -228,18 +230,20 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
     this.apiService.getPaymentStatus(id).subscribe({
       next: res => {
-        this.currentPlan = res.eventPlanDefinition || res.planDefinition;
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition);
         this.eventPlanActive = res.eventPlanActive || false;
         this.eventPlanExpiresAt = res.eventPlanExpiresAt || '';
         this.subscriptionActive = res.subscriptionActive || false;
         this.payments = res.payments || [];
       },
-      error: () => {}
+      error: () => {
+        this.currentPlan = this.planPermissions.resolvePlanDefinition('free');
+      }
     });
 
     this.apiService.listPlans().subscribe({
-      next: res => { this.plans = res.plans || []; },
-      error: () => {}
+      next: res => { this.plans = res.plans?.length ? res.plans : this.planPermissions.getEventCommercialPlans(); },
+      error: () => { this.plans = this.planPermissions.getEventCommercialPlans(); }
     });
   }
 
@@ -546,17 +550,46 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   }
 
   getPlanPrice(key: string): string {
-    const p = this.plans.find(x => x.key === key);
-    return p ? `$${p.amount}` : '';
+    const p = this.plans.find(x => x.key === key) || this.planPermissions.resolvePlanDefinition(key);
+    return p && p.amount ? `$${Math.round(p.amount / 100).toLocaleString('es-MX')} MXN` : 'Gratis';
+  }
+
+  get eventIdValue(): string {
+    return (this.event?._id || this.event?.id || '') as string;
+  }
+
+  get maxCollaboratorsLimit(): number {
+    return this.planPermissions.getNumericLimit(this.currentPlan, 'collaborators');
+  }
+
+  get maxExternalAccessLimit(): number {
+    return this.planPermissions.getNumericLimit(this.currentPlan, 'external_access') || 1;
+  }
+
+  hasPlanFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan, featureKey);
+  }
+
+  canUpgradeToPlan(targetKey: PaymentPackage): boolean {
+    return this.planPermissions.canUpgradeTo(this.currentPlan, targetKey);
+  }
+
+  openUpgradePopup(featureKey?: string, featureLabel?: string): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      currentPlan: this.currentPlan,
+      eventId: this.eventIdValue,
+      eventTitle: this.event?.title
+    });
   }
 
   hasPendingPayment(planCode: string): boolean {
-    if (this.premiumActive) return false;
     const id = (this.event._id || this.event.id)!;
     return this.payments.some(p => {
-      if (p.package !== planCode || p.status !== 'pending') return false;
+      if ((p.package || p.planKey) !== planCode || p.status !== 'pending') return false;
       const paymentEvent = typeof p.event === 'string' ? p.event : (p.event?._id || p.event?.id);
-      return paymentEvent === id || (String(planCode).startsWith('planner_pro') && !paymentEvent);
+      return paymentEvent === id || (String(planCode).startsWith('planner_') && !paymentEvent);
     });
   }
 
@@ -568,7 +601,12 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
         this.checkoutLoading = '';
         if (res.checkoutUrl) {
           window.location.href = res.checkoutUrl;
+          return;
         }
+        if (res.message) {
+          this.showSuccess(res.message);
+        }
+        this.loadTabData();
       },
       error: err => {
         this.checkoutLoading = '';
@@ -616,6 +654,21 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   createMember(): void {
     const id = (this.event._id || this.event.id)!;
+    if (!this.hasPlanFeature('collaborators')) {
+      this.openUpgradePopup('collaborators', 'Colaboradores internos');
+      return;
+    }
+    if (this.activeMembersCount >= this.maxCollaboratorsLimit) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'collaborators',
+        featureLabel: 'Colaboradores internos',
+        customMessage: `Tu plan ${this.currentPlan?.name || 'actual'} permite hasta ${this.maxCollaboratorsLimit} colaborador(es) interno(s). Cambia de plan para agregar más miembros.`,
+        currentPlan: this.currentPlan,
+        eventId: id,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     if (!this.memberForm.email.trim()) return;
     this.apiService.createEventMember(id, {
       email: this.memberForm.email.trim(),
@@ -806,6 +859,33 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   createAccessLink(): void {
     const id = (this.event._id || this.event.id)!;
+    if (this.accessLinkForm.role === 'check_in' && !this.hasPlanFeature('qr_checkin')) {
+      this.openUpgradePopup('qr_checkin', 'Check-in QR');
+      return;
+    }
+    if (this.accessLinkForm.role === 'dj' && !this.hasPlanFeature('dj')) {
+      this.openUpgradePopup('dj', 'Cabina DJ');
+      return;
+    }
+    if (this.accessLinkForm.role === 'guest_portal' && !this.hasPlanFeature('external_portal')) {
+      this.openUpgradePopup('external_portal', 'Portal externo');
+      return;
+    }
+    if (this.accessLinkForm.role === 'integration_api' && !this.hasPlanFeature('integration_tokens')) {
+      this.openUpgradePopup('integration_tokens', 'Tokens de integración');
+      return;
+    }
+    if (this.activeLinksCount >= this.maxExternalAccessLimit) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'external_access',
+        featureLabel: 'Accesos externos activos',
+        customMessage: `Tu plan ${this.currentPlan?.name || 'actual'} permite hasta ${this.maxExternalAccessLimit} acceso(s) externo(s) activo(s). Cambia de plan para crear más enlaces simultáneos.`,
+        currentPlan: this.currentPlan,
+        eventId: id,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     let sectionsPayload: ExternalAccessSections | undefined;
     if (this.hasConfigurableLinkSections(this.accessLinkForm.role)) {
       sectionsPayload = {};

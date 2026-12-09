@@ -10,11 +10,12 @@ import { AuthService } from '../../core/auth.service';
 import { EventTutorialService } from '../../core/event-tutorial.service';
 import { LandingDraftService } from '../../core/landing-draft.service';
 import {
-  DedicationModel, EventModel, GiftRegistryItem, GuestAccessResponse, InvitationContent, InvitationGalleryItem, InvitationLocation, InvitationLodgingItem, InvitationModel, InvitationModerationSettings, PlaceSearchResult, RsvpSettings,
+  DedicationModel, EventModel, GiftRegistryItem, GuestAccessResponse, InvitationContent, InvitationGalleryItem, InvitationLocation, InvitationLodgingItem, InvitationModel, InvitationModerationSettings, PlaceSearchResult, PlanDefinition, RsvpSettings,
   VisualAccessScreenDesign, VisualDesignTemplateModel, VisualInvitationDesign,
   VisualDesignRevisionModel, VisualInvitationAsset, VisualInvitationLayer, VisualInvitationLayerLayout, VisualInvitationLayerStyle,
   VisualInvitationSection, VisualLayerType, VisualPluginPartDesign, WebImageSearchResult
 } from '../../core/models';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { applyTemplateAccessPreset, getTemplateAccessPreset, isLegacyOrMismatchedAccessScreen } from '../../core/template-access-presets';
 import { ACCESS_SCREEN_TEMPLATES, buildAccessTemplateLayers, buildSelfRegTemplateLayers, getAccessScreenTemplateByKey } from '../../core/access-screen-templates';
 import { normalizeMediaUrl } from '../../core/utils/media-url';
@@ -1114,6 +1115,63 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   readonly previewGallerySlots = [0, 1, 2, 3, 4, 5];
   readonly previewGuest = { name: 'Invitado de ejemplo', group: 'Familia', tableName: 'Mesa 5', seatLabel: 'A-12', allowedCompanions: 2 };
   isGuestDemoMode = false;
+  currentPlan?: PlanDefinition;
+
+  get activeEventId(): string | undefined {
+    if (this.event) return this.event._id || this.event.id;
+    if (!this.invitation?.event) return undefined;
+    return typeof this.invitation.event === 'string'
+      ? this.invitation.event
+      : (this.invitation.event._id || this.invitation.event.id);
+  }
+
+  isVisualFeatureLocked(featureKey: string): boolean {
+    if (this.isGuestDemoMode || !this.currentPlan) return false;
+    return !this.planPermissions.hasFeature(this.currentPlan, featureKey);
+  }
+
+  getSectionRequiredFeature(type: string): string | null {
+    const map: Record<string, string> = {
+      selfRegister: 'registration_editor',
+      guestPass: 'vip_passes',
+      guestActivity: 'vip_passes',
+      album: 'collective_album',
+      dedications: 'dedications',
+      songs: 'song_requests'
+    };
+    return map[type] || null;
+  }
+
+  isPluginSectionLocked(type: string): boolean {
+    const featureKey = this.getSectionRequiredFeature(type);
+    return featureKey ? this.isVisualFeatureLocked(featureKey) : false;
+  }
+
+  get accessNavLabel(): string {
+    return this.isVisualFeatureLocked('access_editor') ? 'Acceso 🔒' : 'Acceso';
+  }
+
+  get passNavLabel(): string {
+    return this.isVisualFeatureLocked('vip_editor') ? 'Pase VIP 🔒' : 'Pase VIP';
+  }
+
+  getPluginActionLabel(type: string): string {
+    return this.isPluginSectionLocked(type) ? '🔒 Plan' : 'Agregar';
+  }
+
+  getPluginDisplayLabel(type: string, label: string): string {
+    return this.isPluginSectionLocked(type) ? `${label} 🔒` : label;
+  }
+
+  openVisualUpgradeModal(featureKey: string): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      currentPlan: this.currentPlan,
+      eventId: this.activeEventId,
+      eventTitle: this.event?.title,
+      invitationId: this.invitation?._id || this.invitation?.id
+    });
+  }
 
   get saveButtonLabel(): string {
     if (this.saving) return 'Guardando...';
@@ -1154,6 +1212,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     private animatedExporter: VisualInvitationAnimatedExportService,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
+    public planPermissions: PlanPermissionsService,
     @Optional() private auth?: AuthService,
     @Optional() private landingDraft?: LandingDraftService,
     @Optional() private tutorialService?: EventTutorialService
@@ -1214,6 +1273,22 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
           ? this.invitation.event
           : (this.invitation.event._id || this.invitation.event.id || '');
         if (!eventId) { this.loading = false; this.maybeStartTutorial(); return; }
+        this.api.getPaymentStatus(eventId).subscribe({
+          next: (payRes) => {
+            this.currentPlan = this.planPermissions.resolvePlanDefinition(
+              payRes.eventPlanDefinition || payRes.planDefinition
+            );
+            if (this.editorCanvasMode === 'access' && this.isVisualFeatureLocked('access_editor')) {
+              this.setEditorCanvasMode('invitation');
+              this.openVisualUpgradeModal('access_editor');
+            } else if (this.editorCanvasMode === 'pass' && this.isVisualFeatureLocked('vip_editor')) {
+              this.setEditorCanvasMode('invitation');
+              this.openVisualUpgradeModal('vip_editor');
+            }
+            this.cdr?.markForCheck();
+          },
+          error: () => {}
+        });
         this.api.getEvent(eventId).subscribe({
           next: ({ event }) => { this.event = event; this.loading = false; this.maybeStartTutorial(); },
           error: () => { this.loading = false; this.maybeStartTutorial(); }
@@ -3038,6 +3113,11 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   addSection(type: string, title: string): void {
+    const reqFeature = this.getSectionRequiredFeature(type);
+    if (reqFeature && this.isVisualFeatureLocked(reqFeature)) {
+      this.openVisualUpgradeModal(reqFeature);
+      return;
+    }
     if (this.isPalazzoOrangerie() && type !== 'custom') {
       this.recordHistory();
       const built = buildPalazzoOrangerieDesign(this.invitation?.content || {}, this.event, (prefix) => this.uid(prefix), true);
@@ -8764,10 +8844,19 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   selectAccessCategory(): void {
+    if (this.isVisualFeatureLocked('access_editor')) {
+      this.openVisualUpgradeModal('access_editor');
+      return;
+    }
     this.selectAccessSubTab(this.accessSubTab || 'design');
   }
 
   selectAccessSubTab(subTab: 'design' | 'nip' | 'registration'): void {
+    const subTabFeature = subTab === 'nip' ? 'pin' : (subTab === 'registration' ? 'registration_editor' : 'access_editor');
+    if (this.isVisualFeatureLocked(subTabFeature)) {
+      this.openVisualUpgradeModal(subTabFeature);
+      return;
+    }
     this.toolCategory = 'access';
     this.accessSubTab = subTab;
     this.toolsCollapsed = false;
@@ -8808,6 +8897,14 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   setEditorCanvasMode(mode: 'invitation' | 'access' | 'pass'): void {
+    if (mode === 'access' && this.isVisualFeatureLocked('access_editor')) {
+      this.openVisualUpgradeModal('access_editor');
+      return;
+    }
+    if (mode === 'pass' && this.isVisualFeatureLocked('vip_editor')) {
+      this.openVisualUpgradeModal('vip_editor');
+      return;
+    }
     this.editorCanvasMode = mode;
     if (mode === 'access') {
       this.toolCategory = 'access';
@@ -8855,6 +8952,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   toggleClosedGuestList(enabled: boolean): void {
+    if (enabled && this.isVisualFeatureLocked('private_access')) {
+      this.openVisualUpgradeModal('private_access');
+      return;
+    }
     if (!this.invitation || this.savingAccessMode) return;
     const id = this.invitation._id || this.invitation.id || '';
     if (!id) return;
@@ -8921,6 +9022,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   openPassStylesModal(): void {
+    if (this.isVisualFeatureLocked('vip_editor')) {
+      this.openVisualUpgradeModal('vip_editor');
+      return;
+    }
     this.showPassStylesModal = true;
     this.cdr?.markForCheck();
   }
@@ -8931,6 +9036,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   toggleCustomPassMode(enabled: boolean): void {
+    if (enabled && this.isVisualFeatureLocked('vip_editor')) {
+      this.openVisualUpgradeModal('vip_editor');
+      return;
+    }
     if (!this.invitation || this.savingPassType) return;
     if (!this.passDesign?.sections?.length) {
       this.passDesign = buildPassDesignFromTemplateSet('boda-imperial-oro', (p) => this.uid(p), this.activePassSheetPreset);
@@ -8979,6 +9088,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   openAccessStylesModal(): void {
+    if (this.isVisualFeatureLocked('access_editor')) {
+      this.openVisualUpgradeModal('access_editor');
+      return;
+    }
     this.showAccessStylesModal = true;
     this.cdr?.markForCheck();
   }
@@ -12199,6 +12312,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   selectPassCategory(): void {
+    if (this.isVisualFeatureLocked('vip_editor')) {
+      this.openVisualUpgradeModal('vip_editor');
+      return;
+    }
     this.toolCategory = 'pass';
     this.editorCanvasMode = 'pass';
     this.toolsCollapsed = false;

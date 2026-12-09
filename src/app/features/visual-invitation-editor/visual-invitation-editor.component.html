@@ -1158,11 +1158,11 @@
         <button type="button" data-tour="ve-cat-access" title="Pantalla de Acceso" [class.active]="toolCategory === 'access'"
           [attr.aria-pressed]="toolCategory === 'access'"
           (click)="selectAccessCategory();toolsCollapsed=false;toolContent.scrollTop=0"><lucide-icon name="lock-keyhole"
-            [strokeWidth]="1.8"></lucide-icon><span>Acceso</span></button>
+            [strokeWidth]="1.8"></lucide-icon><span>{{ accessNavLabel }}</span></button>
         <button type="button" data-tour="ve-cat-pass" title="Pase VIP" [class.active]="toolCategory === 'pass'"
           [attr.aria-pressed]="toolCategory === 'pass'"
           (click)="selectPassCategory();toolsCollapsed=false;toolContent.scrollTop=0"><lucide-icon name="ticket"
-            [strokeWidth]="1.8"></lucide-icon><span>Pase VIP</span></button>
+            [strokeWidth]="1.8"></lucide-icon><span>{{ passNavLabel }}</span></button>
       </nav>
       <div class="ve-tool-content" #toolContent>
         <!-- Indicador de lienzo activo cuando se diseñan elementos/archivos en Acceso o Pase VIP -->
@@ -1479,7 +1479,7 @@
           <div class="plugin-catalog">
             <button *ngFor="let plugin of pluginCatalog" type="button"
               (click)="addSection(plugin.type, plugin.label)"><b>{{ plugin.icon }}</b><span>{{ plugin.label
-                }}</span><i>Agregar</i></button>
+                }}</span><i>{{ getPluginActionLabel(plugin.type) }}</i></button>
           </div>
           <ng-container *ngTemplateOutlet="functionalPiecesTemplate"></ng-container>
           <h2>Secciones</h2>
@@ -1792,7 +1792,7 @@
             <div class="section-quick-add-grid">
               <button *ngFor="let plugin of pluginCatalog" type="button" (click)="addSection(plugin.type, plugin.label)"
                 [title]="'Agregar ' + plugin.label">
-                <b>{{ plugin.icon }}</b><span>{{ plugin.label }}</span>
+                <b>{{ plugin.icon }}</b><span>{{ getPluginDisplayLabel(plugin.type, plugin.label) }}</span>
               </button>
               <button *ngFor="let option of sectionCatalog" type="button"
                 (click)="addSection(option.type, option.label)" [title]="'Agregar ' + option.label">

@@ -387,20 +387,33 @@ export class InvitationEditorComponent implements OnInit {
   }
 
   isProPlan(key?: string): boolean {
-    return ['pro', 'planner_pro_monthly', 'planner_pro_yearly', 'organizer'].includes(key || '');
+    return ['pro', 'planner_studio_monthly', 'planner_studio_yearly', 'planner_pro_monthly', 'planner_pro_yearly', 'organizer'].includes(key || '');
   }
 
   isEventPlan(key?: string): boolean {
-    return ['event', 'event_12m', 'external_dashboard_12m'].includes(key || '');
+    return ['essential', 'signature', 'experience', 'event', 'event_12m', 'external_dashboard_12m'].includes(key || '');
   }
 
   canCheckoutPlan(plan: PlanDefinition): boolean {
     if (!plan || plan.key === 'free') return false;
     const currentKey = this.currentPlan?.key;
-    if (this.isProPlan(currentKey)) return false;
-    if (this.isEventPlan(plan.key) && this.isEventPlan(currentKey)) return false;
     if (plan.key === currentKey) return false;
-    return true;
+    const ranks: Record<string, number> = {
+      free: 0,
+      essential: 1,
+      signature: 2,
+      event: 2,
+      event_12m: 2,
+      external_dashboard_12m: 2,
+      planner_studio_monthly: 2.5,
+      planner_studio_yearly: 2.5,
+      experience: 3,
+      pro: 4,
+      organizer: 4,
+      planner_pro_monthly: 4,
+      planner_pro_yearly: 4
+    };
+    return (ranks[plan.key] ?? 1) > (ranks[currentKey || 'free'] ?? 0);
   }
 
   checkoutScopeText(plan: PlanDefinition): string {

@@ -477,7 +477,7 @@
           </svg>
           Permanente
         </span>
-        <span class="nw-pill success" style="font-weight:700;">{{ eventMembers.length }} miembros</span>
+        <span class="nw-pill success" style="font-weight:700;">{{ activeMembersCount }}/{{ maxCollaboratorsLimit }} miembros</span>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('team')">
         {{ collapsedCards['team'] ? '▼ Expandir' : '▲ Colapsar' }}
@@ -485,10 +485,31 @@
     </div>
 
     <div *ngIf="!collapsedCards['team']">
-      <p style="color:var(--nw-text-2); font-size:13.5px; margin-top:0; margin-bottom:20px; line-height: 1.5;">
+      <p style="color:var(--nw-text-2); font-size:13.5px; margin-top:0; margin-bottom:14px; line-height: 1.5;">
         Colaboradores fijos del evento. Permite asignar perfiles con permisos granulares específicos para la gestión del
         tablero administrativo.
       </p>
+
+      <app-plan-locked-section
+        *ngIf="!hasPlanFeature('collaborators')"
+        featureKey="collaborators"
+        [currentPlan]="currentPlan"
+        [eventId]="eventIdValue"
+        [eventTitle]="event.title"
+        title="Colaboradores internos disponibles desde Essential"
+        description="El plan Free no incluye colaboradores internos. Cambia a Essential (1 colaborador), Signature (5 colaboradores) o Experience (15 colaboradores).">
+      </app-plan-locked-section>
+
+      <app-plan-locked-section
+        *ngIf="hasPlanFeature('collaborators') && activeMembersCount >= maxCollaboratorsLimit"
+        featureKey="collaborators"
+        [currentPlan]="currentPlan"
+        [eventId]="eventIdValue"
+        [eventTitle]="event.title"
+        [compact]="true"
+        [title]="'Límite de ' + maxCollaboratorsLimit + ' colaborador(es) alcanzado'"
+        description="Cambia a un plan superior para invitar más miembros permanentes al equipo de este evento.">
+      </app-plan-locked-section>
 
       <!-- Formulario Agregar Miembro (Colapsable) -->
       <div
@@ -731,7 +752,7 @@
           </svg>
           Enlace Temporal
         </span>
-        <span class="nw-pill info" style="font-weight:700;">{{ activeLinksCount }} activos</span>
+        <span class="nw-pill info" style="font-weight:700;">{{ activeLinksCount }}/{{ maxExternalAccessLimit }} activos</span>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('external')">
         {{ collapsedCards['external'] ? '▼ Expandir' : '▲ Colapsar' }}
@@ -739,10 +760,21 @@
     </div>
 
     <div *ngIf="!collapsedCards['external']">
-      <p style="color:var(--nw-text-2); font-size:13.5px; margin-top:0; margin-bottom:20px; line-height: 1.5;">
+      <p style="color:var(--nw-text-2); font-size:13.5px; margin-top:0; margin-bottom:14px; line-height: 1.5;">
         Enlaces sin registro de usuario con token de expiración. Ideales para personal operativo del día del evento
         (DJs, fotógrafos, asistentes de check-in).
       </p>
+
+      <app-plan-locked-section
+        *ngIf="activeLinksCount >= maxExternalAccessLimit"
+        featureKey="external_access"
+        [currentPlan]="currentPlan"
+        [eventId]="eventIdValue"
+        [eventTitle]="event.title"
+        [compact]="true"
+        [title]="'Límite de ' + maxExternalAccessLimit + ' acceso(s) externo(s) activo(s) alcanzado'"
+        description="Cambia de plan para habilitar hasta 3 (Essential), 10 (Signature) o 30 (Experience) enlaces activos simultáneos.">
+      </app-plan-locked-section>
 
       <!-- Formulario Crear Link -->
       <div
@@ -990,92 +1022,106 @@
     </div>
 
     <div *ngIf="!collapsedCards['plans']" style="padding: 16px 20px 24px;">
-      <!-- Si YA PAGÓ / Tiene Suscripción Activa -->
-      <div *ngIf="premiumActive"
-        style="background: var(--nw-accent-glow); border: 1.5px solid var(--nw-accent); border-radius: var(--nw-radius); padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; box-shadow: 0 4px 12px rgba(192, 156, 120, 0.08);">
-        <div style="display: flex; align-items: center; gap: 16px;">
+      <!-- Resumen del Plan Actual -->
+      <div style="background: var(--nw-accent-glow); border: 1.5px solid var(--nw-accent); border-radius: var(--nw-radius); padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
           <div class="card-icon-badge badge-boda"
-            style="width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--nw-accent); color: white; display: flex; align-items: center; justify-content: center;">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"
+            style="width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; background: var(--nw-accent); color: white; display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
               stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
             </svg>
           </div>
           <div>
-            <strong
-              style="font-size: 16px; color: var(--nw-text); display: block; font-family: var(--nw-font-display);">Suscripción
-              / Plan Activo</strong>
-            <p style="margin: 4px 0 0; font-size: 13.5px; color: var(--nw-text-2);">
-              {{ subscriptionActive ? 'Suscripción Planner Pro activa con acceso ilimitado.' : 'Plan del evento activo'
-              }}
-              <span *ngIf="eventPlanExpiresAt"> · Vence: <strong>{{ formatShortDate(eventPlanExpiresAt)
-                  }}</strong></span>
+            <strong style="font-size: 16px; color: var(--nw-text); display: block; font-family: var(--nw-font-display);">
+              Plan actual: {{ currentPlan?.name || 'Free' }}
+            </strong>
+            <p style="margin: 3px 0 0; font-size: 13px; color: var(--nw-text-2);">
+              Hasta <strong>{{ currentPlan?.limits?.guests || 25 }} invitados</strong> ·
+              <strong>{{ currentPlan?.limits?.gallery_photos || currentPlan?.limits?.galleryImages || 20 }} fotos oficiales</strong> ·
+              Vigencia {{ currentPlan?.limits?.validity || '30 días' }}
+              <span *ngIf="eventPlanExpiresAt"> · Vence: <strong>{{ formatShortDate(eventPlanExpiresAt) }}</strong></span>
             </p>
           </div>
         </div>
-        <span class="nw-pill accent"
-          style="font-size: 11px; font-weight: 800; padding: 6px 14px; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--nw-accent);">
-          Premium Habilitado
-        </span>
+        <button *ngIf="isOwner()" type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="openUpgradePopup()">
+          Comparar planes y cambiar
+        </button>
       </div>
 
-      <!-- Si AÚN NO HA PAGADO -->
-      <div *ngIf="!premiumActive && isOwner()">
-        <div style="margin-bottom:16px;">
-          <div class="nw-toast warning"
-            style="width: 100%; box-sizing: border-box; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--nw-radius-sm);">
-            <span>⚠️ Plan Gratuito. Activa un plan premium para funciones avanzadas.</span>
-          </div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
-          <!-- Evento Individual -->
-          <div class="nw-card"
-            style="background:var(--nw-surface-2); padding:20px; display:grid; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
-            <strong style="font-size: 15px; color: var(--nw-text);">Evento Individual</strong>
-            <span
-              style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{
-              getPlanPrice(event.mode === 'external_dashboard' ? 'external_dashboard_12m' : 'event_12m') }}</span>
-            <span style="font-size:13px; color:var(--nw-text-3);">Pago único 12 meses</span>
-            <button *ngIf="event.mode !== 'external_dashboard'" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="checkoutPlan('event_12m')" [disabled]="checkoutLoading !== '' || hasPendingPayment('event_12m')"
-              style="margin-top: 8px;">
-              {{ checkoutLoading === 'event_12m' ? 'Cargando...' : (hasPendingPayment('event_12m') ? 'Pendiente' :
-              'Activar') }}
+      <!-- Tarjetas de Planes por Evento y Suscripciones Planner -->
+      <div *ngIf="isOwner() && (canUpgradeToPlan('essential') || canUpgradeToPlan('signature') || canUpgradeToPlan('experience') || canUpgradeToPlan('planner_pro_monthly'))">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+          <!-- Essential -->
+          <div *ngIf="event.mode !== 'external_dashboard'" class="nw-card"
+            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
+            <div>
+              <strong style="font-size: 15px; color: var(--nw-text);">Essential</strong>
+              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Celebraciones pequeñas · 100 invitados · Mesas, QR, Álbum y Mensajería</p>
+              <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{ getPlanPrice('essential') }}</span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago único · 6 meses</span>
+            </div>
+            <button *ngIf="canUpgradeToPlan('essential')" class="nw-btn nw-btn-primary nw-btn-sm"
+              (click)="checkoutPlan('essential')" [disabled]="checkoutLoading !== '' || hasPendingPayment('essential')">
+              {{ checkoutLoading === 'essential' ? 'Cargando...' : (hasPendingPayment('essential') ? 'Pendiente' : 'Cambiar a Essential') }}
             </button>
-            <button *ngIf="event.mode === 'external_dashboard'" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="checkoutPlan('external_dashboard_12m')"
-              [disabled]="checkoutLoading !== '' || hasPendingPayment('external_dashboard_12m')"
-              style="margin-top: 8px;">
-              {{ checkoutLoading === 'external_dashboard_12m' ? 'Cargando...' :
-              (hasPendingPayment('external_dashboard_12m') ? 'Pendiente' : 'Activar Dashboard') }}
-            </button>
+            <span *ngIf="!canUpgradeToPlan('essential')" style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Incluido en tu nivel actual</span>
           </div>
 
-          <!-- Planner Pro Mensual -->
+          <!-- Signature / Dashboard Externo -->
           <div class="nw-card"
-            style="background:var(--nw-surface-2); padding:20px; display:grid; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
-            <strong style="font-size: 15px; color: var(--nw-text);">Planner Pro (Mensual)</strong>
-            <span
-              style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{
-              getPlanPrice('planner_pro_monthly') }}</span>
-            <span style="font-size:13px; color:var(--nw-text-3);">Acceso ilimitado</span>
-            <button class="nw-btn nw-btn-primary nw-btn-sm" (click)="checkoutPlan('planner_pro_monthly')"
-              [disabled]="checkoutLoading !== '' || hasPendingPayment('planner_pro_monthly')" style="margin-top: 8px;">
-              {{ hasPendingPayment('planner_pro_monthly') ? 'Pendiente' : 'Activar Pro' }}
+            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1.5px solid var(--nw-accent); border-radius: var(--nw-radius);">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size: 15px; color: var(--nw-text);">{{ event.mode === 'external_dashboard' ? 'Dashboard Externo' : 'Signature' }}</strong>
+                <span class="nw-pill accent" style="font-size:10px;">Recomendado</span>
+              </div>
+              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">300 invitados · Sin marca Velisse · Cabina DJ · 2 gen. IA · Multinivel</p>
+              <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">
+                {{ getPlanPrice(event.mode === 'external_dashboard' ? 'external_dashboard_12m' : 'signature') }}
+              </span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago único · 12 meses</span>
+            </div>
+            <button *ngIf="event.mode !== 'external_dashboard' && canUpgradeToPlan('signature')" class="nw-btn nw-btn-primary nw-btn-sm"
+              (click)="checkoutPlan('signature')" [disabled]="checkoutLoading !== '' || hasPendingPayment('signature')">
+              {{ checkoutLoading === 'signature' ? 'Cargando...' : (hasPendingPayment('signature') ? 'Pendiente' : 'Cambiar a Signature') }}
             </button>
+            <button *ngIf="event.mode === 'external_dashboard' && canUpgradeToPlan('external_dashboard_12m')" class="nw-btn nw-btn-primary nw-btn-sm"
+              (click)="checkoutPlan('external_dashboard_12m')" [disabled]="checkoutLoading !== '' || hasPendingPayment('external_dashboard_12m')">
+              {{ checkoutLoading === 'external_dashboard_12m' ? 'Cargando...' : (hasPendingPayment('external_dashboard_12m') ? 'Pendiente' : 'Activar Dashboard') }}
+            </button>
+            <span *ngIf="!canUpgradeToPlan(event.mode === 'external_dashboard' ? 'external_dashboard_12m' : 'signature')" style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Incluido en tu nivel actual</span>
           </div>
 
-          <!-- Planner Pro Anual -->
+          <!-- Experience -->
           <div class="nw-card"
-            style="background:var(--nw-surface-2); padding:20px; display:grid; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
-            <strong style="font-size: 15px; color: var(--nw-text);">Planner Pro (Anual)</strong>
-            <span
-              style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{
-              getPlanPrice('planner_pro_yearly') }}</span>
-            <span style="font-size:13px; color:var(--nw-text-3);">Ahorra hasta 20%</span>
-            <button class="nw-btn nw-btn-primary nw-btn-sm" (click)="checkoutPlan('planner_pro_yearly')"
-              [disabled]="checkoutLoading !== '' || hasPendingPayment('planner_pro_yearly')" style="margin-top: 8px;">
-              {{ hasPendingPayment('planner_pro_yearly') ? 'Pendiente' : 'Activar Anual' }}
+            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
+            <div>
+              <strong style="font-size: 15px; color: var(--nw-text);">Experience</strong>
+              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Eventos de mayor magnitud · 1,000 invitados · 2,500 fotos · 5 gen. IA</p>
+              <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{ getPlanPrice('experience') }}</span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago único · 12 meses</span>
+            </div>
+            <button *ngIf="canUpgradeToPlan('experience')" class="nw-btn nw-btn-primary nw-btn-sm"
+              (click)="checkoutPlan('experience')" [disabled]="checkoutLoading !== '' || hasPendingPayment('experience')">
+              {{ checkoutLoading === 'experience' ? 'Cargando...' : (hasPendingPayment('experience') ? 'Pendiente' : 'Cambiar a Experience') }}
+            </button>
+            <span *ngIf="!canUpgradeToPlan('experience')" style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Nivel máximo activo</span>
+          </div>
+
+          <!-- Planner Studio / Pro -->
+          <div class="nw-card"
+            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
+            <div>
+              <strong style="font-size: 15px; color: var(--nw-text);">Planes Wedding Planner</strong>
+              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Studio ($399/mes · 10 eventos) o Pro ($799/mes · 25 eventos)</p>
+              <span style="font-size:20px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">Desde $399 MXN</span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Suscripción mensual o anual</span>
+            </div>
+            <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="planPermissions.openUpgradeModal({ currentPlan: currentPlan, eventId: eventIdValue, eventTitle: event.title, initialTab: 'planner' })">
+              Ver Studio y Pro
             </button>
           </div>
         </div>

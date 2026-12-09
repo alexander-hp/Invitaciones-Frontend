@@ -2,7 +2,8 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ConfirmDialogService } from '../../core/confirm-dialog.service';
-import { AssetFolder, EventAgendaItem, EventModel, EventPayload, ExternalContent, GuestModel, InvitationLocation, InvitationModel, PaymentPackage, PlaceSearchResult, PlanDefinition, TemplateModel, CustomTemplateSubmission, SongRequestSettings, VisualInvitationDesign, VisualAccessScreenDesign } from '../../core/models';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
+import { AssetFolder, EventAgendaItem, EventModel, EventPayload, ExternalContent, GuestModel, InvitationAccessMode, InvitationLocation, InvitationModel, PaymentPackage, PlaceSearchResult, PlanDefinition, TemplateModel, CustomTemplateSubmission, SongRequestSettings, VisualInvitationDesign, VisualAccessScreenDesign } from '../../core/models';
 import { EditorPlansTabComponent } from './tabs/plans/editor-plans-tab.component';
 import { applyTemplateAccessPreset, getTemplateAccessPreset, isLegacyOrMismatchedAccessScreen } from '../../core/template-access-presets';
 import { applyPaletteToVisualDesign, InvitationPaletteColors, paletteFromVisualDesign, validPaletteColor } from './visual-palette';
@@ -128,6 +129,10 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   openAiWizard(): void {
+    if (!this.hasPlanFeature('ai_generations')) {
+      this.openUpgradeForFeature('ai_generations', 'Generaciones de diseño con IA');
+      return;
+    }
     this.showAiWizardModal = true;
   }
 
@@ -578,6 +583,16 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   toggleSectionActive(key: string, active: boolean, event?: Event): void {
     if (event) event.stopPropagation();
     if (!this.invitation) return;
+    if (active && this.isSectionLockedByPlan(key)) {
+      const featureMap: Record<string, string> = {
+        guestAlbum: 'collective_album',
+        guest_album: 'collective_album',
+        dedications: 'dedications',
+        songRequests: 'song_requests'
+      };
+      this.openUpgradeForFeature(featureMap[key] || key);
+      return;
+    }
     this.ensureContentCollections();
     if (!this.invitation.content.sectionSettings) {
       this.invitation.content.sectionSettings = {};
@@ -651,8 +666,69 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private api: ApiService,
-    private confirmDialogService: ConfirmDialogService
+    private confirmDialogService: ConfirmDialogService,
+    public planPermissions: PlanPermissionsService
   ) { }
+
+  hasPlanFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+  }
+
+  isSectionLockedByPlan(key: string): boolean {
+    if (key === 'guestAlbum' || key === 'guest_album') return !this.hasPlanFeature('collective_album');
+    if (key === 'dedications') return !this.hasPlanFeature('dedications');
+    if (key === 'songRequests') return !this.hasPlanFeature('song_requests');
+    if (key === 'access') return !this.hasPlanFeature('private_access');
+    return false;
+  }
+
+  sectionRequiredPlanLabel(key: string): string {
+    if (key === 'songRequests') return 'Signature+';
+    if (key === 'guestAlbum' || key === 'guest_album' || key === 'dedications' || key === 'access') return 'Essential+';
+    return '';
+  }
+
+  openUpgradeForFeature(featureKey: string, featureLabel?: string): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      currentPlan: this.currentPlan,
+      eventId: this.getEventId(),
+      eventTitle: this.event?.title,
+      invitationId: this.getInvitationId(this.invitation)
+    });
+  }
+
+  setAccessModeGuarded(mode: InvitationAccessMode): void {
+    if (!this.invitation) return;
+    if ((mode === 'guest_list' || mode === 'specific_users') && !this.hasPlanFeature('private_access')) {
+      this.invitation.accessMode = 'public';
+      this.openUpgradeForFeature('private_access', 'Acceso privado / Lista cerrada');
+      return;
+    }
+    this.invitation.accessMode = mode;
+    this.scheduleAutoSave();
+  }
+
+  onRequirePinChange(checked: boolean): void {
+    if (checked && !this.hasPlanFeature('pin')) {
+      this.accessScreen.requirePin = false;
+      this.openUpgradeForFeature('pin', 'Seguridad con NIP de acceso');
+      return;
+    }
+    this.accessScreen.requirePin = checked;
+    this.scheduleAutoSave();
+  }
+
+  onSelfRegistrationChange(checked: boolean): void {
+    if (checked && !this.hasPlanFeature('self_registration')) {
+      this.accessScreen.allowSelfRegistration = false;
+      this.openUpgradeForFeature('self_registration', 'Autorregistro de invitados');
+      return;
+    }
+    this.accessScreen.allowSelfRegistration = checked;
+    this.scheduleAutoSave();
+  }
 
   ngOnInit(): void {
     this.load();
@@ -808,16 +884,16 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   loadPlans(): void {
     this.api.listPlans().subscribe({
-      next: ({ plans }) => this.plans = plans,
-      error: () => this.plans = []
+      next: ({ plans }) => this.plans = plans?.length ? plans : this.planPermissions.getEventCommercialPlans(),
+      error: () => this.plans = this.planPermissions.getEventCommercialPlans()
     });
     this.api.getPaymentStatus(this.getEventId()).subscribe({
       next: ({ eventPlanDefinition, planDefinition, payments }) => {
-        this.currentPlan = eventPlanDefinition || planDefinition;
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(eventPlanDefinition || planDefinition);
         this.payments = payments || [];
       },
       error: () => {
-        this.currentPlan = undefined;
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free');
         this.payments = [];
       }
     });
@@ -1402,13 +1478,30 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (!this.invitation || !files.length) return;
 
     if (folder === 'music' && !this.canUseMusic()) {
-      this.error = 'La música requiere Evento Individual o Pro. Actívalo en la sección "Plan del evento".';
+      this.openUpgradeForFeature('music', 'Música de fondo');
       return;
     }
 
     if (folder === 'assets' && !this.canUseGuestAlbum()) {
-      this.error = 'El álbum colaborativo requiere Evento Individual o Pro. Actívalo en la sección "Plan del evento".';
+      this.openUpgradeForFeature('collective_album', 'Álbum colectivo de invitados');
       return;
+    }
+
+    if (folder === 'gallery') {
+      const maxPhotos = this.planPermissions.getNumericLimit(this.currentPlan, 'gallery_photos') || 20;
+      const existingCount = this.invitation.content?.gallery?.length || 0;
+      if (existingCount + files.length > maxPhotos) {
+        this.planPermissions.openUpgradeModal({
+          featureKey: 'gallery_photos',
+          featureLabel: 'Galería oficial (fotos)',
+          customMessage: `Tu plan ${this.currentPlan?.name || 'actual'} permite hasta ${maxPhotos} fotografías oficiales en la galería (tienes ${existingCount}). Cambia de plan para subir hasta 50, 200 o 500 fotos.`,
+          currentPlan: this.currentPlan,
+          eventId: this.getEventId(),
+          eventTitle: this.event?.title,
+          invitationId: this.getInvitationId(this.invitation)
+        });
+        return;
+      }
     }
 
     // Validar archivos
@@ -1748,20 +1841,16 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   isProPlan(key?: string): boolean {
-    return ['pro', 'planner_pro_monthly', 'planner_pro_yearly', 'organizer'].includes(key || '');
+    return ['pro', 'planner_studio_monthly', 'planner_studio_yearly', 'planner_pro_monthly', 'planner_pro_yearly', 'organizer'].includes(key || '');
   }
 
   isEventPlan(key?: string): boolean {
-    return ['event', 'event_12m', 'external_dashboard_12m'].includes(key || '');
+    return ['essential', 'signature', 'experience', 'event', 'event_12m', 'external_dashboard_12m'].includes(key || '');
   }
 
   canCheckoutPlan(plan: PlanDefinition): boolean {
     if (!plan || plan.key === 'free') return false;
-    const currentKey = this.currentPlan?.key;
-    if (this.isProPlan(currentKey)) return false;
-    if (this.isEventPlan(plan.key) && this.isEventPlan(currentKey)) return false;
-    if (plan.key === currentKey) return false;
-    return true;
+    return this.planPermissions.canUpgradeTo(this.currentPlan, plan.key);
   }
 
   checkoutScopeText(plan: PlanDefinition): string {
@@ -1999,26 +2088,30 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   togglePrivateAlbum(): void {
     if (!this.invitation) return;
     if (!this.canUseGuestAlbum()) {
-      this.error = 'El álbum de invitados requiere el plan Evento Individual o Pro. Actívalo en la sección "Plan del evento".';
+      this.openUpgradeForFeature('collective_album', 'Álbum colectivo de invitados');
       return;
     }
     this.invitation.content.privateAlbumEnabled = !this.invitation.content.privateAlbumEnabled;
   }
 
   canUsePremiumTemplates(): boolean {
-    return Boolean(this.currentPlan?.limits?.premiumTemplates);
+    return this.hasPlanFeature('premium_templates');
   }
 
   canUseWhiteLabel(): boolean {
-    return Boolean(this.currentPlan?.limits?.whiteLabel);
+    return this.hasPlanFeature('white_label');
+  }
+
+  canUseCustomSlug(): boolean {
+    return this.hasPlanFeature('custom_slug');
   }
 
   canUseGuestAlbum(): boolean {
-    return Boolean(this.currentPlan?.limits?.guestAlbum);
+    return this.hasPlanFeature('collective_album');
   }
 
   canUseMusic(): boolean {
-    return Boolean(this.currentPlan?.limits?.music);
+    return this.hasPlanFeature('music');
   }
 
   onMusicPlaybackError(): void {

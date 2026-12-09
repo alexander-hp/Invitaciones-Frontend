@@ -116,6 +116,7 @@ import { EventHeaderComponent } from './core/event-header/event-header.component
 import { EventBookWidgetComponent } from './shared/components/event-book-widget/event-book-widget.component';
 import { ImageDropzoneComponent } from './shared/components/image-dropzone/image-dropzone.component';
 import { VisualInvitationRendererModule } from './shared/components/visual-invitation-renderer/visual-invitation-renderer.module';
+import { PlanUpgradeSharedModule } from './shared/components/plan-upgrade/plan-upgrade-shared.module';
 import { GuestActivityComponent } from './features/guest-activity/guest-activity.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
@@ -226,7 +227,7 @@ import { environment } from '../environments/environment';
     NewExternalEmbedComponent,
     NewExternalPortalComponent
   ],
-  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule, VisualInvitationRendererModule, ServiceWorkerModule.register('ngsw-worker.js', {
+  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule, VisualInvitationRendererModule, PlanUpgradeSharedModule, ServiceWorkerModule.register('ngsw-worker.js', {
   enabled: environment.production,
   // Register the ServiceWorker as soon as the application is stable
   // or after 30 seconds (whichever comes first).

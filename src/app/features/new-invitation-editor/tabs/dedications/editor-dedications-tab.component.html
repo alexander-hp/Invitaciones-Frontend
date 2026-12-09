@@ -18,7 +18,16 @@
     </div>
   </div>
   <div class="nw-card-body" style="padding-top:16px;">
-    <div class="nw-form-grid" style="gap:12px;" *ngIf="invitation.content.dedicationSettings as dedicationSettings">
+    <app-plan-locked-section
+      *ngIf="!hasFeature('dedications')"
+      featureKey="dedications"
+      [currentPlan]="currentPlan"
+      [eventId]="eventId"
+      [invitationId]="invitation._id || invitation.id"
+      title="Muro de Dedicatorias disponible desde Essential"
+      description="Cambia al plan Essential ($99 MXN) o superior para habilitar el libro de firmas, deseos y mensajes de tus invitados.">
+    </app-plan-locked-section>
+    <div class="nw-form-grid" style="gap:12px;" *ngIf="hasFeature('dedications') && invitation.content.dedicationSettings as dedicationSettings">
       <div class="nw-toggle-row">
         <div class="nw-toggle-info">
           <strong>Permitir dedicatorias</strong>
@@ -68,6 +77,16 @@
     </div>
   </div>
   <div class="nw-card-body" style="padding-top:16px;">
+    <app-plan-locked-section
+      *ngIf="!hasFeature('collective_album')"
+      featureKey="collective_album"
+      [currentPlan]="currentPlan"
+      [eventId]="eventId"
+      [invitationId]="invitation._id || invitation.id"
+      title="Álbum Colectivo disponible desde Essential"
+      description="Cambia al plan Essential ($99 MXN) o superior para permitir que tus invitados suban sus fotografías en vivo desde la invitación (hasta 100, 750 o 2,500 fotos).">
+    </app-plan-locked-section>
+    <ng-container *ngIf="hasFeature('collective_album')">
     <p style="font-size:14px; color:var(--nw-text-3); margin-bottom:16px;">
       Permite que tus invitados suban fotos del evento desde su invitación digital en tiempo real. Podrás revisarlas y aprobarlas
       en la pestaña <strong>Álbum de Fotos</strong> del evento.
@@ -82,5 +101,6 @@
         <span class="nw-slider"></span>
       </label>
     </div>
+    </ng-container>
   </div>
 </div>

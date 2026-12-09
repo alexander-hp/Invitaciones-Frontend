@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { InvitationModel } from '../../../../core/models';
+import { InvitationModel, PlanDefinition } from '../../../../core/models';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 
 @Component({
   selector: 'app-editor-dedications-tab',
@@ -8,7 +9,15 @@ import { InvitationModel } from '../../../../core/models';
 export class EditorDedicationsTabComponent {
   @Input() invitation!: InvitationModel;
   @Input() activeTab = 'all';
+  @Input() currentPlan?: PlanDefinition;
+  @Input() eventId = '';
   @Output() toggleSectionActive = new EventEmitter<{ key: string; active: boolean }>();
+
+  constructor(public planPermissions: PlanPermissionsService) {}
+
+  hasFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan, featureKey);
+  }
 
   isSectionActive(key: string): boolean {
     if (!this.invitation?.content.sectionSettings) return true;

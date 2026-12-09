@@ -227,6 +227,7 @@
               <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
             </svg>
             <span>Mesas</span>
+            <span *ngIf="isTabLockedByPlan('tables')" style="font-size:11px; opacity:0.75;" title="Requiere Essential">🔒</span>
             <span class="nw-tab-badge" *ngIf="tables.length > 0">{{ tables.length }}</span>
           </button>
 
@@ -245,6 +246,7 @@
               <circle cx="12" cy="13" r="4"/>
             </svg>
             <span>Álbum</span>
+            <span *ngIf="isTabLockedByPlan('album')" style="font-size:11px; opacity:0.75;" title="Requiere Essential">🔒</span>
           </button>
 
           <button *ngIf="canOpenTab('communication')" class="nw-tab" [class.active]="activeTab === 'communication'" (click)="selectTab('communication')">
@@ -261,6 +263,7 @@
               <circle cx="18" cy="16" r="3"/>
             </svg>
             <span>DJ</span>
+            <span *ngIf="isTabLockedByPlan('dj')" style="font-size:11px; opacity:0.75;" title="Requiere Signature">🔒</span>
             <span class="nw-tab-badge" *ngIf="songRequestsCount > 0">{{ songRequestsCount }}</span>
           </button>
 
@@ -269,6 +272,7 @@
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
             <span>Dedicatorias</span>
+            <span *ngIf="isTabLockedByPlan('dedications')" style="font-size:11px; opacity:0.75;" title="Requiere Essential">🔒</span>
             <span class="nw-tab-badge" *ngIf="dedicationsCount > 0">{{ dedicationsCount }}</span>
           </button>
 
@@ -278,6 +282,7 @@
               <line x1="12" y1="18" x2="12.01" y2="18"/>
             </svg>
             <span>Portal Invitado</span>
+            <span *ngIf="isTabLockedByPlan('guest-portal')" style="font-size:11px; opacity:0.75;" title="Requiere Essential">🔒</span>
           </button>
 
           <button *ngIf="event.mode === 'external_dashboard' && canOpenTab('integration')" class="nw-tab" [class.active]="activeTab === 'integration'" (click)="selectTab('integration')">
@@ -315,37 +320,107 @@
       <!-- Tab Content Components -->
       <app-event-info-tab *ngIf="activeTab === 'info'" [event]="event" [metrics]="eventMetrics" [focusSection]="selectedSection" (eventUpdated)="onEventUpdated()" (openInvitationWizard)="openCreateInvitationWizard()"></app-event-info-tab>
 
-      <app-event-guests-tab *ngIf="activeTab === 'guests'" [eventId]="eventId" [tables]="tables" [invitation]="invitation" [focusSection]="selectedSection" (guestsUpdated)="onGuestsUpdated()"></app-event-guests-tab>
+      <app-event-guests-tab *ngIf="activeTab === 'guests'" [eventId]="eventId" [currentPlan]="currentPlan" [tables]="tables" [invitation]="invitation" [focusSection]="selectedSection" (guestsUpdated)="onGuestsUpdated()"></app-event-guests-tab>
 
-      <app-event-tables-tab *ngIf="activeTab === 'tables'" [eventId]="eventId" [guests]="guests" (tablesUpdated)="onTablesUpdated()"></app-event-tables-tab>
+      <ng-container *ngIf="activeTab === 'tables'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('tables')"
+          featureKey="tables"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Gestión completa de mesas y lugares', 'Asignación automática inteligente por grupos', 'Croquis interactivo del salón y códigos QR por mesa', 'Exportación del plano para recepción']">
+        </app-plan-locked-section>
+        <app-event-tables-tab *ngIf="!isTabLockedByPlan('tables')" [eventId]="eventId" [guests]="guests" (tablesUpdated)="onTablesUpdated()"></app-event-tables-tab>
+      </ng-container>
 
       <app-event-rsvps-tab *ngIf="activeTab === 'rsvps'" [eventId]="eventId"></app-event-rsvps-tab>
 
-      <app-event-album-tab *ngIf="activeTab === 'album'" [eventId]="eventId" [event]="event" [focusSection]="selectedSection"></app-event-album-tab>
+      <ng-container *ngIf="activeTab === 'album'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('album')"
+          featureKey="collective_album"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Álbum colectivo para fotos en vivo de tus invitados', 'Moderación rápida tipo Tinder, cuadrícula y carrusel', 'Presentación en vivo, álbumes temáticos y libro de recuerdos', 'Hasta 100 fotos (Essential), 750 (Signature) o 2,500 (Experience)']">
+        </app-plan-locked-section>
+        <app-event-album-tab *ngIf="!isTabLockedByPlan('album')" [eventId]="eventId" [event]="event" [currentPlan]="currentPlan" [focusSection]="selectedSection"></app-event-album-tab>
+      </ng-container>
 
-      <app-event-communication-tab *ngIf="activeTab === 'communication'" [event]="event" [guests]="guests"
+      <app-event-communication-tab *ngIf="activeTab === 'communication'" [event]="event" [currentPlan]="currentPlan" [guests]="guests"
         [invitation]="invitation" [eventMetrics]="eventMetrics" (messagesSent)="loadMetricsAndCounts()"
         (openGuests)="selectTab('guests')"></app-event-communication-tab>
 
-      <app-event-dj-tab *ngIf="activeTab === 'dj'" [eventId]="eventId" [canEditInvitation]="can('edit_event')"></app-event-dj-tab>
+      <ng-container *ngIf="activeTab === 'dj'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('dj')"
+          featureKey="dj"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Cabina DJ en tiempo real con cola priorizada', 'Peticiones musicales desde la invitación y portal', 'Integración directa con búsqueda y vista previa de YouTube', 'Promoción de canciones al audio de tu invitación']">
+        </app-plan-locked-section>
+        <app-event-dj-tab *ngIf="!isTabLockedByPlan('dj')" [eventId]="eventId" [canEditInvitation]="can('edit_event')"></app-event-dj-tab>
+      </ng-container>
 
-      <app-event-dedications-tab *ngIf="activeTab === 'dedications'" [eventId]="eventId"></app-event-dedications-tab>
+      <ng-container *ngIf="activeTab === 'dedications'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('dedications')"
+          featureKey="dedications"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Muro de dedicatorias, buenos deseos y libro de firmas', 'Moderación de mensajes públicos o privados para anfitriones', 'Disponible en la invitación y en el portal del invitado']">
+        </app-plan-locked-section>
+        <app-event-dedications-tab *ngIf="!isTabLockedByPlan('dedications')" [eventId]="eventId"></app-event-dedications-tab>
+      </ng-container>
 
-      <app-event-guest-portal-tab
-        *ngIf="activeTab === 'guest-portal'"
-        [eventId]="eventId"
-        [event]="event"
-        [invitation]="invitation"
-        [pendingAlbumAssets]="pendingAlbumAssets"
-        [songRequestsCount]="songRequestsCount"
-        [dedicationsCount]="dedicationsCount"
-        (eventUpdated)="onEventUpdated()"
-        (navigateToTab)="selectTab($event)">
-      </app-event-guest-portal-tab>
+      <ng-container *ngIf="activeTab === 'guest-portal'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('guest-portal')"
+          featureKey="external_portal"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Portal interactivo para que cada invitado consulte su pase QR y mesa', 'Acceso a sus fotos subidas, dedicatorias y peticiones musicales', 'Enlaces compartibles con código QR para mesas y recepción']">
+        </app-plan-locked-section>
+        <app-event-guest-portal-tab
+          *ngIf="!isTabLockedByPlan('guest-portal')"
+          [eventId]="eventId"
+          [event]="event"
+          [invitation]="invitation"
+          [pendingAlbumAssets]="pendingAlbumAssets"
+          [songRequestsCount]="songRequestsCount"
+          [dedicationsCount]="dedicationsCount"
+          (eventUpdated)="onEventUpdated()"
+          (navigateToTab)="selectTab($event)">
+        </app-event-guest-portal-tab>
+      </ng-container>
 
-      <app-event-integration-tab *ngIf="activeTab === 'integration' && event.mode === 'external_dashboard'" [event]="event" [invitation]="invitation"></app-event-integration-tab>
+      <ng-container *ngIf="activeTab === 'integration' && event.mode === 'external_dashboard'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('integration')"
+          featureKey="rest_api"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Portal externo, widgets embebibles y HTML personalizado', 'API REST documentada y asistente IA de integración', 'Tokens de integración seguros para tu propio sitio web']">
+        </app-plan-locked-section>
+        <app-event-integration-tab *ngIf="!isTabLockedByPlan('integration')" [event]="event" [invitation]="invitation"></app-event-integration-tab>
+      </ng-container>
 
-      <app-event-logs-tab *ngIf="activeTab === 'logs'" [eventId]="eventId"></app-event-logs-tab>
+      <ng-container *ngIf="activeTab === 'logs'">
+        <app-plan-locked-section
+          *ngIf="isTabLockedByPlan('logs')"
+          featureKey="audit_log"
+          [currentPlan]="currentPlan"
+          [eventId]="eventId"
+          [eventTitle]="event.title"
+          [benefits]="['Bitácora completa de auditoría visible en tiempo real', 'Registro de acciones de colaboradores, invitados y staff', 'Filtros por categoría: RSVP, mesas, check-in, álbum y mensajes']">
+        </app-plan-locked-section>
+        <app-event-logs-tab *ngIf="!isTabLockedByPlan('logs')" [eventId]="eventId"></app-event-logs-tab>
+      </ng-container>
 
       <app-new-user-guide *ngIf="activeTab === 'guide'" [embedded]="true"></app-new-user-guide>
 
@@ -496,7 +571,12 @@
                   <svg *ngSwitchDefault viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 </ng-container>
               </div>
-              <strong style="font-size: 14px; color: var(--nw-text); font-weight: 700;">{{ sec.label }}</strong>
+              <div>
+                <strong style="font-size: 14px; color: var(--nw-text); font-weight: 700;">{{ sec.label }}</strong>
+                <span *ngIf="isWizardSectionLocked(sec.key)" class="nw-pill warning" style="font-size:10px; margin-left:6px;">
+                  🔒 {{ wizardSectionRequiredPlanLabel(sec.key) }}
+                </span>
+              </div>
             </div>
             <label class="nw-switch" (click)="$event.stopPropagation()">
               <input type="checkbox" [checked]="wizardSections[sec.key]" (change)="toggleWizardSection(sec.key)">

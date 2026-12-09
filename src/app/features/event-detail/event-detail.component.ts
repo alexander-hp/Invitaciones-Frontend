@@ -1328,15 +1328,15 @@ export class EventDetailComponent implements OnInit {
 
   featureLockedMessage(feature: keyof PlanDefinition['limits']): string {
     const labels: Record<string, string> = {
-      exportData: 'La exportacion CSV',
-      whatsappMessaging: 'El envio de WhatsApp',
-      whatsappBulk: 'El envio masivo por WhatsApp',
-      whatsappMedia: 'La media para WhatsApp',
+      exportData: 'La exportación CSV',
+      whatsappMessaging: 'El orquestador de WhatsApp',
+      whatsappBulk: 'Las campañas masivas por WhatsApp',
+      whatsappMedia: 'Los archivos adjuntos en mensajería',
       checkIn: 'El check-in con QR',
-      seating: 'La gestion de mesas',
-      guestAlbum: 'El album colaborativo'
+      seating: 'La gestión de mesas y croquis',
+      guestAlbum: 'El álbum colectivo'
     };
-    return `${labels[String(feature)] || 'Esta funcion'} requiere ${feature === 'whatsappBulk' ? 'plan Pro' : 'Evento Individual o Pro'}.`;
+    return `${labels[String(feature)] || 'Esta función'} está disponible desde el plan Essential.`;
   }
 
   getMessageTypeLabel(messageType?: GuestMessageType): string {

@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { PaymentModel, PlanDefinition, SubscriptionStatus } from '../../core/models';
+import { PaymentModel, PaymentPackage, PlanDefinition, SubscriptionStatus } from '../../core/models';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
+import { VELISSE_COMMERCIAL_PROPOSAL, VelisseCommercialPlanSummary, VelissePlannerTier } from '../../core/velisse-plans.config';
 
 @Component({
   selector: 'app-new-plan',
@@ -11,13 +13,26 @@ export class NewPlanComponent implements OnInit {
   sidebarOpen = false;
   loading = true;
   error = '';
+  message = '';
+  checkoutLoading = '';
+  plannerBillingCycle: 'monthly' | 'yearly' = 'monthly';
+
   currentPlan?: PlanDefinition;
   subscriptionStatus: SubscriptionStatus = 'inactive';
   subscriptionActive = false;
   subscriptionCurrentPeriodEnd = '';
   payments: PaymentModel[] = [];
 
-  constructor(private api: ApiService, public auth: AuthService) { }
+  readonly eventPlans: VelisseCommercialPlanSummary[] = VELISSE_COMMERCIAL_PROPOSAL.plans;
+  readonly plannerPlans: VelissePlannerTier[] = VELISSE_COMMERCIAL_PROPOSAL.planner;
+  readonly addons = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly otherProducts = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
+
+  constructor(
+    private api: ApiService,
+    public auth: AuthService,
+    public planPermissions: PlanPermissionsService
+  ) {}
 
   ngOnInit(): void {
     this.loadPaymentStatus();
@@ -28,7 +43,7 @@ export class NewPlanComponent implements OnInit {
     this.error = '';
     this.api.getPaymentStatus().subscribe({
       next: ({ planDefinition, payments, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd }) => {
-        this.currentPlan = planDefinition;
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(planDefinition);
         this.subscriptionStatus = subscriptionStatus || 'inactive';
         this.subscriptionActive = Boolean(subscriptionActive);
         this.subscriptionCurrentPeriodEnd = subscriptionCurrentPeriodEnd || '';
@@ -47,6 +62,39 @@ export class NewPlanComponent implements OnInit {
     });
   }
 
+  openUpgradeComparison(initialTab: 'event' | 'planner' = 'event'): void {
+    this.planPermissions.openUpgradeModal({
+      currentPlan: this.currentPlan,
+      initialTab
+    });
+  }
+
+  subscribePlanner(tier: VelissePlannerTier): void {
+    const pkg = (this.plannerBillingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage) as Exclude<PaymentPackage, 'free'>;
+    this.checkoutLoading = pkg;
+    this.error = '';
+    this.message = '';
+    this.planPermissions.startCheckout(pkg, { billingCycle: this.plannerBillingCycle }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        if (res.checkoutUrl) {
+          window.location.href = res.checkoutUrl;
+          return;
+        }
+        this.message = res.message || 'Suscripción registrada correctamente.';
+        this.loadPaymentStatus();
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.error = err?.error?.message || 'No se pudo iniciar la suscripción.';
+      }
+    });
+  }
+
+  hasFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan, featureKey);
+  }
+
   formatAmount(payment: PaymentModel): string {
     return payment.amount ? `$${Math.round(payment.amount / 100).toLocaleString('es-MX')} ${payment.currency || 'MXN'}` : 'Sin monto';
   }
@@ -56,6 +104,8 @@ export class NewPlanComponent implements OnInit {
   }
 
   get subscriptionEndDateLabel(): string {
-    return this.subscriptionCurrentPeriodEnd ? new Date(this.subscriptionCurrentPeriodEnd).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    return this.subscriptionCurrentPeriodEnd
+      ? new Date(this.subscriptionCurrentPeriodEnd).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '';
   }
 }

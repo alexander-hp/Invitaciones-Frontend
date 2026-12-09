@@ -4,6 +4,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { VisualInvitationEditorComponent } from './visual-invitation-editor.component';
+import { PlanUpgradeSharedModule } from '../../shared/components/plan-upgrade/plan-upgrade-shared.module';
 import { VisualInvitationRendererModule } from '../../shared/components/visual-invitation-renderer/visual-invitation-renderer.module';
 import { VisualFontPickerComponent } from './visual-font-picker.component';
 import { AccessStylesModalComponent } from './access-styles-modal.component';
@@ -22,6 +23,7 @@ import { PublishTemplateModalComponent } from './publish-template-modal.componen
     CommonModule,
     FormsModule,
     DragDropModule,
+    PlanUpgradeSharedModule,
     VisualInvitationRendererModule,
     RouterModule.forChild([{ path: '', component: VisualInvitationEditorComponent }])
   ]

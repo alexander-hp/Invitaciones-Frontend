@@ -1269,36 +1269,140 @@ export interface UploadUrlResponse {
 }
 
 export type AssetFolder = 'covers' | 'gallery' | 'music' | 'assets' | 'whatsapp-media';
-export type PaymentPackage = 'free' | 'event' | 'pro' | 'event_12m' | 'external_dashboard_12m' | 'planner_pro_monthly' | 'planner_pro_yearly';
+export type PaymentPackage =
+  | 'free'
+  | 'essential'
+  | 'signature'
+  | 'experience'
+  | 'planner_studio_monthly'
+  | 'planner_studio_yearly'
+  | 'planner_pro_monthly'
+  | 'planner_pro_yearly'
+  | 'external_dashboard_12m'
+  | 'studio'
+  | 'event'
+  | 'pro'
+  | 'event_12m';
 export type BillingType = 'free' | 'one_time' | 'subscription';
 export type PlanScope = 'event' | 'account';
 export type SubscriptionStatus = 'inactive' | 'active' | 'trialing' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete';
 
+export interface PlanLimits {
+  guests: number;
+  galleryImages: number;
+  music: boolean;
+  premiumTemplates: boolean;
+  exportData: boolean;
+  whatsappMessaging: boolean;
+  whatsappBulk: boolean;
+  whatsappMedia: boolean;
+  checkIn: boolean;
+  seating: boolean;
+  guestAlbum: boolean;
+  externalDashboard?: boolean;
+  customDomain: boolean;
+  whiteLabel: boolean;
+  // Velisse commercial catalog granular keys
+  standard_templates?: boolean;
+  premium_templates?: boolean;
+  community_templates?: boolean;
+  invitation_editor?: boolean;
+  vip_editor?: boolean;
+  access_editor?: boolean;
+  registration_editor?: boolean;
+  device_preview?: boolean;
+  design_history?: number;
+  custom_slug?: boolean;
+  white_label?: boolean | string;
+  white_label_extra_available?: boolean;
+  ai_generations?: number;
+  gallery_photos?: number;
+  story?: boolean;
+  maps?: boolean;
+  itinerary?: boolean;
+  dress_code?: boolean;
+  rsvp?: boolean;
+  gifts?: boolean;
+  digital_envelope?: boolean;
+  lodging?: boolean;
+  gallery?: boolean;
+  private_access?: boolean;
+  self_registration?: boolean;
+  collective_album?: boolean;
+  dedications?: boolean;
+  song_requests?: boolean;
+  import_guests?: boolean;
+  export_guests?: boolean;
+  pin?: boolean;
+  vip_passes?: boolean;
+  bulk_passes?: boolean;
+  qr_checkin?: boolean;
+  tables?: boolean;
+  auto_seating?: boolean;
+  seating_chart?: boolean;
+  multi_floor?: boolean;
+  table_qr?: boolean;
+  export_chart?: boolean;
+  collaborators?: number;
+  external_access?: number;
+  audit_log?: boolean;
+  album_photos?: number;
+  album_storage?: string;
+  albumStorageBytes?: number;
+  photo_moderation?: boolean;
+  swipe_moderation?: boolean;
+  themed_albums?: boolean;
+  carousel?: boolean;
+  grid?: boolean;
+  live_slideshow?: boolean;
+  memory_book?: boolean;
+  guest_photo_search?: boolean;
+  dj?: boolean;
+  youtube?: boolean;
+  manual_whatsapp?: boolean;
+  orchestrator?: boolean;
+  automation_capacity?: number;
+  send_vip?: boolean;
+  campaigns?: boolean;
+  reminders?: boolean;
+  delivery_tracking?: boolean;
+  attachments?: boolean;
+  emails?: number;
+  external_portal?: boolean;
+  widgets?: boolean;
+  custom_html?: boolean;
+  rest_api?: boolean;
+  integration_tokens?: boolean | string;
+  maxIntegrationTokens?: number;
+  integration_ai?: boolean;
+  tutorial?: boolean;
+  help_center?: boolean;
+  tech_support?: boolean;
+  priority_support?: boolean;
+  validity?: string;
+  [key: string]: boolean | number | string | undefined;
+}
+
 export interface PlanDefinition {
   key: PaymentPackage;
   name: string;
+  description?: string;
   amount: number;
   billingType?: BillingType;
   scope?: PlanScope;
   billingCycle?: 'monthly' | 'yearly';
+  tierRank?: number;
   durationMonths?: number;
+  durationDays?: number;
   stripePackage?: string | null;
   stripePriceEnv?: string | null;
-  limits: {
-    guests: number;
-    galleryImages: number;
-    music: boolean;
-    premiumTemplates: boolean;
-    exportData: boolean;
-    whatsappMessaging: boolean;
-    whatsappBulk: boolean;
-    whatsappMedia: boolean;
-    checkIn: boolean;
-    seating: boolean;
-    guestAlbum: boolean;
-    customDomain: boolean;
-    whiteLabel: boolean;
+  plannerLimits?: {
+    newEventsPerMonth: number;
+    activeEvents: number;
+    collaborators?: number;
+    accountCollaborators?: number;
   };
+  limits: PlanLimits;
 }
 
 export interface PaymentModel {

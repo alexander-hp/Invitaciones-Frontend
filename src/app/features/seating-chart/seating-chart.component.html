@@ -10,6 +10,22 @@
   </div>
 </div>
 
+<div class="nw-croquis-shell" *ngIf="!loading && currentPlan && !hasPlanFeature('seating_chart'); else unlockedCroquisShell" style="padding: 28px; max-width: 880px; margin: 0 auto;">
+  <div *ngIf="event" style="margin-bottom: 18px;">
+    <a [routerLink]="['/new/events', event._id || event.id]" class="nw-btn nw-btn-ghost nw-btn-sm">
+      ← Volver a {{ event.title }}
+    </a>
+  </div>
+  <app-plan-locked-section
+    featureKey="seating_chart"
+    [currentPlan]="currentPlan"
+    [eventId]="event?._id || event?.id"
+    [eventTitle]="event?.title"
+    [benefits]="['Croquis interactivo a escala real de tu salón', 'Asignación automática de invitados y familias', 'Tarjetas y códigos QR individuales por mesa', 'Exportación en PDF y PNG de alta resolución (y múltiples pisos desde Signature)']">
+  </app-plan-locked-section>
+</div>
+
+<ng-template #unlockedCroquisShell>
 <div class="nw-croquis-shell">
 
   <!-- ═══════════════ HEADER SUPERIOR COLAPSABLE ═══════════════ -->
@@ -954,3 +970,4 @@
   </div>
 
 </div>
+</ng-template>

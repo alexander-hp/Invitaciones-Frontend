@@ -43,7 +43,7 @@
         Lista de Invitados
         <span class="nw-badge"
           style="background: var(--nw-surface-2, #f5f1ea); color: var(--nw-text-2, #6e6157); font-size: 13px; padding: 2px 10px; border-radius: 20px; font-weight: 600; border: 1px solid var(--nw-border, #eadecc);">
-          {{ guests.length }} {{ guests.length === 1 ? 'invitado' : 'invitados' }}
+          {{ guests.length }} / {{ maxGuestsLimit }} invitados
         </span>
       </h2>
       <p style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2, #6e6157);">
@@ -149,6 +149,27 @@
       </button>
     </div>
   </div>
+
+  <!-- Banner de límite de invitados alcanzado o funciones bloqueadas en Free -->
+  <app-plan-locked-section
+    *ngIf="guests.length >= maxGuestsLimit"
+    featureKey="guests"
+    [currentPlan]="currentPlan"
+    [eventId]="eventId"
+    [compact]="true"
+    [title]="'Alcanzaste el límite de ' + maxGuestsLimit + ' invitados de tu plan'"
+    description="Cambia a Essential (100), Signature (300) o Experience (1,000 invitados) para seguir registrando personas.">
+  </app-plan-locked-section>
+
+  <app-plan-locked-section
+    *ngIf="!hasPlanFeature('qr_checkin')"
+    featureKey="qr_checkin"
+    [currentPlan]="currentPlan"
+    [eventId]="eventId"
+    [compact]="true"
+    title="Check-in QR, NIP individual y Pases VIP disponibles desde Essential"
+    description="Tu lista e importación/exportación Excel y CSV están activas. Cambia de plan para activar Check-in QR, NIP individual y pases VIP personalizados.">
+  </app-plan-locked-section>
 
   <!-- Barra de Filtros -->
   <div data-tour="guests-filters"

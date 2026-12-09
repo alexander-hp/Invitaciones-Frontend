@@ -1,0 +1,60 @@
+<!-- COMPACT INLINE BANNER -->
+<div *ngIf="compact" class="vl-lock-compact">
+  <div class="vl-lock-compact-main">
+    <span class="vl-lock-icon-sm" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    </span>
+    <div class="vl-lock-compact-copy">
+      <strong>{{ displayTitle }}</strong>
+      <span>{{ displayDescription }}</span>
+    </div>
+  </div>
+  <button type="button" class="vl-lock-cta-btn sm" (click)="openUpgrade()">
+    {{ ctaLabel }} · Desde ${{ meta.minPlanPrice }}
+  </button>
+</div>
+
+<!-- FULL SECTION LOCKED CARD -->
+<section *ngIf="!compact" class="vl-lock-card">
+  <div class="vl-lock-accent-bar"></div>
+  <div class="vl-lock-content">
+    <div class="vl-lock-top-pills">
+      <span class="vl-lock-badge">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Sección bloqueada por tu plan
+      </span>
+      <span class="vl-lock-plan-pill">Plan actual: <strong>{{ resolvedPlan.name }}</strong></span>
+      <span class="vl-lock-req-pill">Disponible desde <strong>{{ meta.minPlanName }} (${{ meta.minPlanPrice }} MXN)</strong></span>
+    </div>
+
+    <div class="vl-lock-main-row">
+      <div class="vl-lock-copy-col">
+        <h3>{{ displayTitle }}</h3>
+        <p>{{ displayDescription }}</p>
+
+        <ul *ngIf="benefits?.length" class="vl-lock-benefits">
+          <li *ngFor="let item of benefits">
+            <span class="vl-lock-check">✓</span>
+            <span>{{ item }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="vl-lock-action-col">
+        <button type="button" class="vl-lock-cta-btn" (click)="openUpgrade()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>{{ ctaLabel }}</span>
+        </button>
+        <small>Comparar planes y activar al instante</small>
+      </div>
+    </div>
+  </div>
+</section>

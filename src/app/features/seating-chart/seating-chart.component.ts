@@ -7,7 +7,8 @@ import { ApiService } from '../../core/api.service';
 import { BackgroundTasksService } from '../../core/background-tasks.service';
 import { ConfirmDialogService } from '../../core/confirm-dialog.service';
 import { EventTutorialService } from '../../core/event-tutorial.service';
-import { AutoAssignStrategy, AutoAssignTablesResponse, EventModel, EventTableModel, GuestModel, GuestStatus, TableAutoAssignStrategy, TableShape } from '../../core/models';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
+import { AutoAssignStrategy, AutoAssignTablesResponse, EventModel, EventTableModel, GuestModel, GuestStatus, PlanDefinition, TableAutoAssignStrategy, TableShape } from '../../core/models';
 
 interface DragState {
   active: boolean;
@@ -23,6 +24,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('svgCanvas') svgCanvas!: ElementRef<SVGSVGElement>;
 
   event?: EventModel;
+  currentPlan?: PlanDefinition;
   invitationSlug = '';
   exportingAsset = false;
   tables: EventTableModel[] = [];
@@ -123,12 +125,27 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openAddFloorModal(): void {
+    if (!this.planPermissions.hasFeature(this.currentPlan, 'multi_floor')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'multi_floor',
+        featureLabel: 'Croquis de múltiples pisos',
+        currentPlan: this.currentPlan,
+        eventId: this.event?._id || this.event?.id,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     const nextId = this.floorsList.length + 1;
     this.newFloorName = nextId === 2 ? 'Segundo Piso' : `Piso ${nextId}`;
     this.showAddFloorModal = true;
   }
 
   addFloor(): void {
+    if (!this.planPermissions.hasFeature(this.currentPlan, 'multi_floor')) {
+      this.showAddFloorModal = false;
+      this.openAddFloorModal();
+      return;
+    }
     if (!this.newFloorName.trim()) return;
     const nextId = Math.max(0, ...this.floorsList.map(f => f.id)) + 1;
     const newFloor = { id: nextId, name: this.newFloorName.trim() };
@@ -269,8 +286,13 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
     private api: ApiService,
     private confirmDialogService: ConfirmDialogService,
     private backgroundTasks: BackgroundTasksService,
+    public planPermissions: PlanPermissionsService,
     @Optional() private tutorialService?: EventTutorialService
   ) { }
+
+  hasPlanFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+  }
 
   openTutorial(): void {
     void this.tutorialService?.runPageTour('seating-chart');
@@ -289,6 +311,14 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   load(): void {
     const eventId = this.route.snapshot.paramMap.get('id') || '';
     this.loading = true;
+    this.api.getPaymentStatus(eventId).subscribe({
+      next: res => {
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition);
+      },
+      error: () => {
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free');
+      }
+    });
     this.api.getEvent(eventId).subscribe({
       next: (res: any) => {
         const event = res.event;

@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { GuestModel, InvitationModel } from '../../../../core/models';
+import { GuestModel, InvitationAccessMode, InvitationModel, PlanDefinition } from '../../../../core/models';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 
 type BrandAssetTarget = 'horizontal' | 'monogram' | 'pass';
 
@@ -9,8 +10,11 @@ type BrandAssetTarget = 'horizontal' | 'monogram' | 'pass';
 })
 export class EditorContentTabComponent {
   @Input() invitation!: InvitationModel;
+  @Input() currentPlan?: PlanDefinition;
+  @Input() eventId = '';
   @Input() loadedGuests: GuestModel[] = [];
   @Input() canUseWhiteLabel = false;
+  @Input() canUseCustomSlug = true;
   @Input() assetUploading = false;
   @Input() allowedRolesText = '';
   @Input() allowedGroupsText = '';
@@ -30,6 +34,35 @@ export class EditorContentTabComponent {
   showExternalLogoInput = false;
   externalBrandLogoUrl = '';
   externalLogoError = '';
+
+  constructor(public planPermissions: PlanPermissionsService) {}
+
+  onCustomSlugAttempt(): void {
+    if (!this.canUseCustomSlug) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'custom_slug',
+        featureLabel: 'URL personalizada',
+        currentPlan: this.currentPlan,
+        eventId: this.eventId || undefined,
+        invitationId: this.invitation?._id || this.invitation?.id
+      });
+    }
+  }
+
+  onAccessModeChange(mode: InvitationAccessMode): void {
+    if ((mode === 'guest_list' || mode === 'specific_users') && !this.planPermissions.hasFeature(this.currentPlan, 'private_access')) {
+      this.invitation.accessMode = 'public';
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'private_access',
+        featureLabel: 'Acceso privado / Lista cerrada',
+        currentPlan: this.currentPlan,
+        eventId: this.eventId || undefined,
+        invitationId: this.invitation?._id || this.invitation?.id
+      });
+      return;
+    }
+    this.invitation.accessMode = mode;
+  }
 
   get availableRoleOptions(): Array<{ value: string; label: string }> {
     const defaults = [

@@ -1,0 +1,216 @@
+<div class="vl-upg-backdrop" *ngIf="isOpen" (click)="close()" role="dialog" aria-modal="true" aria-labelledby="vlUpgradeModalTitle">
+  <div class="vl-upg-dialog" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <header class="vl-upg-header">
+      <div class="vl-upg-header-copy">
+        <div class="vl-upg-badges">
+          <span class="vl-upg-lock-pill">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Mejora tu plan
+          </span>
+          <span class="vl-upg-current-pill">
+            Plan actual: <strong>{{ resolvedCurrentPlan.name }}</strong>
+          </span>
+        </div>
+
+        <h2 id="vlUpgradeModalTitle">
+          <ng-container *ngIf="options.featureKey || options.featureLabel; else genericTitle">
+            Desbloquea «{{ displayFeatureLabel }}» cambiando de plan
+          </ng-container>
+          <ng-template #genericTitle>Elige el plan ideal para tu evento</ng-template>
+        </h2>
+
+        <p class="vl-upg-subtitle">
+          <ng-container *ngIf="options.customMessage; else defaultSubtitle">
+            {{ options.customMessage }}
+          </ng-container>
+          <ng-template #defaultSubtitle>
+            <ng-container *ngIf="featureMeta; else genericSubtitle">
+              Esta sección forma parte de <strong>{{ featureMeta.groupTitle }}</strong> y está incluida desde el plan
+              <strong>{{ featureMeta.minPlanName }} (${{ featureMeta.minPlanPrice }} MXN)</strong>. Tus datos actuales se conservan al cambiar de plan.
+            </ng-container>
+            <ng-template #genericSubtitle>
+              Amplía la capacidad de invitados, desbloquea herramientas avanzadas y conserva intacta toda la configuración de tu evento.
+            </ng-template>
+          </ng-template>
+        </p>
+      </div>
+
+      <button type="button" class="vl-upg-close" (click)="close()" aria-label="Cerrar ventana">✕</button>
+    </header>
+
+    <!-- Feedback alerts -->
+    <div *ngIf="feedbackMessage" class="vl-upg-alert success">✨ {{ feedbackMessage }}</div>
+    <div *ngIf="feedbackError" class="vl-upg-alert error">⚠️ {{ feedbackError }}</div>
+
+    <!-- Mode Tabs: Planes por Evento vs Suscripciones Planner -->
+    <div class="vl-upg-tabs-bar">
+      <div class="vl-upg-tabs" role="tablist">
+        <button type="button" [class.active]="activeTab === 'event'" (click)="activeTab = 'event'">
+          Pago único por evento
+        </button>
+        <button type="button" [class.active]="activeTab === 'planner'" (click)="activeTab = 'planner'">
+          Planes Wedding Planner
+        </button>
+      </div>
+
+      <div *ngIf="activeTab === 'planner'" class="vl-upg-cycle-toggle">
+        <button type="button" [class.active]="billingCycle === 'monthly'" (click)="billingCycle = 'monthly'">Mensual</button>
+        <button type="button" [class.active]="billingCycle === 'yearly'" (click)="billingCycle = 'yearly'">Anual (-17%)</button>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="vl-upg-body">
+
+      <!-- TAB 1: EVENT PLANS -->
+      <div *ngIf="activeTab === 'event'" class="vl-upg-grid">
+        <article *ngFor="let plan of eventPlans" class="vl-upg-card"
+          [class.is-recommended]="plan.id === recommendedPlanId"
+          [class.is-current]="isCurrentPlan(plan.id)">
+
+          <div class="vl-upg-card-top">
+            <div class="vl-upg-card-heading">
+              <h3>{{ plan.name }}</h3>
+              <span *ngIf="plan.id === recommendedPlanId && !isCurrentPlan(plan.id)" class="vl-upg-tag recommended">
+                {{ plan.badge || 'Recomendado' }}
+              </span>
+              <span *ngIf="isCurrentPlan(plan.id)" class="vl-upg-tag current">Tu plan actual</span>
+            </div>
+            <p class="vl-upg-card-desc">{{ plan.description }}</p>
+
+            <div class="vl-upg-price-row">
+              <span class="vl-upg-price">{{ plan.price === 0 ? 'Gratis' : ('$' + plan.price) }}</span>
+              <span *ngIf="plan.price > 0" class="vl-upg-currency">MXN / evento</span>
+            </div>
+            <span class="vl-upg-validity">Vigencia: {{ plan.validity }}</span>
+          </div>
+
+          <!-- Highlight requested feature across plans -->
+          <div *ngIf="featureMeta" class="vl-upg-feature-callout"
+            [class.included]="isFeatureIncludedInPlan(plan.id)"
+            [class.locked]="!isFeatureIncludedInPlan(plan.id)">
+            <span class="vl-upg-callout-icon">{{ isFeatureIncludedInPlan(plan.id) ? '✓' : '✕' }}</span>
+            <div>
+              <small>{{ featureMeta.label }}</small>
+              <strong>{{ featureValueForPlan(plan.id) }}</strong>
+            </div>
+          </div>
+
+          <ul class="vl-upg-highlights">
+            <li *ngFor="let item of planHighlights[plan.id]">
+              <span class="vl-upg-check">✓</span>
+              <span>{{ item }}</span>
+            </li>
+          </ul>
+
+          <div class="vl-upg-card-footer">
+            <button *ngIf="canSelectEventPlan(plan.id)" type="button" class="vl-upg-btn primary"
+              [disabled]="!!checkoutLoading"
+              (click)="selectEventPlan(plan.id)">
+              <ng-container *ngIf="checkoutLoading === plan.id; else btnLabel">Preparando pago...</ng-container>
+              <ng-template #btnLabel>
+                {{ options.eventId || options.invitationId ? ('Cambiar a ' + plan.name) : ('Elegir ' + plan.name + ' en mis eventos') }}
+              </ng-template>
+            </button>
+
+            <span *ngIf="isCurrentPlan(plan.id)" class="vl-upg-status-note">Activo actualmente</span>
+            <span *ngIf="!canSelectEventPlan(plan.id) && !isCurrentPlan(plan.id)" class="vl-upg-status-note">
+              Incluido en tu nivel actual
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <!-- TAB 2: PLANNER SUBSCRIPTIONS -->
+      <div *ngIf="activeTab === 'planner'" class="vl-upg-planner-grid">
+        <article *ngFor="let tier of plannerTiers" class="vl-upg-card is-planner"
+          [class.is-recommended]="tier.id === 'pro'">
+          <div class="vl-upg-card-top">
+            <div class="vl-upg-card-heading">
+              <h3>{{ tier.name }}</h3>
+              <span *ngIf="tier.id === 'pro'" class="vl-upg-tag recommended">Agencias y Planners</span>
+            </div>
+            <p class="vl-upg-card-desc">{{ tier.features }}</p>
+
+            <div class="vl-upg-price-row">
+              <span class="vl-upg-price">
+                ${{ (billingCycle === 'yearly' ? tier.annual : tier.monthly) | number:'1.0-0' }}
+              </span>
+              <span class="vl-upg-currency">MXN / {{ billingCycle === 'yearly' ? 'año' : 'mes' }}</span>
+            </div>
+            <span class="vl-upg-validity">
+              {{ billingCycle === 'yearly' ? 'Equivale a 2 meses gratis respecto al plan mensual' : 'Suscripción para toda tu cuenta' }}
+            </span>
+          </div>
+
+          <ul class="vl-upg-highlights">
+            <li><span class="vl-upg-check">✓</span><span>Hasta <strong>{{ tier.newEvents }} eventos nuevos</strong> al mes</span></li>
+            <li><span class="vl-upg-check">✓</span><span>Hasta <strong>{{ tier.activeEvents }} eventos activos</strong> simultáneos</span></li>
+            <li><span class="vl-upg-check">✓</span><span><strong>{{ tier.collaborators }} colaboradores</strong> de equipo incluidos</span></li>
+            <li><span class="vl-upg-check">✓</span><span>{{ tier.features }} en todos tus eventos</span></li>
+          </ul>
+
+          <div class="vl-upg-card-footer">
+            <button *ngIf="canSelectPlannerTier(tier)" type="button" class="vl-upg-btn primary"
+              [disabled]="!!checkoutLoading"
+              (click)="selectPlannerTier(tier)">
+              {{ checkoutLoading ? 'Preparando suscripción...' : ('Suscribirme a ' + tier.name) }}
+            </button>
+            <span *ngIf="!canSelectPlannerTier(tier)" class="vl-upg-status-note">Suscripción activa</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Expandable Full 65-Feature Comparison Table -->
+      <div class="vl-upg-comparison-wrap">
+        <button type="button" class="vl-upg-compare-toggle" (click)="showFullComparison = !showFullComparison">
+          <span>{{ showFullComparison ? '▲ Ocultar comparativa completa de permisos' : '▼ Ver comparativa completa de permisos por plan' }}</span>
+        </button>
+
+        <div *ngIf="showFullComparison" class="vl-upg-table-scroll">
+          <table class="vl-upg-table">
+            <thead>
+              <tr>
+                <th>Función / Permiso</th>
+                <th>Free<br><small>$0</small></th>
+                <th>Essential<br><small>$99</small></th>
+                <th>Signature<br><small>$249</small></th>
+                <th>Experience<br><small>$449</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let grp of featureGroups">
+                <tr class="vl-upg-group-row">
+                  <td colspan="5">{{ grp.title }}</td>
+                </tr>
+                <tr *ngFor="let row of grp.rows" [class.is-highlighted-row]="featureMeta?.id === row.id">
+                  <td>{{ row.label }}</td>
+                  <td *ngFor="let val of row.values" [class.is-check]="val === true" [class.is-dash]="val === false">
+                    {{ formatCell(val) }}
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="vl-upg-footer">
+      <button type="button" class="vl-upg-btn ghost" (click)="goToPlansPage()">
+        Ir a Plan y Facturación
+      </button>
+      <button type="button" class="vl-upg-btn secondary" (click)="close()">
+        Seguir con mi plan actual
+      </button>
+    </footer>
+
+  </div>
+</div>

@@ -19,6 +19,17 @@
     <div><strong>{{ confirmedCommunicationGuests }}</strong><span>Confirmados</span></div>
   </div>
 
+  <app-plan-locked-section
+    *ngIf="!hasPlanFeature('orchestrator')"
+    featureKey="orchestrator"
+    [currentPlan]="currentPlan"
+    [eventId]="event?._id || event?.id"
+    [eventTitle]="event?.title"
+    title="Orquestador de mensajería, Campañas y Pases VIP disponibles desde Essential"
+    description="En el plan Free puedes enviar mensajes por WhatsApp manual, recordatorios y hasta 25 correos. Cambia a Essential ($99), Signature ($249) o Experience ($449) para activar envíos automatizados, campañas masivas, archivos adjuntos y envío/descarga de pases VIP."
+    [benefits]="['Orquestador de mensajería automatizada (500 a 5,000 envíos)', 'Envío y descarga masiva de pases VIP personalizados', 'Archivos adjuntos y seguimiento en vivo de entregas', '500 a 5,000 correos electrónicos incluidos']">
+  </app-plan-locked-section>
+
   <nav class="communication-jumps" data-tour="comms-jumps" aria-label="Secciones de comunicación"
     style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
     <button type="button" (click)="scrollToSection('comms-config-card')">1. Mensaje</button>

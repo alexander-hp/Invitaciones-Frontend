@@ -3,6 +3,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { InvitationModel, EventModel, TemplateModel, PlanDefinition, PaymentPackage, CustomTemplateSubmission } from '../../../../core/models';
 import { ApiService } from '../../../../core/api.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 
 @Component({
   selector: 'app-editor-plans-tab',
@@ -210,7 +211,8 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private apiService: ApiService,
     private confirmDialog: ConfirmDialogService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    public planPermissions: PlanPermissionsService
   ) { }
 
   private lastLoadedEntityKey = '';
@@ -674,8 +676,33 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   canUsePremiumTemplates(): boolean {
-    if (!this.currentPlan) return false;
-    return this.currentPlan.key !== 'free';
+    return this.planPermissions.hasFeature(this.currentPlan, 'premium_templates');
+  }
+
+  canUseAiGenerations(): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan, 'ai_generations');
+  }
+
+  onCreateWithAiClick(): void {
+    if (!this.canUseAiGenerations()) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'ai_generations',
+        featureLabel: 'Generaciones con IA',
+        currentPlan: this.currentPlan,
+        eventId: this.event?._id || this.event?.id || (typeof this.invitation?.event === 'string' ? this.invitation.event : (this.invitation?.event?._id || this.invitation?.event?.id)),
+        invitationId: this.invitation?._id || this.invitation?.id
+      });
+      return;
+    }
+    this.openAiWizard.emit();
+  }
+
+  openUpgradeModal(): void {
+    this.planPermissions.openUpgradeModal({
+      currentPlan: this.currentPlan,
+      eventId: this.event?._id || this.event?.id || (typeof this.invitation?.event === 'string' ? this.invitation.event : (this.invitation?.event?._id || this.invitation?.event?.id)),
+      invitationId: this.invitation?._id || this.invitation?.id
+    });
   }
 
   formatPrice(plan: PlanDefinition): string {
@@ -683,7 +710,10 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   checkoutScopeText(plan: PlanDefinition): string {
-    return plan.scope === 'event' ? 'Pago único por evento' : 'Pago por cuenta';
+    if (plan.scope === 'account') {
+      return plan.billingCycle === 'yearly' ? 'Suscripción anual por cuenta' : 'Suscripción mensual por cuenta';
+    }
+    return plan.limits?.validity ? `Pago único por evento · Vigencia ${plan.limits.validity}` : 'Pago único por evento';
   }
 
   planLimitText(plan: PlanDefinition): string {
@@ -691,39 +721,32 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     const limits = plan.limits;
     const items = [
       `${limits.guests} invitados`,
-      `${limits.galleryImages} imágenes`,
-      limits.music ? 'música' : 'sin música',
-      limits.premiumTemplates ? 'plantillas premium' : 'plantillas free',
-      limits.exportData ? 'exportación' : '',
-      limits.whatsappMessaging ? 'WhatsApp individual' : '',
-      limits.whatsappBulk ? 'WhatsApp masivo' : '',
-      limits.checkIn ? 'check-in QR' : '',
-      limits.seating ? 'mesas' : '',
-      limits.guestAlbum ? 'álbum invitados' : '',
-      limits.customDomain ? 'dominio custom' : '',
-      limits.whiteLabel ? 'marca blanca' : ''
+      `${limits.gallery_photos || limits.galleryImages} fotos oficiales`,
+      limits.collective_album || limits.guestAlbum ? `${limits.album_photos || 100} fotos en álbum (${limits.album_storage || '250 MB'})` : '',
+      limits.tables || limits.seating ? 'mesas y croquis' : '',
+      limits.qr_checkin || limits.checkIn ? 'check-in QR y pases VIP' : '',
+      limits.orchestrator || limits.whatsappMessaging ? 'orquestador mensajería' : 'WhatsApp manual',
+      limits.dj ? 'Cabina DJ + YouTube' : '',
+      limits.ai_generations ? `${limits.ai_generations} gen. con IA` : '',
+      limits.white_label === true || limits.whiteLabel ? 'sin marca Velisse' : ''
     ].filter(Boolean);
     return items.join(' · ');
   }
 
   isProPlan(key?: string): boolean {
-    return ['pro', 'planner_pro_monthly', 'planner_pro_yearly', 'organizer'].includes(key || '');
+    return ['pro', 'planner_studio_monthly', 'planner_studio_yearly', 'planner_pro_monthly', 'planner_pro_yearly', 'organizer'].includes(key || '');
   }
 
   isEventPlan(key?: string): boolean {
-    return ['event', 'event_12m', 'external_dashboard_12m'].includes(key || '');
+    return ['essential', 'signature', 'experience', 'event', 'event_12m', 'external_dashboard_12m'].includes(key || '');
   }
 
   canCheckoutPlan(plan: PlanDefinition): boolean {
     if (!plan || plan.key === 'free') return false;
-    const currentKey = this.currentPlan?.key;
-    if (this.isProPlan(currentKey)) return false;
-    if (this.isEventPlan(plan.key) && this.isEventPlan(currentKey)) return false;
-    if (plan.key === currentKey) return false;
-    return true;
+    return this.planPermissions.canUpgradeTo(this.currentPlan, plan.key);
   }
 
   hasPendingPayment(planKey: string): boolean {
-    return this.payments.some(p => p.planKey === planKey && p.status === 'pending');
+    return this.payments.some(p => (p.planKey === planKey || p.package === planKey) && p.status === 'pending');
   }
 }

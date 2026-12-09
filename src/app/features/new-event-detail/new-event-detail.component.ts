@@ -3,8 +3,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { EventTutorialService, TutorialSectionKey } from '../../core/event-tutorial.service';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import {
-  EventModel, DashboardMetrics, GuestModel, EventTableModel, InvitationModel, EventPermission
+  EventModel, DashboardMetrics, GuestModel, EventTableModel, InvitationModel, EventPermission, PlanDefinition
 } from '../../core/models';
 
 type Tab = 'info' | 'guests' | 'tables' | 'rsvps' | 'album' | 'communication' | 'dedications' | 'dj' | 'guest-portal' | 'integration' | 'logs' | 'guide';
@@ -67,6 +68,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   @ViewChildren('guideStepButton') guideStepButtons?: QueryList<ElementRef<HTMLButtonElement>>;
   event?: EventModel;
   eventId = '';
+  currentPlan?: PlanDefinition;
   eventMetrics: Partial<DashboardMetrics> = {};
 
   loading = true;
@@ -123,6 +125,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private apiService: ApiService,
+    public planPermissions: PlanPermissionsService,
     @Optional() private tutorialService?: EventTutorialService
   ) {}
 
@@ -220,6 +223,15 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
 
   loadMetricsAndCounts(): void {
     if (!this.eventId) return;
+
+    this.apiService.getPaymentStatus(this.eventId).subscribe({
+      next: res => {
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition);
+      },
+      error: () => {
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free');
+      }
+    });
 
     if (this.can('view_metrics')) this.apiService.getEventDashboard(this.eventId).subscribe({
       next: res => {
@@ -797,12 +809,64 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     this.showCreateWizardModal = false;
   }
 
+  hasPlanFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+  }
+
+  isTabLockedByPlan(tab: Tab): boolean {
+    if (tab === 'tables') return !this.hasPlanFeature('tables');
+    if (tab === 'album') return !this.hasPlanFeature('collective_album');
+    if (tab === 'dj') return !this.hasPlanFeature('dj');
+    if (tab === 'dedications') return !this.hasPlanFeature('dedications');
+    if (tab === 'guest-portal') return !this.hasPlanFeature('external_portal');
+    if (tab === 'integration') return !this.hasPlanFeature('external_portal');
+    if (tab === 'logs') return !this.hasPlanFeature('audit_log');
+    return false;
+  }
+
+  isWizardSectionLocked(key: string): boolean {
+    if (key === 'guestAlbum') return !this.hasPlanFeature('collective_album');
+    if (key === 'dedications') return !this.hasPlanFeature('dedications');
+    if (key === 'songRequests') return !this.hasPlanFeature('song_requests');
+    return false;
+  }
+
+  wizardSectionRequiredPlanLabel(key: string): string {
+    if (key === 'songRequests') return 'Signature+';
+    if (key === 'guestAlbum' || key === 'dedications') return 'Essential+';
+    return '';
+  }
+
+  openUpgradeForFeature(featureKey: string, featureLabel?: string): void {
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      currentPlan: this.currentPlan,
+      eventId: this.eventId,
+      eventTitle: this.event?.title,
+      invitationId: this.invitation?._id || this.invitation?.id
+    });
+  }
+
   toggleWizardSection(key: string): void {
+    if (this.isWizardSectionLocked(key)) {
+      const featureMap: Record<string, string> = {
+        guestAlbum: 'collective_album',
+        dedications: 'dedications',
+        songRequests: 'song_requests'
+      };
+      this.openUpgradeForFeature(featureMap[key] || key);
+      return;
+    }
     this.wizardSections[key] = !this.wizardSections[key];
   }
 
   applyWizardPreset(preset: 'all' | 'essential' | 'none'): void {
     for (const sec of this.wizardSectionDefinitions) {
+      if (this.isWizardSectionLocked(sec.key)) {
+        this.wizardSections[sec.key] = false;
+        continue;
+      }
       if (preset === 'all') {
         this.wizardSections[sec.key] = true;
       } else if (preset === 'none') {

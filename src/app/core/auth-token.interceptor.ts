@@ -1,15 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { PlanPermissionsService } from './plan-permissions.service';
 import { normalizeMediaUrlsDeep } from './utils/media-url';
 
 const TOKEN_KEY = 'invitaciones_token';
 
 @Injectable()
 export class AuthTokenInterceptor implements HttpInterceptor {
-  constructor(private router: Router) {}
+  constructor(private router: Router, private injector: Injector) {}
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -36,6 +37,20 @@ export class AuthTokenInterceptor implements HttpInterceptor {
         if (isApiRequest && error.status === 401 && !isAuthEntryPoint && !isPublicGuestUrl && !isCurrentRoutePublic) {
           localStorage.removeItem(TOKEN_KEY);
           this.router.navigate(['/new/login']);
+        }
+
+        if (isApiRequest && error.status === 402 && req.method !== 'GET' && !isPublicGuestUrl && !isCurrentRoutePublic) {
+          try {
+            const planService = this.injector.get(PlanPermissionsService);
+            const evMatch = this.router.url.match(/\/events?\/([a-f0-9]{24})/i) || req.url.match(/\/events?\/([a-f0-9]{24})/i);
+            const invMatch = this.router.url.match(/\/invitations\/([a-f0-9]{24})/i) || req.url.match(/\/invitations\/([a-f0-9]{24})/i);
+            planService.openUpgradeModal({
+              featureKey: error.error?.feature || undefined,
+              customMessage: error.error?.message || undefined,
+              eventId: evMatch?.[1],
+              invitationId: invMatch?.[1]
+            });
+          } catch { }
         }
         return throwError(() => error);
       })

@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { ApiService } from '../../../../core/api.service';
-import { AlbumAssetModel, EventModel, EventAccessLinkModel, EventAccessRole } from '../../../../core/models';
+import { AlbumAssetModel, EventModel, EventAccessLinkModel, EventAccessRole, PlanDefinition } from '../../../../core/models';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 
 export const TAG_SUPER_ENCANTA = 'Me super encanta';
 export const TAG_ME_ENCANTA = 'Me encanta';
@@ -12,6 +13,7 @@ export const TAG_ME_ENCANTA = 'Me encanta';
 export class EventAlbumTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
   @Input() event?: EventModel;
+  @Input() currentPlan?: PlanDefinition;
   @Input() focusSection = '';
 
   albumAssets: AlbumAssetModel[] = [];
@@ -217,7 +219,24 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
   quickReviewCustomTag = '';
   lightboxCustomTag = '';
 
-  constructor(private apiService: ApiService) {}
+  constructor(
+    private apiService: ApiService,
+    public planPermissions: PlanPermissionsService
+  ) {}
+
+  get maxAlbumPhotos(): number {
+    return this.planPermissions.getNumericLimit(this.currentPlan, 'album_photos', 100);
+  }
+
+  get albumStorageLabel(): string {
+    const val = this.planPermissions.getFeatureValue(this.currentPlan, 'album_storage');
+    return typeof val === 'string' && val ? val : '250 MB';
+  }
+
+  get isAlbumPhotoLimitReached(): boolean {
+    if (!this.currentPlan) return false;
+    return this.albumAssets.length >= this.maxAlbumPhotos;
+  }
 
   ngOnInit(): void {
     if (this.eventId || this.event) {

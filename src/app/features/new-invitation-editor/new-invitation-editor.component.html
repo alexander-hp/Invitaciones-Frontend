@@ -245,7 +245,8 @@
                     </svg>
                   </div>
                   <div style="display: flex; align-items: center; gap: 6px;">
-                    <span class="nw-pill warning" style="font-size:10px; padding:2px 8px;">Acceso</span>
+                    <span *ngIf="isSectionLockedByPlan('access')" class="nw-pill warning" style="font-size:10px; padding:2px 8px;">🔒 Essential+</span>
+                    <span *ngIf="!isSectionLockedByPlan('access')" class="nw-pill warning" style="font-size:10px; padding:2px 8px;">Acceso</span>
                     <span *ngIf="activeTab === 'access'" class="nw-pill accent"
                       style="font-size:10px; padding:2px 8px;">Editando</span>
                   </div>
@@ -355,6 +356,9 @@
                     </ng-container>
                   </div>
                   <div style="display: flex; align-items: center; gap: 6px;">
+                    <span *ngIf="isSectionLockedByPlan(sec.key)" class="nw-pill warning" style="font-size:10px; padding:2px 8px;">
+                      🔒 {{ sectionRequiredPlanLabel(sec.key) }}
+                    </span>
                     <span *ngIf="activeTab === sec.key" class="nw-pill accent"
                       style="font-size:10px; padding:2px 8px;">Editando</span>
                     <label class="nw-switch" (click)="$event.stopPropagation()" style="transform: scale(0.85);">
@@ -619,7 +623,8 @@
 
       <!-- 1. Contenido Principal (Mandatorio) -->
       <app-editor-content-tab *ngIf="activeTab === 'content' || activeTab === 'all'" [invitation]="invitation"
-        [loadedGuests]="loadedGuests" [canUseWhiteLabel]="canUseWhiteLabel()" [assetUploading]="assetUploading" [allowedRolesText]="allowedRolesText"
+        [currentPlan]="currentPlan" [eventId]="getEventId()"
+        [loadedGuests]="loadedGuests" [canUseWhiteLabel]="canUseWhiteLabel()" [canUseCustomSlug]="canUseCustomSlug()" [assetUploading]="assetUploading" [allowedRolesText]="allowedRolesText"
         [allowedGroupsText]="allowedGroupsText" [allowedEmailsText]="allowedEmailsText"
         [allowedPhonesText]="allowedPhonesText" (allowedRolesTextChange)="allowedRolesText = $event"
         (allowedGroupsTextChange)="allowedGroupsText = $event" (allowedEmailsTextChange)="allowedEmailsText = $event"
@@ -655,6 +660,17 @@
         </div>
 
         <div class="nw-card-body" style="padding-top:16px;">
+          <app-plan-locked-section
+            *ngIf="!hasPlanFeature('private_access')"
+            featureKey="private_access"
+            [currentPlan]="currentPlan"
+            [eventId]="getEventId()"
+            [invitationId]="getInvitationId(invitation)"
+            title="Acceso Privado, NIP Individual y Autorregistro disponibles desde Essential"
+            description="Tu invitación está activa en modo público. Cambia a Essential ($99 MXN) o superior para habilitar lista cerrada, validación con NIP individual o de evento y formulario de autorregistro."
+            [benefits]="['Lista cerrada o segmentación por rol y grupo', 'Clave NIP individual de 4 dígitos o NIP del evento', 'Formulario de autorregistro con aprobación del anfitrión', 'Editor visual de pantalla de acceso y autorregistro']">
+          </app-plan-locked-section>
+
           <p style="font-size:13px; color:var(--nw-text-3); margin-bottom:14px;">
             Configura las reglas de ingreso a la invitación: valida a tus invitados registrados mediante correo/teléfono y NIP, o permite que nuevos invitados soliciten su pase mediante auto-registro.
           </p>
@@ -707,7 +723,7 @@
                 </label>
               </div>
 
-              <div (click)="invitation.accessMode = 'guest_list'; scheduleAutoSave()"
+              <div (click)="setAccessModeGuarded('guest_list')"
                 [style.borderColor]="invitation.accessMode === 'guest_list' ? 'var(--nw-accent)' : 'var(--nw-border)'"
                 [style.background]="invitation.accessMode === 'guest_list' ? 'rgba(197,155,108,0.08)' : 'var(--nw-surface)'"
                 style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:12px; border:1.5px solid; border-radius:10px; cursor:pointer; transition:all 0.2s;">
@@ -717,12 +733,12 @@
                 </div>
                 <label class="nw-switch" (click)="$event.stopPropagation()" style="transform:scale(0.82); margin-top:-2px;">
                   <input type="checkbox" [checked]="invitation.accessMode === 'guest_list'"
-                    (change)="invitation.accessMode = $any($event.target).checked ? 'guest_list' : 'public'; scheduleAutoSave()">
+                    (change)="setAccessModeGuarded($any($event.target).checked ? 'guest_list' : 'public')">
                   <span class="nw-slider"></span>
                 </label>
               </div>
 
-              <div (click)="invitation.accessMode = 'specific_users'; scheduleAutoSave()"
+              <div (click)="setAccessModeGuarded('specific_users')"
                 [style.borderColor]="invitation.accessMode === 'specific_users' ? 'var(--nw-accent)' : 'var(--nw-border)'"
                 [style.background]="invitation.accessMode === 'specific_users' ? 'rgba(197,155,108,0.08)' : 'var(--nw-surface)'"
                 style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:12px; border:1.5px solid; border-radius:10px; cursor:pointer; transition:all 0.2s;">
@@ -732,7 +748,7 @@
                 </div>
                 <label class="nw-switch" (click)="$event.stopPropagation()" style="transform:scale(0.82); margin-top:-2px;">
                   <input type="checkbox" [checked]="invitation.accessMode === 'specific_users'"
-                    (change)="invitation.accessMode = $any($event.target).checked ? 'specific_users' : 'public'; scheduleAutoSave()">
+                    (change)="setAccessModeGuarded($any($event.target).checked ? 'specific_users' : 'public')">
                   <span class="nw-slider"></span>
                 </label>
               </div>
@@ -756,7 +772,7 @@
                 </span>
               </div>
               <label class="nw-switch">
-                <input type="checkbox" [(ngModel)]="accessScreen.requirePin" (ngModelChange)="scheduleAutoSave()">
+                <input type="checkbox" [ngModel]="accessScreen.requirePin" (ngModelChange)="onRequirePinChange($event)">
                 <span class="nw-slider"></span>
               </label>
             </div>
@@ -819,7 +835,7 @@
                 </span>
               </div>
               <label class="nw-switch">
-                <input type="checkbox" [(ngModel)]="accessScreen.allowSelfRegistration" (ngModelChange)="scheduleAutoSave()">
+                <input type="checkbox" [ngModel]="accessScreen.allowSelfRegistration" (ngModelChange)="onSelfRegistrationChange($event)">
                 <span class="nw-slider"></span>
               </label>
             </div>
@@ -1167,7 +1183,17 @@
           </div>
         </div>
         <div class="nw-card-body" style="padding-top:16px;" *ngIf="event">
-          <div class="nw-form-grid" style="gap:14px;" *ngIf="event.externalContent?.songRequestSettings as dj">
+          <app-plan-locked-section
+            *ngIf="!hasPlanFeature('song_requests')"
+            featureKey="song_requests"
+            [currentPlan]="currentPlan"
+            [eventId]="getEventId()"
+            [invitationId]="getInvitationId(invitation)"
+            title="Peticiones Musicales y Cabina DJ disponibles desde Signature"
+            description="Cambia al plan Signature ($249 MXN) o Experience ($449 MXN) para permitir que tus invitados sugieran canciones con integración de YouTube y operarlas desde la Cabina DJ."
+            [benefits]="['Módulo interactivo de peticiones musicales en la invitación', 'Búsqueda e integración directa con YouTube', 'Cabina DJ en vivo con cola priorizada y moderación']">
+          </app-plan-locked-section>
+          <div class="nw-form-grid" style="gap:14px;" *ngIf="hasPlanFeature('song_requests') && event.externalContent?.songRequestSettings as dj">
             <div class="nw-toggle-row">
               <div class="nw-toggle-info">
                 <strong>Habilitar peticiones de canciones</strong>
@@ -1247,7 +1273,7 @@
       <!-- 11 & 12. Dedicatorias y Álbum Interactivo -->
       <app-editor-dedications-tab
         *ngIf="activeTab === 'dedications' || activeTab === 'guestAlbum' || activeTab === 'all'"
-        [invitation]="invitation" [activeTab]="activeTab"
+        [invitation]="invitation" [activeTab]="activeTab" [currentPlan]="currentPlan" [eventId]="getEventId()"
         (toggleSectionActive)="toggleSectionActive($event.key, $event.active)">
       </app-editor-dedications-tab>
 
