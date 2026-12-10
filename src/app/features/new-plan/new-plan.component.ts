@@ -42,7 +42,10 @@ export class NewPlanComponent implements OnInit {
     this.loading = true;
     this.error = '';
     this.api.getPaymentStatus().subscribe({
-      next: ({ planDefinition, payments, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd }) => {
+      next: ({ planDefinition, payments, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, devPlanSwitchEnabled }) => {
+        if (typeof devPlanSwitchEnabled === 'boolean') {
+          this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
+        }
         this.currentPlan = this.planPermissions.resolvePlanDefinition(planDefinition);
         this.subscriptionStatus = subscriptionStatus || 'inactive';
         this.subscriptionActive = Boolean(subscriptionActive);
@@ -74,7 +77,10 @@ export class NewPlanComponent implements OnInit {
     this.checkoutLoading = pkg;
     this.error = '';
     this.message = '';
-    this.planPermissions.startCheckout(pkg, { billingCycle: this.plannerBillingCycle }).subscribe({
+    const req$ = this.planPermissions.devPlanSwitchEnabled
+      ? this.planPermissions.devSwitchPlan(pkg, { billingCycle: this.plannerBillingCycle })
+      : this.planPermissions.startCheckout(pkg, { billingCycle: this.plannerBillingCycle });
+    req$.subscribe({
       next: res => {
         this.checkoutLoading = '';
         if (res.checkoutUrl) {

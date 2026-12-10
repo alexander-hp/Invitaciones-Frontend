@@ -15,6 +15,9 @@
           <span class="vl-upg-current-pill">
             Plan actual: <strong>{{ resolvedCurrentPlan.name }}</strong>
           </span>
+          <span *ngIf="isDevPlanSwitch" class="vl-upg-current-pill" style="background: #fef3c7; border-color: #f59e0b; color: #92400e;">
+            🧪 Modo pruebas (sin Stripe)
+          </span>
         </div>
 
         <h2 id="vlUpgradeModalTitle">
@@ -112,9 +115,13 @@
             <button *ngIf="canSelectEventPlan(plan.id)" type="button" class="vl-upg-btn primary"
               [disabled]="!!checkoutLoading"
               (click)="selectEventPlan(plan.id)">
-              <ng-container *ngIf="checkoutLoading === plan.id; else btnLabel">Preparando pago...</ng-container>
+              <ng-container *ngIf="checkoutLoading === plan.id; else btnLabel">
+                {{ isDevPlanSwitch ? 'Cambiando plan...' : 'Preparando pago...' }}
+              </ng-container>
               <ng-template #btnLabel>
-                {{ options.eventId || options.invitationId ? ('Cambiar a ' + plan.name) : ('Elegir ' + plan.name + ' en mis eventos') }}
+                {{ isDevPlanSwitch
+                  ? ('Probar plan ' + plan.name)
+                  : (options.eventId || options.invitationId ? ('Cambiar a ' + plan.name) : ('Elegir ' + plan.name + ' en mis eventos')) }}
               </ng-template>
             </button>
 
@@ -159,7 +166,9 @@
             <button *ngIf="canSelectPlannerTier(tier)" type="button" class="vl-upg-btn primary"
               [disabled]="!!checkoutLoading"
               (click)="selectPlannerTier(tier)">
-              {{ checkoutLoading ? 'Preparando suscripción...' : ('Suscribirme a ' + tier.name) }}
+              {{ checkoutLoading
+                ? (isDevPlanSwitch ? 'Cambiando suscripción...' : 'Preparando suscripción...')
+                : (isDevPlanSwitch ? ('Probar ' + tier.name) : ('Suscribirme a ' + tier.name)) }}
             </button>
             <span *ngIf="!canSelectPlannerTier(tier)" class="vl-upg-status-note">Suscripción activa</span>
           </div>

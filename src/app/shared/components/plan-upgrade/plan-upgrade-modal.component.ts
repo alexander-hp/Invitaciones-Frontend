@@ -118,11 +118,18 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
     return 'experience';
   }
 
+  get isDevPlanSwitch(): boolean {
+    return this.planPermissions.devPlanSwitchEnabled;
+  }
+
   isCurrentPlan(planId: string): boolean {
     return this.planPermissions.normalizePlanKey(this.resolvedCurrentPlan.key) === this.planPermissions.normalizePlanKey(planId);
   }
 
   canSelectEventPlan(planId: 'free' | 'essential' | 'signature' | 'experience'): boolean {
+    if (this.isDevPlanSwitch) {
+      return !this.isCurrentPlan(planId);
+    }
     if (planId === 'free') return false;
     return this.planPermissions.canUpgradeTo(this.resolvedCurrentPlan, planId);
   }
@@ -130,6 +137,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   canSelectPlannerTier(tier: VelissePlannerTier): boolean {
     const pkg = this.billingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage;
     if (this.isCurrentPlan(pkg)) return false;
+    if (this.isDevPlanSwitch) return true;
     return this.planPermissions.getTierRank(pkg) >= this.planPermissions.getTierRank(this.resolvedCurrentPlan);
   }
 
@@ -146,7 +154,12 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   }
 
   selectEventPlan(planId: 'free' | 'essential' | 'signature' | 'experience'): void {
-    if (planId === 'free' || this.checkoutLoading) return;
+    if (this.checkoutLoading) return;
+    if (this.isDevPlanSwitch) {
+      this.executeDevSwitch(planId);
+      return;
+    }
+    if (planId === 'free') return;
     if (!this.options.eventId && !this.options.invitationId) {
       this.close();
       this.router.navigate(['/new/events']);
@@ -158,7 +171,46 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   selectPlannerTier(tier: VelissePlannerTier): void {
     if (this.checkoutLoading) return;
     const pkg = this.billingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage;
+    if (this.isDevPlanSwitch) {
+      this.executeDevSwitch(pkg as PaymentPackage, this.billingCycle);
+      return;
+    }
     this.executeCheckout(pkg as Exclude<PaymentPackage, 'free'>, this.billingCycle);
+  }
+
+  private executeDevSwitch(pkg: PaymentPackage, cycle?: 'monthly' | 'yearly'): void {
+    this.checkoutLoading = pkg;
+    this.feedbackError = '';
+    this.feedbackMessage = '';
+
+    this.planPermissions.devSwitchPlan(pkg, {
+      eventId: this.options.eventId,
+      invitationId: this.options.invitationId,
+      billingCycle: cycle
+    }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        if (res.eventPlanDefinition || res.planDefinition) {
+          this.options = {
+            ...this.options,
+            currentPlan: res.eventPlanDefinition || res.planDefinition
+          };
+        }
+        if (this.options.onCheckoutSuccess) {
+          this.options.onCheckoutSuccess(res, pkg);
+        }
+        this.planPermissions.notifyCheckoutCompleted(pkg, this.options.eventId);
+        this.feedbackMessage = `${res.message || 'Plan cambiado en modo pruebas.'} Actualizando vista...`;
+        setTimeout(() => {
+          this.close();
+          window.location.reload();
+        }, 450);
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.feedbackError = err?.error?.message || 'No fue posible cambiar de plan en modo pruebas.';
+      }
+    });
   }
 
   private executeCheckout(pkg: Exclude<PaymentPackage, 'free'>, cycle?: 'monthly' | 'yearly'): void {

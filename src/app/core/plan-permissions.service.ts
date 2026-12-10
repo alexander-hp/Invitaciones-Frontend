@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { ApiService } from './api.service';
 import { CheckoutResponse, PaymentPackage, PlanDefinition } from './models';
 import {
@@ -56,6 +57,7 @@ const LEGACY_ALIASES: Record<string, string> = {
 @Injectable({ providedIn: 'root' })
 export class PlanPermissionsService {
   readonly catalog = VELISSE_COMMERCIAL_PROPOSAL;
+  devPlanSwitchEnabled = !environment.production;
 
   private readonly featureIndex = new Map<string, { row: VelisseFeatureRow; group: VelisseFeatureGroup }>();
   private readonly modalStateSubject = new BehaviorSubject<UpgradeModalState>({
@@ -264,6 +266,18 @@ export class PlanPermissionsService {
     return this.api.createCheckout({
       package: packageKey,
       ...(def.scope === 'event' && context.eventId ? { event: context.eventId } : {}),
+      ...(context.invitationId ? { invitation: context.invitationId } : {}),
+      ...(context.billingCycle ? { billingCycle: context.billingCycle } : {})
+    });
+  }
+
+  devSwitchPlan(
+    packageKey: PaymentPackage,
+    context: { eventId?: string; invitationId?: string; billingCycle?: 'monthly' | 'yearly' } = {}
+  ): Observable<CheckoutResponse> {
+    return this.api.devSwitchPlan({
+      package: packageKey,
+      ...(context.eventId ? { event: context.eventId } : {}),
       ...(context.invitationId ? { invitation: context.invitationId } : {}),
       ...(context.billingCycle ? { billingCycle: context.billingCycle } : {})
     });

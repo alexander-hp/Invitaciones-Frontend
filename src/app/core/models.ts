@@ -1437,6 +1437,7 @@ export interface PaymentStatusResponse {
   eventPlanExpiresAt?: string;
   eventMode?: EventMode;
   payments: PaymentModel[];
+  devPlanSwitchEnabled?: boolean;
 }
 
 export interface CheckoutResponse {
@@ -1444,6 +1445,11 @@ export interface CheckoutResponse {
   sessionId: string | null;
   payment?: PaymentModel;
   manualPayment?: boolean;
+  devSwitched?: boolean;
+  plan?: PaymentPackage;
+  planDefinition?: PlanDefinition;
+  eventPlan?: PaymentPackage;
+  eventPlanDefinition?: PlanDefinition;
   message?: string;
 }
 

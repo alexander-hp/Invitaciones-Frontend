@@ -1248,6 +1248,10 @@ export class ApiService {
     return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/checkout`, payload);
   }
 
+  devSwitchPlan(payload: { package: PaymentPackage; event?: string; billingCycle?: 'monthly' | 'yearly'; invitation?: string }): Observable<CheckoutResponse> {
+    return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/dev-switch-plan`, payload);
+  }
+
   submitRsvp(slug: string, payload: RsvpPayload, guestSessionToken?: string): Observable<{ rsvp: RsvpModel; updated?: boolean }> {
     const headers = guestSessionToken ? { Authorization: `Bearer ${guestSessionToken}` } : undefined;
     return this.http.post<{ rsvp: RsvpModel; updated?: boolean }>(`${this.apiUrl}/rsvps/public/${slug}`, payload, { headers });
