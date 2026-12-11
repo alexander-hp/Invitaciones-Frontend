@@ -1,0 +1,46 @@
+<div
+  class="vl-upg-banner"
+  [class.is-compact]="compact"
+  [class.is-attached]="attached"
+  role="region"
+  aria-label="Promoción para mejorar tu plan">
+  <div class="vl-upg-banner-glow" aria-hidden="true"></div>
+
+  <div class="vl-upg-banner-left">
+    <div class="vl-upg-banner-emblem" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 18h20"></path>
+        <path d="M4 15l-1-9 6 4 3-6 3 6 6-4-1 9H4z"></path>
+      </svg>
+    </div>
+
+    <div class="vl-upg-banner-copy">
+      <div class="vl-upg-banner-pills">
+        <span class="vl-upg-banner-tag">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          {{ badgeText }}
+        </span>
+        <span class="vl-upg-banner-perk">Pago mensual · Activación inmediata</span>
+        <span *ngIf="!compact" class="vl-upg-banner-perk highlight">
+          Recomendado: {{ recommendedPlan.name }} (${{ recommendedPlan.price }} MXN/mes)
+        </span>
+      </div>
+
+      <h4 class="vl-upg-banner-title">{{ displayHeadline }}</h4>
+      <p class="vl-upg-banner-desc">{{ displaySubtitle }}</p>
+    </div>
+  </div>
+
+  <div class="vl-upg-banner-right">
+    <button type="button" class="vl-upg-banner-cta" (click)="openUpgrade()">
+      <span>{{ displayCtaLabel }}</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </button>
+    <span *ngIf="!compact" class="vl-upg-banner-micro">Conservas todos tus invitados y avances</span>
+  </div>
+</div>

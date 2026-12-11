@@ -18,6 +18,10 @@ export class PlanLockedSectionComponent {
   @Input() ctaLabel = 'Cambiar de plan';
   @Input() compact = false;
   @Input() benefits: string[] = [];
+  @Input() showUpgradeBanner = true;
+  @Input() bannerHeadline = '';
+  @Input() bannerSubtitle = '';
+  @Input() bannerCtaLabel = '';
 
   @Output() upgradeClicked = new EventEmitter<void>();
 
@@ -31,13 +35,31 @@ export class PlanLockedSectionComponent {
     return this.planPermissions.getFeatureMeta(this.featureKey || 'tables');
   }
 
+  get recommendedPlan(): {
+    id: 'essential' | 'signature' | 'experience';
+    name: string;
+    price: number;
+    badge?: string;
+    validity: string;
+  } {
+    return this.planPermissions.getRecommendedUpgradePlan(this.resolvedPlan, this.featureKey || 'tables');
+  }
+
+  get minPaidPlanName(): string {
+    return this.meta.minPlanPrice > 0 ? this.meta.minPlanName : this.recommendedPlan.name;
+  }
+
+  get minPaidPlanPrice(): number {
+    return this.meta.minPlanPrice > 0 ? this.meta.minPlanPrice : this.recommendedPlan.price;
+  }
+
   get displayTitle(): string {
-    return this.title || `${this.meta.label} está disponible desde el plan ${this.meta.minPlanName}`;
+    return this.title || `${this.meta.label} está disponible desde el plan ${this.minPaidPlanName}`;
   }
 
   get displayDescription(): string {
     if (this.description) return this.description;
-    return `Tu evento tiene activo el plan ${this.resolvedPlan.name}. Cambia al plan ${this.meta.minPlanName} ($${this.meta.minPlanPrice} MXN) o superior para desbloquear «${this.meta.label}» sin perder ningún dato.`;
+    return `Tu evento tiene activo el plan ${this.resolvedPlan.name}. Cambia al plan ${this.minPaidPlanName} ($${this.minPaidPlanPrice} MXN/mes) o superior para desbloquear «${this.meta.label}» sin perder ningún dato.`;
   }
 
   openUpgrade(): void {

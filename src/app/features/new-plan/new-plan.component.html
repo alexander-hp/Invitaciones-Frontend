@@ -164,8 +164,8 @@
       <section class="nw-card">
         <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
-            <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Planes por Evento (Pago Único)</h3>
-            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">Activa cualquiera de estos planes entrando a la configuración de tu evento.</p>
+            <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Planes por Evento (Pago Mensual)</h3>
+            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">Activa cualquiera de estos planes entrando a la configuración de tu evento. La vigencia indica el tiempo que el evento permanece alojado en nuestros servidores.</p>
           </div>
           <a routerLink="/new/events" class="nw-btn nw-btn-ghost nw-btn-sm">Ir a Mis Eventos →</a>
         </div>
@@ -180,8 +180,9 @@
               <p style="margin:4px 0 8px; font-size:12px; color:var(--nw-text-2);">{{ p.description }}</p>
               <div style="font-size:24px; font-weight:800; color:var(--nw-accent); font-family:var(--nw-font-display);">
                 {{ p.price === 0 ? 'Gratis' : ('$' + p.price + ' MXN') }}
+                <span *ngIf="p.price > 0" style="font-size:13px; font-weight:600; color:var(--nw-text-2);">/ mes</span>
               </div>
-              <small style="color:var(--nw-text-3);">Vigencia: {{ p.validity }}</small>
+              <small style="color:var(--nw-text-3);">Alojamiento en servidores: {{ p.validity }}</small>
             </div>
             <button *ngIf="p.price > 0" type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeComparison('event')">
               Ver detalles de {{ p.name }}

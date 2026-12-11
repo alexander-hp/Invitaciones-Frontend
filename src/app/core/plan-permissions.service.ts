@@ -221,6 +221,39 @@ export class PlanPermissionsService {
     return String(val);
   }
 
+  getRecommendedUpgradePlan(
+    currentPlan?: PlanDefinition | string | null,
+    featureKey?: string
+  ): { id: 'essential' | 'signature' | 'experience'; name: string; price: number; badge?: string; validity: string } {
+    const paidPlans = VELISSE_COMMERCIAL_PROPOSAL.plans.filter(
+      (p): p is typeof p & { id: 'essential' | 'signature' | 'experience' } => p.id !== 'free'
+    );
+    const currentDef = this.resolvePlanDefinition(currentPlan);
+    const currentRank = this.getTierRank(currentDef);
+
+    let minRequiredRank = 1;
+    if (featureKey) {
+      const meta = this.getFeatureMeta(featureKey);
+      const metaRank = this.getTierRank(meta.minPlanKey);
+      if (metaRank > minRequiredRank) {
+        minRequiredRank = metaRank;
+      }
+    }
+
+    const targetRank = Math.max(minRequiredRank, Math.floor(currentRank) + 1);
+    const candidate =
+      paidPlans.find(p => this.getTierRank(p.id) >= targetRank) ||
+      paidPlans[paidPlans.length - 1];
+
+    return {
+      id: candidate.id,
+      name: candidate.name,
+      price: candidate.price,
+      badge: candidate.badge,
+      validity: candidate.validity
+    };
+  }
+
   canUpgradeTo(currentPlan: PlanDefinition | string | null | undefined, targetPackage: PaymentPackage): boolean {
     if (targetPackage === 'free') return false;
     const currentDef = this.resolvePlanDefinition(currentPlan);

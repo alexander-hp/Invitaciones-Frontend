@@ -1061,7 +1061,7 @@
               <strong style="font-size: 15px; color: var(--nw-text);">Essential</strong>
               <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Celebraciones pequeñas · 100 invitados · Mesas, QR, Álbum y Mensajería</p>
               <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{ getPlanPrice('essential') }}</span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago único · 6 meses</span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago mensual · En servidores: 6 meses</span>
             </div>
             <button *ngIf="canUpgradeToPlan('essential')" class="nw-btn nw-btn-primary nw-btn-sm"
               (click)="checkoutPlan('essential')" [disabled]="checkoutLoading !== '' || hasPendingPayment('essential')">
@@ -1082,7 +1082,7 @@
               <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">
                 {{ getPlanPrice(event.mode === 'external_dashboard' ? 'external_dashboard_12m' : 'signature') }}
               </span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago único · 12 meses</span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago mensual · En servidores: 12 meses</span>
             </div>
             <button *ngIf="event.mode !== 'external_dashboard' && canUpgradeToPlan('signature')" class="nw-btn nw-btn-primary nw-btn-sm"
               (click)="checkoutPlan('signature')" [disabled]="checkoutLoading !== '' || hasPendingPayment('signature')">
@@ -1102,7 +1102,7 @@
               <strong style="font-size: 15px; color: var(--nw-text);">Experience</strong>
               <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Eventos de mayor magnitud · 1,000 invitados · 2,500 fotos · 5 gen. IA</p>
               <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{ getPlanPrice('experience') }}</span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago único · 12 meses</span>
+              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago mensual · En servidores: 12 meses</span>
             </div>
             <button *ngIf="canUpgradeToPlan('experience')" class="nw-btn nw-btn-primary nw-btn-sm"
               (click)="checkoutPlan('experience')" [disabled]="checkoutLoading !== '' || hasPendingPayment('experience')">

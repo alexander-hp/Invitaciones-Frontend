@@ -713,7 +713,9 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     if (plan.scope === 'account') {
       return plan.billingCycle === 'yearly' ? 'Suscripción anual por cuenta' : 'Suscripción mensual por cuenta';
     }
-    return plan.limits?.validity ? `Pago único por evento · Vigencia ${plan.limits.validity}` : 'Pago único por evento';
+    return plan.limits?.validity
+      ? `Pago mensual por evento · En servidores: ${plan.limits.validity}`
+      : 'Pago mensual por evento';
   }
 
   planLimitText(plan: PlanDefinition): string {

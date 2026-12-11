@@ -164,6 +164,10 @@
   margin: 10px 0;
 }
 
+.vl-lock-compact.has-top-banner {
+  margin-top: 0;
+}
+
 .vl-lock-compact-main {
   display: flex;
   align-items: flex-start;

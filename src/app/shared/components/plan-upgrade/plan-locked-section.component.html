@@ -1,5 +1,21 @@
+<!-- UNIVERSAL UPGRADE TOP BANNER WIDGET -->
+<app-plan-upgrade-banner
+  *ngIf="showUpgradeBanner"
+  [featureKey]="featureKey"
+  [currentPlan]="currentPlan"
+  [eventId]="eventId"
+  [eventTitle]="eventTitle"
+  [invitationId]="invitationId"
+  [compact]="compact"
+  [attached]="true"
+  [headline]="bannerHeadline"
+  [subtitle]="bannerSubtitle"
+  [ctaLabel]="bannerCtaLabel"
+  (upgradeClicked)="upgradeClicked.emit()">
+</app-plan-upgrade-banner>
+
 <!-- COMPACT INLINE BANNER -->
-<div *ngIf="compact" class="vl-lock-compact">
+<div *ngIf="compact" class="vl-lock-compact" [class.has-top-banner]="showUpgradeBanner">
   <div class="vl-lock-compact-main">
     <span class="vl-lock-icon-sm" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -13,7 +29,7 @@
     </div>
   </div>
   <button type="button" class="vl-lock-cta-btn sm" (click)="openUpgrade()">
-    {{ ctaLabel }} · Desde ${{ meta.minPlanPrice }}
+    {{ ctaLabel }} · Desde ${{ recommendedPlan.price }}/mes
   </button>
 </div>
 
@@ -30,7 +46,7 @@
         Sección bloqueada por tu plan
       </span>
       <span class="vl-lock-plan-pill">Plan actual: <strong>{{ resolvedPlan.name }}</strong></span>
-      <span class="vl-lock-req-pill">Disponible desde <strong>{{ meta.minPlanName }} (${{ meta.minPlanPrice }} MXN)</strong></span>
+      <span class="vl-lock-req-pill">Disponible desde <strong>{{ minPaidPlanName }} (${{ minPaidPlanPrice }} MXN/mes)</strong></span>
     </div>
 
     <div class="vl-lock-main-row">

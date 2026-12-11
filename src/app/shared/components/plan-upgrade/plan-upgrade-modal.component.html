@@ -54,7 +54,7 @@
     <div class="vl-upg-tabs-bar">
       <div class="vl-upg-tabs" role="tablist">
         <button type="button" [class.active]="activeTab === 'event'" (click)="activeTab = 'event'">
-          Pago único por evento
+          Planes por evento (Mensual)
         </button>
         <button type="button" [class.active]="activeTab === 'planner'" (click)="activeTab = 'planner'">
           Planes Wedding Planner
@@ -88,9 +88,9 @@
 
             <div class="vl-upg-price-row">
               <span class="vl-upg-price">{{ plan.price === 0 ? 'Gratis' : ('$' + plan.price) }}</span>
-              <span *ngIf="plan.price > 0" class="vl-upg-currency">MXN / evento</span>
+              <span *ngIf="plan.price > 0" class="vl-upg-currency">MXN / mes</span>
             </div>
-            <span class="vl-upg-validity">Vigencia: {{ plan.validity }}</span>
+            <span class="vl-upg-validity">En servidores: {{ plan.validity }}</span>
           </div>
 
           <!-- Highlight requested feature across plans -->
