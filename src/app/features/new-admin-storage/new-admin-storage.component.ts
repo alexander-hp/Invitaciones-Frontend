@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 
@@ -64,6 +64,7 @@ export interface ConfirmActionState {
 })
 export class NewAdminStorageComponent implements OnInit {
   sidebarOpen = false;
+  isMobileViewport = typeof window !== 'undefined' ? window.innerWidth <= 1024 : false;
   loading = true;
   busyEventId = '';
   bulkProcessing = false;
@@ -84,7 +85,13 @@ export class NewAdminStorageComponent implements OnInit {
   constructor(private api: ApiService) {}
 
   ngOnInit(): void {
+    this.updateViewportFlag();
     this.loadOverview();
+  }
+
+  @HostListener('window:resize')
+  updateViewportFlag(): void {
+    this.isMobileViewport = typeof window !== 'undefined' ? window.innerWidth <= 1024 : false;
   }
 
   loadOverview(): void {

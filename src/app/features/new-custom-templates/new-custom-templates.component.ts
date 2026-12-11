@@ -16,6 +16,8 @@ import {
   styleUrls: ['./new-custom-templates.component.css']
 })
 export class NewCustomTemplatesComponent implements OnInit, OnDestroy {
+  sidebarOpen = false;
+
   // Origen de plantillas
   templateSource: 'visual' | 'usages' | 'custom' = 'visual';
 

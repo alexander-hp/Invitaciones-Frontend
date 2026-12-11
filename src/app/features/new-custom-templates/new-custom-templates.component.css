@@ -1,7 +1,7 @@
-.nw-page-wrapper {
-  min-height: 100vh;
-  background: var(--nw-bg, #faf7f2);
-  color: var(--nw-text, #2e2621);
+.tpl-mgmt-main {
+  max-width: 1360px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .submission-card {
@@ -666,9 +666,6 @@
 }
 
 @media (max-width: 768px) {
-  .nw-content-container {
-    padding: 16px 12px !important;
-  }
   .admin-tpl-thumb-wrap {
     width: 100%;
     height: 180px;

@@ -3,6 +3,9 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .adm-storage-hero {
@@ -148,7 +151,7 @@
 .adm-search-sort {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
 }
 
@@ -359,9 +362,42 @@
 .adm-media-counts {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   font-size: 12px;
   color: var(--nw-text-2);
+}
+
+.adm-media-item,
+.adm-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.adm-ico {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.adm-media-item .adm-ico {
+  color: var(--nw-text-3);
+}
+
+.adm-ico-spin {
+  animation: adm-spin 0.85s linear infinite;
+}
+
+@keyframes adm-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .adm-actions-cell {
@@ -464,9 +500,18 @@
 .adm-modal-close {
   border: none;
   background: transparent;
-  font-size: 18px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   color: var(--nw-text-3);
+  border-radius: 6px;
+}
+
+.adm-modal-close:hover {
+  color: var(--nw-text);
+  background: var(--nw-surface-2, #f5f1ea);
 }
 
 .adm-modal-desc {
@@ -516,4 +561,311 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 4px;
+}
+
+/* ── Vista móvil de tarjetas (controlada por isMobileViewport) ── */
+.adm-mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-progress-full {
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .adm-storage-main {
+    padding: 72px 14px 36px !important;
+    gap: 14px;
+    overflow-x: hidden;
+  }
+
+  .adm-storage-hero {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .adm-storage-hero h1 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .adm-storage-hero p {
+    font-size: 13px;
+  }
+
+  .adm-storage-hero-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .adm-storage-hero-actions .nw-btn {
+    justify-content: center;
+  }
+
+  .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .adm-kpi-card {
+    padding: 13px 14px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+
+  .adm-kpi-label {
+    font-size: 10px;
+  }
+
+  .adm-kpi-value {
+    font-size: 19px;
+  }
+
+  .adm-kpi-sub {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .adm-toolbar-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .adm-filters-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .adm-status-tabs {
+    gap: 6px;
+  }
+
+  .adm-status-tabs button {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  .adm-search-sort {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .adm-search-input,
+  .adm-sort-select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 38px;
+  }
+
+  .adm-bulk-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .adm-bulk-info {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .adm-bulk-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .adm-bulk-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Alternar tabla -> tarjetas */
+  .adm-table-scroll {
+    display: none !important;
+  }
+
+  .adm-table-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .adm-mobile-list {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .adm-mobile-select-bar {
+    background: var(--nw-surface, #fff);
+    border: 1px solid var(--nw-border, #eadecc);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+
+  .adm-mobile-select-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--nw-text-2);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .adm-mobile-card {
+    background: var(--nw-surface, #fff);
+    border: 1px solid var(--nw-border, #eadecc);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: 0 2px 8px rgba(46, 38, 33, 0.04);
+  }
+
+  .adm-mobile-card.row-expired {
+    border-color: rgba(220, 38, 38, 0.28);
+    background: linear-gradient(180deg, #fffafa 0%, #ffffff 42%);
+  }
+
+  .adm-mobile-card.row-selected {
+    border-color: #d97706;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+  }
+
+  .adm-mobile-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .adm-mobile-check-wrap {
+    padding-top: 2px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .adm-mobile-head-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .adm-mobile-head-copy .adm-ev-title strong {
+    font-size: 15px;
+    word-break: break-word;
+  }
+
+  .adm-mobile-head-copy .adm-ev-owner {
+    font-size: 12px;
+    word-break: break-word;
+  }
+
+  .adm-mobile-status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--nw-border, #f0e8dc);
+  }
+
+  .adm-mobile-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    background: var(--nw-surface-2, #f9f6f0);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .adm-mobile-metric-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .adm-mobile-metric-box strong {
+    font-size: 12.5px;
+    color: var(--nw-text);
+  }
+
+  .adm-mobile-metric-box small {
+    font-size: 11px;
+    color: var(--nw-text-3);
+    line-height: 1.3;
+  }
+
+  .adm-mobile-metric-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--nw-text-3);
+  }
+
+  .adm-mobile-media-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--nw-text-2);
+    margin-top: 2px;
+  }
+
+  .adm-mobile-card-actions {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .adm-mobile-card-actions .adm-act-btn {
+    padding: 9px 10px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .adm-modal-card {
+    padding: 18px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .adm-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .adm-modal-footer button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 440px) {
+  .adm-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-mobile-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-storage-hero-actions {
+    grid-template-columns: 1fr;
+  }
 }
