@@ -91,6 +91,7 @@ import { NewPublicInvitationXvBurgundyComponent } from './features/new-public-in
 import { NewPublicInvitationBodaJardinImperialComponent } from './features/new-public-invitation/templates/template-boda-jardin-imperial/new-public-invitation-boda-jardin-imperial.component';
 import { NewCustomTemplatesComponent } from './features/new-custom-templates/new-custom-templates.component';
 import { NewAdminAnalyticsComponent } from './features/new-admin-analytics/new-admin-analytics.component';
+import { NewAdminStorageComponent } from './features/new-admin-storage/new-admin-storage.component';
 import { NewInvitationSectionsComponent } from './features/new-invitation-sections/new-invitation-sections.component';
 import { NewMemberInviteComponent } from './features/new-member-invite/new-member-invite.component';
 import { NewUserGuideComponent } from './features/new-user-guide/new-user-guide.component';
@@ -161,6 +162,7 @@ import { environment } from '../environments/environment';
     NewUserGuideComponent,
     NewCustomTemplatesComponent,
     NewAdminAnalyticsComponent,
+    NewAdminStorageComponent,
     LoginComponent,
     NewLoginComponent,
     NewRegisterComponent,

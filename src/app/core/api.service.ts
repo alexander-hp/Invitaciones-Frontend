@@ -1311,5 +1311,89 @@ export class ApiService {
     ).toPromise();
     return response?.location || {};
   }
+
+  // ── Admin: Almacenamiento y Vigencia ──
+  getAdminStorageOverview(params?: { status?: string; search?: string }): Observable<{
+    summary: {
+      totalEvents: number;
+      expiredEvents: number;
+      expiringSoonEvents: number;
+      activeEvents: number;
+      totalAlbumPhotos: number;
+      totalGalleryPhotos: number;
+      totalWhatsappMedia: number;
+      totalStorageBytes: number;
+      expiredStorageBytes: number;
+      s3BucketBytes: number;
+      s3TotalObjects: number;
+      s3Connected: boolean;
+      s3BucketName: string;
+    };
+    events: Array<{
+      _id: string;
+      title: string;
+      type: string;
+      date: string;
+      createdAt: string;
+      status: string;
+      mode: string;
+      owner: { _id: string; name: string; email: string };
+      eventPlanKey: string;
+      effectivePlanKey: string;
+      effectivePlanName: string;
+      expiresAt: string;
+      daysRemaining: number;
+      validityStatus: 'expired' | 'expiring_soon' | 'active';
+      billingSource: 'planner_subscription' | 'event_plan' | 'free_trial';
+      albumCount: number;
+      galleryCount: number;
+      whatsappMediaCount: number;
+      invitationsCount: number;
+      guestsCount: number;
+      albumBytes: number;
+      galleryBytes: number;
+      whatsappBytes: number;
+      totalBytes: number;
+      albumStorageLimitLabel: string;
+      albumStorageLimitBytes: number;
+      isEstimated: boolean;
+    }>;
+  }> {
+    let httpParams = new HttpParams();
+    if (params?.status && params.status !== 'all') httpParams = httpParams.set('status', params.status);
+    if (params?.search?.trim()) httpParams = httpParams.set('search', params.search.trim());
+    return this.http.get<any>(`${this.apiUrl}/admin/storage/overview`, { params: httpParams });
+  }
+
+  adminPurgeEventMedia(eventId: string): Observable<{
+    eventId: string;
+    eventTitle: string;
+    deletedAlbumAssets: number;
+    deletedWhatsappAssets: number;
+    clearedGalleryItems: number;
+    deletedS3Objects: number;
+    freedBytes: number;
+    message: string;
+  }> {
+    return this.http.delete<any>(`${this.apiUrl}/admin/storage/events/${eventId}/media`);
+  }
+
+  adminDeleteEvent(eventId: string): Observable<{
+    deletedEventId: string;
+    deletedEventTitle: string;
+    deletedS3Objects: number;
+    freedBytes: number;
+    message: string;
+  }> {
+    return this.http.delete<any>(`${this.apiUrl}/admin/storage/events/${eventId}`);
+  }
+
+  adminExtendEventValidity(eventId: string, days: number): Observable<{
+    eventId: string;
+    planExpiresAt: string;
+    message: string;
+  }> {
+    return this.http.post<any>(`${this.apiUrl}/admin/storage/events/${eventId}/extend`, { days });
+  }
 }
 

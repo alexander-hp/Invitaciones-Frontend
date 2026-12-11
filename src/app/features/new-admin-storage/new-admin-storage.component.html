@@ -1,0 +1,291 @@
+<div class="nw-shell">
+  <!-- Notificaciones flotantes -->
+  <div class="nw-toast-container" *ngIf="toastMessage || toastError">
+    <div *ngIf="toastMessage" class="nw-toast success">
+      <span>✓ {{ toastMessage }}</span>
+      <button type="button" class="nw-toast-close" (click)="toastMessage = ''" aria-label="Cerrar">✕</button>
+    </div>
+    <div *ngIf="toastError" class="nw-toast error">
+      <span>⚠️ {{ toastError }}</span>
+      <button type="button" class="nw-toast-close" (click)="toastError = ''" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+
+  <!-- Menú móvil -->
+  <button class="nw-hamburger" [class.open]="sidebarOpen" (click)="sidebarOpen = !sidebarOpen" aria-label="Menú lateral">
+    <svg *ngIf="!sidebarOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+    <svg *ngIf="sidebarOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+  <div class="nw-sidebar-overlay" [class.visible]="sidebarOpen" (click)="sidebarOpen = false"></div>
+
+  <!-- Sidebar global -->
+  <aside class="nw-sidebar" [class.open]="sidebarOpen" app-new-sidebar></aside>
+
+  <!-- Contenido principal -->
+  <main class="nw-main adm-storage-main">
+    <header class="adm-storage-hero">
+      <div>
+        <div class="adm-storage-badges">
+          <span class="nw-pill accent">Administración</span>
+          <span class="nw-pill" [class.success]="summary?.s3Connected" [class.warning]="!summary?.s3Connected">
+            {{ summary?.s3Connected ? ('S3 conectado · ' + (summary?.s3BucketName || 'Bucket')) : 'S3 sin lectura directa (modo estimado)' }}
+          </span>
+        </div>
+        <h1>Almacenamiento y Vigencia de Eventos</h1>
+        <p>Monitorea el espacio consumido en MB/GB, identifica eventos cuya vigencia pagada ya venció y libera galerías o elimina eventos de forma manual.</p>
+      </div>
+
+      <div class="adm-storage-hero-actions">
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="selectOnlyExpired()" [disabled]="!summary?.expiredEvents">
+          Seleccionar vencidos ({{ summary?.expiredEvents || 0 }})
+        </button>
+        <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="loadOverview()" [disabled]="loading">
+          {{ loading ? 'Actualizando...' : '↻ Actualizar' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="adm-kpi-grid" *ngIf="summary">
+      <article class="adm-kpi-card">
+        <span class="adm-kpi-label">Almacenamiento en Eventos</span>
+        <strong class="adm-kpi-value">{{ formatBytes(summary.totalStorageBytes) }}</strong>
+        <small class="adm-kpi-sub" *ngIf="summary.s3Connected">
+          Bucket S3 total: {{ formatBytes(summary.s3BucketBytes) }} ({{ summary.s3TotalObjects | number }} objetos)
+        </small>
+        <small class="adm-kpi-sub" *ngIf="!summary.s3Connected">
+          Cálculo basado en metadatos de BD
+        </small>
+      </article>
+
+      <article class="adm-kpi-card is-danger">
+        <span class="adm-kpi-label">Espacio Recuperable (Vencidos)</span>
+        <strong class="adm-kpi-value">{{ formatBytes(summary.expiredStorageBytes) }}</strong>
+        <small class="adm-kpi-sub">
+          {{ summary.expiredEvents }} {{ summary.expiredEvents === 1 ? 'evento vencido' : 'eventos vencidos' }} listos para depuración manual
+        </small>
+      </article>
+
+      <article class="adm-kpi-card is-warning">
+        <span class="adm-kpi-label">Estado de Vigencia</span>
+        <strong class="adm-kpi-value">{{ summary.totalEvents }} eventos</strong>
+        <small class="adm-kpi-sub">
+          <span class="text-danger">{{ summary.expiredEvents }} vencidos</span> ·
+          <span class="text-warning">{{ summary.expiringSoonEvents }} por vencer (≤15d)</span> ·
+          <span class="text-success">{{ summary.activeEvents }} vigentes</span>
+        </small>
+      </article>
+
+      <article class="adm-kpi-card">
+        <span class="adm-kpi-label">Archivos Multimedia</span>
+        <strong class="adm-kpi-value">{{ (summary.totalAlbumPhotos + summary.totalGalleryPhotos + summary.totalWhatsappMedia) | number }}</strong>
+        <small class="adm-kpi-sub">
+          Álbum: {{ summary.totalAlbumPhotos | number }} · Galería: {{ summary.totalGalleryPhotos | number }} · Adjuntos: {{ summary.totalWhatsappMedia | number }}
+        </small>
+      </article>
+    </section>
+
+    <!-- Barra de filtros + Acciones masivas -->
+    <section class="nw-card adm-toolbar-card">
+      <div class="adm-filters-row">
+        <div class="adm-status-tabs">
+          <button type="button" [class.active]="statusFilter === 'all'" (click)="statusFilter = 'all'">
+            Todos ({{ summary?.totalEvents || 0 }})
+          </button>
+          <button type="button" class="tab-expired" [class.active]="statusFilter === 'expired'" (click)="statusFilter = 'expired'">
+            Vencidos ({{ summary?.expiredEvents || 0 }})
+          </button>
+          <button type="button" class="tab-soon" [class.active]="statusFilter === 'expiring_soon'" (click)="statusFilter = 'expiring_soon'">
+            Por vencer ≤15d ({{ summary?.expiringSoonEvents || 0 }})
+          </button>
+          <button type="button" [class.active]="statusFilter === 'active'" (click)="statusFilter = 'active'">
+            Vigentes ({{ summary?.activeEvents || 0 }})
+          </button>
+        </div>
+
+        <div class="adm-search-sort">
+          <input type="search" class="adm-search-input" [(ngModel)]="searchQuery"
+            placeholder="Buscar evento, organizador o plan..." />
+          <select class="adm-sort-select" [(ngModel)]="sortBy" aria-label="Ordenar eventos">
+            <option value="validity">Ordenar: Vencidos primero</option>
+            <option value="size_desc">Ordenar: Mayor peso (GB/MB)</option>
+            <option value="photos_desc">Ordenar: Más fotos</option>
+            <option value="expires_asc">Ordenar: Próximos a vencer</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Barra contextual de selección múltiple -->
+      <div *ngIf="selectedIds.size > 0" class="adm-bulk-bar">
+        <div class="adm-bulk-info">
+          <strong>{{ selectedIds.size }} {{ selectedIds.size === 1 ? 'evento seleccionado' : 'eventos seleccionados' }}</strong>
+          <span>({{ formatBytes(selectedTotalBytes) }} en almacenamiento)</span>
+        </div>
+        <div class="adm-bulk-actions">
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="selectedIds.clear()">
+            Limpiar selección
+          </button>
+          <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openBulkPurgeModal()">
+            🗑️ Limpiar galerías seleccionadas
+          </button>
+          <button type="button" class="adm-btn-danger" (click)="openBulkDeleteModal()">
+            ✕ Eliminar eventos seleccionados
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de eventos -->
+    <section class="nw-card adm-table-card">
+      <div *ngIf="loading" class="adm-empty-state">
+        Cargando uso de almacenamiento y vigencias...
+      </div>
+
+      <div *ngIf="!loading && filteredEvents.length === 0" class="adm-empty-state">
+        No se encontraron eventos con los filtros seleccionados.
+      </div>
+
+      <div *ngIf="!loading && filteredEvents.length > 0" class="adm-table-scroll">
+        <table class="adm-storage-table">
+          <thead>
+            <tr>
+              <th style="width: 38px;">
+                <input type="checkbox" [checked]="allFilteredSelected" (change)="toggleSelectAllFiltered()" aria-label="Seleccionar todos" />
+              </th>
+              <th>Evento y Organizador</th>
+              <th>Plan y Vigencia</th>
+              <th>Almacenamiento (MB / GB)</th>
+              <th>Multimedia</th>
+              <th style="text-align: right;">Acciones manuales</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ev of filteredEvents" [class.row-expired]="ev.validityStatus === 'expired'" [class.row-selected]="selectedIds.has(ev._id)">
+              <td>
+                <input type="checkbox" [checked]="selectedIds.has(ev._id)" (change)="toggleSelectRow(ev._id)" [attr.aria-label]="'Seleccionar ' + ev.title" />
+              </td>
+
+              <td>
+                <div class="adm-ev-title">
+                  <strong>{{ ev.title }}</strong>
+                  <span class="adm-ev-type">{{ ev.type }}</span>
+                </div>
+                <div class="adm-ev-owner">
+                  {{ ev.owner.name }} <span *ngIf="ev.owner.email">· {{ ev.owner.email }}</span>
+                </div>
+                <div class="adm-ev-meta">
+                  Fecha evento: {{ ev.date | date:'dd MMM yyyy' }} · {{ ev.guestsCount }} invitados
+                </div>
+              </td>
+
+              <td>
+                <div class="adm-plan-row">
+                  <span class="nw-pill accent" style="font-size: 11px;">{{ ev.effectivePlanName }}</span>
+                  <span class="adm-billing-src">{{ billingSourceLabel(ev.billingSource) }}</span>
+                </div>
+                <div class="adm-validity-row">
+                  <span class="adm-validity-pill"
+                    [class.is-expired]="ev.validityStatus === 'expired'"
+                    [class.is-soon]="ev.validityStatus === 'expiring_soon'"
+                    [class.is-active]="ev.validityStatus === 'active'">
+                    {{ validityBadgeLabel(ev) }}
+                  </span>
+                </div>
+                <div class="adm-ev-meta">
+                  Vence: {{ ev.expiresAt | date:'dd MMM yyyy' }}
+                </div>
+              </td>
+
+              <td>
+                <div class="adm-size-main">
+                  <strong>{{ formatBytes(ev.totalBytes) }}</strong>
+                  <span class="adm-size-limit">/ {{ ev.albumStorageLimitLabel }}</span>
+                  <span *ngIf="ev.isEstimated" class="adm-est-tag" title="Tamaño estimado porque S3 no devolvió listado">est.</span>
+                </div>
+                <div class="adm-progress-track">
+                  <div class="adm-progress-fill"
+                    [style.width.%]="usagePercent(ev)"
+                    [class.is-high]="usagePercent(ev) >= 85"></div>
+                </div>
+                <div class="adm-ev-meta">
+                  Álbum: {{ formatBytes(ev.albumBytes) }} · Galería: {{ formatBytes(ev.galleryBytes) }}
+                </div>
+              </td>
+
+              <td>
+                <div class="adm-media-counts">
+                  <span>📸 {{ ev.albumCount }} álbum</span>
+                  <span>🖼️ {{ ev.galleryCount }} galería</span>
+                  <span *ngIf="ev.whatsappMediaCount > 0">📎 {{ ev.whatsappMediaCount }} adj.</span>
+                </div>
+              </td>
+
+              <td class="adm-actions-cell">
+                <div class="adm-row-actions">
+                  <button type="button" class="adm-act-btn extend"
+                    [disabled]="busyEventId === ev._id"
+                    title="Extender vigencia +30 días"
+                    (click)="extendValidity(ev, 30)">
+                    +30d
+                  </button>
+                  <button type="button" class="adm-act-btn purge"
+                    [disabled]="busyEventId === ev._id || (ev.albumCount + ev.galleryCount + ev.whatsappMediaCount === 0)"
+                    title="Borrar solo galería, álbum y archivos S3 (conserva el evento)"
+                    (click)="openPurgeMediaModal(ev)">
+                    🗑️ Galería
+                  </button>
+                  <button type="button" class="adm-act-btn delete"
+                    [disabled]="busyEventId === ev._id"
+                    title="Eliminar evento completo y todos sus archivos"
+                    (click)="openDeleteEventModal(ev)">
+                    ✕ Evento
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal de confirmación manual segura -->
+<div class="adm-modal-backdrop" *ngIf="confirmAction" (click)="closeConfirmModal()">
+  <div class="adm-modal-card" (click)="$event.stopPropagation()">
+    <div class="adm-modal-head">
+      <h3>{{ confirmAction.title }}</h3>
+      <button type="button" class="adm-modal-close" (click)="closeConfirmModal()" [disabled]="bulkProcessing">✕</button>
+    </div>
+
+    <p class="adm-modal-desc">{{ confirmAction.description }}</p>
+
+    <div *ngIf="confirmAction.targets.length > 1" class="adm-modal-list">
+      <div *ngFor="let t of confirmAction.targets" class="adm-modal-list-item">
+        <span>{{ t.title }}</span>
+        <strong>{{ formatBytes(t.totalBytes) }}</strong>
+      </div>
+    </div>
+
+    <div *ngIf="confirmAction.requireTypedConfirm" class="adm-typed-confirm">
+      <label>Escribe <strong>ELIMINAR</strong> para confirmar el borrado permanente:</label>
+      <input type="text" [(ngModel)]="typedConfirmation" placeholder="ELIMINAR" autocomplete="off" />
+    </div>
+
+    <div class="adm-modal-footer">
+      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="closeConfirmModal()" [disabled]="bulkProcessing">
+        Cancelar
+      </button>
+      <button type="button" class="adm-btn-danger" [disabled]="!canExecuteConfirm" (click)="executeConfirmedAction()">
+        {{ bulkProcessing ? 'Procesando...' : confirmAction.confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>
