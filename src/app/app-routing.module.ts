@@ -40,6 +40,7 @@ import { UnauthorizedComponent } from './features/unauthorized/unauthorized.comp
 import { NewCustomTemplatesComponent } from './features/new-custom-templates/new-custom-templates.component';
 import { NewAdminAnalyticsComponent } from './features/new-admin-analytics/new-admin-analytics.component';
 import { NewAdminStorageComponent } from './features/new-admin-storage/new-admin-storage.component';
+import { NewAdminRequestsComponent } from './features/new-admin-requests/new-admin-requests.component';
 import { GuestActivityComponent } from './features/guest-activity/guest-activity.component';
 import { LandingComponent } from './features/landing/landing.component';
 
@@ -84,6 +85,7 @@ const routes: Routes = [
   { path: 'new/template-management', component: NewCustomTemplatesComponent, canActivate: [AdminGuard] },
   { path: 'new/admin/analytics', component: NewAdminAnalyticsComponent, canActivate: [AdminGuard] },
   { path: 'new/admin/storage', component: NewAdminStorageComponent, canActivate: [AdminGuard] },
+  { path: 'new/admin/requests', component: NewAdminRequestsComponent, canActivate: [AdminGuard] },
   { path: 'new/analytics', redirectTo: 'new/admin/analytics' },
   { path: 'new/admin/template-management', redirectTo: 'new/template-management' },
   { path: 'new/custom-templates', redirectTo: 'new/template-management' },

@@ -52,6 +52,7 @@ import { RegisterComponent } from './features/register/register.component';
 import { NewContactComponent } from './features/new-contact/new-contact.component';
 import { NewSidebarComponent } from './features/new-sidebar/new-sidebar.component';
 import { NewPlanComponent } from './features/new-plan/new-plan.component';
+import { NewAdminRequestsComponent } from './features/new-admin-requests/new-admin-requests.component';
 import { NewEventAccessComponent } from './features/new-event-access/new-event-access.component';
 import { AccessDjViewComponent } from './features/new-event-access/views/access-dj-view.component';
 import { AccessCheckinViewComponent } from './features/new-event-access/views/access-checkin-view.component';
@@ -215,6 +216,7 @@ import { environment } from '../environments/environment';
     NewContactComponent,
     NewSidebarComponent,
     NewPlanComponent,
+    NewAdminRequestsComponent,
     NewEventAccessComponent,
     AccessDjViewComponent,
     AccessCheckinViewComponent,

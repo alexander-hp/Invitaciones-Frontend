@@ -1466,6 +1466,31 @@ export interface CheckoutResponse {
   message?: string;
 }
 
+export type ServiceRequestCategory = 'addon' | 'product' | 'service' | 'concierge' | 'plan';
+export type ServiceRequestStatus = 'pending' | 'in_progress' | 'completed' | 'canceled';
+
+export interface ServiceRequestModel {
+  _id?: string;
+  id: string;
+  packageKey: PaymentPackage;
+  category: ServiceRequestCategory;
+  itemName: string;
+  price: number;
+  unit?: string;
+  stripePriceId?: string;
+  paymentStatus?: 'unpaid' | 'checkout_started' | 'paid' | 'dev_simulated';
+  status: ServiceRequestStatus;
+  userName: string;
+  userEmail: string;
+  eventId?: string;
+  eventTitle?: string;
+  notes?: string;
+  adminNotes?: string;
+  source?: 'backend' | 'local';
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export type TableShape =
   | 'round'
   | 'rect'

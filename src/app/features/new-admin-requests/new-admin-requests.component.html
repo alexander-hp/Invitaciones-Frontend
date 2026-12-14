@@ -1,0 +1,205 @@
+<div class="nw-shell">
+  <button class="nw-hamburger" [class.open]="sidebarOpen" (click)="sidebarOpen = !sidebarOpen">
+    <svg *ngIf="!sidebarOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+    <svg *ngIf="sidebarOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+  <div class="nw-sidebar-overlay" [class.visible]="sidebarOpen" (click)="sidebarOpen = false"></div>
+
+  <aside class="nw-sidebar" [class.open]="sidebarOpen" app-new-sidebar></aside>
+
+  <main class="nw-main">
+    <div class="nw-page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h1 style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          Solicitudes y Pedidos
+          <span *ngIf="pendingCount > 0" class="nw-pill warning" style="font-size:12px;">{{ pendingCount }} pendientes</span>
+        </h1>
+        <p>Bandeja de administración para solicitudes de Concierge, Diseño desde cero, Configuración asistida y compras de complementos.</p>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="showStripeStatus = !showStripeStatus">
+          💳 Stripe IDs ({{ configuredStripeCount }}/{{ stripeRows.length }})
+        </button>
+        <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="loadRequests()" [disabled]="loading">
+          {{ loading ? 'Cargando...' : '↻ Actualizar' }}
+        </button>
+      </div>
+    </div>
+
+    <p *ngIf="message" class="nw-alert info" style="margin-top:14px;">✨ {{ message }}</p>
+    <p *ngIf="error" class="nw-alert error" style="margin-top:14px;">⚠️ {{ error }}</p>
+
+    <div *ngIf="!loading && !backendSynced" class="nw-alert info" style="margin-top:14px; font-size:13px;">
+      ℹ️ Mostrando solicitudes registradas desde este navegador (enviadas también por <code>POST /api/contact</code>). Cuando agregues el endpoint <code>GET /api/admin/service-requests</code> en el backend, esta bandeja se sincronizará automáticamente con MongoDB.
+    </div>
+
+    <!-- KPIs -->
+    <div class="ar-kpis">
+      <div class="ar-kpi-card">
+        <span>Total registros</span>
+        <strong>{{ requests.length }}</strong>
+      </div>
+      <div class="ar-kpi-card is-warning">
+        <span>Pendientes</span>
+        <strong>{{ pendingCount }}</strong>
+      </div>
+      <div class="ar-kpi-card is-info">
+        <span>En proceso</span>
+        <strong>{{ inProgressCount }}</strong>
+      </div>
+      <div class="ar-kpi-card is-success">
+        <span>Completadas</span>
+        <strong>{{ completedCount }}</strong>
+      </div>
+      <div class="ar-kpi-card is-accent">
+        <span>Monto estimado</span>
+        <strong>${{ totalEstimatedAmount | number:'1.0-0' }} <small>MXN</small></strong>
+      </div>
+    </div>
+
+    <!-- Panel desplegable: Estado de Stripe Price IDs -->
+    <section *ngIf="showStripeStatus" class="nw-card" style="margin-bottom:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0; font-size:16px; font-weight:800;">Estado de Price IDs de Stripe (<code>velisse-plans.config.ts</code>)</h3>
+          <p style="margin:3px 0 0; font-size:12.5px; color:var(--nw-text-2);">
+            Cada producto con un <code>price_...</code> configurado abre Stripe Checkout automáticamente; los vacíos usan modo pruebas local.
+          </p>
+        </div>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showStripeStatus = false">Ocultar</button>
+      </div>
+
+      <div class="ar-stripe-grid">
+        <div *ngFor="let row of stripeRows" class="ar-stripe-item" [class.is-ready]="row.configured">
+          <div>
+            <strong>{{ row.packageKey }}</strong>
+            <small>{{ row.mode === 'subscription' ? 'Suscripción' : 'Pago único' }}</small>
+          </div>
+          <span class="nw-pill" [class.success]="row.configured" [class.warning]="!row.configured" style="font-size:10.5px;">
+            {{ row.configured ? ('✓ ' + row.stripePriceId) : 'Sin ID (pruebas)' }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <section class="nw-card" style="margin-bottom:20px; padding:16px 18px;">
+      <div class="ar-filters">
+        <input class="nw-input" type="search" [(ngModel)]="searchQuery"
+          placeholder="Buscar por cliente, correo, servicio, evento o notas..." style="flex:1; min-width:220px;">
+
+        <select class="nw-select" [(ngModel)]="filterCategory" aria-label="Filtrar por categoría">
+          <option value="">Todas las categorías</option>
+          <option value="concierge">Velisse Concierge</option>
+          <option value="service">Servicios profesionales</option>
+          <option value="addon">Complementos (Add-ons)</option>
+          <option value="product">Otros productos</option>
+          <option value="plan">Planes</option>
+        </select>
+
+        <select class="nw-select" [(ngModel)]="filterStatus" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="pending">Pendiente</option>
+          <option value="in_progress">En proceso</option>
+          <option value="completed">Completado</option>
+          <option value="canceled">Cancelado</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Lista de Solicitudes -->
+    <section class="nw-card">
+      <div *ngIf="loading" class="nw-alert info nw-loading">Cargando solicitudes...</div>
+
+      <div *ngIf="!loading && filteredRequests.length === 0" class="nw-empty" style="padding:44px 20px; text-align:center;">
+        <h3 style="margin:0 0 6px;">Sin solicitudes registradas</h3>
+        <p style="margin:0; font-size:13.5px; color:var(--nw-text-2);">
+          Cuando un cliente solicite Concierge, Diseño desde cero, Configuración asistida o inicie la compra de un complemento, aparecerá aquí.
+        </p>
+      </div>
+
+      <div *ngIf="!loading && filteredRequests.length > 0" class="ar-list">
+        <article *ngFor="let req of filteredRequests" class="ar-row">
+          <div class="ar-row-main">
+            <div class="ar-row-head">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="nw-pill accent" style="font-size:10.5px; font-weight:800;">{{ categoryLabel(req.category) }}</span>
+                <strong style="font-size:15.5px; color:var(--nw-text);">{{ req.itemName }}</strong>
+                <code style="font-size:11px; color:var(--nw-text-3);">{{ req.packageKey }}</code>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="ar-price">${{ req.price | number:'1.0-0' }} MXN</span>
+                <span class="nw-pill"
+                  [class.success]="req.paymentStatus === 'paid'"
+                  [class.warning]="req.paymentStatus === 'unpaid' || req.paymentStatus === 'dev_simulated'"
+                  [class.accent]="req.paymentStatus === 'checkout_started'"
+                  style="font-size:10.5px;">
+                  {{ paymentStatusLabel(req.paymentStatus) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="ar-row-meta">
+              <span>👤 <strong>{{ req.userName }}</strong>
+                <a *ngIf="req.userEmail" [href]="'mailto:' + req.userEmail" style="color:var(--nw-accent); margin-left:4px;">{{ req.userEmail }}</a>
+              </span>
+              <span *ngIf="req.eventTitle || req.eventId">
+                🎉 Evento:
+                <a *ngIf="req.eventId" [routerLink]="['/new/events', req.eventId]" style="color:var(--nw-accent); font-weight:600;">
+                  {{ req.eventTitle || req.eventId }}
+                </a>
+                <strong *ngIf="!req.eventId">{{ req.eventTitle }}</strong>
+              </span>
+              <span>🕒 {{ req.createdAt | date:'medium' }}</span>
+              <span *ngIf="req.stripePriceId">💳 <code>{{ req.stripePriceId }}</code></span>
+            </div>
+
+            <p *ngIf="req.notes" class="ar-notes"><strong>Mensaje del cliente:</strong> {{ req.notes }}</p>
+            <p *ngIf="req.adminNotes && editingNotesId !== (req._id || req.id)" class="ar-admin-notes">
+              <strong>Nota interna:</strong> {{ req.adminNotes }}
+            </p>
+
+            <div *ngIf="editingNotesId === (req._id || req.id)" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <input class="nw-input" [(ngModel)]="adminNotesDraft" placeholder="Escribe una nota interna de seguimiento..." style="flex:1; min-width:220px;">
+              <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="saveAdminNotes(req)">Guardar nota</button>
+              <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="cancelEditNotes()">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="ar-row-actions">
+            <select class="nw-select" [ngModel]="req.status" (ngModelChange)="updateStatus(req, $event)"
+              [disabled]="busyId === (req._id || req.id)"
+              style="height:34px; font-size:12.5px; font-weight:700; min-width:138px;">
+              <option value="pending">⏳ Pendiente</option>
+              <option value="in_progress">🛠️ En proceso</option>
+              <option value="completed">✅ Completado</option>
+              <option value="canceled">✕ Cancelado</option>
+            </select>
+
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="startEditNotes(req)">
+              📝 Nota
+            </button>
+
+            <button *ngIf="req.source === 'local'" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+              style="color:var(--nw-danger);" (click)="removeLocalEntry(req)" title="Eliminar registro local">
+              🗑️
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>

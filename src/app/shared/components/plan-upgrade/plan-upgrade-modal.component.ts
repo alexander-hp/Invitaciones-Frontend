@@ -198,11 +198,14 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   selectEventPlan(planId: 'free' | 'essential' | 'signature' | 'experience'): void {
     if (this.checkoutLoading) return;
-    if (this.isDevPlanSwitch) {
+    if (planId === 'free') {
+      if (this.isDevPlanSwitch) this.executeDevSwitch('free');
+      return;
+    }
+    if (!this.planPermissions.shouldUseStripeCheckout(planId)) {
       this.executeDevSwitch(planId);
       return;
     }
-    if (planId === 'free') return;
     if (!this.options.eventId && !this.options.invitationId) {
       this.close();
       this.router.navigate(['/new/events']);
@@ -213,12 +216,12 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   selectPlannerTier(tier: VelissePlannerTier): void {
     if (this.checkoutLoading) return;
-    const pkg = this.billingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage;
-    if (this.isDevPlanSwitch) {
-      this.executeDevSwitch(pkg as PaymentPackage, this.billingCycle);
+    const pkg = (this.billingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage) as Exclude<PaymentPackage, 'free'>;
+    if (!this.planPermissions.shouldUseStripeCheckout(pkg)) {
+      this.executeDevSwitch(pkg, this.billingCycle);
       return;
     }
-    this.executeCheckout(pkg as Exclude<PaymentPackage, 'free'>, this.billingCycle);
+    this.executeCheckout(pkg, this.billingCycle);
   }
 
   openMatchingAddon(): void {
@@ -237,8 +240,12 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   purchaseOtherProduct(product: VelisseOtherProduct): void {
     if (this.checkoutLoading) return;
-    if (product.purchaseType === 'service' && !this.isDevPlanSwitch) {
-      this.submitServiceRequest(product.name, product.price, product.unit);
+    if (product.purchaseType === 'service') {
+      if (this.planPermissions.hasConfiguredStripePrice(product.packageKey)) {
+        this.executeStandaloneCheckout(product.packageKey, product.name, product.price, product.unit);
+      } else {
+        this.submitServiceRequest(product.packageKey, product.name, product.price, product.unit);
+      }
       return;
     }
     if (product.requiresEvent && !this.options.eventId && !this.options.invitationId) {
@@ -246,7 +253,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
       this.router.navigate(['/new/plan'], { fragment: 'extras' });
       return;
     }
-    if (product.packageKey === 'external_dashboard_12m' && this.isDevPlanSwitch) {
+    if (product.packageKey === 'external_dashboard_12m' && !this.planPermissions.shouldUseStripeCheckout('external_dashboard_12m')) {
       this.executeDevSwitch('external_dashboard_12m');
       return;
     }
@@ -255,18 +262,18 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   requestConcierge(): void {
     if (this.checkoutLoading) return;
-    if (this.isDevPlanSwitch) {
+    if (this.planPermissions.hasConfiguredStripePrice(this.concierge.packageKey)) {
       this.executeStandaloneCheckout(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit);
       return;
     }
-    this.submitServiceRequest(this.concierge.name, this.concierge.price, this.concierge.unit);
+    this.submitServiceRequest(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit);
   }
 
   confirmPendingManualRequest(): void {
     if (!this.pendingManualRequest || this.checkoutLoading) return;
     const req = this.pendingManualRequest;
     this.pendingManualRequest = null;
-    this.submitServiceRequest(req.name, req.price, req.unit);
+    this.submitServiceRequest('service_concierge', req.name, req.price, req.unit);
   }
 
   private executeStandaloneCheckout(
@@ -280,12 +287,16 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
     this.feedbackMessage = '';
     this.pendingManualRequest = null;
 
+    const user = this.auth.currentUser;
     this.planPermissions.startStandaloneCheckout(pkg, {
       eventId: this.options.eventId,
+      eventTitle: this.options.eventTitle,
       invitationId: this.options.invitationId,
       itemName,
       price,
-      unit
+      unit,
+      userName: user?.name,
+      userEmail: user?.email
     }).subscribe({
       next: res => {
         this.checkoutLoading = '';
@@ -309,7 +320,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
     });
   }
 
-  private submitServiceRequest(name: string, price: number, unit?: string): void {
+  private submitServiceRequest(packageKey: Exclude<PaymentPackage, 'free'>, name: string, price: number, unit?: string): void {
     const loadingKey = `service_${name}`;
     this.checkoutLoading = loadingKey;
     this.feedbackError = '';
@@ -317,6 +328,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
     const user = this.auth.currentUser;
     this.planPermissions.requestCatalogService({
+      packageKey,
       itemName: name,
       price,
       unit,

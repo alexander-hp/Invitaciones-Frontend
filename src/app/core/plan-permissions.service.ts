@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApiService } from './api.service';
-import { CheckoutResponse, PaymentPackage, PlanDefinition } from './models';
+import {
+  CheckoutResponse,
+  PaymentPackage,
+  PlanDefinition,
+  ServiceRequestCategory,
+  ServiceRequestModel,
+  ServiceRequestStatus
+} from './models';
 import {
   DEFAULT_VELISSE_PLAN_DEFINITIONS,
   FEATURE_KEY_ALIASES,
@@ -24,6 +32,7 @@ export interface DevPurchasedExtra {
 }
 
 const DEV_EXTRAS_STORAGE_KEY = 'velisse_dev_extras_v1';
+const LOCAL_ADMIN_REQUESTS_KEY = 'velisse_admin_requests_v1';
 
 export interface FeaturePermissionMeta {
   id: string;
@@ -517,17 +526,100 @@ export class PlanPermissionsService {
     };
   }
 
+  hasConfiguredStripePrice(packageKey: Exclude<PaymentPackage, 'free'>): boolean {
+    return Boolean(VELISSE_STRIPE_PRICE_IDS[packageKey]?.stripePriceId?.trim());
+  }
+
+  shouldUseStripeCheckout(packageKey: Exclude<PaymentPackage, 'free'>): boolean {
+    return this.hasConfiguredStripePrice(packageKey) || !this.devPlanSwitchEnabled;
+  }
+
+  getLocalAdminRequests(): ServiceRequestModel[] {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    try {
+      const raw = localStorage.getItem(LOCAL_ADMIN_REQUESTS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveLocalAdminRequest(req: ServiceRequestModel): ServiceRequestModel {
+    if (typeof window === 'undefined' || !window.localStorage) return req;
+    const list = this.getLocalAdminRequests().filter(item => item.id !== req.id);
+    list.unshift(req);
+    localStorage.setItem(LOCAL_ADMIN_REQUESTS_KEY, JSON.stringify(list.slice(0, 200)));
+    return req;
+  }
+
+  updateLocalAdminRequest(
+    id: string,
+    patch: { status?: ServiceRequestStatus; adminNotes?: string; paymentStatus?: ServiceRequestModel['paymentStatus'] }
+  ): ServiceRequestModel | null {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const list = this.getLocalAdminRequests();
+    const target = list.find(item => item.id === id || item._id === id);
+    if (!target) return null;
+    Object.assign(target, patch, { updatedAt: new Date().toISOString() });
+    localStorage.setItem(LOCAL_ADMIN_REQUESTS_KEY, JSON.stringify(list));
+    return target;
+  }
+
+  deleteLocalAdminRequest(id: string): void {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    const list = this.getLocalAdminRequests().filter(item => item.id !== id && item._id !== id);
+    localStorage.setItem(LOCAL_ADMIN_REQUESTS_KEY, JSON.stringify(list));
+  }
+
+  private inferCategory(packageKey: PaymentPackage): ServiceRequestCategory {
+    if (packageKey === 'service_concierge') return 'concierge';
+    if (String(packageKey).startsWith('service_')) return 'service';
+    if (String(packageKey).startsWith('addon_')) return 'addon';
+    if (String(packageKey).startsWith('product_') || packageKey === 'external_dashboard_12m') return 'product';
+    return 'plan';
+  }
+
   startStandaloneCheckout(
     packageKey: Exclude<PaymentPackage, 'free'>,
-    context: { eventId?: string; invitationId?: string; itemName?: string; price?: number; unit?: string } = {}
+    context: {
+      eventId?: string;
+      eventTitle?: string;
+      invitationId?: string;
+      itemName?: string;
+      price?: number;
+      unit?: string;
+      userName?: string;
+      userEmail?: string;
+    } = {}
   ): Observable<CheckoutResponse> {
-    if (this.devPlanSwitchEnabled) {
+    const stripePriceId = VELISSE_STRIPE_PRICE_IDS[packageKey]?.stripePriceId?.trim() || undefined;
+    const useStripe = Boolean(stripePriceId) || !this.devPlanSwitchEnabled;
+
+    if (!useStripe) {
       this.recordDevExtraPurchase({
         packageKey,
         name: context.itemName || packageKey,
         price: context.price ?? 0,
         unit: context.unit,
         eventId: context.eventId
+      });
+      this.saveLocalAdminRequest({
+        id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        packageKey,
+        category: this.inferCategory(packageKey),
+        itemName: context.itemName || packageKey,
+        price: context.price ?? 0,
+        unit: context.unit,
+        paymentStatus: 'dev_simulated',
+        status: 'pending',
+        userName: context.userName || 'Usuario Velisse',
+        userEmail: context.userEmail || '',
+        eventId: context.eventId,
+        eventTitle: context.eventTitle,
+        source: 'local',
+        createdAt: new Date().toISOString()
       });
       return of({
         checkoutUrl: null,
@@ -538,16 +630,36 @@ export class PlanPermissionsService {
       });
     }
 
-    const stripePriceId = VELISSE_STRIPE_PRICE_IDS[packageKey]?.stripePriceId || undefined;
     return this.api.createCheckout({
       package: packageKey,
       ...(stripePriceId ? { stripePriceId } : {}),
       ...(context.eventId ? { event: context.eventId } : {}),
       ...(context.invitationId ? { invitation: context.invitationId } : {})
-    });
+    }).pipe(
+      tap(() => {
+        this.saveLocalAdminRequest({
+          id: `stripe_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          packageKey,
+          category: this.inferCategory(packageKey),
+          itemName: context.itemName || packageKey,
+          price: context.price ?? 0,
+          unit: context.unit,
+          stripePriceId,
+          paymentStatus: 'checkout_started',
+          status: 'pending',
+          userName: context.userName || 'Usuario Velisse',
+          userEmail: context.userEmail || '',
+          eventId: context.eventId,
+          eventTitle: context.eventTitle,
+          source: 'local',
+          createdAt: new Date().toISOString()
+        });
+      })
+    );
   }
 
   requestCatalogService(payload: {
+    packageKey?: Exclude<PaymentPackage, 'free'>;
     itemName: string;
     price: number;
     unit?: string;
@@ -556,7 +668,28 @@ export class PlanPermissionsService {
     eventId?: string;
     eventTitle?: string;
     notes?: string;
-  }): Observable<{ message: string }> {
+  }): Observable<{ message: string; request?: ServiceRequestModel }> {
+    const pkgKey: Exclude<PaymentPackage, 'free'> = payload.packageKey || 'service_concierge';
+    const stripePriceId = VELISSE_STRIPE_PRICE_IDS[pkgKey]?.stripePriceId?.trim() || undefined;
+    const localRecord: ServiceRequestModel = {
+      id: `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      packageKey: pkgKey,
+      category: this.inferCategory(pkgKey),
+      itemName: payload.itemName,
+      price: payload.price,
+      unit: payload.unit,
+      stripePriceId,
+      paymentStatus: stripePriceId ? 'checkout_started' : 'unpaid',
+      status: 'pending',
+      userName: payload.userName || 'Usuario Velisse',
+      userEmail: payload.userEmail || 'soporte@velisse.com',
+      eventId: payload.eventId,
+      eventTitle: payload.eventTitle,
+      notes: payload.notes,
+      source: 'local',
+      createdAt: new Date().toISOString()
+    };
+
     const eventInfo = payload.eventTitle
       ? `Evento: ${payload.eventTitle}${payload.eventId ? ` (${payload.eventId})` : ''}`
       : (payload.eventId ? `Evento ID: ${payload.eventId}` : 'Sin evento específico seleccionado');
@@ -568,10 +701,28 @@ export class PlanPermissionsService {
       payload.notes ? `Notas: ${payload.notes}` : ''
     ].filter(Boolean);
 
-    return this.api.sendContact({
-      name: payload.userName || 'Usuario Velisse',
-      email: payload.userEmail || 'soporte@velisse.com',
-      message: lines.join('\n')
-    });
+    // 1) Intenta guardar en /api/service-requests; 2) si aún no existe el endpoint, envía por POST /api/contact
+    // y siempre respalda en la bandeja local del Admin para visibilidad inmediata.
+    return this.api.createServiceRequest(localRecord).pipe(
+      map(res => {
+        const saved: ServiceRequestModel = { ...(res.request || localRecord), source: 'backend' };
+        return { message: res.message || `Solicitud de «${payload.itemName}» registrada.`, request: saved };
+      }),
+      catchError(() =>
+        this.api.sendContact({
+          name: localRecord.userName,
+          email: localRecord.userEmail,
+          message: lines.join('\n')
+        }).pipe(
+          map(res => {
+            this.saveLocalAdminRequest(localRecord);
+            return {
+              message: res.message || `Solicitud de «${payload.itemName}» enviada correctamente.`,
+              request: localRecord
+            };
+          })
+        )
+      )
+    );
   }
 }

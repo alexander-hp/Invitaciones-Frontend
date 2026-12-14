@@ -62,6 +62,8 @@ import {
   RsvpModel,
   RsvpPayload,
   RsvpResponse,
+  ServiceRequestModel,
+  ServiceRequestStatus,
   SocialLoginPayload,
   SongRequestPayload,
   SongRequestModel,
@@ -228,6 +230,28 @@ export class ApiService {
 
   sendContact(payload: ContactPayload): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(`${this.apiUrl}/contact`, payload);
+  }
+
+  createServiceRequest(payload: Partial<ServiceRequestModel>): Observable<{ request: ServiceRequestModel; message?: string }> {
+    return this.http.post<{ request: ServiceRequestModel; message?: string }>(`${this.apiUrl}/service-requests`, payload);
+  }
+
+  listAdminServiceRequests(params?: { status?: string; category?: string; search?: string }): Observable<{ requests: ServiceRequestModel[] }> {
+    let httpParams = new HttpParams();
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.search) httpParams = httpParams.set('search', params.search);
+    return this.http.get<{ requests: ServiceRequestModel[] }>(`${this.apiUrl}/admin/service-requests`, { params: httpParams });
+  }
+
+  updateAdminServiceRequest(
+    id: string,
+    payload: { status?: ServiceRequestStatus; adminNotes?: string; paymentStatus?: ServiceRequestModel['paymentStatus'] }
+  ): Observable<{ request: ServiceRequestModel; message?: string }> {
+    return this.http.patch<{ request: ServiceRequestModel; message?: string }>(
+      `${this.apiUrl}/admin/service-requests/${encodeURIComponent(id)}`,
+      payload
+    );
   }
 
   getDashboard(): Observable<{ metrics: DashboardMetrics }> {

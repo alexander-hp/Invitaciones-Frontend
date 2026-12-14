@@ -172,8 +172,12 @@ export class NewPlanComponent implements OnInit {
 
   purchaseOtherProduct(product: VelisseOtherProduct): void {
     if (this.checkoutLoading) return;
-    if (product.purchaseType === 'service' && !this.planPermissions.devPlanSwitchEnabled) {
-      this.submitServiceRequest(product.name, product.price, product.unit);
+    if (product.purchaseType === 'service') {
+      if (this.planPermissions.hasConfiguredStripePrice(product.packageKey)) {
+        this.startExtraCheckout(product.packageKey, product.name, product.price, product.unit, this.selectedEventId || undefined);
+      } else {
+        this.submitServiceRequest(product.packageKey, product.name, product.price, product.unit);
+      }
       return;
     }
     if (product.requiresEvent && !this.selectedEventId) {
@@ -181,7 +185,11 @@ export class NewPlanComponent implements OnInit {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (product.packageKey === 'external_dashboard_12m' && this.planPermissions.devPlanSwitchEnabled && this.selectedEventId) {
+    if (
+      product.packageKey === 'external_dashboard_12m' &&
+      !this.planPermissions.shouldUseStripeCheckout('external_dashboard_12m') &&
+      this.selectedEventId
+    ) {
       this.checkoutLoading = product.packageKey;
       this.error = '';
       this.message = '';
@@ -210,7 +218,7 @@ export class NewPlanComponent implements OnInit {
 
   requestConcierge(): void {
     if (this.checkoutLoading) return;
-    if (this.planPermissions.devPlanSwitchEnabled) {
+    if (this.planPermissions.hasConfiguredStripePrice(this.concierge.packageKey)) {
       this.startExtraCheckout(
         this.concierge.packageKey,
         this.concierge.name,
@@ -220,14 +228,14 @@ export class NewPlanComponent implements OnInit {
       );
       return;
     }
-    this.submitServiceRequest(this.concierge.name, this.concierge.price, this.concierge.unit);
+    this.submitServiceRequest(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit);
   }
 
   confirmPendingManualRequest(): void {
     if (!this.pendingManualRequest || this.checkoutLoading) return;
     const req = this.pendingManualRequest;
     this.pendingManualRequest = null;
-    this.submitServiceRequest(req.name, req.price, req.unit);
+    this.submitServiceRequest('service_concierge', req.name, req.price, req.unit);
   }
 
   private startExtraCheckout(
@@ -242,11 +250,15 @@ export class NewPlanComponent implements OnInit {
     this.message = '';
     this.pendingManualRequest = null;
 
+    const user = this.auth.currentUser;
     this.planPermissions.startStandaloneCheckout(pkg, {
       eventId,
+      eventTitle: this.selectedEvent?.title,
       itemName,
       price,
-      unit
+      unit,
+      userName: user?.name,
+      userEmail: user?.email
     }).subscribe({
       next: res => {
         this.checkoutLoading = '';
@@ -268,7 +280,7 @@ export class NewPlanComponent implements OnInit {
     });
   }
 
-  private submitServiceRequest(name: string, price: number, unit?: string): void {
+  private submitServiceRequest(packageKey: Exclude<PaymentPackage, 'free'>, name: string, price: number, unit?: string): void {
     const key = `service_${name}`;
     this.checkoutLoading = key;
     this.error = '';
@@ -276,6 +288,7 @@ export class NewPlanComponent implements OnInit {
 
     const user = this.auth.currentUser;
     this.planPermissions.requestCatalogService({
+      packageKey,
       itemName: name,
       price,
       unit,
@@ -304,9 +317,9 @@ export class NewPlanComponent implements OnInit {
     this.checkoutLoading = pkg;
     this.error = '';
     this.message = '';
-    const req$ = this.planPermissions.devPlanSwitchEnabled
-      ? this.planPermissions.devSwitchPlan(pkg, { billingCycle: this.plannerBillingCycle })
-      : this.planPermissions.startCheckout(pkg, { billingCycle: this.plannerBillingCycle });
+    const req$ = this.planPermissions.shouldUseStripeCheckout(pkg)
+      ? this.planPermissions.startCheckout(pkg, { billingCycle: this.plannerBillingCycle })
+      : this.planPermissions.devSwitchPlan(pkg, { billingCycle: this.plannerBillingCycle });
     req$.subscribe({
       next: res => {
         this.checkoutLoading = '';
