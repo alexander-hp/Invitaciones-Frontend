@@ -1,46 +1,112 @@
 <div
-  class="vl-upg-banner"
+  class="vl-promo-banner"
   [class.is-compact]="compact"
   [class.is-attached]="attached"
   role="region"
-  aria-label="Promoción para mejorar tu plan">
-  <div class="vl-upg-banner-glow" aria-hidden="true"></div>
+  aria-label="Promoción para adquirir un plan">
 
-  <div class="vl-upg-banner-left">
-    <div class="vl-upg-banner-emblem" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 18h20"></path>
-        <path d="M4 15l-1-9 6 4 3-6 3 6 6-4-1 9H4z"></path>
-      </svg>
-    </div>
-
-    <div class="vl-upg-banner-copy">
-      <div class="vl-upg-banner-pills">
-        <span class="vl-upg-banner-tag">
-          <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          {{ badgeText }}
-        </span>
-        <span class="vl-upg-banner-perk">Pago mensual · Activación inmediata</span>
-        <span *ngIf="!compact" class="vl-upg-banner-perk highlight">
-          Recomendado: {{ recommendedPlan.name }} (${{ recommendedPlan.price }} MXN/mes)
-        </span>
-      </div>
-
-      <h4 class="vl-upg-banner-title">{{ displayHeadline }}</h4>
-      <p class="vl-upg-banner-desc">{{ displaySubtitle }}</p>
-    </div>
+  <!-- Decorative background coins (inspired by promo hero banners) -->
+  <div class="vl-promo-bg-deco" aria-hidden="true">
+    <span class="vl-bg-coin c1">$</span>
+    <span class="vl-bg-coin c2">$</span>
+    <span class="vl-bg-coin c3">$</span>
+    <span class="vl-bg-coin c4">★</span>
   </div>
 
-  <div class="vl-upg-banner-right">
-    <button type="button" class="vl-upg-banner-cta" (click)="openUpgrade()">
-      <span>{{ displayCtaLabel }}</span>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>
-    </button>
-    <span *ngIf="!compact" class="vl-upg-banner-micro">Conservas todos tus invitados y avances</span>
+  <!-- LEFT: CUSTOM VECTOR ILLUSTRATION (Payment / Plan Unlock Scene) -->
+  <div class="vl-promo-art" aria-hidden="true">
+    <svg viewBox="0 0 260 156" fill="none" xmlns="http://www.w3.org/2000/svg" class="vl-promo-svg">
+      <!-- Soft glow behind illustration -->
+      <ellipse cx="128" cy="86" rx="98" ry="56" fill="rgba(255, 224, 150, 0.10)"/>
+
+      <!-- Floating gold coin arc -->
+      <circle cx="64" cy="40" r="9" fill="#FBBF24"/>
+      <circle cx="64" cy="40" r="6.5" fill="#FDE68A" opacity="0.45"/>
+      <text x="64" y="43.5" text-anchor="middle" fill="#92400E" font-size="10" font-weight="800" font-family="sans-serif">$</text>
+
+      <circle cx="90" cy="24" r="12" fill="#F59E0B"/>
+      <circle cx="90" cy="24" r="9" fill="#FDE68A" opacity="0.45"/>
+      <text x="90" y="28.5" text-anchor="middle" fill="#78350F" font-size="13" font-weight="800" font-family="sans-serif">$</text>
+
+      <circle cx="124" cy="18" r="14" fill="#FBBF24"/>
+      <circle cx="124" cy="18" r="10.5" fill="#FEF3C7" opacity="0.5"/>
+      <text x="124" y="23" text-anchor="middle" fill="#78350F" font-size="15" font-weight="900" font-family="sans-serif">$</text>
+
+      <circle cx="158" cy="26" r="11" fill="#F59E0B"/>
+      <circle cx="158" cy="26" r="8" fill="#FDE68A" opacity="0.45"/>
+      <text x="158" y="30" text-anchor="middle" fill="#78350F" font-size="12" font-weight="800" font-family="sans-serif">$</text>
+
+      <circle cx="182" cy="43" r="8" fill="#FBBF24"/>
+      <text x="182" y="46.5" text-anchor="middle" fill="#78350F" font-size="9" font-weight="800" font-family="sans-serif">$</text>
+
+      <!-- Back card (Premium Membership Card) -->
+      <g transform="rotate(-7 92 98)">
+        <rect x="26" y="58" width="128" height="80" rx="12" fill="#1F1622" stroke="#F8DFA0" stroke-width="1.5"/>
+        <rect x="26" y="72" width="128" height="14" fill="#35253B"/>
+        <!-- Gold chip -->
+        <rect x="40" y="94" width="22" height="16" rx="3.5" fill="#F6C860"/>
+        <line x1="40" y1="102" x2="62" y2="102" stroke="#9A6B16" stroke-width="1"/>
+        <line x1="51" y1="94" x2="51" y2="110" stroke="#9A6B16" stroke-width="1"/>
+        <!-- Card lines -->
+        <rect x="70" y="96" width="52" height="5" rx="2.5" fill="#F8DFA0" opacity="0.8"/>
+        <rect x="70" y="106" width="34" height="4" rx="2" fill="#FFFFFF" opacity="0.35"/>
+        <!-- Crown mini -->
+        <path d="M132 67l2-5 3 3 3-4 3 4 3-3 2 5h-16z" fill="#FBBF24"/>
+      </g>
+
+      <!-- Front Phone / Pass Screen showing Upgrade Unlock -->
+      <rect x="140" y="54" width="84" height="92" rx="14" fill="#18121B" stroke="#FFF4E4" stroke-width="2"/>
+      <rect x="146" y="62" width="72" height="72" rx="8" fill="url(#vlScreenGrad)"/>
+
+      <!-- Unlocked Padlock Badge inside phone -->
+      <circle cx="182" cy="90" r="18" fill="#FFF4E4" opacity="0.96"/>
+      <path d="M177 88v-3a5 5 0 0 1 9.6-2" stroke="#8F1532" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="174" y="88" width="16" height="12" rx="3" fill="#8F1532"/>
+      <circle cx="182" cy="94" r="1.8" fill="#FDE68A"/>
+
+      <!-- Progress / Active bar inside phone -->
+      <rect x="158" y="114" width="48" height="6" rx="3" fill="rgba(255,255,255,0.28)"/>
+      <rect x="158" y="114" width="36" height="6" rx="3" fill="#FBBF24"/>
+      <rect x="166" y="124" width="32" height="4" rx="2" fill="rgba(255,255,255,0.65)"/>
+
+      <!-- Sparkles -->
+      <path d="M234 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="#FDE68A"/>
+      <path d="M36 46l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5 1.5-3.5z" fill="#FDE68A"/>
+
+      <defs>
+        <linearGradient id="vlScreenGrad" x1="146" y1="62" x2="218" y2="134" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#D9466B"/>
+          <stop offset="100%" stop-color="#6B1029"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- RIGHT: PROMO CONTENT & PILL CTA -->
+  <div class="vl-promo-body">
+    <div class="vl-promo-meta-row">
+      <span class="vl-promo-meta-pill">{{ badgeText }}</span>
+      <span class="vl-promo-meta-text">Pago mensual</span>
+      <span class="vl-promo-meta-sep">•</span>
+      <span class="vl-promo-meta-text">{{ recommendedPlan.validity }} en servidores</span>
+      <span *ngIf="!compact" class="vl-promo-meta-sep">•</span>
+      <button *ngIf="!compact" type="button" class="vl-promo-meta-link" (click)="openUpgrade()">
+        Comparar planes
+      </button>
+    </div>
+
+    <h4 class="vl-promo-title">{{ displayHeadline }}</h4>
+    <p class="vl-promo-desc">{{ displaySubtitle }}</p>
+
+    <div class="vl-promo-actions">
+      <button type="button" class="vl-promo-cta" (click)="openUpgrade()">
+        <span>{{ displayCtaLabel }}</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+      <span class="vl-promo-trust">Activación inmediata · Conservas todos tus datos</span>
+    </div>
   </div>
 </div>

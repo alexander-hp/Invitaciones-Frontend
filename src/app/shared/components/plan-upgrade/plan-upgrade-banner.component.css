@@ -1,217 +1,271 @@
-.vl-upg-banner {
+.vl-promo-banner {
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-  padding: 16px 22px;
+  gap: 28px;
+  padding: 20px 28px;
   margin-bottom: 14px;
-  border-radius: var(--nw-radius, 14px);
-  background: linear-gradient(125deg, #1b140f 0%, #2d2118 52%, #443122 100%);
-  border: 1.5px solid rgba(226, 187, 123, 0.58);
+  border-radius: var(--nw-radius, 16px);
+  background: linear-gradient(115deg, #7e0d2b 0%, #9b1235 48%, #6d0b26 100%);
+  border: 1px solid rgba(255, 224, 178, 0.28);
   box-shadow:
-    0 10px 26px rgba(28, 20, 15, 0.22),
-    inset 0 1px 0 rgba(255, 236, 196, 0.18);
-  color: #fffaf2;
+    0 14px 32px rgba(126, 13, 43, 0.28),
+    0 2px 8px rgba(0, 0, 0, 0.14);
+  color: #fff8f0;
 }
 
-.vl-upg-banner.is-attached {
-  margin-bottom: 10px;
+.vl-promo-banner.is-attached {
+  margin-bottom: 12px;
 }
 
-.vl-upg-banner.is-compact {
-  padding: 12px 16px;
-  gap: 14px;
-  border-radius: 12px;
+.vl-promo-banner.is-compact {
+  padding: 13px 20px;
+  gap: 18px;
+  border-radius: 13px;
   margin-top: 10px;
   margin-bottom: 8px;
 }
 
-.vl-upg-banner-glow {
+/* Decorative oversized background coins */
+.vl-promo-bg-deco {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 88% 50%, rgba(244, 213, 141, 0.22) 0%, transparent 55%),
-    radial-gradient(circle at 8% 15%, rgba(192, 156, 120, 0.18) 0%, transparent 45%);
+  overflow: hidden;
 }
 
-.vl-upg-banner-left {
-  position: relative;
-  z-index: 1;
+.vl-bg-coin {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 214, 150, 0.1);
+  border: 2px solid rgba(255, 214, 150, 0.12);
+  color: rgba(255, 220, 165, 0.14);
+  font-weight: 900;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  flex: 1 1 380px;
-  min-width: 0;
-}
-
-.vl-upg-banner-emblem {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(244, 213, 141, 0.22) 0%, rgba(192, 156, 120, 0.14) 100%);
-  border: 1px solid rgba(244, 213, 141, 0.45);
-  color: #f6dc9c;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  user-select: none;
 }
 
-.vl-upg-banner.is-compact .vl-upg-banner-emblem {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.vl-bg-coin.c1 {
+  width: 96px;
+  height: 96px;
+  font-size: 46px;
+  left: -24px;
+  top: -28px;
 }
 
-.vl-upg-banner-copy {
+.vl-bg-coin.c2 {
+  width: 66px;
+  height: 66px;
+  font-size: 32px;
+  left: 19%;
+  bottom: -24px;
+}
+
+.vl-bg-coin.c3 {
+  width: 52px;
+  height: 52px;
+  font-size: 24px;
+  left: 42%;
+  top: 14px;
+}
+
+.vl-bg-coin.c4 {
+  width: 82px;
+  height: 82px;
+  font-size: 36px;
+  right: -18px;
+  top: -20px;
+}
+
+/* LEFT ILLUSTRATION */
+.vl-promo-art {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vl-promo-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(52, 4, 18, 0.36));
+}
+
+.vl-promo-banner.is-compact .vl-promo-art {
+  flex: 0 0 142px;
+}
+
+/* RIGHT CONTENT */
+.vl-promo-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 360px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+  gap: 8px;
 }
 
-.vl-upg-banner-pills {
+.vl-promo-banner.is-compact .vl-promo-body {
+  gap: 5px;
+}
+
+.vl-promo-meta-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 2px;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 240, 224, 0.88);
 }
 
-.vl-upg-banner-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.vl-promo-meta-pill {
   padding: 3px 10px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f6dc9c 0%, #dfb265 100%);
-  color: #1f1711;
+  background: rgba(255, 244, 228, 0.16);
+  border: 1px solid rgba(255, 244, 228, 0.3);
+  color: #fde68a;
   font-size: 10.5px;
   font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  box-shadow: 0 2px 8px rgba(244, 213, 141, 0.28);
 }
 
-.vl-upg-banner-perk {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(255, 250, 242, 0.09);
-  border: 1px solid rgba(255, 236, 196, 0.2);
-  color: #f3e5cf;
-  font-size: 11px;
-  font-weight: 600;
+.vl-promo-meta-sep {
+  opacity: 0.45;
 }
 
-.vl-upg-banner-perk.highlight {
-  background: rgba(244, 213, 141, 0.14);
-  border-color: rgba(244, 213, 141, 0.35);
-  color: #f8e2aa;
+.vl-promo-meta-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.vl-upg-banner-title {
+.vl-promo-meta-link:hover {
+  color: #ffffff;
+}
+
+.vl-promo-title {
   margin: 0;
-  font-size: 16.5px;
-  font-weight: 800;
-  line-height: 1.3;
-  color: #fffdf9;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  color: #ffffff;
   font-family: var(--nw-font-display, inherit);
+  text-shadow: 0 2px 10px rgba(60, 4, 20, 0.25);
 }
 
-.vl-upg-banner.is-compact .vl-upg-banner-title {
-  font-size: 14.5px;
+.vl-promo-banner.is-compact .vl-promo-title {
+  font-size: 18px;
 }
 
-.vl-upg-banner-desc {
+.vl-promo-desc {
   margin: 0;
-  font-size: 12.8px;
-  line-height: 1.45;
-  color: rgba(255, 245, 230, 0.84);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 242, 230, 0.9);
+  max-width: 600px;
 }
 
-.vl-upg-banner.is-compact .vl-upg-banner-desc {
-  font-size: 12px;
+.vl-promo-banner.is-compact .vl-promo-desc {
+  font-size: 12.2px;
+  line-height: 1.4;
 }
 
-.vl-upg-banner-right {
-  position: relative;
-  z-index: 1;
+.vl-promo-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
+  gap: 12px 16px;
+  margin-top: 4px;
 }
 
-.vl-upg-banner-cta {
+/* CREAM PILL CTA (inspired by reference banner) */
+.vl-promo-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 20px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 248, 228, 0.55);
-  background: linear-gradient(135deg, #f8e1a6 0%, #e5b869 55%, #d39f4c 100%);
-  color: #1c140e;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: none;
+  background: #fff4e4;
+  color: #8b0f30;
   font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
   box-shadow:
-    0 6px 18px rgba(223, 178, 101, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    0 8px 20px rgba(48, 4, 16, 0.3),
+    inset 0 1px 0 #ffffff;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
-.vl-upg-banner-cta:hover {
+.vl-promo-cta:hover {
+  background: #ffffff;
   transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow:
-    0 8px 22px rgba(223, 178, 101, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 10px 24px rgba(48, 4, 16, 0.38);
 }
 
-.vl-upg-banner-cta:active {
+.vl-promo-cta:active {
   transform: translateY(0);
 }
 
-.vl-upg-banner.is-compact .vl-upg-banner-cta {
-  padding: 9px 15px;
+.vl-promo-banner.is-compact .vl-promo-cta {
+  padding: 8px 18px;
   font-size: 12.5px;
-  border-radius: 9px;
 }
 
-.vl-upg-banner-micro {
-  font-size: 11px;
-  color: rgba(248, 226, 170, 0.78);
+.vl-promo-trust {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 236, 214, 0.8);
 }
 
-@media (max-width: 680px) {
-  .vl-upg-banner {
-    padding: 14px 16px;
-  }
-
-  .vl-upg-banner-left {
-    align-items: flex-start;
-  }
-
-  .vl-upg-banner-right {
-    width: 100%;
+@media (max-width: 740px) {
+  .vl-promo-banner {
+    flex-direction: column;
     align-items: stretch;
-  }
-
-  .vl-upg-banner-cta {
-    width: 100%;
-  }
-
-  .vl-upg-banner-micro {
     text-align: center;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .vl-promo-art {
+    flex: 0 0 auto;
+    max-width: 190px;
+    margin: 0 auto;
+  }
+
+  .vl-promo-banner.is-compact .vl-promo-art {
+    max-width: 120px;
+  }
+
+  .vl-promo-meta-row,
+  .vl-promo-actions {
+    justify-content: center;
+  }
+
+  .vl-promo-title {
+    font-size: 21px;
+  }
+
+  .vl-promo-cta {
+    width: 100%;
   }
 }

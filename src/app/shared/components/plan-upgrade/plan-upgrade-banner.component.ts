@@ -13,7 +13,7 @@ export class PlanUpgradeBannerComponent {
   @Input() eventId?: string;
   @Input() eventTitle?: string;
   @Input() invitationId?: string;
-  @Input() badgeText = '¡Cámbiate de plan!';
+  @Input() badgeText = 'FUNCIONES PREMIUM';
   @Input() headline = '';
   @Input() subtitle = '';
   @Input() ctaLabel = '';
@@ -44,21 +44,21 @@ export class PlanUpgradeBannerComponent {
 
   get displayHeadline(): string {
     if (this.headline) return this.headline;
-    if (this.compact) {
-      return `¡Cámbiate al plan ${this.recommendedPlan.name} y amplía los beneficios de tu evento!`;
-    }
-    return `¡Cámbiate de plan y desbloquea toda la experiencia para tu evento!`;
+    return `MEJORA A PLAN ${this.recommendedPlan.name.toUpperCase()}`;
   }
 
   get displaySubtitle(): string {
     if (this.subtitle) return this.subtitle;
     const rec = this.recommendedPlan;
-    return `Activa el plan ${rec.name} por $${rec.price} MXN/mes y mantén tu evento alojado en nuestros servidores por ${rec.validity}, desbloqueando funciones exclusivas al instante sin perder tus datos.`;
+    if (this.compact) {
+      return `Desbloquea esta función por $${rec.price} MXN/mes y mantén tu evento ${rec.validity} en nuestros servidores.`;
+    }
+    return `Esta herramienta forma parte de nuestros planes de pago. Activa ${rec.name} por $${rec.price} MXN/mes (evento alojado ${rec.validity} en servidores) y disfrútala al instante sin perder tus datos.`;
   }
 
   get displayCtaLabel(): string {
     if (this.ctaLabel) return this.ctaLabel;
-    return `Comprar plan · $${this.recommendedPlan.price} MXN/mes`;
+    return `Adquirir · $${this.recommendedPlan.price} MXN/mes`;
   }
 
   openUpgrade(): void {
