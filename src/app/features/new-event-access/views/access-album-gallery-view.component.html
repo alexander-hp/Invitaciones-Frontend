@@ -565,7 +565,7 @@
     <!-- Acciones Superiores: Selector de Modos y Botón Presentación en Pantalla Completa -->
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <!-- Botón Presentación Pantalla Completa -->
-      <button *ngIf="approvedAssets.length > 0" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
+      <button *ngIf="approvedAssets.length > 0 && canUseLiveSlideshow" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
         (click)="startFullscreenPresentation()"
         style="height: 36px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; box-shadow: 0 2px 8px rgba(192, 156, 120, 0.35);">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
@@ -575,13 +575,13 @@
       </button>
 
       <!-- Selector de Vista en Mobile (<=640px) -->
-      <div class="nw-mobile-status-select" style="flex: 1; min-width: 150px;">
+      <div *ngIf="canUseGrid || canUseMemoryBook" class="nw-mobile-status-select" style="flex: 1; min-width: 150px;">
         <select class="nw-select" [ngModel]="viewMode" (ngModelChange)="setViewMode($event)"
           style="height: 36px; font-size: 12.5px; font-weight: 600; padding: 0 10px; width: 100%; border-color: var(--nw-border, #eadecc); background: var(--nw-surface, #ffffff); cursor: pointer;">
           <option value="carousel">Vista Carrusel</option>
-          <option value="grid">Vista Cuadrícula</option>
-          <option value="list">Vista Lista</option>
-          <option value="book">Libro de Recuerdos</option>
+          <option *ngIf="canUseGrid" value="grid">Vista Cuadrícula</option>
+          <option *ngIf="canUseGrid" value="list">Vista Lista</option>
+          <option *ngIf="canUseMemoryBook" value="book">Libro de Recuerdos</option>
         </select>
       </div>
 
@@ -599,7 +599,7 @@
           Carrusel
         </button>
 
-        <button type="button" class="nw-btn nw-btn-sm" (click)="setViewMode('grid')"
+        <button *ngIf="canUseGrid" type="button" class="nw-btn nw-btn-sm" (click)="setViewMode('grid')"
           [class.nw-btn-primary]="viewMode === 'grid'" [class.nw-btn-ghost]="viewMode !== 'grid'"
           style="height: 34px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
@@ -612,7 +612,7 @@
           Cuadrícula
         </button>
 
-        <button type="button" class="nw-btn nw-btn-sm" (click)="setViewMode('list')"
+        <button *ngIf="canUseGrid" type="button" class="nw-btn nw-btn-sm" (click)="setViewMode('list')"
           [class.nw-btn-primary]="viewMode === 'list'" [class.nw-btn-ghost]="viewMode !== 'list'"
           style="height: 34px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
@@ -627,7 +627,7 @@
           Lista
         </button>
 
-        <button type="button" class="nw-btn nw-btn-sm" (click)="setViewMode('book')"
+        <button *ngIf="canUseMemoryBook" type="button" class="nw-btn nw-btn-sm" (click)="setViewMode('book')"
           [class.nw-btn-primary]="viewMode === 'book'" [class.nw-btn-ghost]="viewMode !== 'book'"
           style="height: 34px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
@@ -642,7 +642,7 @@
   </div>
 
   <!-- 🏷️ SECCIÓN: ÁLBUMES TEMÁTICOS (POR TAGS) -->
-  <div *ngIf="viewMode !== 'book'" style="margin-bottom: 18px;">
+  <div *ngIf="viewMode !== 'book' && canUseThemedAlbums" style="margin-bottom: 18px;">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
       <span
         style="font-size: 13px; font-weight: 700; color: var(--nw-text-2, #6e6157); text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">
@@ -741,7 +741,7 @@
   </div>
 
   <!-- Barra de Búsqueda -->
-  <div *ngIf="viewMode !== 'book'"
+  <div *ngIf="viewMode !== 'book' && canUseGuestSearch"
     style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px; background: var(--nw-surface-2, #f5f1ea); padding: 8px 14px; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc); width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
     <div style="flex: 1; position: relative;">
       <input class="nw-input" [(ngModel)]="searchQuery" (ngModelChange)="carouselIndex = 0"

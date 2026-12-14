@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, ElementRef, HostListener, OnInit, Optional, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { EventModel, EventType } from '../../core/models';
+import { EventMode, EventModel, EventType, PlanDefinition } from '../../core/models';
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { normalizeMediaUrl } from '../../core/utils/media-url';
 
 @Component({ selector: 'app-new-events', templateUrl: './new-events.component.html', styleUrls: ['./new-events.component.css'] })
@@ -35,7 +36,8 @@ export class NewEventsComponent implements OnInit {
   pageSizeOptions = [6, 12, 24, 48, 96];
 
   newEvent = {
-    mode: 'invitation',
+    mode: 'invitation' as EventMode,
+    standaloneAlbumTier: 'product_album_basic' as 'product_album_basic' | 'product_album_large',
     type: 'boda' as EventType,
     title: '',
     date: '',
@@ -49,6 +51,7 @@ export class NewEventsComponent implements OnInit {
   };
   creating = false;
   createError = '';
+  accountPlan?: PlanDefinition;
 
   openTimePicker(inputEl: HTMLInputElement): void {
     try {
@@ -68,7 +71,12 @@ export class NewEventsComponent implements OnInit {
   locationExtractLoading = false;
   private searchTimeout: any;
 
-  constructor(private api: ApiService, private router: Router) {}
+  constructor(
+    private api: ApiService,
+    private router: Router,
+    @Optional() private route?: ActivatedRoute,
+    @Optional() public planPermissions?: PlanPermissionsService
+  ) {}
 
   onVenueNameInput(query?: string): void {
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
@@ -115,6 +123,55 @@ export class NewEventsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.loadAccountPlan();
+    this.route?.queryParamMap.subscribe(params => {
+      const createMode = params.get('createMode');
+      if (createMode === 'standalone_album') {
+        this.newEvent.mode = 'standalone_album';
+        const tier = params.get('albumTier');
+        if (tier === 'product_album_large') {
+          this.newEvent.standaloneAlbumTier = 'product_album_large';
+        }
+        this.openCreateModal();
+      }
+    });
+  }
+
+  loadAccountPlan(): void {
+    if (!this.api.getPaymentStatus || !this.planPermissions) return;
+    this.api.getPaymentStatus().subscribe({
+      next: ({ planDefinition, devPlanSwitchEnabled }) => {
+        if (!this.planPermissions) return;
+        if (typeof devPlanSwitchEnabled === 'boolean') {
+          this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
+        }
+        this.accountPlan = this.planPermissions.resolvePlanDefinition(planDefinition);
+      },
+      error: () => {}
+    });
+  }
+
+  get plannerLimits(): PlanDefinition['plannerLimits'] | undefined {
+    return this.accountPlan?.plannerLimits;
+  }
+
+  get activePlannerEventsCount(): number {
+    return this.events.filter(ev => ev.status !== 'archived' && !this.isPast(ev)).length;
+  }
+
+  get newEventsThisMonthCount(): number {
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    return this.events.filter(ev => String(ev.createdAt || '').slice(0, 7) === ym).length;
+  }
+
+  get isPlannerQuotaReached(): boolean {
+    const lim = this.plannerLimits;
+    if (!lim) return false;
+    return (
+      this.activePlannerEventsCount >= lim.activeEvents ||
+      this.newEventsThisMonthCount >= lim.newEventsPerMonth
+    );
   }
 
   @HostListener('document:keydown.escape')
@@ -144,6 +201,18 @@ export class NewEventsComponent implements OnInit {
   }
 
   openCreateModal(): void {
+    if (this.plannerLimits && this.isPlannerQuotaReached && this.planPermissions) {
+      const lim = this.plannerLimits;
+      const reason = this.activePlannerEventsCount >= lim.activeEvents
+        ? `Alcanzaste el límite de ${lim.activeEvents} eventos activos simultáneos de tu suscripción ${this.accountPlan?.name}.`
+        : `Alcanzaste el límite de ${lim.newEventsPerMonth} eventos nuevos por mes de tu suscripción ${this.accountPlan?.name}.`;
+      this.planPermissions.openUpgradeModal({
+        currentPlan: this.accountPlan,
+        initialTab: 'planner',
+        customMessage: `${reason} Sube a Planner Pro para gestionar hasta 25 eventos activos y 8 nuevos al mes.`
+      });
+      return;
+    }
     this.createError = '';
     this.showCreateModal = true;
   }
@@ -309,13 +378,54 @@ export class NewEventsComponent implements OnInit {
       payload.externalSiteLabel = this.newEvent.externalSiteLabel || undefined;
     }
 
+    const finishEventCreation = (event: EventModel) => {
+      const createdId = event._id || event.id || '';
+      if (this.newEvent.mode === 'standalone_album' && createdId && this.planPermissions) {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          localStorage.setItem(`velisse_event_mode_${createdId}`, 'standalone_album');
+        }
+        const isLarge = this.newEvent.standaloneAlbumTier === 'product_album_large';
+        this.planPermissions.startStandaloneCheckout(this.newEvent.standaloneAlbumTier, {
+          eventId: createdId,
+          itemName: isLarge ? 'Álbum de 2,000 fotos' : 'Álbum independiente básico',
+          price: isLarge ? 199 : 99,
+          unit: 'Precio por producto'
+        }).subscribe({
+          next: res => {
+            this.showCreateModal = false;
+            this.creating = false;
+            if (res.checkoutUrl) {
+              window.location.href = res.checkoutUrl;
+              return;
+            }
+            this.router.navigate(['/new/events', createdId], { queryParams: { tab: 'album' } });
+          },
+          error: () => {
+            this.showCreateModal = false;
+            this.creating = false;
+            this.router.navigate(['/new/events', createdId], { queryParams: { tab: 'album' } });
+          }
+        });
+        return;
+      }
+      this.showCreateModal = false;
+      this.creating = false;
+      this.router.navigate(['/new/events', createdId]);
+    };
+
     this.api.createEvent(payload).subscribe({
-      next: ({ event }) => {
-        this.showCreateModal = false;
-        this.creating = false;
-        this.router.navigate(['/new/events', event._id || event.id]);
-      },
+      next: ({ event }) => finishEventCreation(event),
       error: (err) => {
+        if (this.newEvent.mode === 'standalone_album') {
+          this.api.createEvent({ ...payload, mode: 'invitation' }).subscribe({
+            next: ({ event }) => finishEventCreation(event),
+            error: (err2) => {
+              this.createError = err2.error?.message || 'No se pudo crear el álbum independiente';
+              this.creating = false;
+            }
+          });
+          return;
+        }
         this.createError = err.error?.message || 'No se pudo crear el evento';
         this.creating = false;
       }

@@ -197,6 +197,20 @@
 
       <!-- TAB 3: COMPLEMENTOS INDIVIDUALES, OTROS PRODUCTOS Y CONCIERGE -->
       <div *ngIf="activeTab === 'extras'" class="vl-upg-extras-wrap">
+        <div *ngIf="isDevPlanSwitch && activeDevExtras.length > 0" class="vl-upg-addon-shortcut" style="margin-bottom:0; background:#fef3c7; border-color:#f59e0b;">
+          <div>
+            <strong>🧪 Extras activos en modo pruebas ({{ activeDevExtras.length }}):</strong>
+            <span>
+              <ng-container *ngFor="let ex of activeDevExtras; let last = last">
+                {{ ex.name }}<ng-container *ngIf="ex.quantity > 1"> (x{{ ex.quantity }})</ng-container>{{ last ? '' : ' · ' }}
+              </ng-container>
+            </span>
+          </div>
+          <button type="button" class="vl-upg-btn secondary vl-upg-btn-sm" (click)="resetDevExtras()">
+            Reiniciar extras
+          </button>
+        </div>
+
         <div class="vl-upg-extras-block">
           <div class="vl-upg-extras-head">
             <div>
@@ -217,6 +231,7 @@
                   <strong>{{ addon.name }}</strong>
                   <span *ngIf="isAddonHighlighted(addon)" class="vl-upg-tag recommended">Sugerido</span>
                   <span *ngIf="isAddonIncluded(addon)" class="vl-upg-tag current">Incluido</span>
+                  <span *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" class="vl-upg-unit-pill">{{ addonDisabledReason(addon) }}</span>
                 </div>
                 <p class="vl-upg-addon-desc">{{ addon.description }}</p>
               </div>
@@ -227,12 +242,16 @@
                   <span class="vl-upg-addon-unit">{{ addon.unit }}</span>
                 </div>
 
-                <button *ngIf="!isAddonIncluded(addon)" type="button" class="vl-upg-btn primary vl-upg-btn-sm"
+                <button *ngIf="canBuyAddon(addon)" type="button" class="vl-upg-btn primary vl-upg-btn-sm"
                   [disabled]="!!checkoutLoading"
                   (click)="purchaseAddon(addon)">
                   {{ checkoutLoading === addon.packageKey
                     ? 'Procesando...'
-                    : ((options.eventId || options.invitationId) ? 'Agregar' : 'Elegir evento') }}
+                    : ((options.eventId || options.invitationId) ? (isDevPlanSwitch ? 'Probar extra' : 'Agregar') : 'Elegir evento') }}
+                </button>
+                <button *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" type="button" class="vl-upg-btn secondary vl-upg-btn-sm"
+                  (click)="activeTab = 'event'">
+                  Subir a Essential
                 </button>
                 <span *ngIf="isAddonIncluded(addon)" class="vl-upg-status-note" style="padding:0;">Ya activo en tu plan</span>
               </div>
@@ -334,6 +353,9 @@
               </ng-container>
             </tbody>
           </table>
+          <div style="padding: 10px 14px; background: var(--nw-surface-2, #f5f1ea); font-size: 11.5px; color: var(--nw-text-2, #6e6157); display: grid; gap: 4px;">
+            <span *ngFor="let note of tableFootnotes">{{ note }}</span>
+          </div>
         </div>
       </div>
 

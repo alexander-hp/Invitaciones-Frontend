@@ -17,6 +17,10 @@ import {
 } from '../../core/landing-draft.service';
 import { EventType, InvitationLocation } from '../../core/models';
 import { TemplateTextOverlayService } from '../../core/template-text-overlay.service';
+import {
+  VELISSE_COMMERCIAL_PROPOSAL,
+  VELISSE_TABLE_FOOTNOTES
+} from '../../core/velisse-plans.config';
 
 type StudioTab = 'main' | 'story' | 'schedule' | 'inline';
 type CatalogFilter = 'featured' | 'all' | 'boda' | 'xv' | 'graduacion';
@@ -34,6 +38,44 @@ export class LandingComponent implements OnInit, OnDestroy {
   mobileMenuOpen = false;
   draftBannerDismissed = false;
   catalogFilter: CatalogFilter = 'all';
+  pricingTab: 'event' | 'planner' | 'extras' = 'event';
+  plannerBillingCycle: 'monthly' | 'yearly' = 'monthly';
+  showPricingComparison = false;
+
+  readonly commercialPlans = VELISSE_COMMERCIAL_PROPOSAL.plans;
+  readonly commercialGroups = VELISSE_COMMERCIAL_PROPOSAL.groups;
+  readonly commercialAddons = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly commercialOtherProducts = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
+  readonly commercialPlanner = VELISSE_COMMERCIAL_PROPOSAL.planner;
+  readonly commercialConcierge = VELISSE_COMMERCIAL_PROPOSAL.concierge;
+  readonly commercialFootnotes = VELISSE_TABLE_FOOTNOTES;
+
+  readonly landingPlanHighlights: Record<string, string[]> = {
+    free: [
+      'Hasta 25 invitados y 20 fotos oficiales',
+      'Álbum básico (20 fotos, 100 MB y carrusel)',
+      'Plantillas estándar, premium y editor visual',
+      'WhatsApp manual, CSV y 25 correos · 30 días en servidores'
+    ],
+    essential: [
+      'Hasta 100 invitados, 50 fotos oficiales y 100 en álbum',
+      'Mesas, croquis interactivo, Check-in QR y pases VIP',
+      'Álbum completo (Tinder swipe, cuadrícula, libro y en vivo)',
+      'Orquestador (500 envíos) + 500 correos · 6 meses en servidores'
+    ],
+    signature: [
+      'Hasta 300 invitados, 200 fotos oficiales y 750 (2 GB) en álbum',
+      'Marca blanca (ocultar marca Velisse) + 2 generaciones IA',
+      'Cabina DJ con YouTube, croquis multipiso y auditoría',
+      '5 colaboradores, 2,000 envíos + soporte prioritario · 12 meses'
+    ],
+    experience: [
+      'Hasta 1,000 invitados, 500 fotos oficiales y 2,500 (5 GB) en álbum',
+      '5 generaciones con IA y historial de 100 versiones',
+      '15 colaboradores internos, 30 accesos externos y API completa',
+      '5,000 envíos automatizados + soporte prioritario · 12 meses'
+    ]
+  };
 
   dismissDraftBanner(): void {
     this.draftBannerDismissed = true;
@@ -373,6 +415,22 @@ export class LandingComponent implements OnInit, OnDestroy {
   goToDashboard(): void {
     this.mobileMenuOpen = false;
     this.router.navigate(['/new/dashboard']);
+  }
+
+  selectCommercialOffer(targetFragment?: string): void {
+    this.mobileMenuOpen = false;
+    if (this.auth.isAuthenticated) {
+      this.router.navigate(['/new/plan'], targetFragment ? { fragment: targetFragment } : undefined);
+    } else {
+      this.router.navigate(['/new/register']);
+    }
+  }
+
+  formatPricingCell(val: boolean | number | string): string {
+    if (val === true) return '✓';
+    if (val === false) return '—';
+    if (typeof val === 'number') return val.toLocaleString('es-MX');
+    return String(val);
   }
 
   resumeExistingDraft(): void {

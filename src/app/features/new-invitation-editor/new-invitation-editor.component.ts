@@ -129,14 +129,37 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   openAiWizard(): void {
-    if (!this.hasPlanFeature('ai_generations')) {
-      this.openUpgradeForFeature('ai_generations', 'Generaciones de diseño con IA');
+    const maxAi = this.planPermissions.getNumericLimit(this.currentPlan, 'ai_generations', 0);
+    const evKey = this.getEventId() || this.getInvitationId(this.invitation) || '';
+    const usedLocal = (evKey && typeof window !== 'undefined' && window.localStorage)
+      ? (Number(localStorage.getItem(`velisse_ai_used_${evKey}`) || 0) || 0)
+      : 0;
+    const usedSubs = this.plansTab ? this.plansTab.usedAiGenerations : usedLocal;
+    const used = Math.max(usedLocal, usedSubs);
+
+    if (maxAi <= 0 || used >= maxAi) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'ai_generations',
+        featureLabel: 'Generaciones de diseño con IA',
+        customMessage: maxAi > 0 && used >= maxAi
+          ? `Alcanzaste el límite de ${maxAi} generaciones con IA de tu plan actual. Mejora a Experience para obtener hasta 5 generaciones.`
+          : undefined,
+        currentPlan: this.currentPlan,
+        eventId: this.getEventId(),
+        eventTitle: this.event?.title,
+        invitationId: this.getInvitationId(this.invitation)
+      });
       return;
     }
     this.showAiWizardModal = true;
   }
 
   onAiTemplateApplied(result: { htmlCode: string; cssCode: string; name: string }): void {
+    const evKey = this.getEventId() || this.getInvitationId(this.invitation) || '';
+    if (evKey && typeof window !== 'undefined' && window.localStorage) {
+      const prev = Number(localStorage.getItem(`velisse_ai_used_${evKey}`) || 0) || 0;
+      localStorage.setItem(`velisse_ai_used_${evKey}`, String(prev + 1));
+    }
     if (this.invitation) {
       if (!this.invitation.content) this.invitation.content = {};
       this.invitation.content.template = 'custom-html';
@@ -671,11 +694,17 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   ) { }
 
   hasPlanFeature(featureKey: string): boolean {
-    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+    return this.planPermissions.hasFeature(
+      this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, this.getEventId()),
+      featureKey
+    );
   }
 
   isSectionLockedByPlan(key: string): boolean {
-    if (key === 'guestAlbum' || key === 'guest_album') return !this.hasPlanFeature('collective_album');
+    if (key === 'guestAlbum' || key === 'guest_album') {
+      const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, this.getEventId());
+      return !(this.planPermissions.hasFeature(resolved, 'collective_album') || this.planPermissions.getNumericLimit(resolved, 'album_photos', 20) > 0);
+    }
     if (key === 'dedications') return !this.hasPlanFeature('dedications');
     if (key === 'songRequests') return !this.hasPlanFeature('song_requests');
     if (key === 'access') return !this.hasPlanFeature('private_access');

@@ -18,6 +18,7 @@
         <button type="button" class="vl-nav-link" (click)="scrollToSection('plantillas-exclusivas')">Plantillas</button>
         <button type="button" class="vl-nav-link" (click)="scrollToSection('editor-visual')">Editor Visual</button>
         <button type="button" class="vl-nav-link" (click)="scrollToSection('como-funciona')">Cómo funciona</button>
+        <button type="button" class="vl-nav-link" (click)="scrollToSection('precios')">Precios</button>
         <button type="button" class="vl-nav-link" (click)="scrollToSection('preguntas')">Preguntas</button>
 
         <div class="vl-nav-mobile-ctas">
@@ -499,6 +500,202 @@
             <h3>{{ item.title }}</h3>
             <p>{{ item.description }}</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PLANES, EXTRAS Y PRECIOS ================= -->
+    <section id="precios" class="vl-section">
+      <div class="vl-container">
+        <div class="vl-section-header">
+          <span class="vl-eyebrow">Transparencia Total</span>
+          <h2>Planes para cada celebración, complementos a la medida y suscripciones Planner</h2>
+          <p style="max-width: 720px; margin: 10px auto 0; color: #6e6157; font-size: 15px;">
+            Empieza gratis, mejora tu evento cuando lo necesites o adquiere únicamente los complementos individuales y productos independientes que requieras.
+          </p>
+        </div>
+
+        <div class="vl-pricing-toolbar">
+          <div class="vl-pricing-tabs" role="tablist" aria-label="Categorías de precios">
+            <button type="button" [class.active]="pricingTab === 'event'" (click)="pricingTab = 'event'">
+              Planes por Evento
+            </button>
+            <button type="button" [class.active]="pricingTab === 'planner'" (click)="pricingTab = 'planner'">
+              Wedding Planner
+            </button>
+            <button type="button" [class.active]="pricingTab === 'extras'" (click)="pricingTab = 'extras'">
+              Complementos y Extras
+            </button>
+          </div>
+
+          <div *ngIf="pricingTab === 'planner'" class="vl-pricing-tabs">
+            <button type="button" [class.active]="plannerBillingCycle === 'monthly'" (click)="plannerBillingCycle = 'monthly'">
+              Mensual
+            </button>
+            <button type="button" [class.active]="plannerBillingCycle === 'yearly'" (click)="plannerBillingCycle = 'yearly'">
+              Anual (2 meses gratis)
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: PLANES POR EVENTO -->
+        <div *ngIf="pricingTab === 'event'" class="vl-pricing-grid">
+          <article *ngFor="let plan of commercialPlans" class="vl-pricing-card" [class.featured]="plan.id === 'signature'">
+            <div>
+              <div class="vl-pricing-card-head">
+                <h3>{{ plan.name }}</h3>
+                <span *ngIf="plan.badge" class="vl-pricing-badge">{{ plan.badge }}</span>
+              </div>
+              <p class="vl-pricing-desc">{{ plan.description }}</p>
+              <div class="vl-pricing-amount">
+                <strong>{{ plan.price === 0 ? 'Gratis' : ('$' + plan.price) }}</strong>
+                <span *ngIf="plan.price > 0">MXN / mes</span>
+              </div>
+              <small class="vl-pricing-validity">Alojamiento en servidores: {{ plan.validity }}</small>
+
+              <ul class="vl-pricing-list">
+                <li *ngFor="let feat of landingPlanHighlights[plan.id]">
+                  <span>✓</span> {{ feat }}
+                </li>
+              </ul>
+            </div>
+
+            <button type="button" class="vl-btn vl-btn-block"
+              [class.vl-btn-gold]="plan.id === 'signature'"
+              [class.vl-btn-primary]="plan.id !== 'signature'"
+              (click)="selectCommercialOffer()">
+              {{ auth.isAuthenticated ? ('Elegir ' + plan.name) : (plan.price === 0 ? 'Empezar gratis' : ('Comenzar con ' + plan.name)) }}
+            </button>
+          </article>
+        </div>
+
+        <!-- TAB 2: WEDDING PLANNER -->
+        <div *ngIf="pricingTab === 'planner'" class="vl-pricing-planner-grid">
+          <article *ngFor="let tier of commercialPlanner" class="vl-pricing-card" [class.featured]="tier.id === 'pro'">
+            <div>
+              <div class="vl-pricing-card-head">
+                <h3>{{ tier.name }}</h3>
+                <span class="vl-pricing-badge">{{ tier.activeEvents }} eventos activos</span>
+              </div>
+              <p class="vl-pricing-desc">{{ tier.features }}</p>
+              <div class="vl-pricing-amount">
+                <strong>${{ (plannerBillingCycle === 'yearly' ? tier.annual : tier.monthly) | number:'1.0-0' }}</strong>
+                <span>MXN / {{ plannerBillingCycle === 'yearly' ? 'año' : 'mes' }}</span>
+              </div>
+              <small class="vl-pricing-validity">
+                {{ plannerBillingCycle === 'yearly' ? 'Ahorras 2 meses respecto al pago mensual' : 'Suscripción integral para toda tu agencia o cuenta' }}
+              </small>
+
+              <ul class="vl-pricing-list">
+                <li><span>✓</span> Hasta {{ tier.newEvents }} eventos nuevos por mes</li>
+                <li><span>✓</span> Hasta {{ tier.activeEvents }} eventos activos simultáneos</li>
+                <li><span>✓</span> {{ tier.collaborators }} colaboradores internos incluidos</li>
+                <li><span>✓</span> {{ tier.features }}</li>
+              </ul>
+            </div>
+
+            <button type="button" class="vl-btn vl-btn-block"
+              [class.vl-btn-gold]="tier.id === 'pro'"
+              [class.vl-btn-primary]="tier.id !== 'pro'"
+              (click)="selectCommercialOffer()">
+              {{ auth.isAuthenticated ? ('Suscribirme a ' + tier.name) : ('Crear cuenta para ' + tier.name) }}
+            </button>
+          </article>
+        </div>
+
+        <!-- TAB 3: COMPLEMENTOS, OTROS PRODUCTOS Y CONCIERGE -->
+        <div *ngIf="pricingTab === 'extras'" class="vl-pricing-extras-wrap">
+          <div>
+            <h3 class="vl-pricing-subhead">Complementos individuales (Add-ons)</h3>
+            <p class="vl-pricing-subcopy">Compra funciones o paquetes extra por separado sin cambiar de plan.</p>
+            <div class="vl-pricing-addons-grid">
+              <article *ngFor="let addon of commercialAddons" class="vl-pricing-addon-card">
+                <div>
+                  <div class="vl-pricing-addon-top">
+                    <strong>{{ addon.name }}</strong>
+                    <span *ngIf="addon.minPlanKey === 'essential'" class="vl-pricing-mini-pill">Desde Essential</span>
+                  </div>
+                  <p>{{ addon.description }}</p>
+                </div>
+                <div class="vl-pricing-addon-foot">
+                  <span><strong>${{ addon.price }}</strong> MXN · <small>{{ addon.unit }}</small></span>
+                  <button type="button" class="vl-btn vl-btn-outline vl-btn-sm" (click)="selectCommercialOffer('extras')">Agregar</button>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="vl-pricing-subhead">Productos independientes y servicios</h3>
+            <p class="vl-pricing-subcopy">Álbumes fotográficos autónomos, Dashboard externo para tu propia web y diseño a medida.</p>
+            <div class="vl-pricing-addons-grid">
+              <article *ngFor="let prod of commercialOtherProducts" class="vl-pricing-addon-card">
+                <div>
+                  <div class="vl-pricing-addon-top">
+                    <strong>{{ prod.name }}</strong>
+                    <span class="vl-pricing-mini-pill">{{ prod.unit }}</span>
+                  </div>
+                  <p>{{ prod.description }}</p>
+                </div>
+                <div class="vl-pricing-addon-foot">
+                  <span>
+                    <small *ngIf="prod.unit === 'Desde'">Desde </small><strong>${{ prod.price | number:'1.0-0' }}</strong> MXN
+                  </span>
+                  <button type="button" class="vl-btn vl-btn-outline vl-btn-sm" (click)="selectCommercialOffer('extras')">
+                    {{ prod.purchaseType === 'service' ? 'Solicitar' : 'Adquirir' }}
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="vl-pricing-concierge">
+            <div>
+              <span class="vl-pricing-badge">Servicio Llave en Mano</span>
+              <h3>{{ commercialConcierge.name }} — ${{ commercialConcierge.price | number:'1.0-0' }} MXN</h3>
+              <p>{{ commercialConcierge.description }}</p>
+            </div>
+            <button type="button" class="vl-btn vl-btn-gold" (click)="selectCommercialOffer('extras')">
+              Solicitar Concierge
+            </button>
+          </div>
+        </div>
+
+        <!-- TABLA COMPARATIVA COMPLETA DESPLEGABLE (65 FILAS + NOTAS AL PIE) -->
+        <div class="vl-pricing-compare-box">
+          <button type="button" class="vl-pricing-compare-btn" (click)="showPricingComparison = !showPricingComparison">
+            {{ showPricingComparison ? '▲ Ocultar comparativa completa de las 65 funciones' : '▼ Ver comparativa completa de las 65 funciones por plan' }}
+          </button>
+
+          <div *ngIf="showPricingComparison" class="vl-pricing-table-wrap">
+            <table class="vl-pricing-table">
+              <thead>
+                <tr>
+                  <th>Función / Permiso</th>
+                  <th>Free<br><small>$0</small></th>
+                  <th>Essential<br><small>$99/mes</small></th>
+                  <th>Signature<br><small>$249/mes</small></th>
+                  <th>Experience<br><small>$449/mes</small></th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let grp of commercialGroups">
+                  <tr class="vl-pricing-group-tr">
+                    <td colspan="5">{{ grp.title }}</td>
+                  </tr>
+                  <tr *ngFor="let row of grp.rows">
+                    <td>{{ row.label }}</td>
+                    <td *ngFor="let val of row.values" [class.is-yes]="val === true" [class.is-no]="val === false">
+                      {{ formatPricingCell(val) }}
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+            <div class="vl-pricing-footnotes">
+              <span *ngFor="let note of commercialFootnotes">{{ note }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

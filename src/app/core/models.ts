@@ -1,5 +1,5 @@
 export type EventType = 'boda' | 'xv' | 'graduacion' | 'cumpleanos' | 'bautizo' | 'otro';
-export type EventMode = 'invitation' | 'external_dashboard';
+export type EventMode = 'invitation' | 'external_dashboard' | 'standalone_album';
 export type EventStatus = 'draft' | 'published' | 'archived';
 export type InvitationStatus = 'draft' | 'published' | 'unpublished';
 export type RsvpResponse = 'confirmed' | 'declined' | 'maybe';

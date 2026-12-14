@@ -1244,7 +1244,13 @@ export class ApiService {
     return this.http.get<PaymentStatusResponse>(`${this.apiUrl}/payments/status`, options);
   }
 
-  createCheckout(payload: { package: Exclude<PaymentPackage, 'free'>; event?: string; billingCycle?: 'monthly' | 'yearly'; invitation?: string }): Observable<CheckoutResponse> {
+  createCheckout(payload: {
+    package: Exclude<PaymentPackage, 'free'>;
+    stripePriceId?: string;
+    event?: string;
+    billingCycle?: 'monthly' | 'yearly';
+    invitation?: string;
+  }): Observable<CheckoutResponse> {
     return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/checkout`, payload);
   }
 

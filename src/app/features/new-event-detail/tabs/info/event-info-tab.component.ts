@@ -569,6 +569,18 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     return this.planPermissions.getNumericLimit(this.currentPlan, 'external_access') || 1;
   }
 
+  get maxIntegrationTokensLimit(): number {
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, this.eventIdValue);
+    return Number(resolved.limits?.maxIntegrationTokens ?? 0);
+  }
+
+  get activeIntegrationTokensCount(): number {
+    const now = Date.now();
+    return this.eventAccessLinks.filter(
+      l => l.role === 'integration_api' && !l.revokedAt && (!l.expiresAt || new Date(l.expiresAt).getTime() > now)
+    ).length;
+  }
+
   hasPlanFeature(featureKey: string): boolean {
     return this.planPermissions.hasFeature(this.currentPlan, featureKey);
   }
@@ -890,6 +902,17 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     }
     if (this.accessLinkForm.role === 'integration_api' && !this.hasPlanFeature('integration_tokens')) {
       this.openUpgradePopup('integration_tokens', 'Tokens de integración');
+      return;
+    }
+    if (this.accessLinkForm.role === 'integration_api' && this.activeIntegrationTokensCount >= this.maxIntegrationTokensLimit) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'integration_tokens',
+        featureLabel: 'Tokens de integración',
+        customMessage: `Tu plan actual permite hasta ${this.maxIntegrationTokensLimit} token(s) de integración API activo(s). Sube a Signature o Experience para habilitar más tokens simultáneos.`,
+        currentPlan: this.currentPlan,
+        eventId: id,
+        eventTitle: this.event?.title
+      });
       return;
     }
     if (this.activeLinksCount >= this.maxExternalAccessLimit) {

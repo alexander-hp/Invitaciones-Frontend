@@ -5,11 +5,13 @@ import { AuthService } from '../../../core/auth.service';
 import { PaymentPackage, PlanDefinition } from '../../../core/models';
 import {
   FeaturePermissionMeta,
+  DevPurchasedExtra,
   PlanPermissionsService,
   UpgradeModalOptions
 } from '../../../core/plan-permissions.service';
 import {
   VELISSE_COMMERCIAL_PROPOSAL,
+  VELISSE_TABLE_FOOTNOTES,
   VelisseAddon,
   VelisseCommercialPlanSummary,
   VelisseConciergeOffer,
@@ -40,6 +42,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   readonly addons: VelisseAddon[] = VELISSE_COMMERCIAL_PROPOSAL.addons;
   readonly otherProducts: VelisseOtherProduct[] = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
   readonly concierge: VelisseConciergeOffer = VELISSE_COMMERCIAL_PROPOSAL.concierge;
+  readonly tableFootnotes: string[] = VELISSE_TABLE_FOOTNOTES;
 
   private sub?: Subscription;
 
@@ -103,7 +106,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   }
 
   get resolvedCurrentPlan(): PlanDefinition {
-    return this.planPermissions.resolvePlanDefinition(this.options.currentPlan);
+    return this.planPermissions.resolvePlanDefinition(this.options.currentPlan, this.options.eventId);
   }
 
   get featureMeta(): FeaturePermissionMeta | null {
@@ -117,12 +120,29 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   get matchingAddon(): VelisseAddon | null {
     const found = this.planPermissions.getMatchingAddon(this.options.featureKey);
-    if (!found || this.isAddonIncluded(found)) return null;
+    if (!found || !this.canBuyAddon(found)) return null;
     return found;
   }
 
+  get activeDevExtras(): DevPurchasedExtra[] {
+    return this.planPermissions.getDevPurchasedExtras(this.options.eventId);
+  }
+
   isAddonIncluded(addon: VelisseAddon): boolean {
-    return this.planPermissions.isAddonAlreadyIncluded(this.resolvedCurrentPlan, addon);
+    return this.planPermissions.isAddonAlreadyIncluded(this.options.currentPlan, addon, this.options.eventId);
+  }
+
+  canBuyAddon(addon: VelisseAddon): boolean {
+    return this.planPermissions.canPurchaseAddon(this.options.currentPlan, addon, this.options.eventId).allowed;
+  }
+
+  addonDisabledReason(addon: VelisseAddon): string {
+    return this.planPermissions.canPurchaseAddon(this.options.currentPlan, addon, this.options.eventId).reason || '';
+  }
+
+  resetDevExtras(): void {
+    this.planPermissions.clearDevPurchasedExtras(this.options.eventId);
+    this.feedbackMessage = 'Extras de prueba reiniciados para este contexto.';
   }
 
   isAddonHighlighted(addon: VelisseAddon): boolean {
@@ -206,7 +226,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   }
 
   purchaseAddon(addon: VelisseAddon): void {
-    if (this.checkoutLoading || this.isAddonIncluded(addon)) return;
+    if (this.checkoutLoading || !this.canBuyAddon(addon)) return;
     if (!this.options.eventId && !this.options.invitationId) {
       this.close();
       this.router.navigate(['/new/plan'], { fragment: 'extras' });
@@ -217,7 +237,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   purchaseOtherProduct(product: VelisseOtherProduct): void {
     if (this.checkoutLoading) return;
-    if (product.purchaseType === 'service') {
+    if (product.purchaseType === 'service' && !this.isDevPlanSwitch) {
       this.submitServiceRequest(product.name, product.price, product.unit);
       return;
     }
@@ -235,6 +255,10 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   requestConcierge(): void {
     if (this.checkoutLoading) return;
+    if (this.isDevPlanSwitch) {
+      this.executeStandaloneCheckout(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit);
+      return;
+    }
     this.submitServiceRequest(this.concierge.name, this.concierge.price, this.concierge.unit);
   }
 
@@ -258,7 +282,10 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
     this.planPermissions.startStandaloneCheckout(pkg, {
       eventId: this.options.eventId,
-      invitationId: this.options.invitationId
+      invitationId: this.options.invitationId,
+      itemName,
+      price,
+      unit
     }).subscribe({
       next: res => {
         this.checkoutLoading = '';

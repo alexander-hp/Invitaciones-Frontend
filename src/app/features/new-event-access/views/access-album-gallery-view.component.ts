@@ -1,5 +1,6 @@
 import { Component, Input, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { AlbumAssetModel, EventAccessSession } from '../../../core/models';
+import { AlbumAssetModel, EventAccessSession, EventModel, PlanDefinition } from '../../../core/models';
+import { PlanPermissionsService } from '../../../core/plan-permissions.service';
 
 @Component({
   selector: 'app-access-album-gallery-view',
@@ -29,6 +30,34 @@ export class AccessAlbumGalleryViewComponent implements OnInit, OnDestroy {
   currentPage = 1;
   pageSize = 12;
   pageSizeOptions = [12, 24, 48, 96];
+
+  constructor(public planPermissions: PlanPermissionsService) {}
+
+  get resolvedEventPlan(): PlanDefinition {
+    const ev = this.session?.event as Partial<EventModel> | undefined;
+    const evId = ev?._id || ev?.id;
+    return this.planPermissions.resolvePlanDefinition(ev?.plan || 'essential', evId);
+  }
+
+  get canUseGrid(): boolean {
+    return this.planPermissions.hasFeature(this.resolvedEventPlan, 'grid');
+  }
+
+  get canUseMemoryBook(): boolean {
+    return this.planPermissions.hasFeature(this.resolvedEventPlan, 'memory_book');
+  }
+
+  get canUseLiveSlideshow(): boolean {
+    return this.planPermissions.hasFeature(this.resolvedEventPlan, 'live_slideshow');
+  }
+
+  get canUseThemedAlbums(): boolean {
+    return this.planPermissions.hasFeature(this.resolvedEventPlan, 'themed_albums');
+  }
+
+  get canUseGuestSearch(): boolean {
+    return this.planPermissions.hasFeature(this.resolvedEventPlan, 'guest_photo_search');
+  }
 
   get totalPages(): number {
     return Math.ceil(this.approvedAssets.length / this.pageSize) || 1;
@@ -127,6 +156,7 @@ export class AccessAlbumGalleryViewComponent implements OnInit, OnDestroy {
   }
 
   setTagFilter(tag: string): void {
+    if (tag !== 'all' && !this.canUseThemedAlbums) return;
     this.selectedTagFilter = tag;
     this.carouselIndex = 0;
     this.currentPage = 1;
@@ -171,6 +201,14 @@ export class AccessAlbumGalleryViewComponent implements OnInit, OnDestroy {
   }
 
   setViewMode(mode: 'carousel' | 'grid' | 'list' | 'book'): void {
+    if ((mode === 'grid' || mode === 'list') && !this.canUseGrid) {
+      this.viewMode = 'carousel';
+      return;
+    }
+    if (mode === 'book' && !this.canUseMemoryBook) {
+      this.viewMode = 'carousel';
+      return;
+    }
     this.viewMode = mode;
     if (mode !== 'carousel') {
       this.stopAutoplay();
@@ -203,7 +241,7 @@ export class AccessAlbumGalleryViewComponent implements OnInit, OnDestroy {
 
   // Fullscreen Presentation Mode
   startFullscreenPresentation(): void {
-    if (this.approvedAssets.length === 0) return;
+    if (!this.canUseLiveSlideshow || this.approvedAssets.length === 0) return;
     this.isFullscreenPresentation = true;
     this.showPresentationControls = true;
     this.startAutoplay();

@@ -119,6 +119,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   ];
 
   private tutorialSub?: Subscription;
+  private checkoutSub?: Subscription;
   private pendingAutoTutorial = false;
 
   constructor(
@@ -133,9 +134,16 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.eventId = id;
+      this.planPermissions.activeEventContextId = id;
       this.restoreActiveTab();
       this.loadEvent();
     }
+
+    this.checkoutSub = this.planPermissions.planCheckoutCompleted$.subscribe(({ eventId }) => {
+      if (!eventId || eventId === this.eventId) {
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan || 'free', this.eventId);
+      }
+    });
 
     if (this.tutorialService) {
       this.tutorialSub = this.tutorialService.tutorialRequest$.subscribe(requestedSection => {
@@ -226,10 +234,10 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
 
     this.apiService.getPaymentStatus(this.eventId).subscribe({
       next: res => {
-        this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition);
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition, this.eventId);
       },
       error: () => {
-        this.currentPlan = this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free');
+        this.currentPlan = this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free', this.eventId);
       }
     });
 
@@ -810,12 +818,23 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   hasPlanFeature(featureKey: string): boolean {
-    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+    return this.planPermissions.hasFeature(
+      this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, this.eventId),
+      featureKey
+    );
+  }
+
+  hasBasicOrFullAlbum(): boolean {
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, this.eventId);
+    return (
+      this.planPermissions.hasFeature(resolved, 'collective_album') ||
+      this.planPermissions.getNumericLimit(resolved, 'album_photos', 20) > 0
+    );
   }
 
   isTabLockedByPlan(tab: Tab): boolean {
     if (tab === 'tables') return !this.hasPlanFeature('tables');
-    if (tab === 'album') return !this.hasPlanFeature('collective_album');
+    if (tab === 'album') return !this.hasBasicOrFullAlbum();
     if (tab === 'dj') return !this.hasPlanFeature('dj');
     if (tab === 'dedications') return !this.hasPlanFeature('dedications');
     if (tab === 'guest-portal') return !this.hasPlanFeature('external_portal');
@@ -825,7 +844,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   isWizardSectionLocked(key: string): boolean {
-    if (key === 'guestAlbum') return !this.hasPlanFeature('collective_album');
+    if (key === 'guestAlbum') return !this.hasBasicOrFullAlbum();
     if (key === 'dedications') return !this.hasPlanFeature('dedications');
     if (key === 'songRequests') return !this.hasPlanFeature('song_requests');
     return false;

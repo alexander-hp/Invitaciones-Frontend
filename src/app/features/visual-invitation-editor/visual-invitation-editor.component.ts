@@ -1130,12 +1130,15 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     return !this.planPermissions.hasFeature(this.currentPlan, featureKey);
   }
 
+  get maxDesignHistory(): number {
+    return this.planPermissions.getNumericLimit(this.currentPlan, 'design_history', 3) || 3;
+  }
+
   getSectionRequiredFeature(type: string): string | null {
     const map: Record<string, string> = {
       selfRegister: 'registration_editor',
       guestPass: 'vip_passes',
       guestActivity: 'vip_passes',
-      album: 'collective_album',
       dedications: 'dedications',
       songs: 'song_requests'
     };
@@ -8349,12 +8352,16 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   createRevision(): void {
     const invitationId = this.invitation?._id || this.invitation?.id || '';
     if (!invitationId || this.savingRevision) return;
+    if (!this.isGuestDemoMode && this.revisions.length >= this.maxDesignHistory) {
+      this.openVisualUpgradeModal('design_history');
+      return;
+    }
     const label = this.revisionLabel.trim() || `Versión ${new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}`;
     this.savingRevision = true;
     this.api.createVisualDesignRevision(invitationId, { label, design: this.stripMongoMetadata(this.clone(this.design)) }).subscribe({
       next: ({ revision }) => {
         this.revisions.unshift(revision);
-        this.revisions = this.revisions.slice(0, 20);
+        this.revisions = this.revisions.slice(0, this.maxDesignHistory);
         this.revisionLabel = '';
         this.savingRevision = false;
         this.flash('Versión guardada.');

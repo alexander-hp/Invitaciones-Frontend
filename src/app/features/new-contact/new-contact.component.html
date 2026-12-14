@@ -31,11 +31,12 @@
   <main class="nw-main">
     <div class="nw-page-header">
       <div>
-        <h1 style="display: flex; align-items: center; gap: 10px;">
+        <h1 style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
           Contacto y Soporte
+          <span *ngIf="hasPrioritySupport" class="nw-pill accent" style="font-size:12px;">⚡ Soporte Prioritario Activo</span>
         </h1>
         <p>¿Tienes dudas o necesitas ayuda? Escríbenos y nuestro equipo te atenderá lo antes posible.</p>
       </div>
@@ -58,8 +59,15 @@
               </svg>
             </div>
             <div>
-              <h4 style="margin: 0; font-size: 14px; font-weight: 800; color: var(--nw-text); text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--nw-font-display);">Tiempo de respuesta</h4>
-              <p style="margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--nw-accent);">Menos de 24 horas</p>
+              <h4 style="margin: 0; font-size: 14px; font-weight: 800; color: var(--nw-text); text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--nw-font-display);">
+                {{ hasPrioritySupport ? 'Atención Prioritaria' : 'Tiempo de respuesta' }}
+              </h4>
+              <p style="margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--nw-accent);">
+                {{ hasPrioritySupport ? 'Fila preferente (< 4 horas)' : 'Soporte estándar (< 24 horas)' }}
+              </p>
+              <button *ngIf="!hasPrioritySupport" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openPriorityUpgrade()" style="margin-top:6px; padding:0 8px; height:26px; font-size:11.5px;">
+                Activar Soporte Prioritario (Signature+) →
+              </button>
             </div>
           </div>
         </div>

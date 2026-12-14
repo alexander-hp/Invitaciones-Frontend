@@ -736,6 +736,16 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openAutoAssignModal(): void {
+    if (!this.hasPlanFeature('auto_seating')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'auto_seating',
+        featureLabel: 'Asignación automática de mesas',
+        currentPlan: this.currentPlan,
+        eventId: this.route.snapshot.paramMap.get('id') || undefined,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     this.showAutoAssignModal = true;
     this.autoAssignError = '';
     this.autoAssignResult = undefined;
@@ -1322,6 +1332,16 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async downloadSingleTableQR(table: EventTableModel): Promise<void> {
+    if (!this.hasPlanFeature('table_qr')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'table_qr',
+        featureLabel: 'QR por mesa',
+        currentPlan: this.currentPlan,
+        eventId: this.route.snapshot.paramMap.get('id') || undefined,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     if (!table || this.isElementShape(table.shape) || this.exportingAsset) return;
     this.exportingAsset = true;
     try {
@@ -1343,6 +1363,16 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async downloadTableQRsZip(): Promise<void> {
+    if (!this.hasPlanFeature('table_qr')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'table_qr',
+        featureLabel: 'QR por mesa',
+        currentPlan: this.currentPlan,
+        eventId: this.route.snapshot.paramMap.get('id') || undefined,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     const tables = this.guestTables;
     const eventId = this.eventId || 'croquis';
     if (!tables.length) {
@@ -1403,6 +1433,16 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   exportTableQRsPDF(): void {
+    if (!this.hasPlanFeature('table_qr')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'table_qr',
+        featureLabel: 'QR por mesa',
+        currentPlan: this.currentPlan,
+        eventId: this.route.snapshot.paramMap.get('id') || undefined,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     const tables = this.guestTables;
     if (!tables.length) {
       this.error = 'No hay mesas creadas para exportar tarjetas QR.';
@@ -1477,6 +1517,16 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   exportFloorPNG(): void {
+    if (!this.hasPlanFeature('export_chart')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'export_chart',
+        featureLabel: 'Exportación del croquis',
+        currentPlan: this.currentPlan,
+        eventId: this.route.snapshot.paramMap.get('id') || undefined,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     const svgEl = this.svgCanvas?.nativeElement;
     if (!svgEl) return;
     try {
@@ -1590,6 +1640,16 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ── Export Multi-Floor Plan PDF ──
   exportPDFPlan(): void {
+    if (!this.hasPlanFeature('export_chart')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'export_chart',
+        featureLabel: 'Exportación del croquis',
+        currentPlan: this.currentPlan,
+        eventId: this.route.snapshot.paramMap.get('id') || undefined,
+        eventTitle: this.event?.title
+      });
+      return;
+    }
     const printWin = window.open('', '_blank');
     if (!printWin) return;
 

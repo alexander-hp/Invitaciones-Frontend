@@ -462,6 +462,18 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
    */
   setCustomSubmission(sub: CustomTemplateSubmission): void {
     if (!this.invitation) return;
+    const isRawCustomHtml = !sub.sourceTemplateKey || !(sub.editedTexts && Object.keys(sub.editedTexts).length > 0);
+    if (isRawCustomHtml && this.planPermissions && !this.planPermissions.hasFeature(this.currentPlan, 'custom_html')) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'custom_html',
+        featureLabel: 'HTML personalizado',
+        currentPlan: this.currentPlan,
+        eventId: this.resolvedEventId,
+        eventTitle: this.event?.title,
+        invitationId: this.invitation?._id || this.invitation?.id
+      });
+      return;
+    }
     if (!this.invitation.content) this.invitation.content = {};
 
     const subId = sub.id || sub._id || '';
@@ -678,21 +690,54 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  private get resolvedEventId(): string | undefined {
+    return (
+      this.event?._id ||
+      this.event?.id ||
+      (typeof this.invitation?.event === 'string'
+        ? this.invitation.event
+        : (this.invitation?.event?._id || this.invitation?.event?.id))
+    );
+  }
+
+  get maxAiGenerations(): number {
+    return this.planPermissions ? this.planPermissions.getNumericLimit(this.currentPlan, 'ai_generations', 0) : 0;
+  }
+
+  get usedAiGenerations(): number {
+    const aiSubs = this.customSubmissions.filter(s => !s.sourceTemplateKey).length;
+    const evKey = this.resolvedEventId || this.invitation?._id || this.invitation?.id || '';
+    let storedCount = 0;
+    if (evKey && typeof window !== 'undefined' && window.localStorage) {
+      storedCount = Number(localStorage.getItem(`velisse_ai_used_${evKey}`) || 0) || 0;
+    }
+    return Math.max(aiSubs, storedCount);
+  }
+
+  get remainingAiGenerations(): number {
+    return Math.max(0, this.maxAiGenerations - this.usedAiGenerations);
+  }
+
   canUsePremiumTemplates(): boolean {
-    return this.planPermissions.hasFeature(this.currentPlan, 'premium_templates');
+    return this.planPermissions ? this.planPermissions.hasFeature(this.currentPlan, 'premium_templates') : true;
   }
 
   canUseAiGenerations(): boolean {
-    return this.planPermissions.hasFeature(this.currentPlan, 'ai_generations');
+    return this.maxAiGenerations > 0 && this.remainingAiGenerations > 0;
   }
 
   onCreateWithAiClick(): void {
     if (!this.canUseAiGenerations()) {
+      const exhausted = this.maxAiGenerations > 0 && this.remainingAiGenerations === 0;
       this.planPermissions.openUpgradeModal({
         featureKey: 'ai_generations',
         featureLabel: 'Generaciones con IA',
+        customMessage: exhausted
+          ? `Ya utilizaste las ${this.maxAiGenerations} generaciones con IA incluidas en tu plan ${this.currentPlan?.name || ''}. Sube a Experience para disponer de hasta 5 generaciones.`
+          : undefined,
         currentPlan: this.currentPlan,
-        eventId: this.event?._id || this.event?.id || (typeof this.invitation?.event === 'string' ? this.invitation.event : (this.invitation?.event?._id || this.invitation?.event?.id)),
+        eventId: this.resolvedEventId,
+        eventTitle: this.event?.title,
         invitationId: this.invitation?._id || this.invitation?.id
       });
       return;

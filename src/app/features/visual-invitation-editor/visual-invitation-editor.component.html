@@ -3261,12 +3261,12 @@
       <ng-template #nonLayerInspector>
         <ng-container *ngIf="inspectorView === 'history'; else propertiesInspector">
           <section class="revision-panel">
-            <h2>Historial de versiones</h2>
+            <h2>Historial de versiones ({{ revisions.length }} / {{ maxDesignHistory }})</h2>
             <p>Guarda un punto de recuperación antes de hacer cambios importantes.</p>
             <label>Nombre de la versión<input [(ngModel)]="revisionLabel" type="text" maxlength="120"
                 placeholder="Ej. Portada aprobada"></label>
             <button class="revision-save" type="button" [disabled]="savingRevision" (click)="createRevision()">{{
-              savingRevision ? 'Guardando...' : 'Guardar versión actual' }}</button>
+              savingRevision ? 'Guardando...' : (revisions.length >= maxDesignHistory ? '🔒 Ampliar historial de versiones' : 'Guardar versión actual') }}</button>
             <div class="revision-list">
               <p *ngIf="loadingRevisions" class="empty-layers">Cargando versiones...</p>
               <p *ngIf="!loadingRevisions && !revisions.length" class="empty-layers">Aún no hay versiones guardadas.</p>
@@ -3276,7 +3276,7 @@
                     title="Eliminar versión" (click)="deleteRevision(revision, $event)">×</button></div>
               </article>
             </div>
-            <p class="revision-limit">Se conservan las 20 versiones más recientes.</p>
+            <p class="revision-limit">Tu plan permite hasta {{ maxDesignHistory }} versiones en el historial.</p>
           </section>
         </ng-container>
         <ng-template #propertiesInspector>

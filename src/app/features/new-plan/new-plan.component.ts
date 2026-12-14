@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { EventModel, PaymentModel, PaymentPackage, PlanDefinition, SubscriptionStatus } from '../../core/models';
-import { PlanPermissionsService } from '../../core/plan-permissions.service';
+import { DevPurchasedExtra, PlanPermissionsService } from '../../core/plan-permissions.service';
 import {
   VELISSE_COMMERCIAL_PROPOSAL,
   VelisseAddon,
@@ -80,13 +80,22 @@ export class NewPlanComponent implements OnInit {
   }
 
   get effectiveSelectedEventPlan(): PlanDefinition {
-    const accountPlan = this.planPermissions.resolvePlanDefinition(this.currentPlan);
+    const accountPlan = this.planPermissions.resolvePlanDefinition(this.currentPlan, this.selectedEventId || undefined);
     const ev = this.selectedEvent;
     if (!ev?.plan) return accountPlan;
-    const evPlan = this.planPermissions.resolvePlanDefinition(ev.plan);
+    const evPlan = this.planPermissions.resolvePlanDefinition(ev.plan, this.selectedEventId || undefined);
     return this.planPermissions.getTierRank(evPlan) >= this.planPermissions.getTierRank(accountPlan)
       ? evPlan
       : accountPlan;
+  }
+
+  get activeDevExtras(): DevPurchasedExtra[] {
+    return this.planPermissions.getDevPurchasedExtras(this.selectedEventId || undefined);
+  }
+
+  resetDevExtras(): void {
+    this.planPermissions.clearDevPurchasedExtras(this.selectedEventId || undefined);
+    this.message = 'Complementos de prueba reiniciados.';
   }
 
   loadPaymentStatus(): void {
@@ -126,11 +135,33 @@ export class NewPlanComponent implements OnInit {
   }
 
   isAddonIncluded(addon: VelisseAddon): boolean {
-    return this.planPermissions.isAddonAlreadyIncluded(this.effectiveSelectedEventPlan, addon);
+    return this.planPermissions.isAddonAlreadyIncluded(
+      this.selectedEvent?.plan || this.currentPlan,
+      addon,
+      this.selectedEventId || undefined
+    );
+  }
+
+  canBuyAddon(addon: VelisseAddon): boolean {
+    return this.planPermissions.canPurchaseAddon(
+      this.selectedEvent?.plan || this.currentPlan,
+      addon,
+      this.selectedEventId || undefined
+    ).allowed;
+  }
+
+  addonDisabledReason(addon: VelisseAddon): string {
+    return (
+      this.planPermissions.canPurchaseAddon(
+        this.selectedEvent?.plan || this.currentPlan,
+        addon,
+        this.selectedEventId || undefined
+      ).reason || ''
+    );
   }
 
   purchaseAddon(addon: VelisseAddon): void {
-    if (this.checkoutLoading || this.isAddonIncluded(addon)) return;
+    if (this.checkoutLoading || !this.canBuyAddon(addon)) return;
     if (!this.selectedEventId) {
       this.error = 'Primero crea o selecciona un evento para agregarle este complemento individual.';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -141,7 +172,7 @@ export class NewPlanComponent implements OnInit {
 
   purchaseOtherProduct(product: VelisseOtherProduct): void {
     if (this.checkoutLoading) return;
-    if (product.purchaseType === 'service') {
+    if (product.purchaseType === 'service' && !this.planPermissions.devPlanSwitchEnabled) {
       this.submitServiceRequest(product.name, product.price, product.unit);
       return;
     }
@@ -179,6 +210,16 @@ export class NewPlanComponent implements OnInit {
 
   requestConcierge(): void {
     if (this.checkoutLoading) return;
+    if (this.planPermissions.devPlanSwitchEnabled) {
+      this.startExtraCheckout(
+        this.concierge.packageKey,
+        this.concierge.name,
+        this.concierge.price,
+        this.concierge.unit,
+        this.selectedEventId || undefined
+      );
+      return;
+    }
     this.submitServiceRequest(this.concierge.name, this.concierge.price, this.concierge.unit);
   }
 
@@ -201,7 +242,12 @@ export class NewPlanComponent implements OnInit {
     this.message = '';
     this.pendingManualRequest = null;
 
-    this.planPermissions.startStandaloneCheckout(pkg, { eventId }).subscribe({
+    this.planPermissions.startStandaloneCheckout(pkg, {
+      eventId,
+      itemName,
+      price,
+      unit
+    }).subscribe({
       next: res => {
         this.checkoutLoading = '';
         if (res.checkoutUrl) {

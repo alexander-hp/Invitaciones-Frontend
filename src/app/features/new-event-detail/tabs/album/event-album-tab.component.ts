@@ -34,6 +34,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
   // Filtros de Estado y Etiquetas
   filterStatus: 'all' | 'pending' | 'approved' | 'rejected' = 'all';
   selectedTagFilter: string = 'all';
+  guestSearchQuery = '';
   selectedAsset?: AlbumAssetModel;
 
   // Paginación Local
@@ -224,13 +225,39 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
     public planPermissions: PlanPermissionsService
   ) {}
 
+  get resolvedPlan(): PlanDefinition {
+    const id = this.eventId || this.event?._id || this.event?.id;
+    return this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
+  }
+
+  hasAlbumFeature(featureKey: string): boolean {
+    return this.planPermissions.hasFeature(this.resolvedPlan, featureKey);
+  }
+
+  openAlbumFeatureUpgrade(featureKey: string, featureLabel?: string): void {
+    const id = this.eventId || this.event?._id || this.event?.id;
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      currentPlan: this.resolvedPlan,
+      eventId: id,
+      eventTitle: this.event?.title
+    });
+  }
+
+  onGuestSearchFocus(): void {
+    if (!this.hasAlbumFeature('guest_photo_search')) {
+      this.openAlbumFeatureUpgrade('guest_photo_search', 'Búsqueda por invitado');
+    }
+  }
+
   get maxAlbumPhotos(): number {
-    return this.planPermissions.getNumericLimit(this.currentPlan, 'album_photos', 100);
+    return this.planPermissions.getNumericLimit(this.resolvedPlan, 'album_photos', 20);
   }
 
   get albumStorageLabel(): string {
-    const val = this.planPermissions.getFeatureValue(this.currentPlan, 'album_storage');
-    return typeof val === 'string' && val ? val : '250 MB';
+    const val = this.planPermissions.getFeatureValue(this.resolvedPlan, 'album_storage');
+    return typeof val === 'string' && val ? val : '100 MB';
   }
 
   get isAlbumPhotoLimitReached(): boolean {
@@ -482,8 +509,15 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
     if (this.filterStatus !== 'all') {
       result = result.filter(a => a.status === this.filterStatus);
     }
-    if (this.selectedTagFilter !== 'all') {
+    if (this.selectedTagFilter !== 'all' && this.hasAlbumFeature('themed_albums')) {
       result = result.filter(a => Array.isArray(a.tags) && a.tags.includes(this.selectedTagFilter));
+    }
+    const q = this.guestSearchQuery.trim().toLowerCase();
+    if (q && this.hasAlbumFeature('guest_photo_search')) {
+      result = result.filter(a =>
+        (a.uploaderName || '').toLowerCase().includes(q) ||
+        (a.uploaderEmail || '').toLowerCase().includes(q)
+      );
     }
     return result;
   }
@@ -543,6 +577,10 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
   }
 
   setSelectedTag(tag: string): void {
+    if (tag !== 'all' && !this.hasAlbumFeature('themed_albums')) {
+      this.openAlbumFeatureUpgrade('themed_albums', 'Álbumes temáticos');
+      return;
+    }
     this.selectedTagFilter = tag;
     this.currentPage = 1;
   }
@@ -554,6 +592,10 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
   // --- REVISIÓN RÁPIDA (SWIPE & BUTTONS) ---
 
   openQuickReview(): void {
+    if (!this.hasAlbumFeature('swipe_moderation')) {
+      this.openAlbumFeatureUpgrade('swipe_moderation', 'Moderación tipo Tinder');
+      return;
+    }
     this.quickReviewIndex = 0;
     this.quickReviewOpen = true;
     this.resetDrag();
@@ -652,6 +694,10 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
 
   toggleTag(asset: AlbumAssetModel, tag: string, event?: Event): void {
     if (event) event.stopPropagation();
+    if (!this.hasAlbumFeature('themed_albums')) {
+      this.openAlbumFeatureUpgrade('themed_albums', 'Álbumes temáticos');
+      return;
+    }
     if (!Array.isArray(asset.tags)) asset.tags = [];
 
     if (asset.tags.includes(tag)) {

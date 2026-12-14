@@ -30,6 +30,7 @@ export interface VelisseAddon {
   unit: string;
   kind: 'feature' | 'capacity' | 'per_item';
   featureKey?: string;
+  minPlanKey?: 'free' | 'essential';
 }
 
 export interface VelisseOtherProduct {
@@ -206,10 +207,11 @@ export const VELISSE_COMMERCIAL_PROPOSAL: {
       name: 'Ocultar marca Velisse',
       price: 20,
       packageKey: 'addon_white_label',
-      description: 'Elimina el sello de Velisse en la invitación pública y pantallas de acceso.',
+      description: 'Elimina el sello de Velisse en la invitación pública y pantallas de acceso (disponible desde Essential).',
       unit: 'Por evento',
       kind: 'feature',
-      featureKey: 'white_label'
+      featureKey: 'white_label',
+      minPlanKey: 'essential'
     },
     {
       id: 'extra_guests',
@@ -374,6 +376,51 @@ export const VELISSE_COMMERCIAL_PROPOSAL: {
       'Dos rondas de ajustes con nuestro equipo'
     ]
   }
+};
+
+export const VELISSE_TABLE_FOOTNOTES: string[] = [
+  '* Plantillas de la comunidad: acceso incluido al catálogo comunitario en todos los planes; los diseños exclusivos de autor pueden adquirirse individualmente ($49 MXN).',
+  '* Capacidad de automatización: volumen de envíos automatizados incluidos por evento mediante el orquestador de mensajería.'
+];
+
+/**
+ * Mapa centralizado de Stripe Price IDs listo para producción.
+ * Mientras estén vacíos ('') o `devPlanSwitchEnabled` esté activo, el sistema permite
+ * probar planes, suscripciones y complementos en 1 clic sin pasar por Stripe.
+ * Cuando tengas tus IDs de Stripe (ej. 'price_1Qxyz...'), colócalos aquí.
+ */
+export const VELISSE_STRIPE_PRICE_IDS: Partial<Record<Exclude<PaymentPackage, 'free'>, {
+  stripePriceId: string;
+  mode: 'subscription' | 'payment';
+}>> = {
+  // Planes por evento (Pago mensual recurrente por evento)
+  essential: { stripePriceId: '', mode: 'subscription' },
+  signature: { stripePriceId: '', mode: 'subscription' },
+  experience: { stripePriceId: '', mode: 'subscription' },
+
+  // Suscripciones Wedding Planner (Por cuenta)
+  planner_studio_monthly: { stripePriceId: '', mode: 'subscription' },
+  planner_studio_yearly: { stripePriceId: '', mode: 'subscription' },
+  planner_pro_monthly: { stripePriceId: '', mode: 'subscription' },
+  planner_pro_yearly: { stripePriceId: '', mode: 'subscription' },
+
+  // Complementos individuales (Add-ons)
+  addon_white_label: { stripePriceId: '', mode: 'payment' },
+  addon_extra_guests: { stripePriceId: '', mode: 'payment' },
+  addon_extra_photos: { stripePriceId: '', mode: 'payment' },
+  addon_dj: { stripePriceId: '', mode: 'payment' },
+  addon_premium_template: { stripePriceId: '', mode: 'payment' },
+  addon_extra_collaborators: { stripePriceId: '', mode: 'payment' },
+  addon_extension: { stripePriceId: '', mode: 'payment' },
+
+  // Otros productos independientes y servicios
+  product_album_basic: { stripePriceId: '', mode: 'payment' },
+  product_album_large: { stripePriceId: '', mode: 'payment' },
+  external_dashboard_12m: { stripePriceId: '', mode: 'subscription' },
+  product_renewal: { stripePriceId: '', mode: 'payment' },
+  service_assistance: { stripePriceId: '', mode: 'payment' },
+  service_custom_design: { stripePriceId: '', mode: 'payment' },
+  service_concierge: { stripePriceId: '', mode: 'payment' }
 };
 
 export const FEATURE_KEY_ALIASES: Record<string, string> = {

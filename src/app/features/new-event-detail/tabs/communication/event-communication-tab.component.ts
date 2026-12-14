@@ -224,7 +224,29 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   ) { }
 
   hasPlanFeature(featureKey: string): boolean {
-    return this.planPermissions.hasFeature(this.currentPlan || this.event?.plan, featureKey);
+    const id = this.event?._id || this.event?.id;
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
+    return this.planPermissions.hasFeature(resolved, featureKey);
+  }
+
+  get maxEmailsQuota(): number {
+    const id = this.event?._id || this.event?.id;
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
+    return this.planPermissions.getNumericLimit(resolved, 'emails', 25) || 25;
+  }
+
+  get usedEmailsCount(): number {
+    return Number(this.eventMetrics?.emailSent || 0);
+  }
+
+  get maxAutomationQuota(): number {
+    const id = this.event?._id || this.event?.id;
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
+    return this.planPermissions.getNumericLimit(resolved, 'automation_capacity', 0);
+  }
+
+  get usedAutomationCount(): number {
+    return Number((this.eventMetrics as any)?.whatsappSent || (this.eventMetrics as any)?.messagesSent || 0);
   }
 
   openUpgradeFor(featureKey: string, featureLabel?: string): void {
@@ -1119,6 +1141,18 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     const id = (this.event?._id || this.event?.id);
     const recipients = this.activeEmailRecipients;
     if (!id || !recipients.length || !this.canSendEditedMessage('email')) return;
+    if (this.usedEmailsCount + recipients.length > this.maxEmailsQuota) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'emails',
+        featureLabel: 'Correos incluidos',
+        customMessage: `Tu plan incluye ${this.maxEmailsQuota} correos (${this.usedEmailsCount} enviados) y seleccionaste ${recipients.length} destinatarios. Mejora tu plan para ampliar tu cuota de correos.`,
+        currentPlan: this.currentPlan,
+        eventId: id,
+        eventTitle: this.event?.title,
+        invitationId: this.invitation?._id || this.invitation?.id
+      });
+      return;
+    }
 
     this.confirmDialogService.confirm({
       title: 'Envío Masivo de Email',
@@ -1150,6 +1184,18 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     const id = (this.event?._id || this.event?.id);
     const recipients = this.activeWhatsappRecipients;
     if (!id || !recipients.length || !this.canSendEditedMessage('whatsapp')) return;
+    if (this.usedAutomationCount + recipients.length > this.maxAutomationQuota) {
+      this.planPermissions.openUpgradeModal({
+        featureKey: 'automation_capacity',
+        featureLabel: 'Capacidad de automatización',
+        customMessage: `Tu plan incluye ${this.maxAutomationQuota} envíos automatizados (${this.usedAutomationCount} usados) y seleccionaste ${recipients.length} destinatarios. Sube de plan para ampliar tu capacidad.`,
+        currentPlan: this.currentPlan,
+        eventId: id,
+        eventTitle: this.event?.title,
+        invitationId: this.invitation?._id || this.invitation?.id
+      });
+      return;
+    }
 
     this.confirmDialogService.confirm({
       title: 'Envío Masivo de WhatsApp',
@@ -1173,6 +1219,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   sendRealEmail(g: GuestModel): void {
+    if (this.usedEmailsCount >= this.maxEmailsQuota) {
+      this.openUpgradeFor('emails', 'Correos incluidos');
+      return;
+    }
     const gId = this.getGuestId(g);
     if (!gId || !this.canSendEditedMessage('email')) return;
     this.emailSending = gId;
@@ -1201,6 +1251,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   sendRealWhatsapp(g: GuestModel): void {
     if (!this.hasPlanFeature('orchestrator')) {
       this.openUpgradeFor('orchestrator', 'Orquestador de mensajería WhatsApp');
+      return;
+    }
+    if (this.usedAutomationCount >= this.maxAutomationQuota) {
+      this.openUpgradeFor('automation_capacity', 'Capacidad de automatización');
       return;
     }
     const gId = this.getGuestId(g);

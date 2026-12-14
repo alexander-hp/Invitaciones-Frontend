@@ -19,6 +19,18 @@
     <div><strong>{{ confirmedCommunicationGuests }}</strong><span>Confirmados</span></div>
   </div>
 
+  <!-- Medidores de Cuotas de Correos y Automatización del Plan -->
+  <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; padding:10px 14px; border-radius:12px; background:var(--nw-surface-2, #f5f1ea); border:1px solid var(--nw-border, #eadecc); font-size:12.5px; color:var(--nw-text-2, #6e6157); align-items:center; justify-content:space-between;">
+    <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+      <span>📧 <strong>Correos incluidos:</strong> {{ usedEmailsCount }} / {{ maxEmailsQuota | number:'1.0-0' }}</span>
+      <span>⚡ <strong>Capacidad de automatización:</strong> {{ usedAutomationCount }} / {{ maxAutomationQuota | number:'1.0-0' }}</span>
+    </div>
+    <button *ngIf="usedEmailsCount >= maxEmailsQuota || (maxAutomationQuota === 0) || (usedAutomationCount >= maxAutomationQuota)"
+      type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeFor('automation_capacity', 'Cuota de envíos y correos')">
+      Ampliar cuota de envíos →
+    </button>
+  </div>
+
   <app-plan-locked-section
     *ngIf="!hasPlanFeature('orchestrator')"
     featureKey="orchestrator"
@@ -75,9 +87,20 @@
   </div>
 
   <details id="comms-results" class="communication-details communication-results">
-    <summary><span>Resultados y seguimiento</span><small>Envíos, aperturas y confirmaciones</small></summary>
+    <summary>
+      <span>Resultados y seguimiento <span *ngIf="!hasPlanFeature('delivery_tracking')" class="nw-pill warning" style="font-size:10px; margin-left:6px;">Essential+</span></span>
+      <small>Envíos, aperturas y confirmaciones</small>
+    </summary>
+    <app-plan-locked-section
+      *ngIf="!hasPlanFeature('delivery_tracking')"
+      featureKey="delivery_tracking"
+      [currentPlan]="currentPlan"
+      [eventId]="event?._id || event?.id"
+      [eventTitle]="event?.title"
+      [compact]="true">
+    </app-plan-locked-section>
     <!-- Metrics Row 1 -->
-    <div class="nw-metrics" style="margin-bottom:16px;">
+    <div *ngIf="hasPlanFeature('delivery_tracking')" class="nw-metrics" style="margin-bottom:16px;">
       <div class="nw-metric info">
         <span class="metric-label">Email enviados</span>
         <span class="metric-value">{{ eventMetrics.emailSent || 0 }}</span>

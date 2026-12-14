@@ -67,7 +67,7 @@
           stroke-linecap="round" stroke-linejoin="round">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
         </svg>
-        Revisión Rápida
+        {{ hasAlbumFeature('swipe_moderation') ? 'Revisión Rápida' : '🔒 Revisión Rápida (Swipe)' }}
         <span *ngIf="pendingAlbumAssets > 0" class="nw-badge"
           style="background: #ffffff; color: var(--nw-accent, #c09c78); font-size: 11px; padding: 1px 7px; border-radius: 12px; font-weight: 800;">
           {{ pendingAlbumAssets }}
@@ -318,6 +318,8 @@
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
         </svg>
         Álbumes Temáticos
+        <span *ngIf="!hasAlbumFeature('themed_albums')" class="nw-pill warning" style="font-size:10px; cursor:pointer;"
+          (click)="openAlbumFeatureUpgrade('themed_albums', 'Álbumes temáticos')">🔒 Essential+</span>
       </span>
       <span *ngIf="selectedTagFilter !== 'all'"
         style="font-size: 12px; color: var(--nw-accent, #c09c78); cursor: pointer; font-weight: 600;"
@@ -384,6 +386,33 @@
           {{ tag }} ({{ getTagCount(tag) }})
         </button>
       </ng-container>
+    </div>
+
+    <!-- Búsqueda por Invitado + Indicador de Modos Avanzados en Plan Free -->
+    <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <div style="flex:1; min-width:220px; position:relative;" (click)="onGuestSearchFocus()">
+        <input class="nw-input" type="search" [(ngModel)]="guestSearchQuery"
+          [readonly]="!hasAlbumFeature('guest_photo_search')"
+          (ngModelChange)="currentPage = 1"
+          [placeholder]="hasAlbumFeature('guest_photo_search') ? 'Buscar fotografías por nombre o correo de invitado...' : '🔒 Buscar por invitado (disponible desde Essential)'"
+          style="height:36px; font-size:12.5px; width:100%;">
+      </div>
+
+      <div *ngIf="!hasAlbumFeature('grid') || !hasAlbumFeature('live_slideshow') || !hasAlbumFeature('memory_book')"
+        style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button *ngIf="!hasAlbumFeature('grid')" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+          (click)="openAlbumFeatureUpgrade('grid', 'Vista Cuadrícula')" style="font-size:11.5px; height:32px;">
+          🔒 Cuadrícula
+        </button>
+        <button *ngIf="!hasAlbumFeature('live_slideshow')" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+          (click)="openAlbumFeatureUpgrade('live_slideshow', 'Presentación en vivo')" style="font-size:11.5px; height:32px;">
+          🔒 Presentación en vivo
+        </button>
+        <button *ngIf="!hasAlbumFeature('memory_book')" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+          (click)="openAlbumFeatureUpgrade('memory_book', 'Libro de recuerdos')" style="font-size:11.5px; height:32px;">
+          🔒 Libro de recuerdos
+        </button>
+      </div>
     </div>
   </div>
 

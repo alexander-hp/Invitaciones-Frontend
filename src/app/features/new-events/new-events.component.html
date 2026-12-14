@@ -59,6 +59,20 @@
       <div><strong>{{ pastCount }}</strong><span>Ya realizados</span></div>
     </div>
 
+    <div *ngIf="!loading && plannerLimits as lim"
+      style="margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12.5px;">
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
+        <span class="nw-pill accent" style="font-size:11px; font-weight:800;">{{ accountPlan?.name }}</span>
+        <span>📅 <strong>Nuevos este mes:</strong> {{ newEventsThisMonthCount }} / {{ lim.newEventsPerMonth }}</span>
+        <span>🟢 <strong>Eventos activos:</strong> {{ activePlannerEventsCount }} / {{ lim.activeEvents }}</span>
+        <span>👥 <strong>Colaboradores de cuenta:</strong> {{ lim.accountCollaborators }} incluidos</span>
+      </div>
+      <button *ngIf="isPlannerQuotaReached" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
+        (click)="planPermissions?.openUpgradeModal({ currentPlan: accountPlan, initialTab: 'planner' })">
+        Ampliar a Planner Pro →
+      </button>
+    </div>
+
     <div class="nw-events-filters" data-tour="events-filters" *ngIf="events.length > 0">
       <button *ngIf="!showEventSearch" type="button" class="events-search-trigger" (click)="openEventSearch()" [attr.aria-expanded]="showEventSearch" aria-controls="events-search-panel" title="Buscar eventos">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -300,6 +314,41 @@
                   <small>Conecta tu página existente y gestiona accesos, check-in QR y mesas desde Velisse.</small>
                 </div>
               </div>
+
+              <div class="events-mode-card" [class.is-active]="newEvent.mode === 'standalone_album'" (click)="newEvent.mode = 'standalone_album'">
+                <div class="events-mode-icon-box">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                  </svg>
+                </div>
+                <div class="events-mode-info">
+                  <div class="events-mode-title-row">
+                    <strong>Álbum independiente</strong>
+                    <span class="events-mode-pill" *ngIf="newEvent.mode === 'standalone_album'">✓ Activo</span>
+                  </div>
+                  <small>Solo álbum colectivo con QR, moderación Tinder, pantalla en vivo y libro de recuerdos ($99 o $199).</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nw-form-wide" *ngIf="newEvent.mode === 'standalone_album'"
+            style="padding: 12px 14px; border-radius: 10px; background: var(--nw-surface-2, #f5f1ea); border: 1px solid var(--nw-border, #eadecc); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+            <span style="font-size: 12.5px; font-weight: 700; color: var(--nw-text, #2e2621);">Capacidad del Álbum independiente:</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="nw-btn nw-btn-sm"
+                [class.nw-btn-primary]="newEvent.standaloneAlbumTier === 'product_album_basic'"
+                [class.nw-btn-ghost]="newEvent.standaloneAlbumTier !== 'product_album_basic'"
+                (click)="newEvent.standaloneAlbumTier = 'product_album_basic'">
+                Básico · $99 MXN
+              </button>
+              <button type="button" class="nw-btn nw-btn-sm"
+                [class.nw-btn-primary]="newEvent.standaloneAlbumTier === 'product_album_large'"
+                [class.nw-btn-ghost]="newEvent.standaloneAlbumTier !== 'product_album_large'"
+                (click)="newEvent.standaloneAlbumTier = 'product_album_large'">
+                2,000 fotos · $199 MXN
+              </button>
             </div>
           </div>
           <label class="nw-label">

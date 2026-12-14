@@ -53,10 +53,13 @@
         </svg>
       </span>
       <span>
-        <strong>Crear con IA <span *ngIf="!canUseAiGenerations()" class="nw-pill warning" style="font-size:10px; margin-left:4px;">Signature+</span></strong>
+        <strong>Crear con IA
+          <span *ngIf="maxAiGenerations === 0" class="nw-pill warning" style="font-size:10px; margin-left:4px;">Signature+</span>
+          <span *ngIf="maxAiGenerations > 0" class="nw-pill accent" style="font-size:10px; margin-left:4px;">{{ remainingAiGenerations }}/{{ maxAiGenerations }} disp.</span>
+        </strong>
         <small>Describe el estilo y genera una propuesta editable para este evento.</small>
       </span>
-      <span class="inv-design-method-action">{{ canUseAiGenerations() ? 'Comenzar con IA' : 'Desbloquear con Signature' }}</span>
+      <span class="inv-design-method-action">{{ canUseAiGenerations() ? 'Comenzar con IA' : (maxAiGenerations > 0 ? 'Ampliar cupo IA' : 'Desbloquear con Signature') }}</span>
     </button>
   </div>
 
@@ -90,7 +93,7 @@
         (click)="activeFilterTab = 'custom'">Mis versiones ({{ customSubmissions.length }})</button>
     </div>
     <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm inv-template-ai" (click)="onCreateWithAiClick()">
-      {{ canUseAiGenerations() ? 'Crear con IA' : '🔒 Crear con IA (Signature)' }}
+      {{ canUseAiGenerations() ? ('Crear con IA (' + remainingAiGenerations + '/' + maxAiGenerations + ')') : (maxAiGenerations > 0 ? '🔒 Cupo IA agotado' : '🔒 Crear con IA (Signature)') }}
     </button>
   </div>
 

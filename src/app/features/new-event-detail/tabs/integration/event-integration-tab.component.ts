@@ -2,6 +2,7 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/cor
 import { FormGroup, FormControl } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ApiService } from '../../../../core/api.service';
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import {
   EventModel,
@@ -68,6 +69,7 @@ export interface ApiEndpoint {
 export class EventIntegrationTabComponent implements OnInit, OnChanges {
   @Input() event?: EventModel;
   @Input() invitation?: InvitationModel;
+  @Input() currentPlan?: any;
 
   embedManifest?: EmbedManifestResponse;
   externalSaving = false;
@@ -665,7 +667,8 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
   constructor(
     private apiService: ApiService,
     private confirmDialogService: ConfirmDialogService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    public planPermissions: PlanPermissionsService
   ) {}
 
   showSuccess(msg: string): void {
@@ -681,7 +684,22 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
   }
 
   hasPlanFeature(feature: string): boolean {
-    return true;
+    const id = this.event?._id || this.event?.id;
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
+    return this.planPermissions.hasFeature(resolved, feature);
+  }
+
+  private openIntegrationUpgrade(featureKey: string, featureLabel: string, customMessage?: string): void {
+    const id = this.event?._id || this.event?.id;
+    this.planPermissions.openUpgradeModal({
+      featureKey,
+      featureLabel,
+      customMessage,
+      currentPlan: this.currentPlan || this.event?.plan,
+      eventId: id,
+      eventTitle: this.event?.title,
+      invitationId: this.invitation?._id || this.invitation?.id
+    });
   }
 
   ngOnInit(): void {
@@ -852,6 +870,10 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
   }
 
   generateIntegrationGuide(): void {
+    if (!this.hasPlanFeature('integration_ai')) {
+      this.openIntegrationUpgrade('integration_ai', 'Asistente IA de integración');
+      return;
+    }
     const eventId = this.event?._id || this.event?.id;
     if (!eventId) return;
     this.generatingIntegrationGuide = true;
@@ -1005,6 +1027,37 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
   submitCreateAccessLink(): void {
     const id = (this.event?._id || this.event?.id);
     if (!id) return;
+
+    const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
+    const now = Date.now();
+    const activeLinks = this.accessLinks.filter(l => !l.revokedAt && (!l.expiresAt || new Date(l.expiresAt).getTime() > now));
+    const maxExt = this.planPermissions.getNumericLimit(resolved, 'external_access', 1) || 1;
+
+    if (this.newLinkRole === 'integration_api') {
+      if (!this.hasPlanFeature('integration_tokens')) {
+        this.openIntegrationUpgrade('integration_tokens', 'Tokens de integración');
+        return;
+      }
+      const maxTokens = Number(resolved.limits?.maxIntegrationTokens ?? 0);
+      const activeTokens = activeLinks.filter(l => l.role === 'integration_api').length;
+      if (activeTokens >= maxTokens) {
+        this.openIntegrationUpgrade(
+          'integration_tokens',
+          'Tokens de integración',
+          `Alcanzaste el límite de ${maxTokens} token(s) API activos de tu plan ${resolved.name}. Sube de plan para crear más tokens.`
+        );
+        return;
+      }
+    }
+
+    if (activeLinks.length >= maxExt) {
+      this.openIntegrationUpgrade(
+        'external_access',
+        'Accesos externos activos',
+        `Alcanzaste el límite de ${maxExt} acceso(s) externo(s) activo(s) de tu plan ${resolved.name}.`
+      );
+      return;
+    }
 
     this.creatingLink = true;
     this.apiService.createEventAccessLink(id, {
@@ -1451,6 +1504,10 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
   }
 
   requestCustomPagePublish(): void {
+    if (!this.hasPlanFeature('custom_html')) {
+      this.openIntegrationUpgrade('custom_html', 'HTML personalizado');
+      return;
+    }
     if (!this.customHtmlCode.trim()) {
       this.showError('Por favor ingresa o carga el código HTML de tu página.');
       return;
