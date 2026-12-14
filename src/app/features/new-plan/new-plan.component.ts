@@ -1,9 +1,17 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { PaymentModel, PaymentPackage, PlanDefinition, SubscriptionStatus } from '../../core/models';
+import { EventModel, PaymentModel, PaymentPackage, PlanDefinition, SubscriptionStatus } from '../../core/models';
 import { PlanPermissionsService } from '../../core/plan-permissions.service';
-import { VELISSE_COMMERCIAL_PROPOSAL, VelisseCommercialPlanSummary, VelissePlannerTier } from '../../core/velisse-plans.config';
+import {
+  VELISSE_COMMERCIAL_PROPOSAL,
+  VelisseAddon,
+  VelisseCommercialPlanSummary,
+  VelisseConciergeOffer,
+  VelisseOtherProduct,
+  VelissePlannerTier
+} from '../../core/velisse-plans.config';
 
 @Component({
   selector: 'app-new-plan',
@@ -16,6 +24,7 @@ export class NewPlanComponent implements OnInit {
   message = '';
   checkoutLoading = '';
   plannerBillingCycle: 'monthly' | 'yearly' = 'monthly';
+  pendingManualRequest: { name: string; price: number; unit?: string } | null = null;
 
   currentPlan?: PlanDefinition;
   subscriptionStatus: SubscriptionStatus = 'inactive';
@@ -23,19 +32,61 @@ export class NewPlanComponent implements OnInit {
   subscriptionCurrentPeriodEnd = '';
   payments: PaymentModel[] = [];
 
+  userEvents: EventModel[] = [];
+  selectedEventId = '';
+
   readonly eventPlans: VelisseCommercialPlanSummary[] = VELISSE_COMMERCIAL_PROPOSAL.plans;
   readonly plannerPlans: VelissePlannerTier[] = VELISSE_COMMERCIAL_PROPOSAL.planner;
-  readonly addons = VELISSE_COMMERCIAL_PROPOSAL.addons;
-  readonly otherProducts = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
+  readonly addons: VelisseAddon[] = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly otherProducts: VelisseOtherProduct[] = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
+  readonly concierge: VelisseConciergeOffer = VELISSE_COMMERCIAL_PROPOSAL.concierge;
 
   constructor(
     private api: ApiService,
+    private route: ActivatedRoute,
     public auth: AuthService,
     public planPermissions: PlanPermissionsService
   ) {}
 
   ngOnInit(): void {
     this.loadPaymentStatus();
+    this.loadUserEvents();
+    this.route.fragment.subscribe(fragment => {
+      if (fragment === 'extras') {
+        setTimeout(() => {
+          document.getElementById('extras')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 250);
+      }
+    });
+  }
+
+  loadUserEvents(): void {
+    this.api.listEvents().subscribe({
+      next: ({ events }) => {
+        this.userEvents = events || [];
+        if (!this.selectedEventId && this.userEvents.length > 0) {
+          const first = this.userEvents[0];
+          this.selectedEventId = first._id || first.id || '';
+        }
+      },
+      error: () => {
+        this.userEvents = [];
+      }
+    });
+  }
+
+  get selectedEvent(): EventModel | undefined {
+    return this.userEvents.find(ev => (ev._id || ev.id) === this.selectedEventId);
+  }
+
+  get effectiveSelectedEventPlan(): PlanDefinition {
+    const accountPlan = this.planPermissions.resolvePlanDefinition(this.currentPlan);
+    const ev = this.selectedEvent;
+    if (!ev?.plan) return accountPlan;
+    const evPlan = this.planPermissions.resolvePlanDefinition(ev.plan);
+    return this.planPermissions.getTierRank(evPlan) >= this.planPermissions.getTierRank(accountPlan)
+      ? evPlan
+      : accountPlan;
   }
 
   loadPaymentStatus(): void {
@@ -65,10 +116,140 @@ export class NewPlanComponent implements OnInit {
     });
   }
 
-  openUpgradeComparison(initialTab: 'event' | 'planner' = 'event'): void {
+  openUpgradeComparison(initialTab: 'event' | 'planner' | 'extras' = 'event'): void {
     this.planPermissions.openUpgradeModal({
-      currentPlan: this.currentPlan,
+      currentPlan: this.effectiveSelectedEventPlan,
+      eventId: this.selectedEventId || undefined,
+      eventTitle: this.selectedEvent?.title,
       initialTab
+    });
+  }
+
+  isAddonIncluded(addon: VelisseAddon): boolean {
+    return this.planPermissions.isAddonAlreadyIncluded(this.effectiveSelectedEventPlan, addon);
+  }
+
+  purchaseAddon(addon: VelisseAddon): void {
+    if (this.checkoutLoading || this.isAddonIncluded(addon)) return;
+    if (!this.selectedEventId) {
+      this.error = 'Primero crea o selecciona un evento para agregarle este complemento individual.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    this.startExtraCheckout(addon.packageKey, addon.name, addon.price, addon.unit, this.selectedEventId);
+  }
+
+  purchaseOtherProduct(product: VelisseOtherProduct): void {
+    if (this.checkoutLoading) return;
+    if (product.purchaseType === 'service') {
+      this.submitServiceRequest(product.name, product.price, product.unit);
+      return;
+    }
+    if (product.requiresEvent && !this.selectedEventId) {
+      this.error = `Selecciona un evento destino para adquirir «${product.name}».`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (product.packageKey === 'external_dashboard_12m' && this.planPermissions.devPlanSwitchEnabled && this.selectedEventId) {
+      this.checkoutLoading = product.packageKey;
+      this.error = '';
+      this.message = '';
+      this.planPermissions.devSwitchPlan('external_dashboard_12m', { eventId: this.selectedEventId }).subscribe({
+        next: res => {
+          this.checkoutLoading = '';
+          this.message = res.message || 'Dashboard externo activado para el evento seleccionado.';
+          this.loadUserEvents();
+          this.loadPaymentStatus();
+        },
+        error: err => {
+          this.checkoutLoading = '';
+          this.error = err?.error?.message || 'No se pudo activar el Dashboard externo.';
+        }
+      });
+      return;
+    }
+    this.startExtraCheckout(
+      product.packageKey,
+      product.name,
+      product.price,
+      product.unit,
+      this.selectedEventId || undefined
+    );
+  }
+
+  requestConcierge(): void {
+    if (this.checkoutLoading) return;
+    this.submitServiceRequest(this.concierge.name, this.concierge.price, this.concierge.unit);
+  }
+
+  confirmPendingManualRequest(): void {
+    if (!this.pendingManualRequest || this.checkoutLoading) return;
+    const req = this.pendingManualRequest;
+    this.pendingManualRequest = null;
+    this.submitServiceRequest(req.name, req.price, req.unit);
+  }
+
+  private startExtraCheckout(
+    pkg: Exclude<PaymentPackage, 'free'>,
+    itemName: string,
+    price: number,
+    unit?: string,
+    eventId?: string
+  ): void {
+    this.checkoutLoading = pkg;
+    this.error = '';
+    this.message = '';
+    this.pendingManualRequest = null;
+
+    this.planPermissions.startStandaloneCheckout(pkg, { eventId }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        if (res.checkoutUrl) {
+          window.location.href = res.checkoutUrl;
+          return;
+        }
+        this.message = res.message || `«${itemName}» registrado correctamente.`;
+        this.loadPaymentStatus();
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.pendingManualRequest = { name: itemName, price, unit };
+        this.error =
+          err?.error?.message ||
+          `El checkout directo para «${itemName}» no está activo en este momento. Puedes solicitar su activación directa.`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
+
+  private submitServiceRequest(name: string, price: number, unit?: string): void {
+    const key = `service_${name}`;
+    this.checkoutLoading = key;
+    this.error = '';
+    this.message = '';
+
+    const user = this.auth.currentUser;
+    this.planPermissions.requestCatalogService({
+      itemName: name,
+      price,
+      unit,
+      userName: user?.name,
+      userEmail: user?.email,
+      eventId: this.selectedEventId || undefined,
+      eventTitle: this.selectedEvent?.title
+    }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        this.message =
+          res?.message ||
+          `Solicitud de «${name}» enviada correctamente. Nuestro equipo te contactará a la brevedad.`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.error = err?.error?.message || `No fue posible enviar la solicitud de «${name}».`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
   }
 

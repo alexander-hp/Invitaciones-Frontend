@@ -4,6 +4,7 @@ import { InvitationModel, EventModel, TemplateModel, PlanDefinition, PaymentPack
 import { ApiService } from '../../../../core/api.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
+import { VELISSE_COMMERCIAL_PROPOSAL, VelisseAddon } from '../../../../core/velisse-plans.config';
 
 @Component({
   selector: 'app-editor-plans-tab',
@@ -35,6 +36,8 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
 
   // Live preview & Plan collapse states
   planCollapsed = true; // Section starts collapsed as requested
+  readonly addons: VelisseAddon[] = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly concierge = VELISSE_COMMERCIAL_PROPOSAL.concierge;
   previewViewport: 'mobile' | 'desktop' = 'mobile';
   previewRefreshKey = Date.now();
   iframeLoading = true;
@@ -697,12 +700,19 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     this.openAiWizard.emit();
   }
 
-  openUpgradeModal(): void {
+  openUpgradeModal(initialTab: 'event' | 'planner' | 'extras' = 'event', highlightAddonId?: string): void {
     this.planPermissions.openUpgradeModal({
       currentPlan: this.currentPlan,
       eventId: this.event?._id || this.event?.id || (typeof this.invitation?.event === 'string' ? this.invitation.event : (this.invitation?.event?._id || this.invitation?.event?.id)),
-      invitationId: this.invitation?._id || this.invitation?.id
+      eventTitle: this.event?.title,
+      invitationId: this.invitation?._id || this.invitation?.id,
+      initialTab,
+      highlightAddonId
     });
+  }
+
+  isAddonIncluded(addon: VelisseAddon): boolean {
+    return this.planPermissions ? this.planPermissions.isAddonAlreadyIncluded(this.currentPlan, addon) : false;
   }
 
   formatPrice(plan: PlanDefinition): string {

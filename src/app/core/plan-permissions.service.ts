@@ -7,6 +7,7 @@ import {
   DEFAULT_VELISSE_PLAN_DEFINITIONS,
   FEATURE_KEY_ALIASES,
   VELISSE_COMMERCIAL_PROPOSAL,
+  VelisseAddon,
   VelisseFeatureGroup,
   VelisseFeatureRow
 } from './velisse-plans.config';
@@ -34,7 +35,8 @@ export interface UpgradeModalOptions {
   eventId?: string;
   eventTitle?: string;
   invitationId?: string;
-  initialTab?: 'event' | 'planner';
+  initialTab?: 'event' | 'planner' | 'extras';
+  highlightAddonId?: string;
   onCheckoutSuccess?: (response: CheckoutResponse, selectedPackage: PaymentPackage) => void;
 }
 
@@ -313,6 +315,69 @@ export class PlanPermissionsService {
       ...(context.eventId ? { event: context.eventId } : {}),
       ...(context.invitationId ? { invitation: context.invitationId } : {}),
       ...(context.billingCycle ? { billingCycle: context.billingCycle } : {})
+    });
+  }
+
+  getMatchingAddon(featureKey?: string): VelisseAddon | null {
+    if (!featureKey) return null;
+    const canonical = this.normalizeFeatureKey(featureKey);
+    const extraAliases: Record<string, string> = {
+      song_requests: 'dj',
+      youtube: 'dj',
+      gallery_photos: 'extra_photos',
+      album_storage: 'extra_photos'
+    };
+    const lookup = extraAliases[canonical] || canonical;
+    return (
+      VELISSE_COMMERCIAL_PROPOSAL.addons.find(
+        addon => addon.id === lookup || addon.featureKey === canonical || addon.featureKey === lookup
+      ) || null
+    );
+  }
+
+  isAddonAlreadyIncluded(planOrKey: PlanDefinition | string | null | undefined, addon: VelisseAddon): boolean {
+    if (addon.kind !== 'feature' || !addon.featureKey) {
+      return false;
+    }
+    return this.hasFeature(planOrKey, addon.featureKey);
+  }
+
+  startStandaloneCheckout(
+    packageKey: Exclude<PaymentPackage, 'free'>,
+    context: { eventId?: string; invitationId?: string } = {}
+  ): Observable<CheckoutResponse> {
+    return this.api.createCheckout({
+      package: packageKey,
+      ...(context.eventId ? { event: context.eventId } : {}),
+      ...(context.invitationId ? { invitation: context.invitationId } : {})
+    });
+  }
+
+  requestCatalogService(payload: {
+    itemName: string;
+    price: number;
+    unit?: string;
+    userName?: string;
+    userEmail?: string;
+    eventId?: string;
+    eventTitle?: string;
+    notes?: string;
+  }): Observable<{ message: string }> {
+    const eventInfo = payload.eventTitle
+      ? `Evento: ${payload.eventTitle}${payload.eventId ? ` (${payload.eventId})` : ''}`
+      : (payload.eventId ? `Evento ID: ${payload.eventId}` : 'Sin evento específico seleccionado');
+    const priceInfo = `${payload.unit === 'Desde' ? 'Desde ' : ''}$${payload.price} MXN${payload.unit && payload.unit !== 'Desde' ? ` (${payload.unit})` : ''}`;
+    const lines = [
+      `[Solicitud de Producto / Servicio Velisse]`,
+      `Concepto: ${payload.itemName} — ${priceInfo}`,
+      eventInfo,
+      payload.notes ? `Notas: ${payload.notes}` : ''
+    ].filter(Boolean);
+
+    return this.api.sendContact({
+      name: payload.userName || 'Usuario Velisse',
+      email: payload.userEmail || 'soporte@velisse.com',
+      message: lines.join('\n')
     });
   }
 }

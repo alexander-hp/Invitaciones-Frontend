@@ -25,6 +25,11 @@ export interface VelisseAddon {
   id: string;
   name: string;
   price: number;
+  packageKey: Exclude<PaymentPackage, 'free'>;
+  description: string;
+  unit: string;
+  kind: 'feature' | 'capacity' | 'per_item';
+  featureKey?: string;
 }
 
 export interface VelisseOtherProduct {
@@ -32,6 +37,20 @@ export interface VelisseOtherProduct {
   name: string;
   price: number;
   unit: string;
+  packageKey: Exclude<PaymentPackage, 'free'>;
+  description: string;
+  purchaseType: 'checkout' | 'service';
+  requiresEvent?: boolean;
+}
+
+export interface VelisseConciergeOffer {
+  id: 'concierge';
+  name: string;
+  price: number;
+  unit: string;
+  packageKey: Exclude<PaymentPackage, 'free'>;
+  description: string;
+  highlights: string[];
 }
 
 export interface VelissePlannerTier {
@@ -56,7 +75,7 @@ export const VELISSE_COMMERCIAL_PROPOSAL: {
   addons: VelisseAddon[];
   otherProducts: VelisseOtherProduct[];
   planner: VelissePlannerTier[];
-  concierge: { price: number; description: string };
+  concierge: VelisseConciergeOffer;
 } = {
   schema: 'velisse.commercial-proposal',
   version: 1,
@@ -182,21 +201,138 @@ export const VELISSE_COMMERCIAL_PROPOSAL: {
     }
   ],
   addons: [
-    { id: 'white_label', name: 'Ocultar marca Velisse', price: 20 },
-    { id: 'extra_guests', name: '100 invitados adicionales', price: 49 },
-    { id: 'extra_photos', name: '1,000 fotografías adicionales', price: 79 },
-    { id: 'dj', name: 'Cabina DJ', price: 49 },
-    { id: 'premium_template', name: 'Plantilla premium', price: 49 },
-    { id: 'extra_collaborators', name: '5 colaboradores adicionales', price: 29 },
-    { id: 'extension', name: 'Extensión de vigencia de 6 meses', price: 49 }
+    {
+      id: 'white_label',
+      name: 'Ocultar marca Velisse',
+      price: 20,
+      packageKey: 'addon_white_label',
+      description: 'Elimina el sello de Velisse en la invitación pública y pantallas de acceso.',
+      unit: 'Por evento',
+      kind: 'feature',
+      featureKey: 'white_label'
+    },
+    {
+      id: 'extra_guests',
+      name: '100 invitados adicionales',
+      price: 49,
+      packageKey: 'addon_extra_guests',
+      description: 'Amplía el cupo de tu evento con 100 personas extra acumulables.',
+      unit: 'Por paquete',
+      kind: 'capacity',
+      featureKey: 'guests'
+    },
+    {
+      id: 'extra_photos',
+      name: '1,000 fotografías adicionales',
+      price: 79,
+      packageKey: 'addon_extra_photos',
+      description: 'Expande la capacidad del álbum colectivo para que tus invitados suban más recuerdos.',
+      unit: 'Por paquete',
+      kind: 'capacity',
+      featureKey: 'album_photos'
+    },
+    {
+      id: 'dj',
+      name: 'Cabina DJ',
+      price: 49,
+      packageKey: 'addon_dj',
+      description: 'Activa peticiones musicales e integración en vivo para la cabina del DJ.',
+      unit: 'Por evento',
+      kind: 'feature',
+      featureKey: 'dj'
+    },
+    {
+      id: 'premium_template',
+      name: 'Plantilla premium',
+      price: 49,
+      packageKey: 'addon_premium_template',
+      description: 'Adquiere una licencia individual para diseños exclusivos o de autor.',
+      unit: 'Por diseño',
+      kind: 'per_item',
+      featureKey: 'community_templates'
+    },
+    {
+      id: 'extra_collaborators',
+      name: '5 colaboradores adicionales',
+      price: 29,
+      packageKey: 'addon_extra_collaborators',
+      description: 'Suma 5 accesos internos extra para organizadores, anfitriones o staff.',
+      unit: 'Por paquete',
+      kind: 'capacity',
+      featureKey: 'collaborators'
+    },
+    {
+      id: 'extension',
+      name: 'Extensión de vigencia de 6 meses',
+      price: 49,
+      packageKey: 'addon_extension',
+      description: 'Mantén tu invitación, galería y álbum alojados en línea por 6 meses más.',
+      unit: 'Por evento',
+      kind: 'capacity',
+      featureKey: 'validity'
+    }
   ],
   otherProducts: [
-    { id: 'album_basic', name: 'Álbum independiente básico', price: 99, unit: 'Precio por producto' },
-    { id: 'album_large', name: 'Álbum de 2,000 fotos', price: 199, unit: 'Precio por producto' },
-    { id: 'external_dashboard', name: 'Dashboard externo', price: 199, unit: 'Precio por evento' },
-    { id: 'assistance', name: 'Configuración asistida de 30 min', price: 199, unit: 'Servicio' },
-    { id: 'custom_design', name: 'Diseño profesional desde cero', price: 999, unit: 'Desde' },
-    { id: 'renewal', name: 'Renovación anual', price: 89, unit: 'Por evento / año' }
+    {
+      id: 'album_basic',
+      name: 'Álbum independiente básico',
+      price: 99,
+      unit: 'Precio por producto',
+      packageKey: 'product_album_basic',
+      description: 'Álbum fotográfico colectivo con QR listo para usar aunque no tengas invitación digital.',
+      purchaseType: 'checkout',
+      requiresEvent: false
+    },
+    {
+      id: 'album_large',
+      name: 'Álbum de 2,000 fotos',
+      price: 199,
+      unit: 'Precio por producto',
+      packageKey: 'product_album_large',
+      description: 'Álbum colectivo independiente de alta capacidad para bodas y eventos masivos.',
+      purchaseType: 'checkout',
+      requiresEvent: false
+    },
+    {
+      id: 'external_dashboard',
+      name: 'Dashboard externo',
+      price: 199,
+      unit: 'Precio por evento',
+      packageKey: 'external_dashboard_12m',
+      description: 'Portal externo, widgets embebibles, RSVP, mesas y API REST para tu propio sitio web.',
+      purchaseType: 'checkout',
+      requiresEvent: true
+    },
+    {
+      id: 'assistance',
+      name: 'Configuración asistida de 30 min',
+      price: 199,
+      unit: 'Servicio',
+      packageKey: 'service_assistance',
+      description: 'Sesión personalizada por videollamada con un especialista Velisse para dejar listo tu evento.',
+      purchaseType: 'service',
+      requiresEvent: false
+    },
+    {
+      id: 'custom_design',
+      name: 'Diseño profesional desde cero',
+      price: 999,
+      unit: 'Desde',
+      packageKey: 'service_custom_design',
+      description: 'Creación editorial a medida diseñada exclusivamente para la estética de tu celebración.',
+      purchaseType: 'service',
+      requiresEvent: false
+    },
+    {
+      id: 'renewal',
+      name: 'Renovación anual',
+      price: 89,
+      unit: 'Por evento / año',
+      packageKey: 'product_renewal',
+      description: 'Extiende por 12 meses adicionales el alojamiento del evento, fotos y libro de recuerdos.',
+      purchaseType: 'checkout',
+      requiresEvent: true
+    }
   ],
   planner: [
     {
@@ -225,8 +361,18 @@ export const VELISSE_COMMERCIAL_PROPOSAL: {
     }
   ],
   concierge: {
+    id: 'concierge',
+    name: 'Velisse Concierge',
     price: 999,
-    description: 'Personalización sobre plantilla, configuración del evento, importación de invitados y dos rondas de ajustes.'
+    unit: 'Servicio integral por evento',
+    packageKey: 'service_concierge',
+    description: 'Personalización sobre plantilla, configuración del evento, importación de invitados y dos rondas de ajustes.',
+    highlights: [
+      'Personalización visual sobre plantilla elegida',
+      'Configuración completa del evento y secciones',
+      'Importación y estructuración de lista de invitados',
+      'Dos rondas de ajustes con nuestro equipo'
+    ]
   }
 };
 

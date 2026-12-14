@@ -448,9 +448,14 @@
       <p style="font-size: 13.5px; color: var(--nw-text-2, #6e6157); margin: 0;">
         Un evento puede tener varias invitaciones segmentadas. El plan desbloquea este evento completo.
       </p>
-      <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeModal()">
-        Comparar todos los permisos
-      </button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openUpgradeModal('extras')">
+          Complementos por separado
+        </button>
+        <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeModal('event')">
+          Comparar todos los permisos
+        </button>
+      </div>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
       <div *ngFor="let plan of plans" class="nw-card-item"
@@ -466,6 +471,36 @@
         </button>
         <span *ngIf="!canCheckoutPlan(plan) && plan.key !== 'free'"
           style="font-size: 12px; color: var(--nw-text-3, #8c7e72);">Ya cubierto por el plan activo.</span>
+      </div>
+    </div>
+
+    <!-- COMPLEMENTOS Y PRODUCTOS POR SEPARADO -->
+    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--nw-border, #eadecc);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <strong style="font-size: 14px; color: var(--nw-text, #2e2621); display:block;">¿Solo necesitas algo puntual? Cómpralo por separado</strong>
+          <span style="font-size: 12.5px; color: var(--nw-text-2, #6e6157);">Suma invitados extra, fotos, colaboradores, ocultar marca Velisse o contrata Concierge sin cambiar de plan.</span>
+        </div>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openUpgradeModal('extras')">
+          Ver todos los complementos y productos →
+        </button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button *ngFor="let addon of addons" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+          [disabled]="isAddonIncluded(addon)"
+          (click)="openUpgradeModal('extras', addon.id)"
+          style="border:1px solid var(--nw-border, #eadecc); background:var(--nw-surface-2, #f5f1ea); height:auto; padding:7px 12px; font-size:12px; display:inline-flex; align-items:center; gap:6px;">
+          <span>{{ addon.name }}</span>
+          <strong style="color:var(--nw-accent, #c09c78);">${{ addon.price }}</strong>
+          <span *ngIf="isAddonIncluded(addon)" class="nw-pill success" style="font-size:9.5px;">Incluido</span>
+        </button>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+          (click)="openUpgradeModal('extras')"
+          style="border:1px solid var(--nw-accent, #c09c78); background:rgba(192, 156, 120, 0.1); height:auto; padding:7px 12px; font-size:12px; display:inline-flex; align-items:center; gap:6px;">
+          <span>✨ {{ concierge.name }}</span>
+          <strong style="color:var(--nw-accent, #c09c78);">${{ concierge.price }}</strong>
+        </button>
       </div>
     </div>
   </div>

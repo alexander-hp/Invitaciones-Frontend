@@ -4,6 +4,7 @@ import { catchError, tap } from 'rxjs/operators';
 import { ApiService } from '../../../../core/api.service';
 import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
+import { VELISSE_COMMERCIAL_PROPOSAL, VelisseAddon } from '../../../../core/velisse-plans.config';
 import { normalizeMediaUrl } from '../../../../core/utils/media-url';
 import {
   EventModel, DashboardMetrics, InvitationModel, PlanDefinition, PaymentPackage,
@@ -34,6 +35,8 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   eventPlanExpiresAt = '';
   subscriptionActive = false;
   checkoutLoading = '';
+  readonly addons: VelisseAddon[] = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly concierge = VELISSE_COMMERCIAL_PROPOSAL.concierge;
 
   saving = false;
   loadingData = false;
@@ -582,6 +585,20 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       eventId: this.eventIdValue,
       eventTitle: this.event?.title
     });
+  }
+
+  openExtrasPopup(highlightAddonId?: string): void {
+    this.planPermissions.openUpgradeModal({
+      currentPlan: this.currentPlan,
+      eventId: this.eventIdValue,
+      eventTitle: this.event?.title,
+      initialTab: 'extras',
+      highlightAddonId
+    });
+  }
+
+  isAddonIncluded(addon: VelisseAddon): boolean {
+    return this.planPermissions.isAddonAlreadyIncluded(this.currentPlan, addon);
   }
 
   hasPendingPayment(planCode: string): boolean {

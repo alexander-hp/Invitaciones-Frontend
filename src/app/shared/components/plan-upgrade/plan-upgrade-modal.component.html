@@ -48,9 +48,15 @@
 
     <!-- Feedback alerts -->
     <div *ngIf="feedbackMessage" class="vl-upg-alert success">✨ {{ feedbackMessage }}</div>
-    <div *ngIf="feedbackError" class="vl-upg-alert error">⚠️ {{ feedbackError }}</div>
+    <div *ngIf="feedbackError" class="vl-upg-alert error" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <span>⚠️ {{ feedbackError }}</span>
+      <button *ngIf="pendingManualRequest" type="button" class="vl-upg-btn secondary" style="padding:5px 12px; font-size:12px;"
+        (click)="confirmPendingManualRequest()">
+        Solicitar activación de {{ pendingManualRequest.name }}
+      </button>
+    </div>
 
-    <!-- Mode Tabs: Planes por Evento vs Suscripciones Planner -->
+    <!-- Mode Tabs: Planes por Evento vs Suscripciones Planner vs Complementos y Extras -->
     <div class="vl-upg-tabs-bar">
       <div class="vl-upg-tabs" role="tablist">
         <button type="button" [class.active]="activeTab === 'event'" (click)="activeTab = 'event'">
@@ -58,6 +64,9 @@
         </button>
         <button type="button" [class.active]="activeTab === 'planner'" (click)="activeTab = 'planner'">
           Planes Wedding Planner
+        </button>
+        <button type="button" [class.active]="activeTab === 'extras'" (click)="activeTab = 'extras'">
+          Complementos y extras
         </button>
       </div>
 
@@ -69,6 +78,17 @@
 
     <!-- Body -->
     <div class="vl-upg-body">
+
+      <!-- Quick Add-on Shortcut Banner when a single feature can be bought separately -->
+      <div *ngIf="activeTab === 'event' && matchingAddon" class="vl-upg-addon-shortcut">
+        <div>
+          <strong>💡 ¿Solo necesitas «{{ matchingAddon.name }}»?</strong>
+          <span>Puedes adquirirlo como complemento individual por <strong>${{ matchingAddon.price }} MXN</strong> ({{ matchingAddon.unit | lowercase }}) sin cambiar de plan.</span>
+        </div>
+        <button type="button" class="vl-upg-btn secondary" (click)="openMatchingAddon()">
+          Ver complemento individual →
+        </button>
+      </div>
 
       <!-- TAB 1: EVENT PLANS -->
       <div *ngIf="activeTab === 'event'" class="vl-upg-grid">
@@ -173,6 +193,114 @@
             <span *ngIf="!canSelectPlannerTier(tier)" class="vl-upg-status-note">Suscripción activa</span>
           </div>
         </article>
+      </div>
+
+      <!-- TAB 3: COMPLEMENTOS INDIVIDUALES, OTROS PRODUCTOS Y CONCIERGE -->
+      <div *ngIf="activeTab === 'extras'" class="vl-upg-extras-wrap">
+        <div class="vl-upg-extras-block">
+          <div class="vl-upg-extras-head">
+            <div>
+              <h3>Complementos individuales para tu evento</h3>
+              <p>Suma funciones puntuales o amplía cupos de invitados, fotos, colaboradores y vigencia sin cambiar todo tu plan.</p>
+            </div>
+            <span *ngIf="options.eventTitle" class="vl-upg-current-pill">
+              Evento: <strong>{{ options.eventTitle }}</strong>
+            </span>
+          </div>
+
+          <div class="vl-upg-addons-grid">
+            <article *ngFor="let addon of addons" class="vl-upg-addon-card"
+              [class.is-highlighted]="isAddonHighlighted(addon)"
+              [class.is-included]="isAddonIncluded(addon)">
+              <div>
+                <div class="vl-upg-addon-top">
+                  <strong>{{ addon.name }}</strong>
+                  <span *ngIf="isAddonHighlighted(addon)" class="vl-upg-tag recommended">Sugerido</span>
+                  <span *ngIf="isAddonIncluded(addon)" class="vl-upg-tag current">Incluido</span>
+                </div>
+                <p class="vl-upg-addon-desc">{{ addon.description }}</p>
+              </div>
+
+              <div class="vl-upg-addon-bottom">
+                <div>
+                  <span class="vl-upg-addon-price">${{ addon.price }} <small>MXN</small></span>
+                  <span class="vl-upg-addon-unit">{{ addon.unit }}</span>
+                </div>
+
+                <button *ngIf="!isAddonIncluded(addon)" type="button" class="vl-upg-btn primary vl-upg-btn-sm"
+                  [disabled]="!!checkoutLoading"
+                  (click)="purchaseAddon(addon)">
+                  {{ checkoutLoading === addon.packageKey
+                    ? 'Procesando...'
+                    : ((options.eventId || options.invitationId) ? 'Agregar' : 'Elegir evento') }}
+                </button>
+                <span *ngIf="isAddonIncluded(addon)" class="vl-upg-status-note" style="padding:0;">Ya activo en tu plan</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="vl-upg-extras-block">
+          <div class="vl-upg-extras-head">
+            <div>
+              <h3>Productos independientes y servicios</h3>
+              <p>Soluciones autónomas como álbumes colectivos sin invitación, Dashboard externo, renovaciones y acompañamiento experto.</p>
+            </div>
+          </div>
+
+          <div class="vl-upg-addons-grid">
+            <article *ngFor="let prod of otherProducts" class="vl-upg-addon-card">
+              <div>
+                <div class="vl-upg-addon-top">
+                  <strong>{{ prod.name }}</strong>
+                  <span class="vl-upg-unit-pill">{{ prod.unit }}</span>
+                </div>
+                <p class="vl-upg-addon-desc">{{ prod.description }}</p>
+              </div>
+
+              <div class="vl-upg-addon-bottom">
+                <div>
+                  <span *ngIf="prod.unit === 'Desde'" class="vl-upg-addon-from">Desde </span>
+                  <span class="vl-upg-addon-price">${{ prod.price | number:'1.0-0' }} <small>MXN</small></span>
+                </div>
+
+                <button type="button" class="vl-upg-btn vl-upg-btn-sm"
+                  [class.primary]="prod.purchaseType === 'checkout'"
+                  [class.secondary]="prod.purchaseType === 'service'"
+                  [disabled]="!!checkoutLoading"
+                  (click)="purchaseOtherProduct(prod)">
+                  <ng-container *ngIf="checkoutLoading === prod.packageKey || checkoutLoading === ('service_' + prod.name); else prodBtn">
+                    Procesando...
+                  </ng-container>
+                  <ng-template #prodBtn>
+                    {{ prod.purchaseType === 'service'
+                      ? 'Solicitar servicio'
+                      : (prod.requiresEvent && !options.eventId && !options.invitationId ? 'Elegir evento' : 'Comprar') }}
+                  </ng-template>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="vl-upg-concierge-card">
+          <div class="vl-upg-concierge-copy">
+            <span class="vl-upg-tag recommended">Servicio Llave en Mano</span>
+            <h3>{{ concierge.name }} — ${{ concierge.price | number:'1.0-0' }} MXN</h3>
+            <p>{{ concierge.description }}</p>
+            <ul class="vl-upg-concierge-list">
+              <li *ngFor="let item of concierge.highlights">✓ {{ item }}</li>
+            </ul>
+          </div>
+          <div class="vl-upg-concierge-cta">
+            <button type="button" class="vl-upg-btn primary"
+              [disabled]="!!checkoutLoading"
+              (click)="requestConcierge()">
+              {{ checkoutLoading === ('service_' + concierge.name) ? 'Enviando solicitud...' : 'Solicitar Velisse Concierge' }}
+            </button>
+            <small>{{ concierge.unit }}</small>
+          </div>
+        </div>
       </div>
 
       <!-- Expandable Full 65-Feature Comparison Table -->

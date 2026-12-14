@@ -477,6 +477,216 @@
   color: var(--nw-text-3, #9e9083);
 }
 
+.vl-upg-addon-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(192, 156, 120, 0.14), rgba(192, 156, 120, 0.04));
+  border: 1px solid var(--nw-accent, #c09c78);
+  font-size: 13px;
+}
+
+.vl-upg-addon-shortcut strong {
+  display: block;
+  color: var(--nw-text, #2e2621);
+  margin-bottom: 2px;
+}
+
+.vl-upg-addon-shortcut span {
+  color: var(--nw-text-2, #6e6157);
+  font-size: 12.5px;
+}
+
+.vl-upg-extras-wrap {
+  display: grid;
+  gap: 22px;
+}
+
+.vl-upg-extras-block {
+  display: grid;
+  gap: 12px;
+}
+
+.vl-upg-extras-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vl-upg-extras-head h3 {
+  margin: 0 0 3px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--nw-text, #2e2621);
+}
+
+.vl-upg-extras-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--nw-text-2, #6e6157);
+}
+
+.vl-upg-addons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 12px;
+}
+
+.vl-upg-addon-card {
+  background: var(--nw-surface, #ffffff);
+  border: 1.5px solid var(--nw-border, #eadecc);
+  border-radius: 12px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vl-upg-addon-card.is-highlighted {
+  border-color: var(--nw-accent, #c09c78);
+  box-shadow: 0 6px 18px rgba(192, 156, 120, 0.2);
+  background: linear-gradient(180deg, rgba(192, 156, 120, 0.08) 0%, var(--nw-surface, #ffffff) 48%);
+}
+
+.vl-upg-addon-card.is-included {
+  background: var(--nw-surface-2, #f5f1ea);
+  opacity: 0.85;
+}
+
+.vl-upg-addon-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.vl-upg-addon-top strong {
+  font-size: 14px;
+  color: var(--nw-text, #2e2621);
+}
+
+.vl-upg-unit-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--nw-surface-2, #f5f1ea);
+  border: 1px solid var(--nw-border, #eadecc);
+  color: var(--nw-text-2, #6e6157);
+  white-space: nowrap;
+}
+
+.vl-upg-addon-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--nw-text-2, #6e6157);
+  line-height: 1.45;
+}
+
+.vl-upg-addon-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nw-border, #eadecc);
+}
+
+.vl-upg-addon-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--nw-text, #2e2621);
+  font-family: var(--nw-font-display, inherit);
+}
+
+.vl-upg-addon-price small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nw-text-3, #9e9083);
+}
+
+.vl-upg-addon-from {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--nw-text-3, #9e9083);
+}
+
+.vl-upg-addon-unit {
+  display: block;
+  font-size: 10.5px;
+  color: var(--nw-text-3, #9e9083);
+}
+
+.vl-upg-btn-sm {
+  width: auto !important;
+  padding: 7px 13px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.vl-upg-concierge-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(192, 156, 120, 0.16) 0%, var(--nw-surface-2, #f5f1ea) 100%);
+  border: 1.5px solid var(--nw-accent, #c09c78);
+}
+
+.vl-upg-concierge-copy {
+  flex: 1;
+  min-width: 260px;
+}
+
+.vl-upg-concierge-copy h3 {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--nw-text, #2e2621);
+}
+
+.vl-upg-concierge-copy p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--nw-text-2, #6e6157);
+}
+
+.vl-upg-concierge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nw-text, #2e2621);
+}
+
+.vl-upg-concierge-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.vl-upg-concierge-cta small {
+  font-size: 11px;
+  color: var(--nw-text-3, #9e9083);
+}
+
 .vl-upg-footer {
   display: flex;
   align-items: center;

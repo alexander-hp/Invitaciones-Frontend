@@ -1,6 +1,7 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { AuthService } from '../../../core/auth.service';
 import { PaymentPackage, PlanDefinition } from '../../../core/models';
 import {
   FeaturePermissionMeta,
@@ -9,8 +10,11 @@ import {
 } from '../../../core/plan-permissions.service';
 import {
   VELISSE_COMMERCIAL_PROPOSAL,
+  VelisseAddon,
   VelisseCommercialPlanSummary,
+  VelisseConciergeOffer,
   VelisseFeatureGroup,
+  VelisseOtherProduct,
   VelissePlannerTier
 } from '../../../core/velisse-plans.config';
 
@@ -22,17 +26,20 @@ import {
 export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
   isOpen = false;
   options: UpgradeModalOptions = {};
-  activeTab: 'event' | 'planner' = 'event';
+  activeTab: 'event' | 'planner' | 'extras' = 'event';
   billingCycle: 'monthly' | 'yearly' = 'monthly';
   showFullComparison = false;
   checkoutLoading: string = '';
   feedbackMessage = '';
   feedbackError = '';
+  pendingManualRequest: { name: string; price: number; unit?: string } | null = null;
 
   readonly eventPlans: VelisseCommercialPlanSummary[] = VELISSE_COMMERCIAL_PROPOSAL.plans;
   readonly plannerTiers: VelissePlannerTier[] = VELISSE_COMMERCIAL_PROPOSAL.planner;
   readonly featureGroups: VelisseFeatureGroup[] = VELISSE_COMMERCIAL_PROPOSAL.groups;
-  readonly addons = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly addons: VelisseAddon[] = VELISSE_COMMERCIAL_PROPOSAL.addons;
+  readonly otherProducts: VelisseOtherProduct[] = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
+  readonly concierge: VelisseConciergeOffer = VELISSE_COMMERCIAL_PROPOSAL.concierge;
 
   private sub?: Subscription;
 
@@ -65,6 +72,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   constructor(
     public planPermissions: PlanPermissionsService,
+    private auth: AuthService,
     private router: Router
   ) {}
 
@@ -76,6 +84,7 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
       this.checkoutLoading = '';
       this.feedbackMessage = '';
       this.feedbackError = '';
+      this.pendingManualRequest = null;
       if (!state.isOpen) {
         this.showFullComparison = false;
       }
@@ -104,6 +113,20 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
   get displayFeatureLabel(): string {
     return this.options.featureLabel || this.featureMeta?.label || 'Función avanzada';
+  }
+
+  get matchingAddon(): VelisseAddon | null {
+    const found = this.planPermissions.getMatchingAddon(this.options.featureKey);
+    if (!found || this.isAddonIncluded(found)) return null;
+    return found;
+  }
+
+  isAddonIncluded(addon: VelisseAddon): boolean {
+    return this.planPermissions.isAddonAlreadyIncluded(this.resolvedCurrentPlan, addon);
+  }
+
+  isAddonHighlighted(addon: VelisseAddon): boolean {
+    return this.options.highlightAddonId === addon.id || this.matchingAddon?.id === addon.id;
   }
 
   get recommendedPlanId(): string {
@@ -176,6 +199,115 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
       return;
     }
     this.executeCheckout(pkg as Exclude<PaymentPackage, 'free'>, this.billingCycle);
+  }
+
+  openMatchingAddon(): void {
+    this.activeTab = 'extras';
+  }
+
+  purchaseAddon(addon: VelisseAddon): void {
+    if (this.checkoutLoading || this.isAddonIncluded(addon)) return;
+    if (!this.options.eventId && !this.options.invitationId) {
+      this.close();
+      this.router.navigate(['/new/plan'], { fragment: 'extras' });
+      return;
+    }
+    this.executeStandaloneCheckout(addon.packageKey, addon.name, addon.price, addon.unit);
+  }
+
+  purchaseOtherProduct(product: VelisseOtherProduct): void {
+    if (this.checkoutLoading) return;
+    if (product.purchaseType === 'service') {
+      this.submitServiceRequest(product.name, product.price, product.unit);
+      return;
+    }
+    if (product.requiresEvent && !this.options.eventId && !this.options.invitationId) {
+      this.close();
+      this.router.navigate(['/new/plan'], { fragment: 'extras' });
+      return;
+    }
+    if (product.packageKey === 'external_dashboard_12m' && this.isDevPlanSwitch) {
+      this.executeDevSwitch('external_dashboard_12m');
+      return;
+    }
+    this.executeStandaloneCheckout(product.packageKey, product.name, product.price, product.unit);
+  }
+
+  requestConcierge(): void {
+    if (this.checkoutLoading) return;
+    this.submitServiceRequest(this.concierge.name, this.concierge.price, this.concierge.unit);
+  }
+
+  confirmPendingManualRequest(): void {
+    if (!this.pendingManualRequest || this.checkoutLoading) return;
+    const req = this.pendingManualRequest;
+    this.pendingManualRequest = null;
+    this.submitServiceRequest(req.name, req.price, req.unit);
+  }
+
+  private executeStandaloneCheckout(
+    pkg: Exclude<PaymentPackage, 'free'>,
+    itemName: string,
+    price: number,
+    unit?: string
+  ): void {
+    this.checkoutLoading = pkg;
+    this.feedbackError = '';
+    this.feedbackMessage = '';
+    this.pendingManualRequest = null;
+
+    this.planPermissions.startStandaloneCheckout(pkg, {
+      eventId: this.options.eventId,
+      invitationId: this.options.invitationId
+    }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        if (this.options.onCheckoutSuccess) {
+          this.options.onCheckoutSuccess(res, pkg);
+        }
+        this.planPermissions.notifyCheckoutCompleted(pkg, this.options.eventId);
+        if (res.checkoutUrl) {
+          window.location.href = res.checkoutUrl;
+          return;
+        }
+        this.feedbackMessage = res.message || `«${itemName}» registrado correctamente.`;
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.pendingManualRequest = { name: itemName, price, unit };
+        this.feedbackError =
+          err?.error?.message ||
+          `El pago directo para «${itemName}» no está disponible en este momento. Puedes solicitar su activación inmediata.`;
+      }
+    });
+  }
+
+  private submitServiceRequest(name: string, price: number, unit?: string): void {
+    const loadingKey = `service_${name}`;
+    this.checkoutLoading = loadingKey;
+    this.feedbackError = '';
+    this.feedbackMessage = '';
+
+    const user = this.auth.currentUser;
+    this.planPermissions.requestCatalogService({
+      itemName: name,
+      price,
+      unit,
+      userName: user?.name,
+      userEmail: user?.email,
+      eventId: this.options.eventId,
+      eventTitle: this.options.eventTitle
+    }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        this.feedbackMessage =
+          res?.message || `Solicitud de «${name}» enviada. Nuestro equipo te contactará para activarlo.`;
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.feedbackError = err?.error?.message || `No se pudo registrar la solicitud de «${name}».`;
+      }
+    });
   }
 
   private executeDevSwitch(pkg: PaymentPackage, cycle?: 'monthly' | 'yearly'): void {

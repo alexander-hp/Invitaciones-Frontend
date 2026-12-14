@@ -1046,9 +1046,14 @@
             </p>
           </div>
         </div>
-        <button *ngIf="isOwner()" type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="openUpgradePopup()">
-          Comparar planes y cambiar
-        </button>
+        <div *ngIf="isOwner()" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openExtrasPopup()">
+            Complementos aparte
+          </button>
+          <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="openUpgradePopup()">
+            Comparar planes y cambiar
+          </button>
+        </div>
       </div>
 
       <!-- Tarjetas de Planes por Evento y Suscripciones Planner -->
@@ -1124,6 +1129,49 @@
               Ver Studio y Pro
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Complementos individuales y servicios por separado para este evento -->
+      <div *ngIf="isOwner()" style="margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--nw-border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <strong style="font-size: 14.5px; color: var(--nw-text); display:block;">Complementos y servicios por separado</strong>
+            <span style="font-size: 12.5px; color: var(--nw-text-2);">Agrega cupo extra de invitados, fotografías, colaboradores, vigencia o solicita Velisse Concierge sin cambiar de plan.</span>
+          </div>
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openExtrasPopup()">
+            Ver todos los extras y otros productos →
+          </button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:10px;">
+          <button *ngFor="let addon of addons" type="button"
+            (click)="openExtrasPopup(addon.id)"
+            [disabled]="isAddonIncluded(addon)"
+            [style.opacity]="isAddonIncluded(addon) ? 0.65 : 1"
+            style="text-align:left; background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:10px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; width:100%;">
+              <strong style="font-size:13px; color:var(--nw-text);">{{ addon.name }}</strong>
+              <span *ngIf="isAddonIncluded(addon)" class="nw-pill success" style="font-size:9.5px;">Incluido</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; width:100%;">
+              <span style="font-size:15px; font-weight:800; color:var(--nw-accent);">${{ addon.price }} MXN</span>
+              <span style="font-size:11px; color:var(--nw-text-3);">{{ isAddonIncluded(addon) ? 'Activo' : 'Agregar →' }}</span>
+            </div>
+          </button>
+
+          <button type="button"
+            (click)="openExtrasPopup()"
+            style="text-align:left; background:linear-gradient(135deg, rgba(192, 156, 120, 0.14), var(--nw-surface-2)); border:1px solid var(--nw-accent); border-radius:10px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
+              <strong style="font-size:13px; color:var(--nw-text);">{{ concierge.name }}</strong>
+              <span class="nw-pill accent" style="font-size:9.5px;">Servicio</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; width:100%;">
+              <span style="font-size:15px; font-weight:800; color:var(--nw-accent);">${{ concierge.price }} MXN</span>
+              <span style="font-size:11px; color:var(--nw-text-2); font-weight:600;">Solicitar →</span>
+            </div>
+          </button>
         </div>
       </div>
     </div>
