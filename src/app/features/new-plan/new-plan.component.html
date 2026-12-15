@@ -42,7 +42,13 @@
     </div>
 
     <p *ngIf="loading" class="nw-alert info nw-loading">Cargando detalles del plan...</p>
-    <p *ngIf="message" class="nw-alert info">✨ {{ message }}</p>
+    <div *ngIf="message" class="nw-alert info" style="display:flex; align-items:center; gap:8px;">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ message }}</span>
+    </div>
     <div *ngIf="error" class="nw-alert error" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
       <span>{{ error }}</span>
       <button *ngIf="pendingManualRequest" type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="confirmPendingManualRequest()">
@@ -59,18 +65,25 @@
         <div class="nw-card-header" style="align-items: flex-start; margin-bottom: 18px; padding-left: 6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
           <div>
             <p style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: var(--nw-accent); margin: 0 0 4px; letter-spacing: 0.1em;">
-              Plan Activo en tu Cuenta
+              {{ activePlanEyebrow }}
             </p>
             <h2 style="font-size: 24px; font-weight: 800; font-family: var(--nw-font-display); margin: 0; color: var(--nw-text);">
-              {{ currentPlan.name }}
+              {{ displayedPlan.name }}
             </h2>
-            <p *ngIf="currentPlan.description" style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2);">
-              {{ currentPlan.description }}
+            <p *ngIf="displayedPlan.description" style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2);">
+              {{ displayedPlan.description }}
             </p>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <select *ngIf="userEvents.length > 0" [(ngModel)]="selectedEventId" (ngModelChange)="onSelectedEventChange()"
+              aria-label="Seleccionar evento para consultar su plan"
+              style="height:34px; padding:0 28px 0 10px; border-radius:10px; border:1px solid var(--nw-border); background:var(--nw-surface-2); color:var(--nw-text); font-size:12.5px; font-weight:600;">
+              <option *ngFor="let ev of userEvents" [value]="ev._id || ev.id">
+                {{ ev.title }} ({{ (ev.plan || 'free') | uppercase }})
+              </option>
+            </select>
             <span class="nw-pill accent" style="text-transform: uppercase; font-size: 11px; padding: 6px 14px; font-weight: 700;">
-              {{ currentPlan.key }}
+              {{ displayedPlan.key }}
             </span>
             <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeComparison('event')">
               Cambiar de plan
@@ -117,26 +130,26 @@
 
         <!-- Limits Summary -->
         <h3 style="font-size: 12.5px; font-weight: 800; color: var(--nw-text-2); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--nw-font-display); padding-left: 6px;">
-          Capacidad base de tu plan
+          Capacidad activa de {{ selectedEvent ? selectedEvent.title : 'tu plan' }}
         </h3>
         <div class="nw-limits-grid" style="margin-bottom: 20px;">
           <div class="nw-limit-item">
             <div>
               <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Invitados</div>
-              <strong style="font-size: 18px; color: var(--nw-text);">{{ currentPlan.limits.guests }} personas</strong>
+              <strong style="font-size: 18px; color: var(--nw-text);">{{ displayedPlan.limits.guests }} personas</strong>
             </div>
           </div>
           <div class="nw-limit-item">
             <div>
               <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Galería oficial</div>
-              <strong style="font-size: 18px; color: var(--nw-text);">{{ currentPlan.limits.gallery_photos || currentPlan.limits.galleryImages }} fotos</strong>
+              <strong style="font-size: 18px; color: var(--nw-text);">{{ displayedPlan.limits.gallery_photos || displayedPlan.limits.galleryImages }} fotos</strong>
             </div>
           </div>
           <div class="nw-limit-item">
             <div>
               <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Álbum colectivo</div>
               <strong style="font-size: 16px; color: var(--nw-text);">
-                {{ hasFeature('collective_album') ? ((currentPlan.limits.album_photos || 100) + ' fotos · ' + (currentPlan.limits.album_storage || '250 MB')) : 'Desde Essential' }}
+                {{ (displayedPlan.limits.album_photos || 20) + ' fotos · ' + (displayedPlan.limits.album_storage || '100 MB') }}
               </strong>
             </div>
           </div>
@@ -144,7 +157,7 @@
             <div>
               <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Correos / Automatización</div>
               <strong style="font-size: 16px; color: var(--nw-text);">
-                {{ currentPlan.limits.emails || 25 }} correos · {{ currentPlan.limits.automation_capacity || 0 }} auto
+                {{ displayedPlan.limits.emails || 25 }} correos · {{ displayedPlan.limits.automation_capacity || 0 }} auto
               </strong>
             </div>
           </div>
@@ -170,22 +183,41 @@
         </div>
       </section>
 
-      <!-- Planes por Evento (Referencia rápida + CTA a eventos) -->
+      <!-- Planes por Evento (Pago directo sobre el evento seleccionado) -->
       <section class="nw-card">
         <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
             <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Planes por Evento (Pago Mensual)</h3>
-            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">Activa cualquiera de estos planes entrando a la configuración de tu evento. La vigencia indica el tiempo que el evento permanece alojado en nuestros servidores.</p>
+            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">
+              <ng-container *ngIf="selectedEvent; else noEventHint">
+                Contrata o mejora el plan directamente para <strong>{{ selectedEvent.title }}</strong>. La vigencia indica el tiempo que el evento permanece alojado en nuestros servidores.
+              </ng-container>
+              <ng-template #noEventHint>
+                Crea un evento en Mis Eventos para activar cualquiera de estos planes. La vigencia indica el tiempo que el evento permanece alojado en nuestros servidores.
+              </ng-template>
+            </p>
           </div>
-          <a routerLink="/new/events" class="nw-btn nw-btn-ghost nw-btn-sm">Ir a Mis Eventos →</a>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <select *ngIf="userEvents.length > 0" [(ngModel)]="selectedEventId" (ngModelChange)="onSelectedEventChange()"
+              aria-label="Evento destino para el plan"
+              style="height:34px; padding:0 28px 0 10px; border-radius:10px; border:1px solid var(--nw-border); background:var(--nw-surface-2); color:var(--nw-text); font-size:12.5px; font-weight:600;">
+              <option *ngFor="let ev of userEvents" [value]="ev._id || ev.id">
+                {{ ev.title }} ({{ (ev.plan || 'free') | uppercase }})
+              </option>
+            </select>
+            <a routerLink="/new/events" class="nw-btn nw-btn-ghost nw-btn-sm">Ir a Mis Eventos →</a>
+          </div>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:14px;">
-          <div *ngFor="let p of eventPlans" style="background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div *ngFor="let p of eventPlans"
+            [style.border]="isCurrentEventPlan(p.id) ? '1.5px solid var(--nw-accent)' : '1px solid var(--nw-border)'"
+            style="background:var(--nw-surface-2); border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                 <strong style="font-size:16px; color:var(--nw-text);">{{ p.name }}</strong>
-                <span *ngIf="p.badge" class="nw-pill accent" style="font-size:10px;">{{ p.badge }}</span>
+                <span *ngIf="isCurrentEventPlan(p.id)" class="nw-pill success" style="font-size:10px;">Plan activo</span>
+                <span *ngIf="!isCurrentEventPlan(p.id) && p.badge" class="nw-pill accent" style="font-size:10px;">{{ p.badge }}</span>
               </div>
               <p style="margin:4px 0 8px; font-size:12px; color:var(--nw-text-2);">{{ p.description }}</p>
               <div style="font-size:24px; font-weight:800; color:var(--nw-accent); font-family:var(--nw-font-display);">
@@ -194,9 +226,24 @@
               </div>
               <small style="color:var(--nw-text-3);">Alojamiento en servidores: {{ p.validity }}</small>
             </div>
-            <button *ngIf="p.price > 0" type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeComparison('event')">
-              Ver detalles de {{ p.name }}
-            </button>
+
+            <div style="display:grid; gap:6px;">
+              <button *ngIf="p.id !== 'free' && canUpgradeSelectedEventTo(p.id)" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
+                [disabled]="!!checkoutLoading"
+                (click)="purchaseEventPlan(p.id)">
+                {{ checkoutLoading === p.id ? 'Abriendo Stripe...' : ('Contratar ' + p.name) }}
+              </button>
+              <span *ngIf="isCurrentEventPlan(p.id)" style="font-size:12px; font-weight:700; color:var(--nw-success, #2f6f4e); text-align:center; padding:4px 0;">
+                Activo en {{ selectedEvent ? selectedEvent.title : 'tu cuenta' }}
+              </span>
+              <span *ngIf="p.id !== 'free' && !isCurrentEventPlan(p.id) && !canUpgradeSelectedEventTo(p.id)"
+                style="font-size:12px; font-weight:600; color:var(--nw-text-3); text-align:center; padding:4px 0;">
+                Incluido en tu nivel actual
+              </span>
+              <button *ngIf="p.price > 0" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openUpgradeComparison('event')" style="font-size:12px;">
+                Ver permisos de {{ p.name }}
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -254,7 +301,7 @@
             <label for="addonTargetEvent" style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--nw-text-3);">
               Aplicar al evento:
             </label>
-            <select id="addonTargetEvent" [(ngModel)]="selectedEventId"
+            <select id="addonTargetEvent" [(ngModel)]="selectedEventId" (ngModelChange)="onSelectedEventChange()"
               style="height:36px; padding:0 10px; border-radius:10px; border:1px solid var(--nw-border); background:var(--nw-surface-2); color:var(--nw-text); font-size:13px; font-weight:600;">
               <option *ngFor="let ev of userEvents" [value]="ev._id || ev.id">
                 {{ ev.title }} (Plan {{ (ev.plan || 'free') | uppercase }})

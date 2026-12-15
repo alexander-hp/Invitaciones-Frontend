@@ -34,6 +34,7 @@ export class NewPlanComponent implements OnInit {
 
   userEvents: EventModel[] = [];
   selectedEventId = '';
+  selectedEventPlanDefinition?: PlanDefinition;
 
   readonly eventPlans: VelisseCommercialPlanSummary[] = VELISSE_COMMERCIAL_PROPOSAL.plans;
   readonly plannerPlans: VelissePlannerTier[] = VELISSE_COMMERCIAL_PROPOSAL.planner;
@@ -78,17 +79,45 @@ export class NewPlanComponent implements OnInit {
     });
   }
 
-  loadUserEvents(): void {
+  loadUserEvents(preferredEventId?: string): void {
     this.api.listEvents().subscribe({
       next: ({ events }) => {
         this.userEvents = events || [];
-        if (!this.selectedEventId && this.userEvents.length > 0) {
-          const first = this.userEvents[0];
-          this.selectedEventId = first._id || first.id || '';
+        if (preferredEventId && this.userEvents.some(ev => (ev._id || ev.id) === preferredEventId)) {
+          this.selectedEventId = preferredEventId;
+        } else if (!this.selectedEventId && this.userEvents.length > 0) {
+          const sortedByRank = [...this.userEvents].sort((a, b) => {
+            const rankA = this.planPermissions.getTierRank(a.plan || 'free');
+            const rankB = this.planPermissions.getTierRank(b.plan || 'free');
+            return rankB - rankA;
+          });
+          this.selectedEventId = sortedByRank[0]._id || sortedByRank[0].id || '';
         }
+        this.loadSelectedEventPlanStatus();
       },
       error: () => {
         this.userEvents = [];
+      }
+    });
+  }
+
+  onSelectedEventChange(): void {
+    this.loadSelectedEventPlanStatus();
+  }
+
+  private loadSelectedEventPlanStatus(): void {
+    if (!this.selectedEventId) {
+      this.selectedEventPlanDefinition = undefined;
+      return;
+    }
+    this.api.getPaymentStatus(this.selectedEventId).subscribe({
+      next: ({ eventPlanDefinition }) => {
+        this.selectedEventPlanDefinition = eventPlanDefinition
+          ? this.planPermissions.resolvePlanDefinition(eventPlanDefinition, this.selectedEventId)
+          : undefined;
+      },
+      error: () => {
+        this.selectedEventPlanDefinition = undefined;
       }
     });
   }
@@ -98,6 +127,9 @@ export class NewPlanComponent implements OnInit {
   }
 
   get effectiveSelectedEventPlan(): PlanDefinition {
+    if (this.selectedEventPlanDefinition) {
+      return this.selectedEventPlanDefinition;
+    }
     const accountPlan = this.planPermissions.resolvePlanDefinition(this.currentPlan, this.selectedEventId || undefined);
     const ev = this.selectedEvent;
     if (!ev?.plan) return accountPlan;
@@ -105,6 +137,20 @@ export class NewPlanComponent implements OnInit {
     return this.planPermissions.getTierRank(evPlan) >= this.planPermissions.getTierRank(accountPlan)
       ? evPlan
       : accountPlan;
+  }
+
+  get displayedPlan(): PlanDefinition {
+    return this.effectiveSelectedEventPlan;
+  }
+
+  get activePlanEyebrow(): string {
+    if (this.subscriptionActive) {
+      return 'Plan Activo en tu Cuenta (Suscripción Planner)';
+    }
+    if (this.selectedEvent) {
+      return `Plan Activo en tu Evento · ${this.selectedEvent.title}`;
+    }
+    return 'Plan Activo en tu Cuenta';
   }
 
   get activeDevExtras(): DevPurchasedExtra[] {
@@ -149,6 +195,53 @@ export class NewPlanComponent implements OnInit {
       eventId: this.selectedEventId || undefined,
       eventTitle: this.selectedEvent?.title,
       initialTab
+    });
+  }
+
+  isCurrentEventPlan(planId: 'free' | 'essential' | 'signature' | 'experience'): boolean {
+    return (
+      this.planPermissions.normalizePlanKey(this.displayedPlan.key) ===
+      this.planPermissions.normalizePlanKey(planId)
+    );
+  }
+
+  canUpgradeSelectedEventTo(planId: 'free' | 'essential' | 'signature' | 'experience'): boolean {
+    if (planId === 'free') return false;
+    return this.planPermissions.canUpgradeTo(this.displayedPlan, planId);
+  }
+
+  purchaseEventPlan(planId: 'essential' | 'signature' | 'experience'): void {
+    if (this.checkoutLoading) return;
+    if (!this.selectedEventId) {
+      this.error = 'Primero crea o selecciona un evento para activar este plan.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    this.checkoutLoading = planId;
+    this.error = '';
+    this.message = '';
+
+    const req$ = this.planPermissions.shouldUseStripeCheckout(planId)
+      ? this.planPermissions.startCheckout(planId, { eventId: this.selectedEventId })
+      : this.planPermissions.devSwitchPlan(planId, { eventId: this.selectedEventId });
+
+    req$.subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        if (res.checkoutUrl) {
+          window.location.href = res.checkoutUrl;
+          return;
+        }
+        this.message = res.message || `Plan ${planId} activado correctamente.`;
+        this.loadPaymentStatus();
+        this.loadUserEvents(this.selectedEventId);
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.error = err?.error?.message || `No se pudo iniciar el pago del plan ${planId}.`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
   }
 
@@ -356,7 +449,7 @@ export class NewPlanComponent implements OnInit {
   }
 
   hasFeature(featureKey: string): boolean {
-    return this.planPermissions.hasFeature(this.currentPlan, featureKey);
+    return this.planPermissions.hasFeature(this.displayedPlan, featureKey);
   }
 
   formatAmount(payment: PaymentModel): string {
