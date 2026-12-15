@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { EventModel, PaymentModel, PaymentPackage, PlanDefinition, SubscriptionStatus } from '../../core/models';
 import { DevPurchasedExtra, PlanPermissionsService } from '../../core/plan-permissions.service';
+import { normalizeMediaUrl } from '../../core/utils/media-url';
 import {
   VELISSE_COMMERCIAL_PROPOSAL,
   VelisseAddon,
@@ -15,13 +16,16 @@ import {
 
 @Component({
   selector: 'app-new-plan',
-  templateUrl: './new-plan.component.html'
+  templateUrl: './new-plan.component.html',
+  styleUrls: ['./new-plan.component.css']
 })
-export class NewPlanComponent implements OnInit {
+export class NewPlanComponent implements OnInit, OnDestroy {
   sidebarOpen = false;
   loading = true;
   error = '';
   message = '';
+  toast: { type: 'success' | 'error'; title: string; text: string } | null = null;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
   checkoutLoading = '';
   plannerBillingCycle: 'monthly' | 'yearly' = 'monthly';
   pendingManualRequest: { name: string; price: number; unit?: string } | null = null;
@@ -35,6 +39,9 @@ export class NewPlanComponent implements OnInit {
   userEvents: EventModel[] = [];
   selectedEventId = '';
   selectedEventPlanDefinition?: PlanDefinition;
+  coverImageMap: Record<string, string> = {};
+  coverImageErrors: Record<string, boolean> = {};
+  eventDropdownOpen = false;
 
   readonly eventPlans: VelisseCommercialPlanSummary[] = VELISSE_COMMERCIAL_PROPOSAL.plans;
   readonly plannerPlans: VelissePlannerTier[] = VELISSE_COMMERCIAL_PROPOSAL.planner;
@@ -45,9 +52,61 @@ export class NewPlanComponent implements OnInit {
   constructor(
     private api: ApiService,
     private route: ActivatedRoute,
+    private router: Router,
+    private elRef: ElementRef,
     public auth: AuthService,
     public planPermissions: PlanPermissionsService
   ) {}
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.eventDropdownOpen) return;
+    const target = event.target as HTMLElement | null;
+    if (!target || !target.closest('.np-switcher-wrap')) {
+      this.eventDropdownOpen = false;
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+  }
+
+  showToast(type: 'success' | 'error', text: string, title?: string): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+    this.toast = {
+      type,
+      title: title || (type === 'success' ? 'Actualización completada' : 'Atención'),
+      text
+    };
+    if (type === 'success') {
+      this.message = text;
+      this.error = '';
+    } else {
+      this.error = text;
+      this.message = '';
+    }
+    if (!this.pendingManualRequest) {
+      this.toastTimer = setTimeout(() => {
+        this.dismissToast();
+      }, 6500);
+    }
+  }
+
+  dismissToast(): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+    this.toast = null;
+    this.message = '';
+    this.error = '';
+  }
 
   ngOnInit(): void {
     this.loadPaymentStatus();
@@ -59,15 +118,19 @@ export class NewPlanComponent implements OnInit {
         this.api.confirmCheckoutSession(sessionId).subscribe({
           next: res => {
             if (res.confirmed) {
-              this.message = res.message || 'Pago confirmado y activado correctamente.';
+              this.showToast('success', res.message || 'Pago confirmado y activado correctamente.', 'Pago confirmado');
               this.loadPaymentStatus();
               this.loadUserEvents();
             }
+            this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
           },
-          error: () => {}
+          error: () => {
+            this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+          }
         });
       } else if (paymentState === 'cancelled') {
-        this.error = 'El pago en Stripe fue cancelado.';
+        this.showToast('error', 'El pago en Stripe fue cancelado.', 'Pago cancelado');
+        this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
       }
     });
     this.route.fragment.subscribe(fragment => {
@@ -94,11 +157,82 @@ export class NewPlanComponent implements OnInit {
           this.selectedEventId = sortedByRank[0]._id || sortedByRank[0].id || '';
         }
         this.loadSelectedEventPlanStatus();
+        this.loadInvitationsCoverMap();
       },
       error: () => {
         this.userEvents = [];
       }
     });
+  }
+
+  private loadInvitationsCoverMap(): void {
+    this.api.listInvitations().subscribe({
+      next: ({ invitations }) => {
+        (invitations || []).forEach(inv => {
+          const evId = typeof inv.event === 'string' ? inv.event : (inv.event?._id || inv.event?.id);
+          const url = inv.content?.coverImageUrl;
+          if (evId && url) {
+            this.coverImageMap[String(evId).trim()] = url;
+          }
+        });
+      },
+      error: () => {}
+    });
+  }
+
+  getCoverImage(ev?: EventModel): string {
+    if (!ev) return '';
+    const id = String(ev._id || ev.id || '').trim();
+    if (this.coverImageErrors[id]) return '';
+    if (this.coverImageMap[id]) return normalizeMediaUrl(this.coverImageMap[id]);
+    const ext = ev.externalContent?.coverImageUrl || ev.externalContent?.heroImageUrl;
+    if (ext) return normalizeMediaUrl(ext);
+    return '';
+  }
+
+  onCoverImageError(ev?: EventModel): void {
+    if (!ev) return;
+    const id = String(ev._id || ev.id || '').trim();
+    if (id) this.coverImageErrors[id] = true;
+  }
+
+  toggleEventDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    this.eventDropdownOpen = !this.eventDropdownOpen;
+  }
+
+  selectEvent(ev: EventModel): void {
+    const id = ev._id || ev.id || '';
+    if (!id) return;
+    this.selectedEventId = id;
+    this.eventDropdownOpen = false;
+    this.onSelectedEventChange();
+  }
+
+  scrollToEventSelector(): void {
+    document.getElementById('plan-event-selector')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.eventDropdownOpen = true;
+  }
+
+  formatEventDate(dateStr?: string): string {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  eventTypeLabel(type?: string): string {
+    const map: Record<string, string> = {
+      boda: 'Boda',
+      xv: 'XV Años',
+      cumpleanos: 'Cumpleaños',
+      bautizo: 'Bautizo',
+      graduacion: 'Graduación',
+      corporativo: 'Corporativo',
+      baby_shower: 'Baby Shower',
+      otro: 'Evento'
+    };
+    return (type && map[type]) || 'Evento';
   }
 
   onSelectedEventChange(): void {
@@ -159,7 +293,7 @@ export class NewPlanComponent implements OnInit {
 
   resetDevExtras(): void {
     this.planPermissions.clearDevPurchasedExtras(this.selectedEventId || undefined);
-    this.message = 'Complementos de prueba reiniciados.';
+    this.showToast('success', 'Complementos de prueba reiniciados.');
   }
 
   loadPaymentStatus(): void {
@@ -229,14 +363,13 @@ export class NewPlanComponent implements OnInit {
     this.planPermissions.devSwitchPlan(planId, { eventId: this.selectedEventId || undefined }).subscribe({
       next: res => {
         this.checkoutLoading = '';
-        this.message = res.message || `Plan cambiado a ${planId} (modo pruebas).`;
+        this.showToast('success', res.message || `Plan cambiado a ${planId} (modo pruebas).`, 'Plan actualizado');
         this.loadPaymentStatus();
         this.loadUserEvents(this.selectedEventId || undefined);
       },
       error: err => {
         this.checkoutLoading = '';
-        this.error = err?.error?.message || `No se pudo regresar al plan ${planId}.`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.showToast('error', err?.error?.message || `No se pudo regresar al plan ${planId}.`);
       }
     });
   }
@@ -244,14 +377,12 @@ export class NewPlanComponent implements OnInit {
   purchaseEventPlan(planId: 'essential' | 'signature' | 'experience'): void {
     if (this.checkoutLoading) return;
     if (!this.selectedEventId) {
-      this.error = 'Primero crea o selecciona un evento para activar este plan.';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.showToast('error', 'Primero crea o selecciona un evento para activar este plan.');
       return;
     }
 
     this.checkoutLoading = planId;
-    this.error = '';
-    this.message = '';
+    this.dismissToast();
 
     const req$ = this.planPermissions.shouldUseStripeCheckout(planId)
       ? this.planPermissions.startCheckout(planId, { eventId: this.selectedEventId })
@@ -264,14 +395,13 @@ export class NewPlanComponent implements OnInit {
           window.location.href = res.checkoutUrl;
           return;
         }
-        this.message = res.message || `Plan ${planId} activado correctamente.`;
+        this.showToast('success', res.message || `Plan ${planId} activado correctamente.`, 'Plan activado');
         this.loadPaymentStatus();
         this.loadUserEvents(this.selectedEventId);
       },
       error: err => {
         this.checkoutLoading = '';
-        this.error = err?.error?.message || `No se pudo iniciar el pago del plan ${planId}.`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.showToast('error', err?.error?.message || `No se pudo iniciar el pago del plan ${planId}.`);
       }
     });
   }
@@ -305,8 +435,7 @@ export class NewPlanComponent implements OnInit {
   purchaseAddon(addon: VelisseAddon): void {
     if (this.checkoutLoading || !this.canBuyAddon(addon)) return;
     if (!this.selectedEventId) {
-      this.error = 'Primero crea o selecciona un evento para agregarle este complemento individual.';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.showToast('error', 'Primero crea o selecciona un evento para agregarle este complemento individual.');
       return;
     }
     this.startExtraCheckout(addon.packageKey, addon.name, addon.price, addon.unit, this.selectedEventId);
@@ -323,8 +452,7 @@ export class NewPlanComponent implements OnInit {
       return;
     }
     if (product.requiresEvent && !this.selectedEventId) {
-      this.error = `Selecciona un evento destino para adquirir «${product.name}».`;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.showToast('error', `Selecciona un evento destino para adquirir «${product.name}».`);
       return;
     }
     if (
@@ -333,18 +461,17 @@ export class NewPlanComponent implements OnInit {
       this.selectedEventId
     ) {
       this.checkoutLoading = product.packageKey;
-      this.error = '';
-      this.message = '';
+      this.dismissToast();
       this.planPermissions.devSwitchPlan('external_dashboard_12m', { eventId: this.selectedEventId }).subscribe({
         next: res => {
           this.checkoutLoading = '';
-          this.message = res.message || 'Dashboard externo activado para el evento seleccionado.';
+          this.showToast('success', res.message || 'Dashboard externo activado para el evento seleccionado.');
           this.loadUserEvents();
           this.loadPaymentStatus();
         },
         error: err => {
           this.checkoutLoading = '';
-          this.error = err?.error?.message || 'No se pudo activar el Dashboard externo.';
+          this.showToast('error', err?.error?.message || 'No se pudo activar el Dashboard externo.');
         }
       });
       return;
@@ -408,16 +535,17 @@ export class NewPlanComponent implements OnInit {
           window.location.href = res.checkoutUrl;
           return;
         }
-        this.message = res.message || `«${itemName}» registrado correctamente.`;
+        this.showToast('success', res.message || `«${itemName}» registrado correctamente.`);
         this.loadPaymentStatus();
       },
       error: err => {
         this.checkoutLoading = '';
         this.pendingManualRequest = { name: itemName, price, unit };
-        this.error =
+        this.showToast(
+          'error',
           err?.error?.message ||
-          `El checkout directo para «${itemName}» no está activo en este momento. Puedes solicitar su activación directa.`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+            `El checkout directo para «${itemName}» no está activo en este momento. Puedes solicitar su activación directa.`
+        );
       }
     });
   }
@@ -425,8 +553,7 @@ export class NewPlanComponent implements OnInit {
   private submitServiceRequest(packageKey: Exclude<PaymentPackage, 'free'>, name: string, price: number, unit?: string): void {
     const key = `service_${name}`;
     this.checkoutLoading = key;
-    this.error = '';
-    this.message = '';
+    this.dismissToast();
 
     const user = this.auth.currentUser;
     this.planPermissions.requestCatalogService({
@@ -441,15 +568,16 @@ export class NewPlanComponent implements OnInit {
     }).subscribe({
       next: res => {
         this.checkoutLoading = '';
-        this.message =
+        this.showToast(
+          'success',
           res?.message ||
-          `Solicitud de «${name}» enviada correctamente. Nuestro equipo te contactará a la brevedad.`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+            `Solicitud de «${name}» enviada correctamente. Nuestro equipo te contactará a la brevedad.`,
+          'Solicitud enviada'
+        );
       },
       error: err => {
         this.checkoutLoading = '';
-        this.error = err?.error?.message || `No fue posible enviar la solicitud de «${name}».`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.showToast('error', err?.error?.message || `No fue posible enviar la solicitud de «${name}».`);
       }
     });
   }
@@ -457,8 +585,7 @@ export class NewPlanComponent implements OnInit {
   subscribePlanner(tier: VelissePlannerTier): void {
     const pkg = (this.plannerBillingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage) as Exclude<PaymentPackage, 'free'>;
     this.checkoutLoading = pkg;
-    this.error = '';
-    this.message = '';
+    this.dismissToast();
     const req$ = this.planPermissions.shouldUseStripeCheckout(pkg)
       ? this.planPermissions.startCheckout(pkg, { billingCycle: this.plannerBillingCycle })
       : this.planPermissions.devSwitchPlan(pkg, { billingCycle: this.plannerBillingCycle });
@@ -469,12 +596,12 @@ export class NewPlanComponent implements OnInit {
           window.location.href = res.checkoutUrl;
           return;
         }
-        this.message = res.message || 'Suscripción registrada correctamente.';
+        this.showToast('success', res.message || 'Suscripción registrada correctamente.', 'Suscripción activa');
         this.loadPaymentStatus();
       },
       error: err => {
         this.checkoutLoading = '';
-        this.error = err?.error?.message || 'No se pudo iniciar la suscripción.';
+        this.showToast('error', err?.error?.message || 'No se pudo iniciar la suscripción.');
       }
     });
   }
