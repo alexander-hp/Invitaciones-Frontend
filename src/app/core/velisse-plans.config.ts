@@ -393,34 +393,34 @@ export const VELISSE_STRIPE_PRICE_IDS: Partial<Record<Exclude<PaymentPackage, 'f
   stripePriceId: string;
   mode: 'subscription' | 'payment';
 }>> = {
-  // Planes por evento (Pago mensual recurrente por evento)
-  essential: { stripePriceId: '', mode: 'subscription' },
-  signature: { stripePriceId: '', mode: 'subscription' },
-  experience: { stripePriceId: '', mode: 'subscription' },
+  // Planes por evento (creados como pago único en Stripe Test)
+  essential: { stripePriceId: 'price_1UkAQLFw5otRkxgPTUSyX7zt', mode: 'payment' },
+  signature: { stripePriceId: 'price_1UkAQYFw5otRkxgPZ1BRRmBq', mode: 'payment' },
+  experience: { stripePriceId: 'price_1UkAQaFw5otRkxgPCdtbhmPk', mode: 'payment' },
 
-  // Suscripciones Wedding Planner (Por cuenta)
-  planner_studio_monthly: { stripePriceId: '', mode: 'subscription' },
-  planner_studio_yearly: { stripePriceId: '', mode: 'subscription' },
-  planner_pro_monthly: { stripePriceId: '', mode: 'subscription' },
-  planner_pro_yearly: { stripePriceId: '', mode: 'subscription' },
+  // Suscripciones Wedding Planner (Por cuenta · recurrentes)
+  planner_studio_monthly: { stripePriceId: 'price_1UkASdFw5otRkxgPUvJEcsBD', mode: 'subscription' },
+  planner_studio_yearly: { stripePriceId: 'price_1UkAUMFw5otRkxgP6UHyp73B', mode: 'subscription' },
+  planner_pro_monthly: { stripePriceId: 'price_1UkAUHFw5otRkxgPEknEletG', mode: 'subscription' },
+  planner_pro_yearly: { stripePriceId: 'price_1UkAUPFw5otRkxgPITXwfBTG', mode: 'subscription' },
 
   // Complementos individuales (Add-ons)
-  addon_white_label: { stripePriceId: '', mode: 'payment' },
-  addon_extra_guests: { stripePriceId: '', mode: 'payment' },
-  addon_extra_photos: { stripePriceId: '', mode: 'payment' },
-  addon_dj: { stripePriceId: '', mode: 'payment' },
-  addon_premium_template: { stripePriceId: '', mode: 'payment' },
-  addon_extra_collaborators: { stripePriceId: '', mode: 'payment' },
-  addon_extension: { stripePriceId: '', mode: 'payment' },
+  addon_white_label: { stripePriceId: 'price_1UkAQcFw5otRkxgPU3qijMYE', mode: 'payment' },
+  addon_extra_guests: { stripePriceId: 'price_1UkAQdFw5otRkxgP8cHdUq2F', mode: 'payment' },
+  addon_extra_photos: { stripePriceId: 'price_1UkAQfFw5otRkxgPJxCTJESj', mode: 'payment' },
+  addon_dj: { stripePriceId: 'price_1UkAQhFw5otRkxgPGMdMd8ih', mode: 'payment' },
+  addon_premium_template: { stripePriceId: 'price_1UkAQjFw5otRkxgPbYX8EQDR', mode: 'payment' },
+  addon_extra_collaborators: { stripePriceId: 'price_1UkAQkFw5otRkxgPQGoMVMUm', mode: 'payment' },
+  addon_extension: { stripePriceId: 'price_1UkAQmFw5otRkxgPaFZVQM15', mode: 'payment' },
 
   // Otros productos independientes y servicios
-  product_album_basic: { stripePriceId: '', mode: 'payment' },
-  product_album_large: { stripePriceId: '', mode: 'payment' },
-  external_dashboard_12m: { stripePriceId: '', mode: 'subscription' },
-  product_renewal: { stripePriceId: '', mode: 'payment' },
-  service_assistance: { stripePriceId: '', mode: 'payment' },
-  service_custom_design: { stripePriceId: '', mode: 'payment' },
-  service_concierge: { stripePriceId: '', mode: 'payment' }
+  product_album_basic: { stripePriceId: 'price_1UkAQxFw5otRkxgPej3VcvaW', mode: 'payment' },
+  product_album_large: { stripePriceId: 'price_1UkAQzFw5otRkxgPmfpBSjdM', mode: 'payment' },
+  external_dashboard_12m: { stripePriceId: 'price_1UkASUFw5otRkxgPQyfJ6K7s', mode: 'payment' },
+  product_renewal: { stripePriceId: 'price_1UkASaFw5otRkxgPcyKFucZZ', mode: 'payment' },
+  service_assistance: { stripePriceId: 'price_1UkASXFw5otRkxgPGZkTPrKM', mode: 'payment' },
+  service_custom_design: { stripePriceId: 'price_1UkASYFw5otRkxgPvoqxpygn', mode: 'payment' },
+  service_concierge: { stripePriceId: 'price_1UkAScFw5otRkxgPaJR9QzEj', mode: 'payment' }
 };
 
 export const FEATURE_KEY_ALIASES: Record<string, string> = {

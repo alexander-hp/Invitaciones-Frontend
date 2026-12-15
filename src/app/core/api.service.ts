@@ -1278,6 +1278,13 @@ export class ApiService {
     return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/checkout`, payload);
   }
 
+  confirmCheckoutSession(sessionId?: string): Observable<{ confirmed: boolean; count?: number; message?: string }> {
+    return this.http.post<{ confirmed: boolean; count?: number; message?: string }>(
+      `${this.apiUrl}/payments/confirm-session`,
+      sessionId ? { sessionId } : {}
+    );
+  }
+
   devSwitchPlan(payload: { package: PaymentPackage; event?: string; billingCycle?: 'monthly' | 'yearly'; invitation?: string }): Observable<CheckoutResponse> {
     return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/dev-switch-plan`, payload);
   }

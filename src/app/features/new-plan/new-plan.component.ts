@@ -51,6 +51,24 @@ export class NewPlanComponent implements OnInit {
   ngOnInit(): void {
     this.loadPaymentStatus();
     this.loadUserEvents();
+    this.route.queryParamMap.subscribe(params => {
+      const paymentState = params.get('payment');
+      const sessionId = params.get('session_id') || undefined;
+      if (paymentState === 'success') {
+        this.api.confirmCheckoutSession(sessionId).subscribe({
+          next: res => {
+            if (res.confirmed) {
+              this.message = res.message || 'Pago confirmado y activado correctamente.';
+              this.loadPaymentStatus();
+              this.loadUserEvents();
+            }
+          },
+          error: () => {}
+        });
+      } else if (paymentState === 'cancelled') {
+        this.error = 'El pago en Stripe fue cancelado.';
+      }
+    });
     this.route.fragment.subscribe(fragment => {
       if (fragment === 'extras') {
         setTimeout(() => {
