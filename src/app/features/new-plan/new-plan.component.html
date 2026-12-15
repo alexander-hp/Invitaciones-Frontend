@@ -270,7 +270,7 @@
         <div *ngIf="planPermissions.devPlanSwitchEnabled && activeDevExtras.length > 0"
           style="margin-bottom:14px; padding:12px 16px; border-radius:10px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px;">
           <div>
-            <strong>🧪 Extras activos en modo pruebas ({{ selectedEvent?.title || 'tu cuenta' }}):</strong>
+            <strong>Extras activos en modo pruebas ({{ selectedEvent?.title || 'tu cuenta' }}):</strong>
             <span style="margin-left:6px;">
               <ng-container *ngFor="let ex of activeDevExtras; let last = last">
                 {{ ex.name }}<ng-container *ngIf="ex.quantity > 1"> (x{{ ex.quantity }})</ng-container>{{ last ? '' : ' · ' }}

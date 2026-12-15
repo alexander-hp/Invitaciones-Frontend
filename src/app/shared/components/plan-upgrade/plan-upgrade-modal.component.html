@@ -82,7 +82,7 @@
       <!-- Quick Add-on Shortcut Banner when a single feature can be bought separately -->
       <div *ngIf="activeTab === 'event' && matchingAddon" class="vl-upg-addon-shortcut">
         <div>
-          <strong>💡 ¿Solo necesitas «{{ matchingAddon.name }}»?</strong>
+          <strong>¿Solo necesitas «{{ matchingAddon.name }}»?</strong>
           <span>Puedes adquirirlo como complemento individual por <strong>${{ matchingAddon.price }} MXN</strong> ({{ matchingAddon.unit | lowercase }}) sin cambiar de plan.</span>
         </div>
         <button type="button" class="vl-upg-btn secondary" (click)="openMatchingAddon()">
@@ -199,7 +199,7 @@
       <div *ngIf="activeTab === 'extras'" class="vl-upg-extras-wrap">
         <div *ngIf="isDevPlanSwitch && activeDevExtras.length > 0" class="vl-upg-addon-shortcut" style="margin-bottom:0; background:#fef3c7; border-color:#f59e0b;">
           <div>
-            <strong>🧪 Extras activos en modo pruebas ({{ activeDevExtras.length }}):</strong>
+            <strong>Extras activos en modo pruebas ({{ activeDevExtras.length }}):</strong>
             <span>
               <ng-container *ngFor="let ex of activeDevExtras; let last = last">
                 {{ ex.name }}<ng-container *ngIf="ex.quantity > 1"> (x{{ ex.quantity }})</ng-container>{{ last ? '' : ' · ' }}

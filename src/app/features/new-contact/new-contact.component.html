@@ -36,7 +36,12 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
           Contacto y Soporte
-          <span *ngIf="hasPrioritySupport" class="nw-pill accent" style="font-size:12px;">⚡ Soporte Prioritario Activo</span>
+          <span *ngIf="hasPrioritySupport" class="nw-pill accent" style="font-size:12px; display:inline-flex; align-items:center; gap:5px;">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            Soporte Prioritario Activo
+          </span>
         </h1>
         <p>¿Tienes dudas o necesitas ayuda? Escríbenos y nuestro equipo te atenderá lo antes posible.</p>
       </div>

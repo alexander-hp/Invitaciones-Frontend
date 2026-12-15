@@ -63,9 +63,9 @@
       style="margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12.5px;">
       <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
         <span class="nw-pill accent" style="font-size:11px; font-weight:800;">{{ accountPlan?.name }}</span>
-        <span>📅 <strong>Nuevos este mes:</strong> {{ newEventsThisMonthCount }} / {{ lim.newEventsPerMonth }}</span>
-        <span>🟢 <strong>Eventos activos:</strong> {{ activePlannerEventsCount }} / {{ lim.activeEvents }}</span>
-        <span>👥 <strong>Colaboradores de cuenta:</strong> {{ lim.accountCollaborators }} incluidos</span>
+        <span><strong>Nuevos este mes:</strong> {{ newEventsThisMonthCount }} / {{ lim.newEventsPerMonth }}</span>
+        <span><strong>Eventos activos:</strong> {{ activePlannerEventsCount }} / {{ lim.activeEvents }}</span>
+        <span><strong>Colaboradores de cuenta:</strong> {{ lim.accountCollaborators }} incluidos</span>
       </div>
       <button *ngIf="isPlannerQuotaReached" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
         (click)="planPermissions?.openUpgradeModal({ currentPlan: accountPlan, initialTab: 'planner' })">

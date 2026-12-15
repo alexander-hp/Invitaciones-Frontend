@@ -626,7 +626,7 @@ export class PlanPermissionsService {
         sessionId: null,
         devSwitched: true,
         plan: packageKey,
-        message: `🧪 Activado en modo pruebas (sin Stripe): ${context.itemName || packageKey}. Límites actualizados al instante.`
+        message: `Activado en modo pruebas (sin Stripe): ${context.itemName || packageKey}. Límites actualizados al instante.`
       });
     }
 
