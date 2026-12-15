@@ -198,6 +198,10 @@ export class NewPlanComponent implements OnInit {
     });
   }
 
+  get isDevPlanSwitch(): boolean {
+    return this.planPermissions.devPlanSwitchEnabled;
+  }
+
   isCurrentEventPlan(planId: 'free' | 'essential' | 'signature' | 'experience'): boolean {
     return (
       this.planPermissions.normalizePlanKey(this.displayedPlan.key) ===
@@ -208,6 +212,33 @@ export class NewPlanComponent implements OnInit {
   canUpgradeSelectedEventTo(planId: 'free' | 'essential' | 'signature' | 'experience'): boolean {
     if (planId === 'free') return false;
     return this.planPermissions.canUpgradeTo(this.displayedPlan, planId);
+  }
+
+  canDowngradeSelectedEventTo(planId: 'free' | 'essential' | 'signature' | 'experience'): boolean {
+    if (!this.isDevPlanSwitch) return false;
+    if (this.isCurrentEventPlan(planId)) return false;
+    return this.planPermissions.getTierRank(planId) < this.planPermissions.getTierRank(this.displayedPlan);
+  }
+
+  switchEventPlanForTest(planId: 'free' | 'essential' | 'signature' | 'experience'): void {
+    if (this.checkoutLoading) return;
+    this.checkoutLoading = planId;
+    this.error = '';
+    this.message = '';
+
+    this.planPermissions.devSwitchPlan(planId, { eventId: this.selectedEventId || undefined }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        this.message = res.message || `Plan cambiado a ${planId} (modo pruebas).`;
+        this.loadPaymentStatus();
+        this.loadUserEvents(this.selectedEventId || undefined);
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.error = err?.error?.message || `No se pudo regresar al plan ${planId}.`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
   }
 
   purchaseEventPlan(planId: 'essential' | 'signature' | 'experience'): void {

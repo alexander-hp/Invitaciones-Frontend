@@ -132,16 +132,17 @@
           </ul>
 
           <div class="vl-upg-card-footer">
-            <button *ngIf="canSelectEventPlan(plan.id)" type="button" class="vl-upg-btn primary"
+            <button *ngIf="canSelectEventPlan(plan.id)" type="button"
+              [class]="isDowngradeEventPlan(plan.id) ? 'vl-upg-btn secondary' : 'vl-upg-btn primary'"
               [disabled]="!!checkoutLoading"
               (click)="selectEventPlan(plan.id)">
               <ng-container *ngIf="checkoutLoading === plan.id; else btnLabel">
-                {{ isDevPlanSwitch ? 'Cambiando plan...' : 'Preparando pago...' }}
+                {{ isDowngradeEventPlan(plan.id) ? 'Cambiando plan...' : 'Preparando pago...' }}
               </ng-container>
               <ng-template #btnLabel>
-                {{ isDevPlanSwitch
-                  ? ('Probar plan ' + plan.name)
-                  : (options.eventId || options.invitationId ? ('Cambiar a ' + plan.name) : ('Elegir ' + plan.name + ' en mis eventos')) }}
+                {{ isDowngradeEventPlan(plan.id)
+                  ? ('Volver a ' + plan.name + ' (pruebas)')
+                  : (options.eventId || options.invitationId ? ('Contratar ' + plan.name) : ('Elegir ' + plan.name + ' en mis eventos')) }}
               </ng-template>
             </button>
 

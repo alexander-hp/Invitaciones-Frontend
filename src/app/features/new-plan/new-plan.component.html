@@ -233,10 +233,16 @@
                 (click)="purchaseEventPlan(p.id)">
                 {{ checkoutLoading === p.id ? 'Abriendo Stripe...' : ('Contratar ' + p.name) }}
               </button>
+              <button *ngIf="canDowngradeSelectedEventTo(p.id)" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
+                style="border-style:dashed; font-size:12px;"
+                [disabled]="!!checkoutLoading"
+                (click)="switchEventPlanForTest(p.id)">
+                {{ checkoutLoading === p.id ? 'Cambiando...' : ('Volver a ' + p.name + ' (pruebas)') }}
+              </button>
               <span *ngIf="isCurrentEventPlan(p.id)" style="font-size:12px; font-weight:700; color:var(--nw-success, #2f6f4e); text-align:center; padding:4px 0;">
                 Activo en {{ selectedEvent ? selectedEvent.title : 'tu cuenta' }}
               </span>
-              <span *ngIf="p.id !== 'free' && !isCurrentEventPlan(p.id) && !canUpgradeSelectedEventTo(p.id)"
+              <span *ngIf="p.id !== 'free' && !isCurrentEventPlan(p.id) && !canUpgradeSelectedEventTo(p.id) && !canDowngradeSelectedEventTo(p.id)"
                 style="font-size:12px; font-weight:600; color:var(--nw-text-3); text-align:center; padding:4px 0;">
                 Incluido en tu nivel actual
               </span>
