@@ -2508,18 +2508,20 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   printFallbackPassHtml(): void {
     if (!this.verifiedGuest || !this.invitation) return;
 
+    const isVip = Boolean(this.event?.plannerCovered || (this.event?.plan && this.event.plan !== 'free'));
     const passHtml = generateGuestPassHtml({
+      passVariant: isVip ? 'vip' : 'standard',
       guestName: this.verifiedGuest.name,
-      tableName: this.verifiedGuest.tableName,
-      seatLabel: this.verifiedGuest.seatLabel,
+      tableName: isVip ? this.verifiedGuest.tableName : undefined,
+      seatLabel: isVip ? this.verifiedGuest.seatLabel : undefined,
       allowedCompanions: this.verifiedGuest.allowedCompanions || 1,
-      qrCodeUrl: this.guestQrUrl || '',
+      qrCodeUrl: isVip ? (this.guestQrUrl || '') : '',
       headline: this.invitation.content.headline || 'Invitación Digital',
-      subheadline: this.invitation.content.subheadline || 'Pase de Entrada VIP',
+      subheadline: this.invitation.content.subheadline || (isVip ? 'Pase de Entrada VIP' : 'Pase de Invitado'),
       eventDateFormatted: this.event?.date ? new Date(this.event.date).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : undefined,
       locationAddress: this.invitation.content.locations?.[0]?.address || this.invitation.content.locations?.[0]?.name,
-      dressCode: this.invitation.content.dressCode,
-      brandLogoUrl: this.invitation.content.passLogoUrl || this.invitation.content.brandLogoUrl,
+      dressCode: isVip ? this.invitation.content.dressCode : undefined,
+      brandLogoUrl: isVip ? (this.invitation.content.passLogoUrl || this.invitation.content.brandLogoUrl) : undefined,
       coverImageUrl: this.invitation.content.coverImageUrl,
       primaryColor: this.invitation.content.palette?.primary,
       accentColor: this.invitation.content.palette?.accent

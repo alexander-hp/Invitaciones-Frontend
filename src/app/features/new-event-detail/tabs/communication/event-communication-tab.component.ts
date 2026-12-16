@@ -1527,29 +1527,29 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   getGuestPassSafeSrcdoc(g: GuestModel): SafeResourceUrl {
+    const isVip = this.hasPlanFeature('vip_passes');
     const html = generateGuestPassHtml({
+      passVariant: isVip ? 'vip' : 'standard',
       guestName: g.name,
       headline: this.event?.title || 'Evento Especial',
-      subheadline: 'Pase de Entrada Personal',
+      subheadline: isVip ? 'Pase de Entrada Personal' : 'Pase de Invitado',
       eventDateFormatted: this.event?.date ? new Date(this.event.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Próximamente',
       locationAddress: this.event?.venue?.name || 'Lugar del evento',
-      tableName: g.tableName || 'Mesa General',
-      seatLabel: g.seatLabel,
+      tableName: isVip ? (g.tableName || 'Mesa General') : undefined,
+      seatLabel: isVip ? g.seatLabel : undefined,
       allowedCompanions: (g.allowedCompanions || 0) + 1,
-      qrCodeUrl: g.checkInCode ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(g.checkInCode)}` : ''
+      qrCodeUrl: isVip && g.checkInCode ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(g.checkInCode)}` : ''
     });
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   async downloadGuestPass(g: GuestModel): Promise<void> {
-    if (!this.hasPlanFeature('vip_passes')) {
-      this.openUpgradeFor('vip_passes', 'Pases VIP personalizados');
-      return;
-    }
+    const isVip = this.hasPlanFeature('vip_passes');
     const gId = this.getGuestId(g);
     if (!gId) return;
     this.downloadingPass = gId;
     const safeName = g.name.replace(/[^a-zA-Z0-9_\-\s]/g, '').trim().replace(/\s+/g, '_') || 'Invitado';
+    const filePrefix = isVip ? 'Pase_VIP_' : 'Pase_';
 
     // 1. Intentar descargar pase renderizado exactamente por el Backend (Puppeteer)
     this.apiService.downloadGuestPassImage(gId).subscribe({
@@ -1558,7 +1558,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Pase_VIP_${safeName}.png`;
+        a.download = `${filePrefix}${safeName}.png`;
         a.click();
         window.URL.revokeObjectURL(url);
       },
@@ -1566,24 +1566,25 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
         // Fallback: Generación local mediante Canvas
         try {
           const blob = await generateGuestPassImageBlob({
+            passVariant: isVip ? 'vip' : 'standard',
             guestName: g.name,
             headline: this.event?.title || 'Evento Especial',
-            subheadline: 'Pase de Entrada Personal',
+            subheadline: isVip ? 'Pase de Entrada Personal' : 'Pase de Invitado',
             eventDateFormatted: this.event?.date ? new Date(this.event.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Próximamente',
             locationAddress: this.event?.venue?.name || 'Lugar del evento',
-            tableName: g.tableName || 'Mesa General',
-            seatLabel: g.seatLabel,
+            tableName: isVip ? (g.tableName || 'Mesa General') : undefined,
+            seatLabel: isVip ? g.seatLabel : undefined,
             allowedCompanions: (g.allowedCompanions || 0) + 1,
-            qrCodeUrl: g.checkInCode ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(g.checkInCode)}` : ''
+            qrCodeUrl: isVip && g.checkInCode ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(g.checkInCode)}` : ''
           });
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `Pase_VIP_${safeName}.png`;
+          a.download = `${filePrefix}${safeName}.png`;
           a.click();
           window.URL.revokeObjectURL(url);
         } catch {
-          this.guestError = 'Error al generar la imagen del pase VIP';
+          this.guestError = 'Error al generar la imagen del pase';
         } finally {
           this.downloadingPass = '';
         }

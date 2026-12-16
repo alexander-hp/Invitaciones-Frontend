@@ -1,4 +1,5 @@
 export interface GuestPassData {
+  passVariant?: 'vip' | 'standard';
   guestName: string;
   tableName?: string;
   seatLabel?: string;
@@ -21,13 +22,16 @@ export function generateGuestPassHtml(data: GuestPassData): string {
   const accentLight = data.accentColor ? `${data.accentColor}33` : '#c9a87c33';
   const accentDark = data.accentColor ? `${data.accentColor}cc` : '#c9a87ccc';
 
+  const isStandard = data.passVariant === 'standard';
+  const totalPeople = Number(data.allowedCompanions || 1);
+
   return `
     <!DOCTYPE html>
     <html lang="es">
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Pase VIP · ${data.guestName}</title>
+      <title>${isStandard ? 'Pase de Invitado' : 'Pase VIP'} · ${data.guestName}</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap');
 
@@ -495,8 +499,8 @@ export function generateGuestPassHtml(data: GuestPassData): string {
           <div class="pass-header-content">
 
             <span class="pass-badge">
-              <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-              Pase Confirmado
+              ${isStandard ? '' : '<svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>'}
+              ${isStandard ? 'Pase de Invitado' : 'Pase Confirmado'}
             </span>
 
             ${data.brandLogoUrl ? `<img src="${data.brandLogoUrl}" alt="Logo" class="pass-brand-logo">` : ''}
@@ -520,6 +524,26 @@ export function generateGuestPassHtml(data: GuestPassData): string {
           ` : ''}
 
           <!-- Grid principal -->
+          ${isStandard ? `
+            <div style="text-align:center; padding: 14px 8px 6px;">
+              <div style="font-size:0.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#8c7e72; margin-bottom:6px;">
+                INVITADO
+              </div>
+              <div class="pass-guest-name" style="justify-content:center; font-size:1.85rem; margin-bottom:14px;">
+                ${data.guestName}
+              </div>
+              <div class="pass-info-badge" style="justify-content:center; display:inline-flex; margin-bottom:12px;">
+                <svg viewBox="0 0 24 24"><path d="M16 11C17.66 11 19 9.66 19 8S17.66 5 16 5 13 6.34 13 8 14.34 11 16 11ZM8 11C9.66 11 11 9.66 11 8S9.66 5 8 5 5 6.34 5 8 6.34 11 8 11ZM8 13C5.79 13 2 14.79 2 17V19H14V17C14 14.79 10.21 13 8 13ZM16 13C15.71 13 15.38 13.02 15.03 13.05C16.19 13.89 17 15.02 17 16.5V19H22V17C22 14.79 18.21 13 16 13Z"/></svg>
+                <span>Válido para <strong>${totalPeople}</strong> ${totalPeople === 1 ? 'persona' : 'personas'}</span>
+              </div>
+              ${data.locationAddress ? `
+                <div class="pass-info-item" style="justify-content:center; border-bottom:none;">
+                  <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9C5 13.25 12 22 12 22S19 13.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9S10.62 6.5 12 6.5 14.5 7.62 14.5 9 13.38 11.5 12 11.5Z"/></svg>
+                  <span style="flex:0 1 auto; text-align:left;"><strong>${data.locationAddress}</strong></span>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
           <div class="pass-grid">
 
             <!-- QR -->
@@ -569,6 +593,7 @@ export function generateGuestPassHtml(data: GuestPassData): string {
 
             </div>
           </div>
+          `}
 
           <!-- Divisor con efecto de perforación -->
           <div class="pass-divider">
@@ -582,7 +607,7 @@ export function generateGuestPassHtml(data: GuestPassData): string {
           <!-- Footer -->
           <div class="pass-footer">
             <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2ZM12 20C7.58 20 4 16.42 4 12S7.58 4 12 4 20 7.58 20 12 16.42 20 12 20ZM13 12V8H11V13L14.5 15.5L15.5 14L13 12Z"/></svg>
-            Presenta este pase (digital o impreso) con tu código QR en el acceso.
+            ${isStandard ? 'Pase personal de invitación · Te esperamos en el evento.' : 'Presenta este pase (digital o impreso) con tu código QR en el acceso.'}
           </div>
 
         </div>
