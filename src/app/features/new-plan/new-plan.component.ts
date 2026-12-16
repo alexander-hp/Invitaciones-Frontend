@@ -7,9 +7,11 @@ import { DevPurchasedExtra, PlanPermissionsService } from '../../core/plan-permi
 import { normalizeMediaUrl } from '../../core/utils/media-url';
 import {
   VELISSE_COMMERCIAL_PROPOSAL,
+  VELISSE_TABLE_FOOTNOTES,
   VelisseAddon,
   VelisseCommercialPlanSummary,
   VelisseConciergeOffer,
+  VelisseFeatureGroup,
   VelisseOtherProduct,
   VelissePlannerTier
 } from '../../core/velisse-plans.config';
@@ -32,6 +34,11 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   } | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   checkoutLoading = '';
+  activeStoreTab: 'event' | 'planner' | 'extras' = 'event';
+  extrasSubTab: 'addons' | 'standalone' | 'services' = 'addons';
+  showPlanDetails = false;
+  showComparisonTable = false;
+  showHistory = false;
   plannerBillingCycle: 'monthly' | 'yearly' = 'monthly';
   pendingManualRequest: { name: string; price: number; unit?: string } | null = null;
 
@@ -54,6 +61,35 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   readonly addons: VelisseAddon[] = VELISSE_COMMERCIAL_PROPOSAL.addons;
   readonly otherProducts: VelisseOtherProduct[] = VELISSE_COMMERCIAL_PROPOSAL.otherProducts;
   readonly concierge: VelisseConciergeOffer = VELISSE_COMMERCIAL_PROPOSAL.concierge;
+  readonly featureGroups: VelisseFeatureGroup[] = VELISSE_COMMERCIAL_PROPOSAL.groups;
+  readonly tableFootnotes: string[] = VELISSE_TABLE_FOOTNOTES;
+
+  readonly planHighlights: Record<'free' | 'essential' | 'signature' | 'experience', string[]> = {
+    free: [
+      'Hasta 25 invitados y 20 fotos oficiales',
+      'Álbum básico (20 fotos, 100 MB y carrusel)',
+      'Plantillas estándar, premium y editor visual',
+      'WhatsApp manual, CSV y 25 correos · 30 días en servidores'
+    ],
+    essential: [
+      'Hasta 100 invitados, 50 fotos oficiales y 100 en álbum',
+      'Mesas, croquis interactivo, Check-in QR y pases VIP',
+      'Álbum completo (moderación ágil, cuadrícula, libro y en vivo)',
+      'Orquestador (500 envíos) + 500 correos · 6 meses en servidores'
+    ],
+    signature: [
+      'Hasta 300 invitados, 200 fotos oficiales y 750 (2 GB) en álbum',
+      'Marca blanca (ocultar marca Velisse) + 2 generaciones IA',
+      'Cabina DJ con YouTube, croquis multipiso y auditoría',
+      '5 colaboradores, 2,000 envíos + soporte prioritario · 12 meses'
+    ],
+    experience: [
+      'Hasta 1,000 invitados, 500 fotos oficiales y 2,500 (5 GB) en álbum',
+      '5 generaciones con IA e historial de 100 versiones',
+      '15 colaboradores internos, 30 accesos externos y API completa',
+      '5,000 envíos automatizados + soporte prioritario · 12 meses'
+    ]
+  };
 
   constructor(
     private api: ApiService,
@@ -169,9 +205,12 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     });
     this.route.fragment.subscribe(fragment => {
       if (fragment === 'extras') {
+        this.activeStoreTab = 'extras';
         setTimeout(() => {
-          document.getElementById('extras')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 250);
+          document.getElementById('velisse-store')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 200);
+      } else if (fragment === 'planner') {
+        this.activeStoreTab = 'planner';
       }
     });
   }
@@ -707,6 +746,68 @@ export class NewPlanComponent implements OnInit, OnDestroy {
         this.showToast('error', err?.error?.message || 'No se pudo iniciar la suscripción.');
       }
     });
+  }
+
+  get standaloneProducts(): VelisseOtherProduct[] {
+    return this.otherProducts.filter(p => p.purchaseType === 'checkout');
+  }
+
+  get professionalServices(): VelisseOtherProduct[] {
+    return this.otherProducts.filter(p => p.purchaseType === 'service');
+  }
+
+  selectStoreTab(tab: 'event' | 'planner' | 'extras', subTab?: 'addons' | 'standalone' | 'services'): void {
+    this.activeStoreTab = tab;
+    if (subTab) {
+      this.extrasSubTab = subTab;
+    }
+  }
+
+  openHistorySection(): void {
+    this.showHistory = true;
+    setTimeout(() => {
+      document.getElementById('plan-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  formatFeatureCell(val: boolean | number | string): string {
+    if (val === true) return 'Incluido';
+    if (val === false) return '—';
+    return String(val);
+  }
+
+  isFeatureTruthy(val: boolean | number | string): boolean {
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'number') return val > 0;
+    const s = String(val).trim().toLowerCase();
+    return Boolean(s && s !== '0' && s !== 'no' && s !== '—' && s !== '-');
+  }
+
+  formatPackageName(pkg?: string): string {
+    const map: Record<string, string> = {
+      essential: 'Velisse Essential',
+      signature: 'Velisse Signature',
+      experience: 'Velisse Experience',
+      planner_studio_monthly: 'Planner Studio (Mensual)',
+      planner_studio_yearly: 'Planner Studio (Anual)',
+      planner_pro_monthly: 'Planner Pro (Mensual)',
+      planner_pro_yearly: 'Planner Pro (Anual)',
+      external_dashboard_12m: 'Dashboard Externo',
+      product_album_basic: 'Álbum Independiente Básico',
+      product_album_large: 'Álbum Independiente (2,000 fotos)',
+      product_renewal: 'Renovación Anual',
+      addon_white_label: 'Ocultar marca Velisse',
+      addon_extra_guests: '+100 invitados adicionales',
+      addon_extra_photos: '+1,000 fotografías adicionales',
+      addon_dj: 'Cabina DJ',
+      addon_premium_template: 'Plantilla premium',
+      addon_extra_collaborators: '+5 colaboradores adicionales',
+      addon_extension: 'Extensión de vigencia 6 meses',
+      service_assistance: 'Configuración asistida (30 min)',
+      service_custom_design: 'Diseño profesional desde cero',
+      service_concierge: 'Velisse Concierge'
+    };
+    return (pkg && map[pkg]) || pkg || 'Pago Velisse';
   }
 
   hasFeature(featureKey: string): boolean {

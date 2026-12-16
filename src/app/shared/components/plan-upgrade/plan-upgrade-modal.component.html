@@ -15,9 +15,6 @@
           <span class="vl-upg-current-pill">
             Plan actual: <strong>{{ resolvedCurrentPlan.name }}</strong>
           </span>
-          <span *ngIf="isDevPlanSwitch" class="vl-upg-current-pill" style="background: #fef3c7; border-color: #f59e0b; color: #92400e;">
-            🧪 Modo pruebas (sin Stripe)
-          </span>
         </div>
 
         <h2 id="vlUpgradeModalTitle">
@@ -47,9 +44,22 @@
     </header>
 
     <!-- Feedback alerts -->
-    <div *ngIf="feedbackMessage" class="vl-upg-alert success">✨ {{ feedbackMessage }}</div>
+    <div *ngIf="feedbackMessage" class="vl-upg-alert success" style="display:flex; align-items:center; gap:8px;">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ feedbackMessage }}</span>
+    </div>
     <div *ngIf="feedbackError" class="vl-upg-alert error" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-      <span>⚠️ {{ feedbackError }}</span>
+      <span style="display:inline-flex; align-items:center; gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        {{ feedbackError }}
+      </span>
       <button *ngIf="pendingManualRequest" type="button" class="vl-upg-btn secondary" style="padding:5px 12px; font-size:12px;"
         (click)="confirmPendingManualRequest()">
         Solicitar activación de {{ pendingManualRequest.name }}
@@ -247,8 +257,8 @@
                   [disabled]="!!checkoutLoading"
                   (click)="purchaseAddon(addon)">
                   {{ checkoutLoading === addon.packageKey
-                    ? 'Procesando...'
-                    : ((options.eventId || options.invitationId) ? (isDevPlanSwitch ? 'Probar extra' : 'Agregar') : 'Elegir evento') }}
+                    ? 'Abriendo pago...'
+                    : ((options.eventId || options.invitationId) ? 'Comprar' : 'Elegir evento') }}
                 </button>
                 <button *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" type="button" class="vl-upg-btn secondary vl-upg-btn-sm"
                   (click)="activeTab = 'event'">
@@ -294,7 +304,7 @@
                   </ng-container>
                   <ng-template #prodBtn>
                     {{ prod.purchaseType === 'service'
-                      ? 'Solicitar servicio'
+                      ? 'Contratar servicio'
                       : (prod.requiresEvent && !options.eventId && !options.invitationId ? 'Elegir evento' : 'Comprar') }}
                   </ng-template>
                 </button>

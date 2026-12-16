@@ -1,5 +1,5 @@
 <div class="nw-shell">
-  <button class="nw-hamburger" [class.open]="sidebarOpen" (click)="sidebarOpen = !sidebarOpen">
+  <button class="nw-hamburger" [class.open]="sidebarOpen" (click)="sidebarOpen = !sidebarOpen" aria-label="Menú lateral">
     <svg *ngIf="!sidebarOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <line x1="3" y1="12" x2="21" y2="12"></line>
       <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -17,30 +17,6 @@
 
   <!-- Main Content -->
   <main class="nw-main">
-    <div class="nw-page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-      <div>
-        <h1 style="display: flex; align-items: center; gap: 10px;">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-            <polygon points="12 2 2 7 12 12 22 7 12 2" />
-            <polyline points="2 17 12 22 22 17" />
-            <polyline points="2 12 12 17 22 12" />
-          </svg>
-          Plan y Facturación
-        </h1>
-        <p>Consulta los permisos de tu cuenta, compara planes Velisse, adquiere complementos individuales y revisa tu historial de pagos.</p>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="nw-btn nw-btn-secondary" (click)="openUpgradeComparison('extras')">
-          Complementos por separado
-        </button>
-        <button type="button" class="nw-btn nw-btn-primary" (click)="openUpgradeComparison('event')">
-          Comparar planes y permisos
-        </button>
-      </div>
-    </div>
-
     <!-- Floating Toast -->
     <div *ngIf="toast" class="np-toast-stack" role="status" aria-live="polite">
       <div class="np-toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'">
@@ -78,259 +54,441 @@
       </div>
     </div>
 
-    <p *ngIf="loading" class="nw-alert info nw-loading">Cargando detalles del plan...</p>
+    <!-- Clean Page Header -->
+    <div class="nw-page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h1 style="display:flex; align-items:center; gap:10px; margin:0;">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" style="color: #b88422;">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          Plan y Facturación
+        </h1>
+        <p style="margin:4px 0 0;">Elige el plan ideal para tu evento, activa una suscripción Planner o agrega complementos individuales.</p>
+      </div>
 
-    <div *ngIf="!loading && currentPlan" style="display: grid; gap: 22px; margin-top: 20px; max-width: 1040px;">
+      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openHistorySection()" style="display:inline-flex; align-items:center; gap:7px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+          <line x1="1" y1="10" x2="23" y2="10"></line>
+        </svg>
+        <span>Historial de pagos</span>
+        <span *ngIf="payments.length > 0" class="np-switcher-count">{{ payments.length }}</span>
+      </button>
+    </div>
 
-      <!-- Selector Principal de Evento (Portada + Nombre + Switcher Visual) -->
-      <section id="plan-event-selector" class="np-event-hero">
-        <ng-container *ngIf="selectedEvent; else noEventsHero">
-          <div class="np-event-hero-main">
-            <div class="np-event-cover">
-              <img *ngIf="getCoverImage(selectedEvent)" [src]="getCoverImage(selectedEvent)" [alt]="selectedEvent.title" (error)="onCoverImageError(selectedEvent)" />
-              <svg *ngIf="!getCoverImage(selectedEvent)" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </div>
-            <div class="np-event-info">
-              <div class="np-event-eyebrow">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
-                  <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path>
-                  <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+    <p *ngIf="loading" class="nw-alert info nw-loading">Cargando planes y configuración...</p>
+
+    <div *ngIf="!loading && currentPlan" class="np-container">
+
+      <!-- 1. COMPACT EVENT CONTEXT & COLLAPSIBLE CAPACITY BAR -->
+      <section id="plan-event-selector" class="np-context-card" data-tour="plan-current-card">
+        <div class="np-context-top">
+          <ng-container *ngIf="selectedEvent; else noEventsHero">
+            <div class="np-event-hero-main">
+              <div class="np-event-cover">
+                <img *ngIf="getCoverImage(selectedEvent)" [src]="getCoverImage(selectedEvent)" [alt]="selectedEvent.title" (error)="onCoverImageError(selectedEvent)" />
+                <svg *ngIf="!getCoverImage(selectedEvent)" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
-                <span>Evento seleccionado para pagos y planes</span>
               </div>
-              <h2 class="np-event-title" [title]="selectedEvent.title">{{ selectedEvent.title }}</h2>
-              <div class="np-event-meta">
-                <span class="nw-pill accent" style="text-transform: uppercase; font-size: 10.5px; font-weight: 800; padding: 3px 10px;">
-                  Plan {{ displayedPlan.name }}
-                </span>
-                <span *ngIf="subscriptionActive" class="nw-pill success" style="font-size: 10.5px; font-weight: 700; padding: 3px 10px;">
-                  Cubierto por {{ activePlannerName }}
-                </span>
-                <a *ngIf="selectedEvent.mode === 'external_dashboard'"
-                  [routerLink]="['/new/events', selectedEvent._id || selectedEvent.id]"
-                  [queryParams]="{ tab: 'integration' }"
-                  class="nw-pill success"
-                  style="font-size: 10.5px; font-weight: 700; padding: 3px 10px; text-decoration: none;">
-                  Dashboard externo activo · Configurar →
+              <div class="np-event-info">
+                <div class="np-event-eyebrow">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+                    <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path>
+                    <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+                  </svg>
+                  <span>Evento seleccionado para compras y permisos</span>
+                </div>
+                <h2 class="np-event-title" [title]="selectedEvent.title">{{ selectedEvent.title }}</h2>
+                <div class="np-event-meta">
+                  <span class="np-badge-active">Plan {{ displayedPlan.name }}</span>
+                  <span *ngIf="subscriptionActive" class="np-badge-dark">Cubierto por {{ activePlannerName }}</span>
+                  <span class="np-event-meta-item">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                      <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                    {{ eventTypeLabel(selectedEvent.type) }}
+                  </span>
+                  <span *ngIf="formatEventDate(selectedEvent.date)" class="np-event-meta-item">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    {{ formatEventDate(selectedEvent.date) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="np-switcher-wrap">
+              <button type="button" class="np-switcher-trigger" [class.open]="eventDropdownOpen" (click)="toggleEventDropdown($event)">
+                <span>Cambiar evento</span>
+                <span class="np-switcher-count">{{ userEvents.length }}</span>
+                <svg class="np-switcher-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <div *ngIf="eventDropdownOpen" class="np-switcher-menu" role="listbox" aria-label="Elegir evento">
+                <div class="np-switcher-header">Elige el evento a gestionar o pagar</div>
+                <button *ngFor="let ev of userEvents" type="button" class="np-switcher-option"
+                  [class.active]="(ev._id || ev.id) === selectedEventId"
+                  (click)="selectEvent(ev)">
+                  <div class="np-switcher-thumb">
+                    <img *ngIf="getCoverImage(ev)" [src]="getCoverImage(ev)" [alt]="ev.title" (error)="onCoverImageError(ev)" />
+                    <svg *ngIf="!getCoverImage(ev)" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </div>
+                  <div class="np-switcher-option-info">
+                    <div class="np-switcher-option-title">{{ ev.title }}</div>
+                    <div class="np-switcher-option-sub">
+                      <span>{{ (ev.plan || 'free') | uppercase }}</span>
+                      <span *ngIf="formatEventDate(ev.date)">· {{ formatEventDate(ev.date) }}</span>
+                    </div>
+                  </div>
+                  <svg *ngIf="(ev._id || ev.id) === selectedEventId" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color: #b88422; flex-shrink:0;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #noEventsHero>
+            <div class="np-event-hero-main">
+              <div class="np-event-cover">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <div class="np-event-info">
+                <div class="np-event-eyebrow">Cuenta Velisse</div>
+                <h2 class="np-event-title">Crea tu primer evento o contrata una suscripción Planner</h2>
+                <div class="np-event-meta">
+                  <span>Plan base: <strong>{{ displayedPlan.name }}</strong></span>
+                  <span *ngIf="subscriptionActive" class="np-badge-active">{{ activePlannerName }} activo</span>
+                </div>
+              </div>
+            </div>
+            <a routerLink="/new/events" class="np-cta-btn np-cta-obsidian" style="width:auto; padding:9px 18px;">
+              Crear evento
+            </a>
+          </ng-template>
+        </div>
+
+        <!-- Collapsible Capacity & Permissions Strip -->
+        <div class="np-context-footer">
+          <button type="button" class="np-capacity-toggle" (click)="showPlanDetails = !showPlanDetails">
+            <div class="np-capacity-summary-chips">
+              <span class="np-mini-stat"><strong>{{ displayedPlan.limits.guests }}</strong> invitados</span>
+              <span class="np-mini-stat"><strong>{{ displayedPlan.limits.gallery_photos || displayedPlan.limits.galleryImages }}</strong> fotos oficiales</span>
+              <span class="np-mini-stat"><strong>{{ displayedPlan.limits.album_photos || 20 }}</strong> álbum ({{ displayedPlan.limits.album_storage || '100 MB' }})</span>
+              <span class="np-mini-stat"><strong>{{ displayedPlan.limits.emails || 25 }}</strong> correos</span>
+            </div>
+            <span style="display:inline-flex; align-items:center; gap:5px; color:#b88422; font-weight:700; white-space:nowrap;">
+              <span>{{ showPlanDetails ? 'Ocultar permisos' : 'Ver permisos incluidos' }}</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                [style.transform]="showPlanDetails ? 'rotate(180deg)' : 'rotate(0deg)'" style="transition:transform 0.16s ease;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+
+          <div *ngIf="showPlanDetails" class="np-capacity-drawer">
+            <div class="np-permissions-wrap">
+              <span class="nw-pill" [class.success]="hasFeature('premium_templates')">Plantillas Premium</span>
+              <span class="nw-pill" [class.success]="hasFeature('music')">Música de fondo</span>
+              <span class="nw-pill" [class.success]="hasFeature('export_guests')">Importar / Exportar CSV</span>
+              <span class="nw-pill" [class.success]="hasFeature('tables')" [style.opacity]="hasFeature('tables') ? 1 : 0.45">Mesas y Croquis</span>
+              <span class="nw-pill" [class.success]="hasFeature('qr_checkin')" [style.opacity]="hasFeature('qr_checkin') ? 1 : 0.45">Check-in QR & Pases VIP</span>
+              <span class="nw-pill" [class.success]="hasFeature('collective_album')" [style.opacity]="hasFeature('collective_album') ? 1 : 0.45">Álbum Colectivo</span>
+              <span class="nw-pill" [class.success]="hasFeature('dedications')" [style.opacity]="hasFeature('dedications') ? 1 : 0.45">Dedicatorias</span>
+              <span class="nw-pill" [class.success]="hasFeature('orchestrator')" [style.opacity]="hasFeature('orchestrator') ? 1 : 0.45">Orquestador Mensajería</span>
+              <span class="nw-pill" [class.success]="hasFeature('dj')" [style.opacity]="hasFeature('dj') ? 1 : 0.45">Cabina DJ & YouTube</span>
+              <span class="nw-pill" [class.success]="hasFeature('white_label')" [style.opacity]="hasFeature('white_label') ? 1 : 0.45">Ocultar Marca Velisse</span>
+              <span class="nw-pill" [class.success]="hasFeature('ai_generations')" [style.opacity]="hasFeature('ai_generations') ? 1 : 0.45">Diseño con IA</span>
+              <span class="nw-pill" [class.success]="hasFeature('audit_log')" [style.opacity]="hasFeature('audit_log') ? 1 : 0.45">Bitácora de Auditoría</span>
+            </div>
+            <div *ngIf="subscriptionActive && subscriptionEndDateLabel" style="font-size:12px; color:#5e5046;">
+              Suscripción <strong>{{ activePlannerName }}</strong> activa hasta el <strong>{{ subscriptionEndDateLabel }}</strong>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INTERACTIVE GUIDED INTENT BAR ("¿Qué necesitas hoy?") -->
+      <div class="np-intent-strip" aria-label="Selector rápido de categoría">
+        <button type="button" class="np-intent-card" [class.active]="activeStoreTab === 'event'" (click)="selectStoreTab('event')">
+          <div class="np-intent-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Mejorar un evento</strong>
+            <small>Planes individuales desde $99 MXN</small>
+          </div>
+        </button>
+
+        <button type="button" class="np-intent-card" [class.active]="activeStoreTab === 'planner'" (click)="selectStoreTab('planner')">
+          <div class="np-intent-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Opero varios eventos</strong>
+            <small>Suscripciones Wedding Planner</small>
+          </div>
+        </button>
+
+        <button type="button" class="np-intent-card" [class.active]="activeStoreTab === 'extras'" (click)="selectStoreTab('extras')">
+          <div class="np-intent-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+          </div>
+          <div>
+            <strong>Solo un extra o servicio</strong>
+            <small>Add-ons, Álbum QR, Dashboard o Concierge</small>
+          </div>
+        </button>
+      </div>
+
+      <!-- 3. CENTERPIECE INTERACTIVE PRICING & STORE WIDGET -->
+      <section id="velisse-store" class="np-store-shell">
+        <!-- Centered Pill Tab Bar -->
+        <div class="np-store-tabs-wrap">
+          <div class="np-store-tabs" role="tablist">
+            <button type="button" role="tab" class="np-store-tab" [class.active]="activeStoreTab === 'event'" (click)="selectStoreTab('event')">
+              Planes por Evento
+            </button>
+            <button type="button" role="tab" class="np-store-tab" [class.active]="activeStoreTab === 'planner'" (click)="selectStoreTab('planner')">
+              Wedding Planner
+            </button>
+            <button type="button" role="tab" class="np-store-tab" [class.active]="activeStoreTab === 'extras'" (click)="selectStoreTab('extras')">
+              Complementos y Extras
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: PLANES POR EVENTO -->
+        <div *ngIf="activeStoreTab === 'event'">
+          <div class="np-pricing-grid">
+            <article *ngFor="let p of eventPlans" class="np-plan-card"
+              [class.is-featured]="p.id === 'signature'"
+              [class.is-current]="isCurrentEventPlan(p.id)">
+              <div>
+                <div class="np-plan-head">
+                  <h3 class="np-plan-name">{{ p.name }}</h3>
+                  <span *ngIf="isCurrentEventPlan(p.id)" class="np-badge-active">Plan activo</span>
+                  <span *ngIf="!isCurrentEventPlan(p.id) && p.badge" class="np-badge-dark">{{ p.badge }}</span>
+                </div>
+                <p class="np-plan-desc">{{ p.description }}</p>
+
+                <div class="np-plan-price">
+                  <strong>{{ p.price === 0 ? 'Gratis' : ('$' + p.price) }}</strong>
+                  <span *ngIf="p.price > 0">MXN / mes</span>
+                </div>
+                <span class="np-plan-validity">Alojamiento en servidores: {{ p.validity }}</span>
+
+                <ul class="np-plan-list">
+                  <li *ngFor="let item of planHighlights[p.id]">
+                    <svg class="np-check-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>{{ item }}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <button *ngIf="p.id !== 'free' && canUpgradeSelectedEventTo(p.id) && selectedEvent"
+                  type="button"
+                  class="np-cta-btn"
+                  [class.np-cta-gold]="p.id === 'signature'"
+                  [class.np-cta-obsidian]="p.id !== 'signature'"
+                  [disabled]="!!checkoutLoading"
+                  (click)="purchaseEventPlan(p.id)">
+                  {{ checkoutLoading === p.id ? 'Abriendo pago...' : ('Comprar ' + p.name) }}
+                </button>
+
+                <a *ngIf="p.id !== 'free' && !selectedEvent"
+                  routerLink="/new/events"
+                  class="np-cta-btn"
+                  [class.np-cta-gold]="p.id === 'signature'"
+                  [class.np-cta-obsidian]="p.id !== 'signature'">
+                  Crear evento para elegir {{ p.name }}
                 </a>
-                <span class="np-event-meta-item">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                  </svg>
-                  {{ eventTypeLabel(selectedEvent.type) }}
-                </span>
-                <span *ngIf="formatEventDate(selectedEvent.date)" class="np-event-meta-item">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                  {{ formatEventDate(selectedEvent.date) }}
-                </span>
+
+                <div *ngIf="isCurrentEventPlan(p.id)" class="np-plan-status-pill is-active">
+                  Plan activo
+                </div>
+
+                <div *ngIf="!isCurrentEventPlan(p.id) && !canUpgradeSelectedEventTo(p.id) && selectedEvent" class="np-plan-status-pill is-included">
+                  Incluido en tu nivel actual
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Collapsible 65-Row Comparison Table -->
+          <div class="np-compare-box">
+            <button type="button" class="np-compare-toggle" (click)="showComparisonTable = !showComparisonTable">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                [style.transform]="showComparisonTable ? 'rotate(180deg)' : 'rotate(0deg)'" style="transition:transform 0.16s ease;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+              <span>{{ showComparisonTable ? 'Ocultar comparativa completa' : 'Ver comparativa completa de las 65 funciones por plan' }}</span>
+            </button>
+
+            <div *ngIf="showComparisonTable" class="np-table-wrap">
+              <table class="np-compare-table">
+                <thead>
+                  <tr>
+                    <th>Función / Capacidad</th>
+                    <th>Free</th>
+                    <th>Essential ($99)</th>
+                    <th>Signature ($249)</th>
+                    <th>Experience ($449)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let group of featureGroups">
+                    <tr class="np-group-row">
+                      <td colspan="5">{{ group.title }}</td>
+                    </tr>
+                    <tr *ngFor="let row of group.rows">
+                      <td>{{ row.label }}</td>
+                      <td *ngFor="let val of row.values" [class.is-yes]="isFeatureTruthy(val)" [class.is-no]="!isFeatureTruthy(val)">
+                        <ng-container *ngIf="val === true; else textCell">
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                          </svg>
+                        </ng-container>
+                        <ng-template #textCell>{{ formatFeatureCell(val) }}</ng-template>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+              <div class="np-footnotes">
+                <span *ngFor="let note of tableFootnotes">{{ note }}</span>
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="np-switcher-wrap">
-            <button type="button" class="np-switcher-trigger" [class.open]="eventDropdownOpen" (click)="toggleEventDropdown($event)">
-              <span>Cambiar evento</span>
-              <span class="np-switcher-count">{{ userEvents.length }}</span>
-              <svg class="np-switcher-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-
-            <div *ngIf="eventDropdownOpen" class="np-switcher-menu" role="listbox" aria-label="Elegir evento">
-              <div class="np-switcher-header">Elige el evento a gestionar o pagar</div>
-              <button *ngFor="let ev of userEvents" type="button" class="np-switcher-option"
-                [class.active]="(ev._id || ev.id) === selectedEventId"
-                (click)="selectEvent(ev)">
-                <div class="np-switcher-thumb">
-                  <img *ngIf="getCoverImage(ev)" [src]="getCoverImage(ev)" [alt]="ev.title" (error)="onCoverImageError(ev)" />
-                  <svg *ngIf="!getCoverImage(ev)" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                </div>
-                <div class="np-switcher-option-info">
-                  <div class="np-switcher-option-title">{{ ev.title }}</div>
-                  <div class="np-switcher-option-sub">
-                    <span>{{ (ev.plan || 'free') | uppercase }}</span>
-                    <span *ngIf="formatEventDate(ev.date)">· {{ formatEventDate(ev.date) }}</span>
-                  </div>
-                </div>
-                <svg *ngIf="(ev._id || ev.id) === selectedEventId" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent); flex-shrink:0;">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
+        <!-- TAB 2: WEDDING PLANNER -->
+        <div *ngIf="activeStoreTab === 'planner'">
+          <div class="np-cycle-wrap">
+            <div class="np-cycle-switch">
+              <button type="button" class="np-cycle-btn" [class.active]="plannerBillingCycle === 'monthly'" (click)="plannerBillingCycle = 'monthly'">
+                Mensual
+              </button>
+              <button type="button" class="np-cycle-btn" [class.active]="plannerBillingCycle === 'yearly'" (click)="plannerBillingCycle = 'yearly'">
+                Anual (2 meses gratis)
               </button>
             </div>
           </div>
-        </ng-container>
 
-        <ng-template #noEventsHero>
-          <div class="np-event-hero-main">
-            <div class="np-event-cover">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </div>
-            <div class="np-event-info">
-              <div class="np-event-eyebrow">Sin eventos activos</div>
-              <h2 class="np-event-title">Crea tu primer evento para activar un plan</h2>
-              <div class="np-event-meta">Los planes por evento y complementos se vinculan directamente al evento que elijas.</div>
-            </div>
-          </div>
-          <a routerLink="/new/events" class="nw-btn nw-btn-primary nw-btn-sm">Crear evento →</a>
-        </ng-template>
-      </section>
+          <div class="np-planner-grid">
+            <article *ngFor="let tier of plannerPlans" class="np-plan-card"
+              [class.is-featured]="tier.id === 'pro' || isActivePlannerTier(tier)"
+              [class.is-current]="isActivePlannerTier(tier)">
+              <div>
+                <div class="np-plan-head">
+                  <h3 class="np-plan-name">{{ tier.name }}</h3>
+                  <span *ngIf="isActivePlannerTier(tier)" class="np-badge-active">Suscripción activa</span>
+                  <span *ngIf="!isActivePlannerTier(tier)" class="np-badge-dark">{{ tier.activeEvents }} eventos activos</span>
+                </div>
+                <p class="np-plan-desc">{{ tier.features }}</p>
 
-      <!-- Plan Actual -->
-      <section class="nw-card" data-tour="plan-current-card" style="position: relative; overflow: hidden;">
-        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--nw-accent);"></div>
+                <div class="np-plan-price">
+                  <strong>${{ (plannerBillingCycle === 'yearly' ? tier.annual : tier.monthly) | number:'1.0-0' }}</strong>
+                  <span>MXN / {{ plannerBillingCycle === 'yearly' ? 'año' : 'mes' }}</span>
+                </div>
+                <span class="np-plan-validity">Cubre automáticamente todos los eventos activos de tu cuenta</span>
 
-        <div class="nw-card-header" style="align-items: flex-start; margin-bottom: 18px; padding-left: 6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-          <div>
-            <p style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: var(--nw-accent); margin: 0 0 4px; letter-spacing: 0.1em;">
-              {{ activePlanEyebrow }}
-            </p>
-            <h2 style="font-size: 24px; font-weight: 800; font-family: var(--nw-font-display); margin: 0; color: var(--nw-text);">
-              {{ displayedPlan.name }}
-            </h2>
-            <p *ngIf="displayedPlan.description" style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2);">
-              {{ displayedPlan.description }}
-            </p>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="nw-pill accent" style="text-transform: uppercase; font-size: 11px; padding: 6px 14px; font-weight: 700;">
-              {{ displayedPlan.key }}
-            </span>
-            <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openUpgradeComparison('event')">
-              Cambiar de plan
-            </button>
-          </div>
-        </div>
+                <ul class="np-plan-list">
+                  <li>
+                    <svg class="np-check-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Hasta <strong>{{ tier.newEvents }} eventos nuevos</strong> por mes</span>
+                  </li>
+                  <li>
+                    <svg class="np-check-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Hasta <strong>{{ tier.activeEvents }} eventos activos</strong> simultáneos</span>
+                  </li>
+                  <li>
+                    <svg class="np-check-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span><strong>{{ tier.collaborators }} colaboradores</strong> de equipo incluidos</span>
+                  </li>
+                </ul>
 
-        <p style="color: var(--nw-text-2); font-size: 13.5px; line-height: 1.6; margin: 0 0 18px; padding-left: 6px;">
-          Los planes por evento (<strong>Essential $99</strong>, <strong>Signature $249</strong> y <strong>Experience $449</strong>) se activan directamente dentro de cada evento, mientras que las suscripciones <strong>Planner Studio</strong> y <strong>Planner Pro</strong> cubren toda tu cuenta.
-        </p>
-
-        <!-- Subscription Info Banner -->
-        <div style="background: var(--nw-surface-2); border: 1px solid var(--nw-border); border-radius: var(--nw-radius-sm); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; margin-left: 6px;">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <div class="card-icon-badge" [class.badge-boda]="subscriptionActive" [class.badge-cumpleanos]="!subscriptionActive"
-              style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px;">
-              <svg *ngIf="subscriptionActive" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 11 2 2 4-4" />
-              </svg>
-              <svg *ngIf="!subscriptionActive" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-            </div>
-            <div>
-              <div style="font-size: 14px; font-weight: 700; color: var(--nw-text); display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-                Suscripción Planner:
-                <span class="nw-pill" [class.success]="subscriptionActive" [class.danger]="!subscriptionActive"
-                  style="text-transform: capitalize; font-size: 11px; font-weight: 700;">
-                  {{ subscriptionStatus }}
-                </span>
+                <div *ngIf="isActivePlannerTier(tier)" class="np-planner-coverage">
+                  <strong>Cobertura en vivo:</strong>
+                  {{ activeEventsCount }} / {{ tier.activeEvents }} eventos activos ·
+                  {{ eventsCreatedThisMonthCount }} / {{ tier.newEvents }} creados este mes.
+                </div>
               </div>
-              <p *ngIf="subscriptionActive && subscriptionEndDateLabel" style="font-size: 12px; color: var(--nw-text-3); margin: 4px 0 0;">
-                Periodo activo hasta el {{ subscriptionEndDateLabel }}
-              </p>
-            </div>
-          </div>
-          <button *ngIf="!subscriptionActive" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openUpgradeComparison('planner')">
-            Ver planes Planner →
-          </button>
-        </div>
 
-        <!-- Limits Summary -->
-        <h3 style="font-size: 12.5px; font-weight: 800; color: var(--nw-text-2); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--nw-font-display); padding-left: 6px;">
-          Capacidad activa de {{ selectedEvent ? selectedEvent.title : 'tu plan' }}
-        </h3>
-        <div class="nw-limits-grid" style="margin-bottom: 20px;">
-          <div class="nw-limit-item">
-            <div>
-              <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Invitados</div>
-              <strong style="font-size: 18px; color: var(--nw-text);">{{ displayedPlan.limits.guests }} personas</strong>
-            </div>
-          </div>
-          <div class="nw-limit-item">
-            <div>
-              <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Galería oficial</div>
-              <strong style="font-size: 18px; color: var(--nw-text);">{{ displayedPlan.limits.gallery_photos || displayedPlan.limits.galleryImages }} fotos</strong>
-            </div>
-          </div>
-          <div class="nw-limit-item">
-            <div>
-              <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Álbum colectivo</div>
-              <strong style="font-size: 16px; color: var(--nw-text);">
-                {{ (displayedPlan.limits.album_photos || 20) + ' fotos · ' + (displayedPlan.limits.album_storage || '100 MB') }}
-              </strong>
-            </div>
-          </div>
-          <div class="nw-limit-item">
-            <div>
-              <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--nw-text-3);">Correos / Automatización</div>
-              <strong style="font-size: 16px; color: var(--nw-text);">
-                {{ displayedPlan.limits.emails || 25 }} correos · {{ displayedPlan.limits.automation_capacity || 0 }} auto
-              </strong>
-            </div>
+              <div>
+                <button *ngIf="!isExactActivePlannerCycle(tier)" type="button"
+                  class="np-cta-btn"
+                  [class.np-cta-gold]="tier.id === 'pro'"
+                  [class.np-cta-obsidian]="tier.id !== 'pro'"
+                  [disabled]="!!checkoutLoading"
+                  (click)="subscribePlanner(tier)">
+                  {{ checkoutLoading === (plannerBillingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage)
+                    ? 'Abriendo pago...'
+                    : (isActivePlannerTier(tier)
+                      ? ('Cambiar a ' + tier.name + ' ' + (plannerBillingCycle === 'yearly' ? 'Anual' : 'Mensual'))
+                      : ('Contratar ' + tier.name)) }}
+                </button>
+                <div *ngIf="isExactActivePlannerCycle(tier)" class="np-plan-status-pill is-active">
+                  Suscripción activa en toda tu cuenta
+                </div>
+              </div>
+            </article>
           </div>
         </div>
 
-        <!-- Feature Pills -->
-        <h3 style="font-size: 12.5px; font-weight: 800; color: var(--nw-text-2); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--nw-font-display); padding-left: 6px;">
-          Permisos clave
-        </h3>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-left: 6px;">
-          <span class="nw-pill" [class.success]="hasFeature('premium_templates')">Plantillas Premium</span>
-          <span class="nw-pill" [class.success]="hasFeature('music')">Música de fondo</span>
-          <span class="nw-pill" [class.success]="hasFeature('export_guests')">Importar / Exportar CSV</span>
-          <span class="nw-pill" [class.success]="hasFeature('tables')" [style.opacity]="hasFeature('tables') ? 1 : 0.45">Mesas y Croquis</span>
-          <span class="nw-pill" [class.success]="hasFeature('qr_checkin')" [style.opacity]="hasFeature('qr_checkin') ? 1 : 0.45">Check-in QR & Pases VIP</span>
-          <span class="nw-pill" [class.success]="hasFeature('collective_album')" [style.opacity]="hasFeature('collective_album') ? 1 : 0.45">Álbum Colectivo</span>
-          <span class="nw-pill" [class.success]="hasFeature('dedications')" [style.opacity]="hasFeature('dedications') ? 1 : 0.45">Dedicatorias</span>
-          <span class="nw-pill" [class.success]="hasFeature('orchestrator')" [style.opacity]="hasFeature('orchestrator') ? 1 : 0.45">Orquestador Mensajería</span>
-          <span class="nw-pill" [class.success]="hasFeature('dj')" [style.opacity]="hasFeature('dj') ? 1 : 0.45">Cabina DJ & YouTube</span>
-          <span class="nw-pill" [class.success]="hasFeature('white_label')" [style.opacity]="hasFeature('white_label') ? 1 : 0.45">Ocultar Marca Velisse</span>
-          <span class="nw-pill" [class.success]="hasFeature('ai_generations')" [style.opacity]="hasFeature('ai_generations') ? 1 : 0.45">Diseño con IA</span>
-          <span class="nw-pill" [class.success]="hasFeature('audit_log')" [style.opacity]="hasFeature('audit_log') ? 1 : 0.45">Bitácora de Auditoría</span>
-        </div>
-      </section>
+        <!-- TAB 3: COMPLEMENTOS Y EXTRAS (SUB-FILTRADO PARA NO ABRUMAR) -->
+        <div *ngIf="activeStoreTab === 'extras'" id="extras">
+          <div class="np-extras-toolbar">
+            <div class="np-subtabs" role="tablist">
+              <button type="button" class="np-subtab" [class.active]="extrasSubTab === 'addons'" (click)="extrasSubTab = 'addons'">
+                Para tu evento ({{ addons.length }})
+              </button>
+              <button type="button" class="np-subtab" [class.active]="extrasSubTab === 'standalone'" (click)="extrasSubTab = 'standalone'">
+                Productos independientes ({{ standaloneProducts.length }})
+              </button>
+              <button type="button" class="np-subtab" [class.active]="extrasSubTab === 'services'" (click)="extrasSubTab = 'services'">
+                Servicios y Concierge ({{ professionalServices.length + 1 }})
+              </button>
+            </div>
 
-      <!-- Planes por Evento (Pago directo sobre el evento seleccionado) -->
-      <section class="nw-card">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div>
-            <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Planes por Evento (Pago Mensual)</h3>
-            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">
-              <ng-container *ngIf="selectedEvent; else noEventHint">
-                Contrata o mejora el plan directamente para <strong>{{ selectedEvent.title }}</strong>. La vigencia indica el tiempo que el evento permanece alojado en nuestros servidores.
-              </ng-container>
-              <ng-template #noEventHint>
-                Crea un evento en Mis Eventos para activar cualquiera de estos planes. La vigencia indica el tiempo que el evento permanece alojado en nuestros servidores.
-              </ng-template>
-            </p>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button *ngIf="selectedEvent" type="button" class="np-target-pill" (click)="scrollToEventSelector()">
+            <button *ngIf="extrasSubTab === 'addons' && selectedEvent" type="button" class="np-target-pill" (click)="scrollToEventSelector()">
               <span class="np-target-mini-thumb">
                 <img *ngIf="getCoverImage(selectedEvent)" [src]="getCoverImage(selectedEvent)" [alt]="selectedEvent.title" (error)="onCoverImageError(selectedEvent)" />
                 <svg *ngIf="!getCoverImage(selectedEvent)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -338,346 +496,229 @@
                   <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
               </span>
-              <span>{{ selectedEvent.title }}</span>
-              <span style="color: var(--nw-accent); font-weight: 700;">Cambiar</span>
+              <span>Aplicar a: <strong>{{ selectedEvent.title }}</strong></span>
+              <span style="color:#b88422; font-weight:700;">Cambiar</span>
             </button>
-            <a routerLink="/new/events" class="nw-btn nw-btn-ghost nw-btn-sm">Ir a Mis Eventos →</a>
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:14px;">
-          <div *ngFor="let p of eventPlans"
-            [style.border]="isCurrentEventPlan(p.id) ? '1.5px solid var(--nw-accent)' : '1px solid var(--nw-border)'"
-            style="background:var(--nw-surface-2); border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong style="font-size:16px; color:var(--nw-text);">{{ p.name }}</strong>
-                <span *ngIf="isCurrentEventPlan(p.id)" class="nw-pill success" style="font-size:10px;">Plan activo</span>
-                <span *ngIf="!isCurrentEventPlan(p.id) && p.badge" class="nw-pill accent" style="font-size:10px;">{{ p.badge }}</span>
-              </div>
-              <p style="margin:4px 0 8px; font-size:12px; color:var(--nw-text-2);">{{ p.description }}</p>
-              <div style="font-size:24px; font-weight:800; color:var(--nw-accent); font-family:var(--nw-font-display);">
-                {{ p.price === 0 ? 'Gratis' : ('$' + p.price + ' MXN') }}
-                <span *ngIf="p.price > 0" style="font-size:13px; font-weight:600; color:var(--nw-text-2);">/ mes</span>
-              </div>
-              <small style="color:var(--nw-text-3);">Alojamiento en servidores: {{ p.validity }}</small>
-            </div>
-
-            <div style="display:grid; gap:6px;">
-              <button *ngIf="p.id !== 'free' && canUpgradeSelectedEventTo(p.id)" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
-                [disabled]="!!checkoutLoading"
-                (click)="purchaseEventPlan(p.id)">
-                {{ checkoutLoading === p.id ? 'Abriendo Stripe...' : ('Contratar ' + p.name) }}
-              </button>
-              <button *ngIf="canDowngradeSelectedEventTo(p.id)" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
-                style="border-style:dashed; font-size:12px;"
-                [disabled]="!!checkoutLoading"
-                (click)="switchEventPlanForTest(p.id)">
-                {{ checkoutLoading === p.id ? 'Cambiando...' : ('Volver a ' + p.name + ' (pruebas)') }}
-              </button>
-              <span *ngIf="isCurrentEventPlan(p.id)" style="font-size:12px; font-weight:700; color:var(--nw-success, #2f6f4e); text-align:center; padding:4px 0;">
-                Activo en {{ selectedEvent ? selectedEvent.title : 'tu cuenta' }}
-              </span>
-              <span *ngIf="p.id !== 'free' && !isCurrentEventPlan(p.id) && !canUpgradeSelectedEventTo(p.id) && !canDowngradeSelectedEventTo(p.id)"
-                style="font-size:12px; font-weight:600; color:var(--nw-text-3); text-align:center; padding:4px 0;">
-                Incluido en tu nivel actual
-              </span>
-              <button *ngIf="p.price > 0" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openUpgradeComparison('event')" style="font-size:12px;">
-                Ver permisos de {{ p.name }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Suscripciones Planner Studio & Planner Pro -->
-      <section class="nw-card">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <div>
-            <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Suscripciones Wedding Planner</h3>
-            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">Ideales para organizadores y agencias que operan múltiples eventos al año.</p>
-          </div>
-          <div style="display:inline-flex; background:var(--nw-surface-2); padding:3px; border-radius:10px; border:1px solid var(--nw-border); gap:4px;">
-            <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="plannerBillingCycle === 'monthly'" [class.nw-btn-ghost]="plannerBillingCycle !== 'monthly'" (click)="plannerBillingCycle = 'monthly'">Mensual</button>
-            <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="plannerBillingCycle === 'yearly'" [class.nw-btn-ghost]="plannerBillingCycle !== 'yearly'" (click)="plannerBillingCycle = 'yearly'">Anual (2 meses gratis)</button>
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
-          <div *ngFor="let tier of plannerPlans"
-            [style.border]="isActivePlannerTier(tier) ? '2px solid var(--nw-accent)' : '1.5px solid var(--nw-border)'"
-            style="background:var(--nw-surface-2); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-            <div style="display:grid; gap:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong style="font-size:18px; color:var(--nw-text);">{{ tier.name }}</strong>
-                <span *ngIf="isActivePlannerTier(tier)" class="nw-pill success" style="font-size:11px; font-weight:700;">
-                  Suscripción activa
-                </span>
-                <span *ngIf="!isActivePlannerTier(tier)" class="nw-pill accent" style="font-size:11px;">
-                  {{ tier.activeEvents }} eventos activos
-                </span>
-              </div>
-              <div style="font-size:26px; font-weight:800; color:var(--nw-accent); font-family:var(--nw-font-display);">
-                ${{ (plannerBillingCycle === 'yearly' ? tier.annual : tier.monthly) | number:'1.0-0' }} MXN
-                <span style="font-size:12px; font-weight:600; color:var(--nw-text-3);">/ {{ plannerBillingCycle === 'yearly' ? 'año' : 'mes' }}</span>
-              </div>
-              <p style="margin:0; font-size:13px; color:var(--nw-text-2);">{{ tier.features }}</p>
-              <div style="font-size:12.5px; color:var(--nw-text-2); display:grid; gap:4px;">
-                <span>✓ {{ tier.newEvents }} eventos nuevos por mes</span>
-                <span>✓ {{ tier.activeEvents }} eventos activos simultáneos</span>
-                <span>✓ {{ tier.collaborators }} colaboradores incluidos</span>
-              </div>
-
-              <div *ngIf="isActivePlannerTier(tier)"
-                style="background:rgba(47, 111, 78, 0.08); border:1px solid rgba(47, 111, 78, 0.25); border-radius:10px; padding:10px 12px; font-size:12px; color:#23573c; line-height:1.45;">
-                <strong>Aplica automáticamente a todos tus eventos:</strong>
-                {{ activeEventsCount }} / {{ tier.activeEvents }} eventos activos cubiertos ·
-                {{ eventsCreatedThisMonthCount }} / {{ tier.newEvents }} creados este mes.
-              </div>
-            </div>
-
-            <div style="display:grid; gap:6px; margin-top:4px;">
-              <button *ngIf="!isExactActivePlannerCycle(tier)" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
-                [disabled]="!!checkoutLoading" (click)="subscribePlanner(tier)">
-                {{ checkoutLoading === (plannerBillingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage)
-                  ? 'Abriendo Stripe...'
-                  : (isActivePlannerTier(tier) ? ('Cambiar a ' + tier.name + ' ' + (plannerBillingCycle === 'yearly' ? 'Anual' : 'Mensual')) : ('Contratar ' + tier.name)) }}
-              </button>
-              <span *ngIf="isExactActivePlannerCycle(tier)"
-                style="font-size:12.5px; font-weight:700; color:#2f6f4e; text-align:center; padding:6px 0;">
-                Plan activo en toda tu cuenta
-              </span>
-              <button *ngIf="isActivePlannerTier(tier) && isDevPlanSwitch" type="button" class="nw-btn nw-btn-ghost nw-btn-sm"
-                style="border-style:dashed; font-size:12px;"
-                [disabled]="!!checkoutLoading"
-                (click)="deactivatePlannerForTest()">
-                {{ checkoutLoading === 'deactivate_planner' ? 'Desactivando...' : 'Desactivar Planner (pruebas)' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Complementos Individuales (Add-ons por separado) -->
-      <section id="extras" class="nw-card">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-          <div>
-            <span class="nw-pill accent" style="font-size:10px; font-weight:800; text-transform:uppercase; margin-bottom:6px; display:inline-block;">
-              Compra por separado
-            </span>
-            <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Complementos Individuales (Add-ons)</h3>
-            <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">
-              ¿Solo necesitas una función o ampliar capacidad sin subir de plan? Agrega únicamente lo que tu evento requiere.
-            </p>
           </div>
 
-          <button *ngIf="selectedEvent" type="button" class="np-target-pill" (click)="scrollToEventSelector()">
-            <span class="np-target-mini-thumb">
-              <img *ngIf="getCoverImage(selectedEvent)" [src]="getCoverImage(selectedEvent)" [alt]="selectedEvent.title" (error)="onCoverImageError(selectedEvent)" />
-              <svg *ngIf="!getCoverImage(selectedEvent)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </span>
-            <span>Aplicar a: <strong>{{ selectedEvent.title }}</strong></span>
-            <span style="color: var(--nw-accent); font-weight: 700;">Cambiar</span>
-          </button>
-
-          <a *ngIf="userEvents.length === 0" routerLink="/new/events" class="nw-btn nw-btn-secondary nw-btn-sm">
-            Crear un evento primero →
-          </a>
-        </div>
-
-        <div *ngIf="planPermissions.devPlanSwitchEnabled && activeDevExtras.length > 0"
-          style="margin-bottom:14px; padding:12px 16px; border-radius:10px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px;">
-          <div>
-            <strong>Extras activos en modo pruebas ({{ selectedEvent?.title || 'tu cuenta' }}):</strong>
-            <span style="margin-left:6px;">
-              <ng-container *ngFor="let ex of activeDevExtras; let last = last">
-                {{ ex.name }}<ng-container *ngIf="ex.quantity > 1"> (x{{ ex.quantity }})</ng-container>{{ last ? '' : ' · ' }}
-              </ng-container>
-            </span>
-          </div>
-          <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="resetDevExtras()">
-            Reiniciar extras de prueba
-          </button>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
-          <div *ngFor="let addon of addons"
-            [style.opacity]="isAddonIncluded(addon) ? 0.82 : 1"
-            style="background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
-                <strong style="font-size:15px; color:var(--nw-text); line-height:1.3;">{{ addon.name }}</strong>
-                <span *ngIf="isAddonIncluded(addon)" class="nw-pill success" style="font-size:10px; white-space:nowrap;">Incluido</span>
-                <span *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" class="nw-pill warning" style="font-size:10px; white-space:nowrap;">Essential+</span>
-              </div>
-              <p style="margin:0; font-size:12.5px; color:var(--nw-text-2); line-height:1.45;">{{ addon.description }}</p>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid var(--nw-border); padding-top:12px;">
+          <!-- Sub-tab A: Complementos individuales (Add-ons para el evento) -->
+          <div *ngIf="extrasSubTab === 'addons'" class="np-extras-grid">
+            <article *ngFor="let addon of addons" class="np-extra-card" [style.opacity]="isAddonIncluded(addon) ? 0.8 : 1">
               <div>
-                <div style="font-size:21px; font-weight:800; color:var(--nw-accent); font-family:var(--nw-font-display); line-height:1;">
-                  ${{ addon.price }} <span style="font-size:11.5px; font-weight:600; color:var(--nw-text-3);">MXN</span>
+                <div class="np-extra-card-head">
+                  <strong>{{ addon.name }}</strong>
+                  <span *ngIf="isAddonIncluded(addon)" class="np-badge-active">Incluido</span>
+                  <span *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" class="np-badge-dark">Essential+</span>
+                  <span *ngIf="!isAddonIncluded(addon) && canBuyAddon(addon)" class="np-extra-unit">{{ addon.unit }}</span>
                 </div>
-                <small style="font-size:11px; color:var(--nw-text-3);">{{ addon.unit }}</small>
+                <p>{{ addon.description }}</p>
               </div>
 
-              <button *ngIf="canBuyAddon(addon)" type="button" class="nw-btn nw-btn-primary nw-btn-sm"
-                [disabled]="!!checkoutLoading"
-                (click)="purchaseAddon(addon)">
-                {{ checkoutLoading === addon.packageKey ? 'Abriendo Stripe...' : (planPermissions.shouldUseStripeCheckout(addon.packageKey) ? 'Agregar' : 'Probar extra') }}
-              </button>
-              <button *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" type="button" class="nw-btn nw-btn-secondary nw-btn-sm"
-                (click)="openUpgradeComparison('event')">
-                Subir a Essential
-              </button>
-              <span *ngIf="isAddonIncluded(addon)" style="font-size:11.5px; font-weight:700; color:var(--nw-text-3);">
-                Activo en plan {{ effectiveSelectedEventPlan.name }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+              <div class="np-extra-foot">
+                <div class="np-extra-price">
+                  <strong>${{ addon.price }}</strong><span>MXN</span>
+                </div>
 
-      <!-- Otros Productos Independientes y Servicios -->
-      <section class="nw-card">
-        <div class="nw-card-header" style="margin-bottom:16px;">
-          <h3 style="margin:0; font-size:18px; font-weight:800; font-family:var(--nw-font-display);">Productos Independientes y Servicios Profesionales</h3>
-          <p style="margin:4px 0 0; font-size:13px; color:var(--nw-text-2);">
-            Al comprar un <strong>Álbum independiente</strong> o <strong>Dashboard externo</strong>, Velisse crea automáticamente un espacio propio (no modifica tus invitaciones existentes).
-          </p>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
-          <div *ngFor="let prod of otherProducts"
-            style="background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
-                <strong style="font-size:15.5px; color:var(--nw-text);">{{ prod.name }}</strong>
-                <span class="nw-pill" style="font-size:10.5px; background:var(--nw-surface); border:1px solid var(--nw-border); color:var(--nw-text-2); white-space:nowrap;">
-                  {{ prod.unit }}
+                <button *ngIf="canBuyAddon(addon)" type="button" class="np-cta-btn np-cta-obsidian" style="width:auto; padding:8px 16px;"
+                  [disabled]="!!checkoutLoading"
+                  (click)="purchaseAddon(addon)">
+                  {{ checkoutLoading === addon.packageKey ? 'Abriendo pago...' : 'Comprar' }}
+                </button>
+                <button *ngIf="!isAddonIncluded(addon) && !canBuyAddon(addon)" type="button" class="np-cta-btn np-cta-outline" style="width:auto; padding:8px 14px;"
+                  (click)="selectStoreTab('event')">
+                  Subir a Essential
+                </button>
+                <span *ngIf="isAddonIncluded(addon)" style="font-size:12px; font-weight:700; color:#2f6f4e;">
+                  Incluido en {{ effectiveSelectedEventPlan.name }}
                 </span>
               </div>
-              <p style="margin:0; font-size:12.5px; color:var(--nw-text-2); line-height:1.45;">{{ prod.description }}</p>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid var(--nw-border); padding-top:12px; flex-wrap:wrap;">
-              <div style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family:var(--nw-font-display);">
-                <span *ngIf="prod.unit === 'Desde'" style="font-size:12px; font-weight:700; color:var(--nw-text-3);">Desde </span>${{ prod.price | number:'1.0-0' }}
-                <span style="font-size:11.5px; font-weight:600; color:var(--nw-text-3);">MXN</span>
-              </div>
-
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <a *ngIf="getStandaloneActionLink(prod) as existingLink"
-                  [routerLink]="existingLink.route"
-                  [queryParams]="existingLink.queryParams"
-                  class="nw-btn nw-btn-ghost nw-btn-sm"
-                  style="text-decoration:none; font-size:12px;">
-                  {{ existingLink.label }}
-                </a>
-                <button type="button" class="nw-btn nw-btn-sm"
-                  [class.nw-btn-primary]="prod.purchaseType === 'checkout'"
-                  [class.nw-btn-secondary]="prod.purchaseType === 'service'"
-                  [disabled]="!!checkoutLoading"
-                  (click)="purchaseOtherProduct(prod)">
-                  <ng-container *ngIf="checkoutLoading === prod.packageKey || checkoutLoading === ('service_' + prod.name); else prodActionLabel">
-                    Procesando...
-                  </ng-container>
-                  <ng-template #prodActionLabel>
-                    {{ prod.purchaseType === 'service'
-                      ? (planPermissions.hasConfiguredStripePrice(prod.packageKey) ? 'Contratar servicio' : 'Solicitar servicio')
-                      : (planPermissions.shouldUseStripeCheckout(prod.packageKey) ? 'Comprar ahora' : 'Probar') }}
-                  </ng-template>
-                </button>
-              </div>
-            </div>
+            </article>
           </div>
-        </div>
-      </section>
 
-      <!-- Velisse Concierge -->
-      <section class="nw-card" style="background:linear-gradient(135deg, rgba(192, 156, 120, 0.16) 0%, var(--nw-surface) 100%); border:1.5px solid var(--nw-accent);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
-          <div style="flex:1; min-width:260px;">
-            <span class="nw-pill accent" style="font-size:10.5px; font-weight:800; text-transform:uppercase; margin-bottom:8px; display:inline-block;">
-              Servicio Llave en Mano
-            </span>
-            <h3 style="margin:0 0 6px; font-size:21px; font-weight:800; font-family:var(--nw-font-display); color:var(--nw-text);">
-              {{ concierge.name }} — ${{ concierge.price | number:'1.0-0' }} MXN
-            </h3>
-            <p style="margin:0 0 12px; font-size:13.5px; color:var(--nw-text-2); line-height:1.5; max-width:680px;">
-              {{ concierge.description }}
+          <!-- Sub-tab B: Productos Independientes -->
+          <div *ngIf="extrasSubTab === 'standalone'">
+            <p style="margin:0 0 14px; font-size:13px; color:#6e6157;">
+              Al comprar un <strong>Álbum independiente</strong> o <strong>Dashboard externo</strong>, Velisse crea automáticamente un espacio propio sin modificar tus invitaciones existentes.
             </p>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:6px 16px; font-size:12.5px; font-weight:600; color:var(--nw-text);">
-              <span *ngFor="let item of concierge.highlights">✓ {{ item }}</span>
+            <div class="np-extras-grid">
+              <article *ngFor="let prod of standaloneProducts" class="np-extra-card">
+                <div>
+                  <div class="np-extra-card-head">
+                    <strong>{{ prod.name }}</strong>
+                    <span class="np-extra-unit">{{ prod.unit }}</span>
+                  </div>
+                  <p>{{ prod.description }}</p>
+                </div>
+
+                <div class="np-extra-foot">
+                  <div class="np-extra-price">
+                    <strong>${{ prod.price | number:'1.0-0' }}</strong><span>MXN</span>
+                  </div>
+
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <a *ngIf="getStandaloneActionLink(prod) as existingLink"
+                      [routerLink]="existingLink.route"
+                      [queryParams]="existingLink.queryParams"
+                      class="np-cta-btn np-cta-outline"
+                      style="width:auto; padding:8px 13px; font-size:12px;">
+                      {{ existingLink.label }}
+                    </a>
+                    <button type="button" class="np-cta-btn np-cta-obsidian" style="width:auto; padding:8px 16px;"
+                      [disabled]="!!checkoutLoading"
+                      (click)="purchaseOtherProduct(prod)">
+                      {{ checkoutLoading === prod.packageKey ? 'Abriendo pago...' : 'Comprar ahora' }}
+                    </button>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
 
-          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-            <button type="button" class="nw-btn nw-btn-primary"
-              [disabled]="!!checkoutLoading"
-              (click)="requestConcierge()">
-              {{ checkoutLoading === ('service_' + concierge.name) ? 'Enviando solicitud...' : 'Solicitar Velisse Concierge' }}
-            </button>
-            <small style="font-size:11.5px; color:var(--nw-text-3);">{{ concierge.unit }}</small>
+          <!-- Sub-tab C: Servicios Profesionales y Velisse Concierge -->
+          <div *ngIf="extrasSubTab === 'services'">
+            <div class="np-extras-grid">
+              <article *ngFor="let prod of professionalServices" class="np-extra-card">
+                <div>
+                  <div class="np-extra-card-head">
+                    <strong>{{ prod.name }}</strong>
+                    <span class="np-extra-unit">{{ prod.unit }}</span>
+                  </div>
+                  <p>{{ prod.description }}</p>
+                </div>
+
+                <div class="np-extra-foot">
+                  <div class="np-extra-price">
+                    <span *ngIf="prod.unit === 'Desde'" style="margin-left:0; margin-right:3px;">Desde</span>
+                    <strong>${{ prod.price | number:'1.0-0' }}</strong><span>MXN</span>
+                  </div>
+
+                  <button type="button" class="np-cta-btn np-cta-obsidian" style="width:auto; padding:8px 16px;"
+                    [disabled]="!!checkoutLoading"
+                    (click)="purchaseOtherProduct(prod)">
+                    {{ checkoutLoading === prod.packageKey || checkoutLoading === ('service_' + prod.name) ? 'Procesando...' : 'Contratar servicio' }}
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <!-- Velisse Concierge Showcase -->
+            <div class="np-concierge-banner">
+              <div style="flex:1; min-width:260px;">
+                <span class="np-badge-dark">Servicio Llave en Mano</span>
+                <h3 style="margin:8px 0 4px; font-size:21px; font-weight:800; color:#241d17;">
+                  {{ concierge.name }} — ${{ concierge.price | number:'1.0-0' }} MXN
+                </h3>
+                <p style="margin:0; font-size:13.5px; color:#5e5046; line-height:1.5; max-width:660px;">
+                  {{ concierge.description }}
+                </p>
+                <div class="np-concierge-highlights">
+                  <span *ngFor="let item of concierge.highlights">
+                    <svg class="np-check-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    {{ item }}
+                  </span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+                <button type="button" class="np-cta-btn np-cta-gold" style="width:auto; padding:12px 24px;"
+                  [disabled]="!!checkoutLoading"
+                  (click)="requestConcierge()">
+                  {{ checkoutLoading === concierge.packageKey || checkoutLoading === ('service_' + concierge.name) ? 'Procesando...' : 'Contratar Velisse Concierge' }}
+                </button>
+                <small style="font-size:11.5px; color:#7c6f63;">{{ concierge.unit }}</small>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Billing History Card -->
-      <section class="nw-card" data-tour="plan-history-card" style="position: relative; overflow: hidden;">
-        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--nw-accent);"></div>
+      <!-- 4. HISTORIAL DE PAGOS (COLAPSABLE Y LIMPIO) -->
+      <section id="plan-history" class="np-history-card" data-tour="plan-history-card">
+        <button type="button" class="np-history-header" (click)="showHistory = !showHistory">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#b88422;">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+            <strong style="font-size:15.5px; font-weight:800;">Historial de pagos</strong>
+            <span class="np-switcher-count">{{ payments.length }}</span>
+          </div>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+            [style.transform]="showHistory ? 'rotate(180deg)' : 'rotate(0deg)'" style="transition:transform 0.16s ease; color:#8c7e72;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
 
-        <h3 style="font-size: 18px; font-weight: 700; color: var(--nw-text); margin: 0 0 16px; font-family: var(--nw-font-display); padding-left: 6px;">
-          Historial de pagos
-        </h3>
+        <div *ngIf="showHistory" class="np-history-body">
+          <div *ngIf="payments.length === 0" style="text-align:center; padding:26px 16px; color:#7c6f63; font-size:13.5px;">
+            Aún no hay transacciones registradas en tu cuenta.
+          </div>
 
-        <div *ngIf="payments.length === 0"
-          style="padding: 30px 0; color: var(--nw-text-3); text-align: center; font-size: 14px; padding-left: 6px;">
-          No hay transacciones registradas en tu historial.
-        </div>
-
-        <div *ngIf="payments.length > 0" class="nw-table-responsive" style="padding-left: 6px;">
-          <table class="nw-table">
-            <thead>
-              <tr>
-                <th style="padding: 12px 16px;">Paquete</th>
-                <th style="padding: 12px 16px;">Fecha</th>
-                <th style="padding: 12px 16px;">Total</th>
-                <th style="padding: 12px 16px; text-align: right;">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let payment of payments">
-                <td style="padding: 14px 16px; white-space: nowrap; font-weight: 600; color: var(--nw-text);">
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                      style="color: var(--nw-accent);">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <line x1="2" y1="10" x2="22" y2="10" />
-                    </svg>
-                    <span>{{ payment.package }}</span>
-                  </div>
-                </td>
-                <td style="padding: 14px 16px; white-space: nowrap; font-size: 13px; color: var(--nw-text-2);">
-                  {{ paymentDate(payment) | date:'medium' }}
-                </td>
-                <td style="padding: 14px 16px; white-space: nowrap; font-weight: 700; color: var(--nw-text);">
-                  {{ formatAmount(payment) }}
-                </td>
-                <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
-                  <span class="nw-pill" [class.success]="payment.status === 'paid'" [class.warning]="payment.status === 'pending'" [class.danger]="payment.status === 'failed'"
-                    style="font-size: 11px; padding: 4px 10px; font-weight: 700; text-transform: uppercase;">
-                    {{ payment.status }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="nw-table-wrap" *ngIf="payments.length > 0">
+            <table class="nw-table">
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th>Fecha</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let payment of payments">
+                  <td style="font-weight:700; color:#241d17;">{{ formatPackageName(payment.package) }}</td>
+                  <td style="color:#6e6157;">{{ paymentDate(payment) | date:'medium' }}</td>
+                  <td style="font-weight:700; color:#241d17;">{{ formatAmount(payment) }}</td>
+                  <td>
+                    <span class="nw-pill" [class.success]="payment.status === 'paid'" [class.warning]="payment.status === 'pending'" [class.danger]="payment.status === 'failed'" style="font-size:10px; text-transform:uppercase;">
+                      {{ payment.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
+
+      <!-- ============================================================ -->
+      <!-- ZONA DE PRUEBAS (ELIMINAR ESTE BLOQUE ANTES DE PRODUCCION)   -->
+      <!-- ============================================================ -->
+      <section *ngIf="isDevPlanSwitch" class="np-dev-zone" aria-label="Herramientas de prueba de planes">
+        <div class="np-dev-head">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            </svg>
+            <strong style="font-size:13px;">Herramientas de prueba (Solo entorno dev · eliminar en producción)</strong>
+          </div>
+          <span style="font-size:11.5px;">Evento destino: <strong>{{ selectedEvent ? selectedEvent.title : 'Ninguno' }}</strong></span>
+        </div>
+
+        <div class="np-dev-actions">
+          <button type="button" class="np-dev-btn" [disabled]="!!checkoutLoading" (click)="switchEventPlanForTest('free')">
+            Volver a Free
+          </button>
+          <button type="button" class="np-dev-btn" [disabled]="!!checkoutLoading" (click)="switchEventPlanForTest('essential')">
+            Cambiar a Essential
+          </button>
+          <button type="button" class="np-dev-btn" [disabled]="!!checkoutLoading" (click)="switchEventPlanForTest('signature')">
+            Cambiar a Signature
+          </button>
+          <button type="button" class="np-dev-btn" [disabled]="!!checkoutLoading" (click)="switchEventPlanForTest('experience')">
+            Cambiar a Experience
+          </button>
+          <button *ngIf="subscriptionActive" type="button" class="np-dev-btn" [disabled]="!!checkoutLoading" (click)="deactivatePlannerForTest()">
+            Desactivar Planner
+          </button>
+          <button *ngIf="activeDevExtras.length > 0" type="button" class="np-dev-btn" (click)="resetDevExtras()">
+            Reiniciar extras locales ({{ activeDevExtras.length }})
+          </button>
+        </div>
+      </section>
+      <!-- FIN ZONA DE PRUEBAS -->
 
     </div>
   </main>
