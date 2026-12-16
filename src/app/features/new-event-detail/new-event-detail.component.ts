@@ -72,6 +72,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   eventMetrics: Partial<DashboardMetrics> = {};
 
   loading = true;
+  planResolved = false;
   saving = false;
   error = '';
 
@@ -232,12 +233,17 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   loadMetricsAndCounts(): void {
     if (!this.eventId) return;
 
+    this.planResolved = false;
     this.apiService.getPaymentStatus(this.eventId).subscribe({
       next: res => {
         this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition, this.eventId);
+        this.planResolved = true;
+        this.loadPlanGatedCounts();
       },
       error: () => {
         this.currentPlan = this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free', this.eventId);
+        this.planResolved = true;
+        this.loadPlanGatedCounts();
       }
     });
 
@@ -250,21 +256,6 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
 
     if (this.can('manage_guests')) this.apiService.listGuests(this.eventId).subscribe({
       next: res => { this.guests = res.guests || []; },
-      error: () => {}
-    });
-
-    if (this.can('manage_tables')) this.apiService.listTables(this.eventId).subscribe({
-      next: res => { this.tables = res.tables || []; },
-      error: () => {}
-    });
-
-    if (this.can('manage_songs')) this.apiService.listSongRequests(this.eventId).subscribe({
-      next: res => { this.songRequestsCount = (res.songRequests || []).length; },
-      error: () => {}
-    });
-
-    if (this.can('review_dedications')) this.apiService.listDedications(this.eventId).subscribe({
-      next: res => { this.dedicationsCount = (res.dedications || []).length; },
       error: () => {}
     });
 
@@ -284,13 +275,48 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
       },
       error: () => { this.invitationsLoaded = false; }
     });
+  }
 
-    if (this.can('review_album')) this.apiService.listAlbum(this.eventId).subscribe({
-      next: res => {
-        this.pendingAlbumAssets = (res.assets || []).filter(a => a.status === 'pending').length;
-      },
-      error: () => {}
-    });
+  private loadPlanGatedCounts(): void {
+    if (!this.eventId) return;
+
+    if (this.can('manage_tables') && !this.isTabLockedByPlan('tables')) {
+      this.apiService.listTables(this.eventId).subscribe({
+        next: res => { this.tables = res.tables || []; },
+        error: () => {}
+      });
+    } else {
+      this.tables = [];
+    }
+
+    if (this.can('manage_songs') && !this.isTabLockedByPlan('dj')) {
+      this.apiService.listSongRequests(this.eventId).subscribe({
+        next: res => { this.songRequestsCount = (res.songRequests || []).length; },
+        error: () => {}
+      });
+    } else {
+      this.songRequestsCount = 0;
+    }
+
+    if (this.can('review_dedications') && !this.isTabLockedByPlan('dedications')) {
+      this.apiService.listDedications(this.eventId).subscribe({
+        next: res => { this.dedicationsCount = (res.dedications || []).length; },
+        error: () => {}
+      });
+    } else {
+      this.dedicationsCount = 0;
+    }
+
+    if (this.can('review_album') && !this.isTabLockedByPlan('album')) {
+      this.apiService.listAlbum(this.eventId).subscribe({
+        next: res => {
+          this.pendingAlbumAssets = (res.assets || []).filter(a => a.status === 'pending').length;
+        },
+        error: () => {}
+      });
+    } else {
+      this.pendingAlbumAssets = 0;
+    }
   }
 
   selectTab(tab: Tab, section = '', replaceUrl = true): void {

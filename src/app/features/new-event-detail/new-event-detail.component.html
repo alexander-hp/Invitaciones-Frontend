@@ -322,7 +322,7 @@
 
       <app-event-guests-tab *ngIf="activeTab === 'guests'" [eventId]="eventId" [currentPlan]="currentPlan" [tables]="tables" [invitation]="invitation" [focusSection]="selectedSection" (guestsUpdated)="onGuestsUpdated()"></app-event-guests-tab>
 
-      <ng-container *ngIf="activeTab === 'tables'">
+      <ng-container *ngIf="activeTab === 'tables' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('tables')"
           featureKey="tables"
@@ -336,7 +336,7 @@
 
       <app-event-rsvps-tab *ngIf="activeTab === 'rsvps'" [eventId]="eventId"></app-event-rsvps-tab>
 
-      <ng-container *ngIf="activeTab === 'album'">
+      <ng-container *ngIf="activeTab === 'album' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('album')"
           featureKey="collective_album"
@@ -352,7 +352,7 @@
         [invitation]="invitation" [eventMetrics]="eventMetrics" (messagesSent)="loadMetricsAndCounts()"
         (openGuests)="selectTab('guests')"></app-event-communication-tab>
 
-      <ng-container *ngIf="activeTab === 'dj'">
+      <ng-container *ngIf="activeTab === 'dj' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('dj')"
           featureKey="dj"
@@ -364,7 +364,7 @@
         <app-event-dj-tab *ngIf="!isTabLockedByPlan('dj')" [eventId]="eventId" [canEditInvitation]="can('edit_event')"></app-event-dj-tab>
       </ng-container>
 
-      <ng-container *ngIf="activeTab === 'dedications'">
+      <ng-container *ngIf="activeTab === 'dedications' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('dedications')"
           featureKey="dedications"
@@ -376,7 +376,7 @@
         <app-event-dedications-tab *ngIf="!isTabLockedByPlan('dedications')" [eventId]="eventId"></app-event-dedications-tab>
       </ng-container>
 
-      <ng-container *ngIf="activeTab === 'guest-portal'">
+      <ng-container *ngIf="activeTab === 'guest-portal' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('guest-portal')"
           featureKey="external_portal"
@@ -398,7 +398,7 @@
         </app-event-guest-portal-tab>
       </ng-container>
 
-      <ng-container *ngIf="activeTab === 'integration' && event.mode === 'external_dashboard'">
+      <ng-container *ngIf="activeTab === 'integration' && event.mode === 'external_dashboard' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('integration')"
           featureKey="rest_api"
@@ -410,7 +410,7 @@
         <app-event-integration-tab *ngIf="!isTabLockedByPlan('integration')" [event]="event" [invitation]="invitation"></app-event-integration-tab>
       </ng-container>
 
-      <ng-container *ngIf="activeTab === 'logs'">
+      <ng-container *ngIf="activeTab === 'logs' && planResolved">
         <app-plan-locked-section
           *ngIf="isTabLockedByPlan('logs')"
           featureKey="audit_log"
