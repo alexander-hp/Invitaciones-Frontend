@@ -299,11 +299,11 @@ export const VELISSE_COMMERCIAL_PROPOSAL: {
       id: 'external_dashboard',
       name: 'Dashboard externo',
       price: 199,
-      unit: 'Precio por evento',
+      unit: 'Producto independiente',
       packageKey: 'external_dashboard_12m',
-      description: 'Portal externo, widgets embebibles, RSVP, mesas y API REST para tu propio sitio web.',
+      description: 'Crea un Dashboard Externo independiente con portal, widgets embebibles, RSVP, mesas y API REST para tu propio sitio web.',
       purchaseType: 'checkout',
-      requiresEvent: true
+      requiresEvent: false
     },
     {
       id: 'assistance',

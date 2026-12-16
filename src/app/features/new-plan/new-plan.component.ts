@@ -24,13 +24,19 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   loading = true;
   error = '';
   message = '';
-  toast: { type: 'success' | 'error'; title: string; text: string } | null = null;
+  toast: {
+    type: 'success' | 'error';
+    title: string;
+    text: string;
+    action?: { label: string; route: any[]; queryParams?: Record<string, string> };
+  } | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   checkoutLoading = '';
   plannerBillingCycle: 'monthly' | 'yearly' = 'monthly';
   pendingManualRequest: { name: string; price: number; unit?: string } | null = null;
 
   currentPlan?: PlanDefinition;
+  subscriptionPlan = '';
   subscriptionStatus: SubscriptionStatus = 'inactive';
   subscriptionActive = false;
   subscriptionCurrentPeriodEnd = '';
@@ -74,7 +80,12 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     }
   }
 
-  showToast(type: 'success' | 'error', text: string, title?: string): void {
+  showToast(
+    type: 'success' | 'error',
+    text: string,
+    title?: string,
+    action?: { label: string; route: any[]; queryParams?: Record<string, string> }
+  ): void {
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
       this.toastTimer = null;
@@ -82,7 +93,8 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     this.toast = {
       type,
       title: title || (type === 'success' ? 'Actualización completada' : 'Atención'),
-      text
+      text,
+      action
     };
     if (type === 'success') {
       this.message = text;
@@ -91,7 +103,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
       this.error = text;
       this.message = '';
     }
-    if (!this.pendingManualRequest) {
+    if (!this.pendingManualRequest && !action) {
       this.toastTimer = setTimeout(() => {
         this.dismissToast();
       }, 6500);
@@ -118,9 +130,31 @@ export class NewPlanComponent implements OnInit, OnDestroy {
         this.api.confirmCheckoutSession(sessionId).subscribe({
           next: res => {
             if (res.confirmed) {
-              this.showToast('success', res.message || 'Pago confirmado y activado correctamente.', 'Pago confirmado');
+              let action: { label: string; route: any[]; queryParams?: Record<string, string> } | undefined;
+              if (res.createdEventId && res.package === 'external_dashboard_12m') {
+                action = {
+                  label: 'Configurar Dashboard Externo →',
+                  route: ['/new/events', res.createdEventId],
+                  queryParams: { tab: 'integration' }
+                };
+              } else if (
+                res.createdEventId &&
+                (res.package === 'product_album_basic' || res.package === 'product_album_large')
+              ) {
+                action = {
+                  label: 'Abrir Álbum y QR →',
+                  route: ['/new/events', res.createdEventId],
+                  queryParams: { tab: 'album' }
+                };
+              }
+              this.showToast(
+                'success',
+                res.message || 'Pago confirmado y activado correctamente.',
+                'Pago confirmado',
+                action
+              );
               this.loadPaymentStatus();
-              this.loadUserEvents();
+              this.loadUserEvents(res.createdEventId || undefined);
             }
             this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
           },
@@ -300,11 +334,12 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
     this.api.getPaymentStatus().subscribe({
-      next: ({ planDefinition, payments, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, devPlanSwitchEnabled }) => {
+      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, devPlanSwitchEnabled }) => {
         if (typeof devPlanSwitchEnabled === 'boolean') {
           this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
         }
         this.currentPlan = this.planPermissions.resolvePlanDefinition(planDefinition);
+        this.subscriptionPlan = subscriptionPlan || '';
         this.subscriptionStatus = subscriptionStatus || 'inactive';
         this.subscriptionActive = Boolean(subscriptionActive);
         this.subscriptionCurrentPeriodEnd = subscriptionCurrentPeriodEnd || '';
@@ -441,11 +476,42 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     this.startExtraCheckout(addon.packageKey, addon.name, addon.price, addon.unit, this.selectedEventId);
   }
 
+  getOwnedStandaloneEvent(prod: VelisseOtherProduct): EventModel | undefined {
+    if (prod.packageKey === 'external_dashboard_12m') {
+      return this.userEvents.find(ev => ev.mode === 'external_dashboard' || ev.plan === 'external_dashboard_12m');
+    }
+    if (prod.id === 'album_basic' || prod.id === 'album_large') {
+      return this.userEvents.find(ev => ev.mode === 'standalone_album');
+    }
+    return undefined;
+  }
+
+  getStandaloneActionLink(prod: VelisseOtherProduct): { label: string; route: any[]; queryParams?: Record<string, string> } | null {
+    const owned = this.getOwnedStandaloneEvent(prod);
+    const id = owned?._id || owned?.id;
+    if (!id) return null;
+    if (prod.packageKey === 'external_dashboard_12m') {
+      return {
+        label: 'Abrir Dashboard →',
+        route: ['/new/events', id],
+        queryParams: { tab: 'integration' }
+      };
+    }
+    if (prod.id === 'album_basic' || prod.id === 'album_large') {
+      return {
+        label: 'Abrir Álbum →',
+        route: ['/new/events', id],
+        queryParams: { tab: 'album' }
+      };
+    }
+    return null;
+  }
+
   purchaseOtherProduct(product: VelisseOtherProduct): void {
     if (this.checkoutLoading) return;
     if (product.purchaseType === 'service') {
       if (this.planPermissions.hasConfiguredStripePrice(product.packageKey)) {
-        this.startExtraCheckout(product.packageKey, product.name, product.price, product.unit, this.selectedEventId || undefined);
+        this.startExtraCheckout(product.packageKey, product.name, product.price, product.unit, undefined);
       } else {
         this.submitServiceRequest(product.packageKey, product.name, product.price, product.unit);
       }
@@ -455,33 +521,15 @@ export class NewPlanComponent implements OnInit, OnDestroy {
       this.showToast('error', `Selecciona un evento destino para adquirir «${product.name}».`);
       return;
     }
-    if (
-      product.packageKey === 'external_dashboard_12m' &&
-      !this.planPermissions.shouldUseStripeCheckout('external_dashboard_12m') &&
-      this.selectedEventId
-    ) {
-      this.checkoutLoading = product.packageKey;
-      this.dismissToast();
-      this.planPermissions.devSwitchPlan('external_dashboard_12m', { eventId: this.selectedEventId }).subscribe({
-        next: res => {
-          this.checkoutLoading = '';
-          this.showToast('success', res.message || 'Dashboard externo activado para el evento seleccionado.');
-          this.loadUserEvents();
-          this.loadPaymentStatus();
-        },
-        error: err => {
-          this.checkoutLoading = '';
-          this.showToast('error', err?.error?.message || 'No se pudo activar el Dashboard externo.');
-        }
-      });
-      return;
-    }
+    // Solo pasa eventId si el producto aplica a un evento existente (ej. Renovación anual).
+    // Los productos independientes (Dashboard externo, Álbum independiente) crean su propio espacio al confirmarse el pago.
+    const targetEventId = product.requiresEvent ? (this.selectedEventId || undefined) : undefined;
     this.startExtraCheckout(
       product.packageKey,
       product.name,
       product.price,
       product.unit,
-      this.selectedEventId || undefined
+      targetEventId
     );
   }
 
@@ -578,6 +626,61 @@ export class NewPlanComponent implements OnInit, OnDestroy {
       error: err => {
         this.checkoutLoading = '';
         this.showToast('error', err?.error?.message || `No fue posible enviar la solicitud de «${name}».`);
+      }
+    });
+  }
+
+  get activePlannerName(): string {
+    if (!this.subscriptionActive) return '';
+    const key = (this.subscriptionPlan || this.currentPlan?.key || '').toLowerCase();
+    if (key.includes('pro')) return 'Planner Pro';
+    if (key.includes('studio')) return 'Planner Studio';
+    return 'Wedding Planner';
+  }
+
+  get activeEventsCount(): number {
+    return this.userEvents.filter(ev => ev.status !== 'archived').length;
+  }
+
+  get eventsCreatedThisMonthCount(): number {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    return this.userEvents.filter(ev => {
+      if (!ev.createdAt) return false;
+      const d = new Date(ev.createdAt);
+      return d.getFullYear() === y && d.getMonth() === m;
+    }).length;
+  }
+
+  isActivePlannerTier(tier: VelissePlannerTier): boolean {
+    if (!this.subscriptionActive) return false;
+    const key = (this.subscriptionPlan || this.currentPlan?.key || '').toLowerCase();
+    if (tier.id === 'studio') return key.includes('planner_studio');
+    if (tier.id === 'pro') return key.includes('planner_pro');
+    return false;
+  }
+
+  isExactActivePlannerCycle(tier: VelissePlannerTier): boolean {
+    if (!this.subscriptionActive) return false;
+    const targetPkg = this.plannerBillingCycle === 'yearly' ? tier.yearlyPackage : tier.monthlyPackage;
+    return (this.subscriptionPlan || this.currentPlan?.key || '').toLowerCase() === targetPkg;
+  }
+
+  deactivatePlannerForTest(): void {
+    if (this.checkoutLoading) return;
+    this.checkoutLoading = 'deactivate_planner';
+    this.dismissToast();
+    this.planPermissions.devSwitchPlan('free', { eventId: this.selectedEventId || undefined }).subscribe({
+      next: res => {
+        this.checkoutLoading = '';
+        this.showToast('success', res.message || 'Suscripción Planner desactivada (modo pruebas).', 'Planner desactivado');
+        this.loadPaymentStatus();
+        this.loadUserEvents(this.selectedEventId || undefined);
+      },
+      error: err => {
+        this.checkoutLoading = '';
+        this.showToast('error', err?.error?.message || 'No se pudo desactivar la suscripción Planner.');
       }
     });
   }

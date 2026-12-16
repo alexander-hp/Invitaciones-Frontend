@@ -262,13 +262,19 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
       this.executeDevSwitch('external_dashboard_12m');
       return;
     }
-    this.executeStandaloneCheckout(product.packageKey, product.name, product.price, product.unit);
+    this.executeStandaloneCheckout(
+      product.packageKey,
+      product.name,
+      product.price,
+      product.unit,
+      Boolean(product.requiresEvent)
+    );
   }
 
   requestConcierge(): void {
     if (this.checkoutLoading) return;
     if (this.planPermissions.hasConfiguredStripePrice(this.concierge.packageKey)) {
-      this.executeStandaloneCheckout(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit);
+      this.executeStandaloneCheckout(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit, false);
       return;
     }
     this.submitServiceRequest(this.concierge.packageKey, this.concierge.name, this.concierge.price, this.concierge.unit);
@@ -285,7 +291,8 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
     pkg: Exclude<PaymentPackage, 'free'>,
     itemName: string,
     price: number,
-    unit?: string
+    unit?: string,
+    attachEvent = true
   ): void {
     this.checkoutLoading = pkg;
     this.feedbackError = '';
@@ -294,9 +301,9 @@ export class PlanUpgradeModalComponent implements OnInit, OnDestroy {
 
     const user = this.auth.currentUser;
     this.planPermissions.startStandaloneCheckout(pkg, {
-      eventId: this.options.eventId,
-      eventTitle: this.options.eventTitle,
-      invitationId: this.options.invitationId,
+      eventId: attachEvent ? this.options.eventId : undefined,
+      eventTitle: attachEvent ? this.options.eventTitle : undefined,
+      invitationId: attachEvent ? this.options.invitationId : undefined,
       itemName,
       price,
       unit,

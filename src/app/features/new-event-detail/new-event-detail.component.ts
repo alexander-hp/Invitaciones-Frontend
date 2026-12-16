@@ -213,7 +213,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
       next: res => {
         this.event = { ...res.event, access: res.access || res.event.access };
         this.loading = false;
-        if (!this.canOpenTab(this.activeTab)) this.selectTab('info');
+        if (!this.canOpenTab(this.activeTab)) this.selectTab(this.defaultTabForEvent);
         this.syncTutorialContext();
         this.loadMetricsAndCounts();
         if (this.selectedSection) this.scrollToSelectedSection(this.selectedSection);
@@ -294,7 +294,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   selectTab(tab: Tab, section = '', replaceUrl = true): void {
-    if (!this.canOpenTab(tab)) tab = 'info';
+    if (!this.canOpenTab(tab)) tab = this.defaultTabForEvent;
     const tabChanged = this.activeTab !== tab;
     this.activeTab = tab;
     this.selectedSection = this.isSectionForTab(tab, section) ? section : '';
@@ -357,7 +357,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     let target: TutorialSectionKey = requestedSection
       || (this.tutorialService.isTutorialSection(this.activeTab) ? this.activeTab : 'info');
     if (!this.canOpenTab(target)) {
-      target = 'info';
+      target = (this.defaultTabForEvent === 'integration' || this.defaultTabForEvent === 'album' ? this.defaultTabForEvent : 'info') as TutorialSectionKey;
     }
 
     const needsTabSwitch = this.activeTab !== target;
@@ -648,8 +648,14 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   returnToOverview(): void {
-    this.selectTab('info');
+    this.selectTab(this.defaultTabForEvent);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  get defaultTabForEvent(): Tab {
+    if (this.event?.mode === 'external_dashboard') return 'integration';
+    if (this.event?.mode === 'standalone_album') return 'album';
+    return 'info';
   }
 
   isOwner(): boolean {
@@ -662,6 +668,12 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   canOpenTab(tab: Tab): boolean {
+    if (this.event?.mode === 'external_dashboard') {
+      return tab === 'integration' && this.isOwner();
+    }
+    if (this.event?.mode === 'standalone_album') {
+      return tab === 'album' && this.can('review_album');
+    }
     if (tab === 'info') return true;
     if (tab === 'guests' || tab === 'rsvps' || tab === 'communication') return this.can('manage_guests');
     if (tab === 'tables') return this.can('manage_tables');
@@ -669,7 +681,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     if (tab === 'dedications') return this.can('review_dedications');
     if (tab === 'dj') return this.can('manage_songs');
     if (tab === 'guest-portal') return this.isOwner();
-    if (tab === 'integration') return this.isOwner() && this.event?.mode === 'external_dashboard';
+    if (tab === 'integration') return false;
     if (tab === 'logs') return true;
     return false;
   }
@@ -833,6 +845,8 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   isTabLockedByPlan(tab: Tab): boolean {
+    if (tab === 'integration' && this.event?.mode === 'external_dashboard') return false;
+    if (tab === 'album' && this.event?.mode === 'standalone_album') return false;
     if (tab === 'tables') return !this.hasPlanFeature('tables');
     if (tab === 'album') return !this.hasBasicOrFullAlbum();
     if (tab === 'dj') return !this.hasPlanFeature('dj');

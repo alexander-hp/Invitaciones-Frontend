@@ -1278,8 +1278,20 @@ export class ApiService {
     return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/checkout`, payload);
   }
 
-  confirmCheckoutSession(sessionId?: string): Observable<{ confirmed: boolean; count?: number; message?: string }> {
-    return this.http.post<{ confirmed: boolean; count?: number; message?: string }>(
+  confirmCheckoutSession(sessionId?: string): Observable<{
+    confirmed: boolean;
+    count?: number;
+    package?: string;
+    createdEventId?: string;
+    message?: string;
+  }> {
+    return this.http.post<{
+      confirmed: boolean;
+      count?: number;
+      package?: string;
+      createdEventId?: string;
+      message?: string;
+    }>(
       `${this.apiUrl}/payments/confirm-session`,
       sessionId ? { sessionId } : {}
     );
