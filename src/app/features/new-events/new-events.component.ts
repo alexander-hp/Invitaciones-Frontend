@@ -37,6 +37,7 @@ export class NewEventsComponent implements OnInit {
 
   newEvent = {
     mode: 'invitation' as EventMode,
+    usePlannerSlot: true,
     standaloneAlbumTier: 'product_album_basic' as 'product_album_basic' | 'product_album_large',
     type: 'boda' as EventType,
     title: '',
@@ -156,13 +157,13 @@ export class NewEventsComponent implements OnInit {
   }
 
   get activePlannerEventsCount(): number {
-    return this.events.filter(ev => ev.status !== 'archived' && !this.isPast(ev)).length;
+    return this.events.filter(ev => ev.plannerCovered && ev.status !== 'archived').length;
   }
 
   get newEventsThisMonthCount(): number {
     const now = new Date();
     const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    return this.events.filter(ev => String(ev.createdAt || '').slice(0, 7) === ym).length;
+    return this.events.filter(ev => ev.plannerCovered && String(ev.plannerAssignedAt || '').slice(0, 7) === ym).length;
   }
 
   get isPlannerQuotaReached(): boolean {
@@ -172,6 +173,12 @@ export class NewEventsComponent implements OnInit {
       this.activePlannerEventsCount >= lim.activeEvents ||
       this.newEventsThisMonthCount >= lim.newEventsPerMonth
     );
+  }
+
+  get remainingPlannerMonthSlots(): number {
+    const lim = this.plannerLimits;
+    if (!lim) return 0;
+    return Math.max(0, lim.newEventsPerMonth - this.newEventsThisMonthCount);
   }
 
   @HostListener('document:keydown.escape')
@@ -201,18 +208,7 @@ export class NewEventsComponent implements OnInit {
   }
 
   openCreateModal(): void {
-    if (this.plannerLimits && this.isPlannerQuotaReached && this.planPermissions) {
-      const lim = this.plannerLimits;
-      const reason = this.activePlannerEventsCount >= lim.activeEvents
-        ? `Alcanzaste el límite de ${lim.activeEvents} eventos activos simultáneos de tu suscripción ${this.accountPlan?.name}.`
-        : `Alcanzaste el límite de ${lim.newEventsPerMonth} eventos nuevos por mes de tu suscripción ${this.accountPlan?.name}.`;
-      this.planPermissions.openUpgradeModal({
-        currentPlan: this.accountPlan,
-        initialTab: 'planner',
-        customMessage: `${reason} Sube a Planner Pro para gestionar hasta 25 eventos activos y 8 nuevos al mes.`
-      });
-      return;
-    }
+    this.newEvent.usePlannerSlot = Boolean(this.plannerLimits && !this.isPlannerQuotaReached);
     this.createError = '';
     this.showCreateModal = true;
   }
@@ -361,6 +357,7 @@ export class NewEventsComponent implements OnInit {
     
     const payload: any = {
       mode: this.newEvent.mode,
+      usePlannerSlot: this.newEvent.mode === 'invitation' ? Boolean(this.newEvent.usePlannerSlot) : false,
       type: this.newEvent.type,
       title: this.newEvent.title.trim(),
       date: this.newEvent.date,

@@ -113,6 +113,7 @@ export interface EventModel {
   _id?: string;
   id?: string;
   mode?: EventMode;
+  usePlannerSlot?: boolean;
   externalSiteUrl?: string;
   externalSiteLabel?: string;
   externalPortalSlug?: string;
@@ -135,6 +136,8 @@ export interface EventModel {
   agenda?: EventAgendaItem[];
   plan?: PaymentPackage | 'basic' | 'premium' | 'organizer';
   planActivatedAt?: string;
+  plannerCovered?: boolean;
+  plannerAssignedAt?: string;
   status: EventStatus;
   access?: { owner: boolean; role?: EventMemberRole; permissions: EventPermission[] };
   createdAt?: string;
@@ -168,6 +171,7 @@ export interface EventMemberPayload {
 
 export interface EventPayload {
   mode?: EventMode;
+  usePlannerSlot?: boolean;
   externalSiteUrl?: string;
   externalSiteLabel?: string;
   externalPortalSlug?: string;
@@ -1443,11 +1447,19 @@ export interface PaymentStatusResponse {
   subscriptionStatus?: SubscriptionStatus;
   subscriptionActive?: boolean;
   subscriptionCurrentPeriodEnd?: string;
+  plannerUsage?: {
+    activeUsed: number;
+    activeLimit: number;
+    monthUsed: number;
+    monthLimit: number;
+    planName?: string;
+  } | null;
   eventPlan?: PaymentPackage | 'basic' | 'premium' | 'organizer';
   eventPlanDefinition?: PlanDefinition;
   eventPlanActive?: boolean;
   eventPlanActivatedAt?: string;
   eventPlanExpiresAt?: string;
+  eventPlannerCovered?: boolean;
   eventMode?: EventMode;
   payments: PaymentModel[];
   devPlanSwitchEnabled?: boolean;

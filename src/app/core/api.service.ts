@@ -1297,6 +1297,20 @@ export class ApiService {
     );
   }
 
+  updatePlannerSlot(eventId: string, covered: boolean): Observable<{
+    event: EventModel;
+    plannerUsage?: PaymentStatusResponse['plannerUsage'];
+    eventPlanDefinition?: PlanDefinition;
+    message?: string;
+  }> {
+    return this.http.post<{
+      event: EventModel;
+      plannerUsage?: PaymentStatusResponse['plannerUsage'];
+      eventPlanDefinition?: PlanDefinition;
+      message?: string;
+    }>(`${this.apiUrl}/payments/planner-slots`, { eventId, covered });
+  }
+
   devSwitchPlan(payload: { package: PaymentPackage; event?: string; billingCycle?: 'monthly' | 'yearly'; invitation?: string }): Observable<CheckoutResponse> {
     return this.http.post<CheckoutResponse>(`${this.apiUrl}/payments/dev-switch-plan`, payload);
   }

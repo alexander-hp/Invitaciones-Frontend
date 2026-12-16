@@ -47,6 +47,8 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   subscriptionStatus: SubscriptionStatus = 'inactive';
   subscriptionActive = false;
   subscriptionCurrentPeriodEnd = '';
+  plannerUsage: { activeUsed: number; activeLimit: number; monthUsed: number; monthLimit: number; planName?: string } | null = null;
+  plannerSlotLoadingId = '';
   payments: PaymentModel[] = [];
 
   userEvents: EventModel[] = [];
@@ -182,6 +184,9 @@ export class NewPlanComponent implements OnInit, OnDestroy {
                   route: ['/new/events', res.createdEventId],
                   queryParams: { tab: 'album' }
                 };
+              }
+              if (res.package && String(res.package).startsWith('planner_')) {
+                this.activeStoreTab = 'planner';
               }
               this.showToast(
                 'success',
@@ -373,7 +378,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
     this.api.getPaymentStatus().subscribe({
-      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, devPlanSwitchEnabled }) => {
+      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, plannerUsage, devPlanSwitchEnabled }) => {
         if (typeof devPlanSwitchEnabled === 'boolean') {
           this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
         }
@@ -382,6 +387,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
         this.subscriptionStatus = subscriptionStatus || 'inactive';
         this.subscriptionActive = Boolean(subscriptionActive);
         this.subscriptionCurrentPeriodEnd = subscriptionCurrentPeriodEnd || '';
+        this.plannerUsage = plannerUsage || null;
         this.payments = payments;
         this.loading = false;
       },
@@ -678,18 +684,49 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   }
 
   get activeEventsCount(): number {
-    return this.userEvents.filter(ev => ev.status !== 'archived').length;
+    if (this.plannerUsage) return this.plannerUsage.activeUsed;
+    return this.userEvents.filter(ev => ev.plannerCovered && ev.status !== 'archived').length;
   }
 
   get eventsCreatedThisMonthCount(): number {
+    if (this.plannerUsage) return this.plannerUsage.monthUsed;
     const now = new Date();
     const y = now.getFullYear();
     const m = now.getMonth();
     return this.userEvents.filter(ev => {
-      if (!ev.createdAt) return false;
-      const d = new Date(ev.createdAt);
+      if (!ev.plannerCovered || !ev.plannerAssignedAt) return false;
+      const d = new Date(ev.plannerAssignedAt);
       return d.getFullYear() === y && d.getMonth() === m;
     }).length;
+  }
+
+  get plannerEligibleEvents(): EventModel[] {
+    return this.userEvents.filter(ev => (ev.mode || 'invitation') === 'invitation' && ev.status !== 'archived');
+  }
+
+  togglePlannerCoverage(ev: EventModel): void {
+    const id = ev._id || ev.id;
+    if (!id || this.plannerSlotLoadingId) return;
+    const nextCovered = !ev.plannerCovered;
+    this.plannerSlotLoadingId = id;
+    this.api.updatePlannerSlot(id, nextCovered).subscribe({
+      next: res => {
+        this.plannerSlotLoadingId = '';
+        ev.plannerCovered = Boolean(res.event?.plannerCovered);
+        ev.plannerAssignedAt = res.event?.plannerAssignedAt;
+        if (res.plannerUsage !== undefined) {
+          this.plannerUsage = res.plannerUsage;
+        }
+        if (id === this.selectedEventId && res.eventPlanDefinition) {
+          this.selectedEventPlanDefinition = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition, id);
+        }
+        this.showToast('success', res.message || 'Cupo Planner actualizado correctamente.', 'Cupos Planner');
+      },
+      error: err => {
+        this.plannerSlotLoadingId = '';
+        this.showToast('error', err?.error?.message || 'No se pudo actualizar el cupo Planner para este evento.');
+      }
+    });
   }
 
   isActivePlannerTier(tier: VelissePlannerTier): boolean {

@@ -109,7 +109,7 @@
                 <h2 class="np-event-title" [title]="selectedEvent.title">{{ selectedEvent.title }}</h2>
                 <div class="np-event-meta">
                   <span class="np-badge-active">Plan {{ displayedPlan.name }}</span>
-                  <span *ngIf="subscriptionActive" class="np-badge-dark">Cubierto por {{ activePlannerName }}</span>
+                  <span *ngIf="subscriptionActive && selectedEvent.plannerCovered" class="np-badge-dark">Cubierto por {{ activePlannerName }}</span>
                   <span class="np-event-meta-item">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
@@ -446,9 +446,9 @@
                 </ul>
 
                 <div *ngIf="isActivePlannerTier(tier)" class="np-planner-coverage">
-                  <strong>Cobertura en vivo:</strong>
-                  {{ activeEventsCount }} / {{ tier.activeEvents }} eventos activos ·
-                  {{ eventsCreatedThisMonthCount }} / {{ tier.newEvents }} creados este mes.
+                  <strong>Cupos usados:</strong>
+                  {{ activeEventsCount }} / {{ tier.activeEvents }} simultáneos activos ·
+                  {{ eventsCreatedThisMonthCount }} / {{ tier.newEvents }} asignados este mes.
                 </div>
               </div>
 
@@ -466,10 +466,84 @@
                       : ('Contratar ' + tier.name)) }}
                 </button>
                 <div *ngIf="isExactActivePlannerCycle(tier)" class="np-plan-status-pill is-active">
-                  Suscripción activa en toda tu cuenta
+                  Suscripción activa en tu cuenta
                 </div>
               </div>
             </article>
+          </div>
+
+          <!-- Interactive Planner Slots Manager -->
+          <div *ngIf="subscriptionActive" class="np-planner-manager">
+            <div class="np-planner-manager-head">
+              <div>
+                <h4 style="margin:0; font-size:16px; font-weight:800; color:#241d17;">
+                  Gestiona qué eventos usan tu {{ activePlannerName }}
+                </h4>
+                <p style="margin:3px 0 0; font-size:12.5px; color:#6e6157;">
+                  Elige qué eventos existentes entran en tus cupos Planner. Los eventos que dejes fuera conservan su plan propio y puedes pagarlos por separado.
+                </p>
+              </div>
+              <a routerLink="/new/events" class="np-cta-btn np-cta-outline" style="width:auto; padding:8px 15px; font-size:12px;">
+                + Crear evento nuevo
+              </a>
+            </div>
+
+            <div class="np-planner-meters" *ngIf="plannerUsage">
+              <div class="np-meter-pill">
+                <span>Simultáneos activos</span>
+                <strong>{{ plannerUsage.activeUsed }} / {{ plannerUsage.activeLimit }}</strong>
+              </div>
+              <div class="np-meter-pill">
+                <span>Asignados este mes</span>
+                <strong>{{ plannerUsage.monthUsed }} / {{ plannerUsage.monthLimit }}</strong>
+              </div>
+            </div>
+
+            <div *ngIf="plannerEligibleEvents.length === 0" style="padding:18px; text-align:center; font-size:13px; color:#7c6f63; background:#ffffff; border-radius:12px; border:1px dashed #dfd2be;">
+              Aún no tienes eventos de invitación creados. Crea hasta {{ plannerUsage?.monthLimit || 3 }} eventos este mes con tu suscripción {{ activePlannerName }}.
+            </div>
+
+            <div *ngIf="plannerEligibleEvents.length > 0" class="np-planner-event-list">
+              <div *ngFor="let ev of plannerEligibleEvents" class="np-planner-event-row" [class.is-covered]="ev.plannerCovered">
+                <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                  <div class="np-switcher-thumb">
+                    <img *ngIf="getCoverImage(ev)" [src]="getCoverImage(ev)" [alt]="ev.title" (error)="onCoverImageError(ev)" />
+                    <svg *ngIf="!getCoverImage(ev)" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-size:13.5px; font-weight:700; color:#241d17; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                      {{ ev.title }}
+                    </div>
+                    <div style="font-size:11.5px; color:#7c6f63; display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px;">
+                      <span *ngIf="ev.plannerCovered" class="np-badge-active" style="font-size:9.5px; padding:2px 7px;">
+                        Cubierto por {{ activePlannerName }}
+                      </span>
+                      <span *ngIf="!ev.plannerCovered" class="np-extra-unit" style="font-size:9.5px; padding:2px 7px;">
+                        Plan propio: {{ (ev.plan || 'free') | uppercase }}
+                      </span>
+                      <span *ngIf="formatEventDate(ev.date)">· {{ formatEventDate(ev.date) }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="button"
+                  class="np-cta-btn"
+                  [class.np-cta-outline]="ev.plannerCovered"
+                  [class.np-cta-obsidian]="!ev.plannerCovered"
+                  style="width:auto; padding:7px 14px; font-size:12px; flex-shrink:0;"
+                  [disabled]="plannerSlotLoadingId === (ev._id || ev.id)"
+                  (click)="togglePlannerCoverage(ev)">
+                  {{ plannerSlotLoadingId === (ev._id || ev.id)
+                    ? 'Guardando...'
+                    : (ev.plannerCovered ? 'Quitar de Planner' : 'Incluir en Planner') }}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
