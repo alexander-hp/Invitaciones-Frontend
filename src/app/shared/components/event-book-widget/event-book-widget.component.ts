@@ -23,6 +23,15 @@ export class EventBookWidgetComponent implements OnDestroy {
   bookPageIndex = 0;
   isExportingBookPage = false;
 
+  // Animación 3D de cambio de página
+  pageFlipState: 'idle' | 'next' | 'prev' = 'idle';
+  pageEnterDir: 'none' | 'next' | 'prev' = 'none';
+  flippingOutTitle = '';
+  private flipMidTimer?: ReturnType<typeof setTimeout>;
+  private flipEndTimer?: ReturnType<typeof setTimeout>;
+  private touchStartX = 0;
+  private touchStartY = 0;
+
   // Notificaciones internas del widget
   widgetMessage = '';
   widgetError = '';
@@ -49,6 +58,8 @@ export class EventBookWidgetComponent implements OnDestroy {
     this.clearSlideshowInterval();
     if (this.messageTimeout) clearTimeout(this.messageTimeout);
     if (this.errorTimeout) clearTimeout(this.errorTimeout);
+    if (this.flipMidTimer) clearTimeout(this.flipMidTimer);
+    if (this.flipEndTimer) clearTimeout(this.flipEndTimer);
   }
 
   showSuccess(msg: string): void {
@@ -142,25 +153,65 @@ export class EventBookWidgetComponent implements OnDestroy {
     return pages[this.bookPageIndex] || pages[0];
   }
 
+  private triggerPageTurn(targetIndex: number, direction: 'next' | 'prev'): void {
+    const total = this.bookPages.length;
+    if (total <= 1 || targetIndex === this.bookPageIndex) return;
+    const safeTarget = ((targetIndex % total) + total) % total;
+
+    if (this.flipMidTimer) clearTimeout(this.flipMidTimer);
+    if (this.flipEndTimer) clearTimeout(this.flipEndTimer);
+
+    this.flippingOutTitle = this.currentBookPage?.title || '';
+    this.pageFlipState = direction;
+    this.pageEnterDir = 'none';
+
+    // Cambia el contenido justo en el punto medio del giro 3D (90deg)
+    this.flipMidTimer = setTimeout(() => {
+      this.bookPageIndex = safeTarget;
+      this.pageEnterDir = direction;
+    }, 240);
+
+    // Finaliza la animación de hoja
+    this.flipEndTimer = setTimeout(() => {
+      this.pageFlipState = 'idle';
+      this.flippingOutTitle = '';
+    }, 640);
+  }
+
   nextBookPage(): void {
-    if (this.bookPageIndex < this.bookPages.length - 1) {
-      this.bookPageIndex++;
-    } else {
-      this.bookPageIndex = 0;
-    }
+    const nextIdx = this.bookPageIndex < this.bookPages.length - 1 ? this.bookPageIndex + 1 : 0;
+    this.triggerPageTurn(nextIdx, 'next');
   }
 
   prevBookPage(): void {
-    if (this.bookPageIndex > 0) {
-      this.bookPageIndex--;
-    } else {
-      this.bookPageIndex = Math.max(0, this.bookPages.length - 1);
-    }
+    const prevIdx = this.bookPageIndex > 0 ? this.bookPageIndex - 1 : Math.max(0, this.bookPages.length - 1);
+    this.triggerPageTurn(prevIdx, 'prev');
   }
 
   goToBookPage(index: number): void {
-    if (index >= 0 && index < this.bookPages.length) {
-      this.bookPageIndex = index;
+    const numIndex = Number(index);
+    if (numIndex >= 0 && numIndex < this.bookPages.length && numIndex !== this.bookPageIndex) {
+      const dir: 'next' | 'prev' = numIndex > this.bookPageIndex ? 'next' : 'prev';
+      this.triggerPageTurn(numIndex, dir);
+    }
+  }
+
+  onBookTouchStart(event: TouchEvent): void {
+    if (!event.touches || event.touches.length === 0) return;
+    this.touchStartX = event.touches[0].clientX;
+    this.touchStartY = event.touches[0].clientY;
+  }
+
+  onBookTouchEnd(event: TouchEvent): void {
+    if (!event.changedTouches || event.changedTouches.length === 0) return;
+    const dx = event.changedTouches[0].clientX - this.touchStartX;
+    const dy = event.changedTouches[0].clientY - this.touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) {
+        this.nextBookPage();
+      } else {
+        this.prevBookPage();
+      }
     }
   }
 

@@ -232,6 +232,243 @@
     z-index: 4;
     pointer-events: none;
   }
+
+  /* ============================================================== */
+  /* ANIMACIÓN 3D REALISTA DE CAMBIO DE PÁGINA (PAGE FLIP)          */
+  /* ============================================================== */
+  .book-3d-stage {
+    perspective: 1800px;
+    position: relative;
+  }
+
+  /* Contenedor externo fijo (sin scroll): sostiene el lomo, esquinas, dobleces y la hoja 3D */
+  .book-spread-canvas {
+    background-color: #faf6ef;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.92) 0%, rgba(246,240,230,0.85) 100%),
+      radial-gradient(#dfd4c5 0.75px, transparent 0.75px);
+    background-size: auto, 22px 22px;
+    border-radius: 20px;
+    border: 8px solid #ede1d1;
+    outline: 1.5px solid #d4c1ad;
+    box-shadow:
+      inset 28px 0 40px -16px rgba(0,0,0,0.06),
+      inset -28px 0 40px -16px rgba(0,0,0,0.06),
+      inset 0 0 60px rgba(180,150,110,0.08),
+      -4px 4px 0 -1px #f4ece0,
+      -5px 5px 0 0 #d9c8b4,
+      4px 4px 0 -1px #f4ece0,
+      5px 5px 0 0 #d9c8b4,
+      0 20px 48px rgba(34, 24, 16, 0.14);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transform-style: preserve-3d;
+  }
+
+  .book-scroll-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+    position: relative;
+    z-index: 5;
+    padding: 4px 2px 12px;
+  }
+
+  .book-footer-bar {
+    position: relative;
+    z-index: 8;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e8dec8;
+    padding-top: 14px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(180deg, rgba(250, 246, 239, 0.7) 0%, #faf6ef 35%);
+  }
+
+  /* Hoja física 3D que gira sobre el lomo central */
+  .book-turning-leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 30;
+    pointer-events: none;
+    backface-visibility: visible;
+    transform-style: preserve-3d;
+    background: linear-gradient(90deg, #f3eadc 0%, #fdfaf4 42%, #f6efe2 100%);
+    border: 1px solid rgba(196, 174, 146, 0.55);
+    box-shadow: 0 0 36px rgba(36, 24, 14, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .book-turning-leaf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.16) 0%, rgba(255,255,255,0.45) 45%, rgba(0,0,0,0.08) 100%);
+    opacity: 0.65;
+  }
+
+  .book-turning-leaf-label {
+    position: relative;
+    z-index: 2;
+    font-family: var(--nw-font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(124, 102, 82, 0.55);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 1px dashed rgba(176, 150, 120, 0.45);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .book-turning-leaf.is-next {
+    right: 0;
+    transform-origin: left center;
+    border-radius: 0 14px 14px 0;
+    animation: bookLeafTurnNext 0.62s cubic-bezier(0.42, 0.04, 0.22, 1) forwards;
+  }
+
+  .book-turning-leaf.is-prev {
+    left: 0;
+    transform-origin: right center;
+    border-radius: 14px 0 0 14px;
+    animation: bookLeafTurnPrev 0.62s cubic-bezier(0.42, 0.04, 0.22, 1) forwards;
+  }
+
+  /* Sombra dinámica que barre la página al pasar la hoja */
+  .book-turn-shadow {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+    animation: bookShadowSweep 0.62s ease-in-out forwards;
+  }
+
+  @keyframes bookLeafTurnNext {
+    0% {
+      transform: rotateY(0deg);
+      box-shadow: -8px 0 24px rgba(30, 20, 12, 0.14);
+      opacity: 0.96;
+    }
+    45% {
+      transform: rotateY(-88deg);
+      box-shadow: -22px 0 42px rgba(30, 20, 12, 0.34);
+      opacity: 1;
+    }
+    100% {
+      transform: rotateY(-180deg);
+      box-shadow: 8px 0 20px rgba(30, 20, 12, 0.08);
+      opacity: 0;
+    }
+  }
+
+  @keyframes bookLeafTurnPrev {
+    0% {
+      transform: rotateY(0deg);
+      box-shadow: 8px 0 24px rgba(30, 20, 12, 0.14);
+      opacity: 0.96;
+    }
+    45% {
+      transform: rotateY(88deg);
+      box-shadow: 22px 0 42px rgba(30, 20, 12, 0.34);
+      opacity: 1;
+    }
+    100% {
+      transform: rotateY(180deg);
+      box-shadow: -8px 0 20px rgba(30, 20, 12, 0.08);
+      opacity: 0;
+    }
+  }
+
+  @keyframes bookShadowSweep {
+    0% { background: radial-gradient(circle at 75% 50%, rgba(28, 20, 12, 0.14), transparent 65%); opacity: 0; }
+    45% { background: radial-gradient(circle at 50% 50%, rgba(28, 20, 12, 0.20), transparent 70%); opacity: 1; }
+    100% { background: radial-gradient(circle at 25% 50%, rgba(28, 20, 12, 0.08), transparent 65%); opacity: 0; }
+  }
+
+  /* Contenido de hoja entrante con asentamiento suave */
+  .book-page-content-layer {
+    position: relative;
+    z-index: 5;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .book-page-content-layer.is-leaving {
+    opacity: 0.45;
+    transform: scale(0.99);
+  }
+
+  .book-page-content-layer.enter-next .book-polaroid-frame {
+    animation: bookPolaroidSettleNext 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .book-page-content-layer.enter-prev .book-polaroid-frame {
+    animation: bookPolaroidSettlePrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes bookPolaroidSettleNext {
+    from { opacity: 0; translate: 22px 8px; scale: 0.96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  @keyframes bookPolaroidSettlePrev {
+    from { opacity: 0; translate: -22px 8px; scale: 0.96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  /* Esquinas interactivas con efecto de doblez de papel al pasar el cursor */
+  .book-peel-btn {
+    position: absolute;
+    bottom: 0;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 12;
+    padding: 0;
+    overflow: hidden;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .book-peel-btn:hover {
+    width: 66px;
+    height: 66px;
+  }
+
+  .book-peel-next {
+    right: 0;
+    background: linear-gradient(315deg, #e2d3be 0%, #f3e8d8 48%, rgba(255,255,255,0) 50%);
+    box-shadow: -4px -4px 12px rgba(36, 24, 14, 0.12);
+    border-top-left-radius: 10px;
+  }
+
+  .book-peel-prev {
+    left: 0;
+    background: linear-gradient(45deg, #e2d3be 0%, #f3e8d8 48%, rgba(255,255,255,0) 50%);
+    box-shadow: 4px -4px 12px rgba(36, 24, 14, 0.12);
+    border-top-right-radius: 10px;
+  }
+
+  .book-dot-btn {
+    border: none;
+    border-radius: 999px;
+    height: 9px;
+    cursor: pointer;
+    padding: 0;
+    transition: width 0.22s ease, background-color 0.22s ease;
+  }
 </style>
 
 <!-- 📖 SECCIÓN: ÁLBUM DE RECUERDOS DIGITAL INTERACTIVO (PATRÓN DE DISEÑO CLARO UNIVERSAL) -->
@@ -336,17 +573,38 @@
     </button>
   </div>
 
-  <!-- Contenedor del Libro Abierto (Hojas de Collage con Estilo Polaroid y Fondo de Álbum Real) -->
+  <!-- Contenedor del Libro Abierto (Hojas de Collage con Estilo Polaroid y Animación 3D de Cambio de Página) -->
+  <div class="book-3d-stage" (touchstart)="onBookTouchStart($event)" (touchend)="onBookTouchEnd($event)">
   <div id="widgetBookPageToExport" class="book-page-container book-spread-canvas"
-    style="padding: 28px; color: var(--nw-text, #2e2621); min-height: 440px; max-height: 750px; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between;">
+    style="padding: 24px 28px 18px; color: var(--nw-text, #2e2621); height: 680px; max-height: 78vh;">
 
-    <!-- Elementos Decorativos del Libro Físico -->
+    <!-- Elementos Decorativos Fijos del Libro Físico (siempre cubren el 100% del libro) -->
     <div class="book-spine-crease"></div>
     <div class="book-ribbon-bookmark"></div>
     <div class="book-corner-decor book-corner-tl"></div>
     <div class="book-corner-decor book-corner-tr"></div>
     <div class="book-corner-decor book-corner-bl"></div>
     <div class="book-corner-decor book-corner-br"></div>
+
+    <!-- Hoja 3D Girando + Sombra Dinámica -->
+    <div *ngIf="pageFlipState !== 'idle'" class="book-turn-shadow"></div>
+    <div *ngIf="pageFlipState !== 'idle'" class="book-turning-leaf"
+      [class.is-next]="pageFlipState === 'next'"
+      [class.is-prev]="pageFlipState === 'prev'">
+      <span class="book-turning-leaf-label" *ngIf="flippingOutTitle">{{ flippingOutTitle }}</span>
+    </div>
+
+    <!-- Esquinas interactivas de doblez de página (siempre ancladas al fondo real) -->
+    <button *ngIf="bookPages.length > 1" type="button" class="book-peel-btn book-peel-prev"
+      (click)="prevBookPage()" title="Pasar a la hoja anterior" aria-label="Hoja anterior"></button>
+    <button *ngIf="bookPages.length > 1" type="button" class="book-peel-btn book-peel-next"
+      (click)="nextBookPage()" title="Pasar a la hoja siguiente" aria-label="Hoja siguiente"></button>
+
+    <div class="book-scroll-body">
+    <div class="book-page-content-layer"
+      [class.is-leaving]="pageFlipState !== 'idle' && pageEnterDir === 'none'"
+      [class.enter-next]="pageEnterDir === 'next'"
+      [class.enter-prev]="pageEnterDir === 'prev'">
 
     <!-- Cabecera de la Hoja del Libro -->
     <div
@@ -388,6 +646,7 @@
         (click)="openStoryModal(asset, currentBookPage.title)"
         [class]="'book-collage-card book-polaroid-frame ' + getBookCollageClass(asset, i)"
         [style.transform]="getPolaroidRotation(i)"
+        [style.animation-delay]="(i * 45) + 'ms'"
         onmouseover="this.style.transform='scale(1.06) rotate(0deg)'; this.style.zIndex='20'; this.style.boxShadow='0 14px 34px rgba(0,0,0,0.2)';"
         onmouseout="this.style.transform=this.getAttribute('data-rotate'); this.style.zIndex='1'; this.style.boxShadow='0 6px 18px rgba(0,0,0,0.08)';"
         [attr.data-rotate]="getPolaroidRotation(i)">
@@ -410,29 +669,34 @@
 
     </div>
 
-    <!-- Pie de Navegación de Hojas -->
-    <div
-      style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e8dec8; padding-top: 16px; flex-wrap: wrap; gap: 10px; position: relative; z-index: 5;">
+    </div>
+    </div>
+
+    <!-- Pie de Navegación de Hojas (siempre visible al fondo del libro) -->
+    <div class="book-footer-bar">
       <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="prevBookPage()"
-        style="font-size: 13px; font-weight: 700; height: 36px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.7); border: 1px solid #dfd2c0;">
+        style="font-size: 13px; font-weight: 700; height: 36px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.85); border: 1px solid #dfd2c0;">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         <span>Hoja Anterior</span>
       </button>
 
-      <div style="display: flex; gap: 6px;">
+      <div style="display: flex; gap: 6px; align-items: center;">
         <button *ngFor="let p of bookPages; let idx = index" type="button" (click)="goToBookPage(idx)"
+          class="book-dot-btn"
+          [style.width]="bookPageIndex === idx ? '24px' : '9px'"
           [style.background]="bookPageIndex === idx ? 'var(--nw-accent, #c09c78)' : '#dfd2c0'"
-          style="border: none; border-radius: 50%; width: 10px; height: 10px; cursor: pointer; padding: 0;">
+          [attr.aria-label]="'Ir a página ' + (idx + 1)">
         </button>
       </div>
 
       <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="nextBookPage()"
-        style="font-size: 13px; font-weight: 700; height: 36px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.7); border: 1px solid #dfd2c0;">
+        style="font-size: 13px; font-weight: 700; height: 36px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.85); border: 1px solid #dfd2c0;">
         <span>Hoja Siguiente</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
     </div>
 
+  </div>
   </div>
 </section>
 
@@ -744,17 +1008,39 @@
     </button>
   </div>
 
-  <!-- Contenedor del Libro Abierto Gigante de Pantalla Completa (Fondo de Álbum Físico Real) -->
+  <!-- Contenedor del Libro Abierto Gigante de Pantalla Completa (Con Animación 3D de Cambio de Página) -->
+  <div class="book-3d-stage" style="flex: 1; display: flex; flex-direction: column; min-height: 0;"
+    (touchstart)="onBookTouchStart($event)" (touchend)="onBookTouchEnd($event)">
   <div id="fullscreenWidgetBookPageToExport" class="book-spread-canvas"
-    style="flex: 1; padding: 36px 36px 28px 36px; color: var(--nw-text, #2e2621); display: flex; flex-direction: column; justify-content: space-between; max-height: calc(100vh - 160px); overflow-y: auto;">
+    style="flex: 1; padding: 30px 36px 20px; color: var(--nw-text, #2e2621); max-height: calc(100vh - 160px);">
 
-    <!-- Elementos Decorativos del Libro Físico -->
+    <!-- Elementos Decorativos Fijos del Libro Físico -->
     <div class="book-spine-crease"></div>
     <div class="book-ribbon-bookmark"></div>
     <div class="book-corner-decor book-corner-tl"></div>
     <div class="book-corner-decor book-corner-tr"></div>
     <div class="book-corner-decor book-corner-bl"></div>
     <div class="book-corner-decor book-corner-br"></div>
+
+    <!-- Hoja 3D Girando + Sombra Dinámica -->
+    <div *ngIf="pageFlipState !== 'idle'" class="book-turn-shadow"></div>
+    <div *ngIf="pageFlipState !== 'idle'" class="book-turning-leaf"
+      [class.is-next]="pageFlipState === 'next'"
+      [class.is-prev]="pageFlipState === 'prev'">
+      <span class="book-turning-leaf-label" *ngIf="flippingOutTitle">{{ flippingOutTitle }}</span>
+    </div>
+
+    <!-- Esquinas interactivas de doblez de página -->
+    <button *ngIf="bookPages.length > 1" type="button" class="book-peel-btn book-peel-prev"
+      (click)="prevBookPage()" title="Pasar a la hoja anterior" aria-label="Hoja anterior"></button>
+    <button *ngIf="bookPages.length > 1" type="button" class="book-peel-btn book-peel-next"
+      (click)="nextBookPage()" title="Pasar a la hoja siguiente" aria-label="Hoja siguiente"></button>
+
+    <div class="book-scroll-body">
+    <div class="book-page-content-layer"
+      [class.is-leaving]="pageFlipState !== 'idle' && pageEnterDir === 'none'"
+      [class.enter-next]="pageEnterDir === 'next'"
+      [class.enter-prev]="pageEnterDir === 'prev'">
 
     <!-- Cabecera de la Hoja del Libro -->
     <div
@@ -794,6 +1080,7 @@
         [class]="'book-collage-card book-polaroid-frame ' + getBookCollageClass(asset, i)"
         style="padding: 12px 12px 16px 12px;"
         [style.transform]="getPolaroidRotation(i)"
+        [style.animation-delay]="(i * 40) + 'ms'"
         onmouseover="this.style.transform='scale(1.06) rotate(0deg)'; this.style.zIndex='20'; this.style.boxShadow='0 16px 36px rgba(0,0,0,0.22)';"
         onmouseout="this.style.transform=this.getAttribute('data-rotate'); this.style.zIndex='1'; this.style.boxShadow='0 6px 18px rgba(0,0,0,0.08)';"
         [attr.data-rotate]="getPolaroidRotation(i)">
@@ -816,10 +1103,12 @@
 
     </div>
 
-    <!-- Footer de navegación -->
-    <div
-      style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e8dec8; padding-top: 18px; flex-wrap: wrap; gap: 10px; position: relative; z-index: 5;">
-      <button type="button" class="nw-btn nw-btn-ghost" (click)="prevBookPage()" style="font-weight: 700; background: rgba(255,255,255,0.7); border: 1px solid #dfd2c0; display: inline-flex; align-items: center; gap: 6px;">
+    </div>
+    </div>
+
+    <!-- Footer de navegación (siempre visible al fondo del libro) -->
+    <div class="book-footer-bar">
+      <button type="button" class="nw-btn nw-btn-ghost" (click)="prevBookPage()" style="font-weight: 700; background: rgba(255,255,255,0.85); border: 1px solid #dfd2c0; display: inline-flex; align-items: center; gap: 6px;">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         <span>Hoja Anterior</span>
       </button>
@@ -830,11 +1119,12 @@
         <kbd style="background: #eee; padding: 2px 6px; border-radius: 4px; color: #333;">ESC</kbd> Salir
       </span>
 
-      <button type="button" class="nw-btn nw-btn-ghost" (click)="nextBookPage()" style="font-weight: 700; background: rgba(255,255,255,0.7); border: 1px solid #dfd2c0; display: inline-flex; align-items: center; gap: 6px;">
+      <button type="button" class="nw-btn nw-btn-ghost" (click)="nextBookPage()" style="font-weight: 700; background: rgba(255,255,255,0.85); border: 1px solid #dfd2c0; display: inline-flex; align-items: center; gap: 6px;">
         <span>Hoja Siguiente</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
     </div>
 
+  </div>
   </div>
 </div>
