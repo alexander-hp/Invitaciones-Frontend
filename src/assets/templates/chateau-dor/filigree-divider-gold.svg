@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 48" fill="none">
+  <defs>
+    <linearGradient id="divGold" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#b99246" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#b99246" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#dfc182" stop-opacity="1"/>
+      <stop offset="78%" stop-color="#b99246" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#b99246" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <line x1="18" y1="24" x2="256" y2="24" stroke="url(#divGold)" stroke-width="1.5"/>
+  <line x1="344" y1="24" x2="582" y2="24" stroke="url(#divGold)" stroke-width="1.5"/>
+  <!-- Botanical scrolls -->
+  <path d="M256 24 C268 14 278 14 286 24 C278 34 268 34 256 24 Z" stroke="#b99246" stroke-width="1.4" fill="#ebd39e" fill-opacity="0.35"/>
+  <path d="M344 24 C332 14 322 14 314 24 C322 34 332 34 344 24 Z" stroke="#b99246" stroke-width="1.4" fill="#ebd39e" fill-opacity="0.35"/>
+  <!-- Central diamond star -->
+  <path d="M300 9 L310 24 L300 39 L290 24 Z" fill="#c9a152" stroke="#8f6b24" stroke-width="1.2"/>
+  <circle cx="300" cy="24" r="3" fill="#fffaf0"/>
+</svg>

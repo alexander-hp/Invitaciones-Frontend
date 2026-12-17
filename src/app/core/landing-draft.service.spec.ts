@@ -75,6 +75,15 @@ describe('LandingDraftService', () => {
     });
   });
 
+  it('defaults to Château d’Or 3-in-1 flagship preset when opening visual editor from landing', () => {
+    const visualDraft = service.ensureDraftForVisualEditor();
+    expect(visualDraft.mode).toBe('visual');
+    expect(visualDraft.visualPresetKey).toBe('chateau-dor');
+    expect(visualDraft.invitation.content.coverImageUrl).toContain('chateau-dor/hero-editorial-couple.jpg');
+    expect(visualDraft.invitation.content.dressCodeImageUrl).toContain('chateau-dor/couture-dresscode-illustration.jpg');
+    expect(visualDraft.invitation.content.galleryItems?.length).toBeGreaterThanOrEqual(4);
+  });
+
   it('materializes visual editor drafts into visual-editor route without losing layers', (done) => {
     const visualDraft = service.ensureDraftForVisualEditor('boda-girasoles');
     visualDraft.invitation.content.visualDesignDraft = {

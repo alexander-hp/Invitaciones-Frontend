@@ -22,6 +22,21 @@ export interface PassTemplateSetOption {
 
 export const PASS_TEMPLATE_SETS: PassTemplateSetOption[] = [
   {
+    key: 'chateau-dor-couture',
+    name: 'Château d’Or · Haute Couture',
+    tag: 'Insignia · Editorial',
+    description: 'Papel algodón marfil, arco arquitectónico en oro champagne, sello imperial de lacre y reverso espresso de gala.',
+    icon: 'sparkles',
+    previewBg: '#f6efe4',
+    previewCardBg: '#fffdfa',
+    previewAccent: '#b99246',
+    previewText: '#1f1915',
+    previewIsArch: true,
+    headingFont: "'Cormorant Garamond', serif",
+    bodyFont: "'Montserrat', sans-serif",
+    qrAccent: '#b99246'
+  },
+  {
     key: 'palais-celeste-astral',
     name: 'Palais Céleste · Astral VIP',
     tag: 'Nuevo · Gala Astral',
@@ -128,7 +143,141 @@ export function buildPassDesignFromTemplateSet(
   let sheet1: VisualInvitationSection;
   let sheet2: VisualInvitationSection;
 
-  if (tpl.key === 'palais-celeste-astral') {
+  if (tpl.key === 'chateau-dor-couture') {
+    // ═══ SET INSIGNIA: CHÂTEAU D’OR · EDITORIAL HAUTE COUTURE ═══
+    sheet1 = {
+      ...baseSheetMeta,
+      id: uid('sheet'),
+      title: 'Hoja 1 (Frente Haute Couture)',
+      background: { color: '#f3ece0', overlay: 0 },
+      layers: [
+        createPassLayer(uid, 'shape', 'Pliego Algodón Marfil', 5, 3, 90, 94, 1, {
+          backgroundColor: '#fffdfa',
+          borderColor: '#c7a258',
+          borderWidth: 1.8,
+          borderRadius: 22,
+          boxShadow: '0 22px 52px rgba(31, 25, 21, 0.14)'
+        }),
+        createPassLayer(uid, 'shape', 'Arco Arquitectónico Interior', 8.5, 5.2, 83, 89.6, 2, {
+          backgroundColor: 'transparent',
+          borderColor: 'rgba(185, 146, 70, 0.45)',
+          borderWidth: 1.2,
+          borderRadius: 185
+        }),
+        createPassLayer(uid, 'image', 'Sello Imperial de Lacre', 41, 6.2, 18, 9, 3, {
+          objectFit: 'contain'
+        }, { url: 'assets/templates/chateau-dor/crest-monogram-seal.svg' }),
+        createPassLayer(uid, 'text', 'Insignia Couture', 12, 16, 76, 3.6, 4, {
+          color: '#8f6a22',
+          fontSize: 9.8,
+          fontWeight: '700',
+          fontFamily: "'Montserrat', sans-serif",
+          textAlign: 'center',
+          letterSpacing: 2.6
+        }, { text: '✦ CHÂTEAU D’OR · PASE VIP ✦' }),
+        createPassLayer(uid, 'text', 'Título del Evento', 10, 20.5, 80, 9.2, 5, {
+          color: '#1f1915',
+          fontSize: 24,
+          fontWeight: '700',
+          fontFamily: "'Cormorant Garamond', serif",
+          textAlign: 'center',
+          letterSpacing: 0.8,
+          lineHeight: 1.15
+        }, { text: '{{event.title}}' }),
+        createPassLayer(uid, 'text', 'Nombre del Invitado', 10, 31, 80, 6.5, 6, {
+          color: '#7a5c22',
+          fontSize: 18,
+          fontWeight: '600',
+          fontFamily: "'Cormorant Garamond', serif",
+          textAlign: 'center'
+        }, { text: '{{guest.name}}' }),
+        createPassLayer(uid, 'text', 'Mesa y Lugares', 12, 38.2, 76, 5, 7, {
+          color: '#4a4039',
+          fontSize: 11,
+          fontWeight: '700',
+          fontFamily: "'Montserrat', sans-serif",
+          textAlign: 'center',
+          letterSpacing: 1.2
+        }, { text: '{{guest.table}}  ·  {{guest.companions}} LUGARES' }),
+        createPassLayer(uid, 'image', 'Código QR Haute Couture', 25, 45.5, 50, 38, 8, {
+          objectFit: 'contain',
+          qrFrameStyle: 'banner-bottom',
+          qrFrameColor: '#1f1915',
+          qrFrameText: '✦ ACCESO PERSONAL VIP ✦',
+          qrFrameTextColor: '#f3dfb2',
+          qrBgColor: '#ffffff',
+          qrCenterLogo: 'rings',
+          qrCenterLogoBg: '#fbf5e8',
+          borderRadius: 14
+        }, { url: DEMO_QR_URL, binding: 'guest.qrCode' }),
+        createPassLayer(uid, 'text', 'Folio Check-in', 16, 86.5, 68, 4, 9, {
+          color: '#7a5c22',
+          fontSize: 10.5,
+          fontWeight: '700',
+          fontFamily: 'monospace',
+          textAlign: 'center',
+          letterSpacing: 2
+        }, { text: 'FOLIO: {{guest.checkInCode}}' })
+      ]
+    };
+    sheet2 = {
+      ...baseSheetMeta,
+      id: uid('sheet'),
+      title: 'Hoja 2 (Reverso Espresso & Oro)',
+      background: { color: '#191512', overlay: 0 },
+      layers: [
+        createPassLayer(uid, 'shape', 'Pliego Espresso Couture', 5, 3, 90, 94, 1, {
+          backgroundColor: '#221c17',
+          borderColor: '#c9a152',
+          borderWidth: 1.6,
+          borderRadius: 22
+        }),
+        createPassLayer(uid, 'text', 'Cabecera Reverso', 14, 10, 72, 4, 2, {
+          color: '#e6ca8a',
+          fontSize: 10,
+          fontWeight: '700',
+          fontFamily: "'Montserrat', sans-serif",
+          textAlign: 'center',
+          letterSpacing: 2.6
+        }, { text: 'PROTOCOLO & COORDENADAS' }),
+        createPassLayer(uid, 'text', 'Evento Reverso', 12, 15.5, 76, 7.8, 3, {
+          color: '#fbf8f2',
+          fontSize: 23,
+          fontWeight: '700',
+          fontFamily: "'Cormorant Garamond', serif",
+          textAlign: 'center'
+        }, { text: '{{event.title}}' }),
+        createPassLayer(uid, 'shape', 'Caja Sede', 12, 25.5, 76, 18, 4, {
+          backgroundColor: 'rgba(255, 250, 240, 0.06)',
+          borderColor: 'rgba(201, 161, 82, 0.48)',
+          borderWidth: 1,
+          borderRadius: 14
+        }),
+        createPassLayer(uid, 'text', 'Sede y Fecha', 14, 28, 72, 13, 5, {
+          color: '#f5efe6',
+          fontSize: 12,
+          lineHeight: 1.6,
+          fontFamily: "'Montserrat', sans-serif",
+          textAlign: 'center'
+        }, { text: '{{event.venue}}\n{{event.date}} · {{event.time}}' }),
+        createPassLayer(uid, 'text', 'Indicaciones de Recepción', 13, 47.5, 74, 27, 6, {
+          color: '#d8cfc2',
+          fontSize: 11.8,
+          lineHeight: 1.7,
+          fontFamily: "'Montserrat', sans-serif",
+          textAlign: 'left'
+        }, {
+          text: '• Muestra este código QR desde tu celular al llegar a recepción.\n\n• Pase personal reservado para {{guest.companions}} asistentes en {{guest.table}}.\n\n• Será un honor compartir contigo este día inolvidable.'
+        }),
+        createPassLayer(uid, 'text', 'Despedida Caligráfica', 12, 78.5, 76, 9, 7, {
+          color: '#e6ca8a',
+          fontSize: 29,
+          fontFamily: "'Great Vibes', cursive",
+          textAlign: 'center'
+        }, { text: 'Con todo nuestro cariño' })
+      ]
+    };
+  } else if (tpl.key === 'palais-celeste-astral') {
     // ═══ SET ASTRAL: PALAIS CÉLESTE · GALA ASTRAL & ART-DÉCO ═══
     sheet1 = {
       ...baseSheetMeta,

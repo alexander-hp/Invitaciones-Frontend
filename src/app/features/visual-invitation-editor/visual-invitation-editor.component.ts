@@ -31,6 +31,8 @@ import { VISUAL_ICON_CATALOG, VisualIconOption } from '../../shared/components/v
 import { isSingleInstanceControl, visibleControlDuplicates } from '../../shared/components/visual-invitation-renderer/visual-functional-controls';
 import { visualCanvasHeight, visualSectionHeight, visualSectionOffset } from '../../shared/components/visual-invitation-renderer/visual-canvas-geometry';
 import { buildCompleteDesign, COMPLETE_DESIGN_PRESETS, CompleteDesignPreset } from './complete-design-library';
+import { buildChateauDorDesign, CHATEAU_DOR_THEME, isChateauDorDesign } from './chateau-dor-design';
+import { buildPalaisCelesteDesign, PALAIS_CELESTE_THEME } from './palais-celeste-design';
 import { buildPalazzoOrangerieDesign, isPalazzoOrangerieDesign, PALAZZO_ORANGERIE_THEME, resolveGiftStoreLogo } from './palazzo-orangerie-design';
 import { createVisualDesignAiPrompt, createVisualDesignExchange } from './visual-design-exchange';
 import { buttonPresetStyle, VISUAL_BUTTON_PRESETS, VisualButtonPreset } from './visual-button-presets';
@@ -800,6 +802,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     suggestedPreset: string;
   }> = [
       {
+        key: 'chateau-couture-arch', label: 'Arco Château d’Or', subtitle: 'Doble arco arquitectónico en oro antiguo',
+        url: 'assets/templates/chateau-dor/couture-arch-frame.svg', suggestedMask: 'arch', suggestedPreset: 'museum-ivory'
+      },
+      {
         key: 'palais-sunburst', label: 'Arco Solar Art-Déco', subtitle: 'Cúpula astral en oro champagne',
         url: 'assets/templates/palais-celeste/deco-sunburst-arch.svg', suggestedMask: 'arch', suggestedPreset: 'double-gold'
       },
@@ -1014,6 +1020,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   readonly builtInPresets = COMPLETE_DESIGN_PRESETS;
 
   readonly themePresets: Array<{ key: string; label: string; theme: VisualTheme }> = [
+    { key: 'chateau-dor', label: 'Château d’Or · Haute Couture', theme: { ...CHATEAU_DOR_THEME } },
+    { key: 'palais-celeste', label: 'Palais Céleste · Astral', theme: { ...PALAIS_CELESTE_THEME } },
     { key: 'palazzo-orangerie', label: 'Villa L’Orangerie · Atelier', theme: { ...PALAZZO_ORANGERIE_THEME } },
     { key: 'haute-couture', label: 'Alta Costura', theme: { backgroundColor: '#fcfaf7', textColor: '#181514', accentColor: '#c59b48', headingFont: "'Cinzel Decorative', serif", bodyFont: 'Montserrat, sans-serif', buttonBackgroundColor: '#181514', buttonTextColor: '#ffffff', buttonStyle: 'solid', buttonRadius: 30 } },
     { key: 'xv-burgundy', label: 'Mis XV Borgoña Real', theme: { backgroundColor: '#5c0d18', textColor: '#faf6f0', accentColor: '#d4af37', headingFont: "'Great Vibes', cursive", bodyFont: 'Montserrat, sans-serif', buttonBackgroundColor: '#d4af37', buttonTextColor: '#480a13', buttonStyle: 'solid', buttonRadius: 30 } },
@@ -7165,6 +7173,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
 
   getBuiltInPresetThumb(key: string): string {
     const map: Record<string, string> = {
+      'chateau-dor': '/assets/templates/chateau-dor/hero-editorial-couple.jpg',
       'palais-celeste': '/assets/templates/palais-celeste/preview-cover.jpg',
       'boda-jardin-imperial': '/assets/template-previews/boda-jardin-imperial.jpg',
       'boda-girasoles': '/assets/template-previews/boda-girasoles.jpg',
@@ -7353,6 +7362,9 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const name = (template.name || '').toLowerCase();
     const eventType = (template.eventType || (template as any).category || '').toLowerCase();
 
+    if (id.includes('chateau-dor') || name.includes('château')) {
+      return 'assets/templates/chateau-dor/hero-editorial-couple.jpg';
+    }
     if (id.includes('seed-tpl-1') || id.includes('palazzo') || name.includes('orangerie') || name.includes('atelier')) {
       return 'assets/templates/palazzo-orangerie/garden-portrait.webp';
     }
@@ -7398,6 +7410,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const builtDesign = this.buildPreset(preset.key);
 
     const passKeyMap: Record<string, string> = {
+      'chateau-dor': 'chateau-dor-couture',
       'palais-celeste': 'palais-celeste-astral',
       'boda-jardin-imperial': 'jardin-botanico-esmeralda',
       'palazzo-orangerie': 'jardin-botanico-esmeralda',
@@ -7416,6 +7429,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const passDesign = buildPassDesignFromTemplateSet(passSetKey, (prefix) => this.uid(prefix));
 
     const accessKeyMap: Record<string, string> = {
+      'chateau-dor': 'chateau-dor',
       'boda-jardin-imperial': 'boda-jardin-imperial',
       'boda-girasoles': 'boda-girasoles',
       'boda-navy-blue': 'boda-navy-blue',
@@ -7451,7 +7465,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       includesAccess: true,
       passDesign,
       accessScreen,
-      usageCount: preset.key === 'palais-celeste' ? 312 : 185,
+      usageCount: preset.key === 'chateau-dor' ? 428 : preset.key === 'palais-celeste' ? 312 : 185,
       tags: [preset.category, 'prehecha', 'oficial', '3 en 1'],
       design: builtDesign
     };
@@ -8416,8 +8430,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     this.invitation = this.clone(draft.invitation);
     this.event = this.clone(draft.event);
     const storedDesign = this.invitation?.content?.visualDesignDraft;
-    const presetKey = presetParam || draft.visualPresetKey || 'boda-girasoles';
-    this.showOnboarding = !presetParam && !storedDesign?.sections?.length && !draft.hasUserEdits;
+    const presetKey = presetParam || draft.visualPresetKey || 'chateau-dor';
+    this.showOnboarding = false;
     this.design = this.clone(
       storedDesign?.sections?.length ? storedDesign : this.buildPreset(presetKey, true)
     );
@@ -8469,7 +8483,20 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     if (passDraft?.sections?.length) {
       this.passDesign = this.clone(passDraft);
     } else {
-      this.passDesign = buildDefaultPassDesign(this.invitation, this.event, (p) => this.uid(p), () => this.inferTheme());
+      const demoPassSetMap: Record<string, string> = {
+        'chateau-dor': 'chateau-dor-couture',
+        'palais-celeste': 'palais-celeste-astral',
+        'boda-jardin-imperial': 'jardin-botanico-esmeralda',
+        'palazzo-orangerie': 'jardin-botanico-esmeralda',
+        'boda-navy-blue': 'velada-noir-gala',
+        'xv-burgundy': 'velada-noir-gala'
+      };
+      const passSetKey = demoPassSetMap[presetKey] || 'chateau-dor-couture';
+      this.passDesign = buildPassDesignFromTemplateSet(passSetKey, (p) => this.uid(p));
+      if (this.invitation?.content) {
+        this.invitation.content.passType = 'custom';
+        this.invitation.content.useCustomPass = true;
+      }
     }
     this.selectedSectionId = this.design.sections[0]?.id || '';
     this.persistGuestDemoLocally(false);
@@ -9478,6 +9505,30 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     }
     for (const section of this.design.sections) {
       section.background = { color: '#ffffff', overlay: 0, ...(section.background || {}) };
+      if (this.isChateauDor() || this.isPalaisCeleste()) {
+        if (!section.layers?.length) {
+          const built = this.isChateauDor()
+            ? buildChateauDorDesign(this.invitation?.content || {}, this.event, (prefix) => this.uid(prefix), true)
+            : buildPalaisCelesteDesign(this.invitation?.content || {}, this.event, (prefix) => this.uid(prefix), true);
+          const match = built.sections.find((s) =>
+            section.type === 'custom' ? s.type === 'custom' && s.title === section.title : s.type === section.type
+          );
+          if (match) {
+            section.height = match.height;
+            section.background = match.background;
+            section.pluginSettings = { ...this.defaultPluginSettings(section.type), ...(section.pluginSettings || {}), ...(match.pluginSettings || {}) };
+            if (match.pluginDesign) section.pluginDesign = match.pluginDesign;
+            section.layers = match.layers;
+          }
+        }
+        if (this.isConfigurablePlugin(section.type)) {
+          section.pluginSettings = { ...this.defaultPluginSettings(section.type), ...(section.pluginSettings || {}) };
+        }
+        if (section.type === 'rsvp') {
+          this.ensureRsvpPluginDesign(section);
+        }
+        continue;
+      }
       if (this.isPalazzoOrangerie()) {
         const needsFrameUpgrade = section.layers?.some((l) => l.type === 'image' && l.style?.objectFit === 'cover' && l.style?.preserveAspectRatio !== false) || section.pluginSettings?.['palazzoLayoutVersion'] !== 4;
         if (!section.layers?.length || needsFrameUpgrade) {
@@ -9768,9 +9819,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
 
   private defaultRsvpPluginDesign(): NonNullable<VisualInvitationSection['pluginDesign']> {
     const isXv = this.isXvBurgundy();
+    const isDarkTheme = this.isDarkThemeSurface();
     const base = (x: number, y: number, width: number, height: number, extras: Partial<VisualPluginPartDesign> = {}): VisualPluginPartDesign => ({
       x, y, width, height, fontFamily: this.design?.theme?.bodyFont || 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500,
-      color: isXv ? '#faf6f0' : (this.design?.theme?.textColor || '#292523'),
+      color: isXv ? '#faf6f0' : (isDarkTheme ? '#241c16' : (this.design?.theme?.textColor || '#292523')),
       backgroundColor: isXv ? 'rgba(255, 255, 255, 0.06)' : '#ffffff',
       borderColor: isXv ? 'rgba(212, 175, 55, 0.4)' : '#d5cbc4',
       borderWidth: 1,
@@ -9797,9 +9849,9 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     return {
       layout: 'flow', minHeight: 560,
       parts: {
-        eyebrow: base(15, 2, 70, 6, { fontSize: 11, fontWeight: 700, textAlign: 'center', backgroundColor: 'transparent', borderWidth: 0, padding: 2 }),
-        title: base(10, 9, 80, 10, { fontFamily: this.design?.theme?.headingFont || 'Georgia, serif', fontSize: 34, fontWeight: 700, textAlign: 'center', backgroundColor: 'transparent', borderWidth: 0, padding: 3 }),
-        intro: base(12, 20, 76, 8, { textAlign: 'center', backgroundColor: 'transparent', borderWidth: 0, padding: 3 }),
+        eyebrow: base(15, 2, 70, 6, { fontSize: 11, fontWeight: 700, textAlign: 'center', backgroundColor: 'transparent', borderWidth: 0, padding: 2, color: isDarkTheme ? (this.design?.theme?.accentColor || '#d4af37') : undefined }),
+        title: base(10, 9, 80, 10, { fontFamily: this.design?.theme?.headingFont || 'Georgia, serif', fontSize: 34, fontWeight: 700, textAlign: 'center', backgroundColor: 'transparent', borderWidth: 0, padding: 3, color: this.design?.theme?.textColor || '#292523' }),
+        intro: base(12, 20, 76, 8, { textAlign: 'center', backgroundColor: 'transparent', borderWidth: 0, padding: 3, color: this.design?.theme?.textColor || '#292523' }),
         name: base(5, 31, 42, 13), contact: base(53, 31, 42, 13), response: base(5, 47, 42, 13), companions: base(53, 47, 42, 13),
         dietary: base(5, 63, 42, 15), message: base(53, 63, 42, 15),
         submit: base(30, 82, 40, 10, { textAlign: 'center', fontWeight: 700, color: this.design?.theme?.buttonTextColor || '#ffffff', backgroundColor: this.design?.theme?.buttonBackgroundColor || '#292523', borderWidth: 0, borderRadius: this.design?.theme?.buttonRadius || 6 }),
@@ -9855,7 +9907,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     label.hidden = field.hidden;
     label.zIndex = zIndex;
     label.style = {
-      ...(label.style || {}), color: field.style?.color, fontFamily: field.style?.fontFamily,
+      ...(label.style || {}), color: this.isDarkThemeSurface() ? (this.design?.theme?.textColor || '#faf3e8') : field.style?.color, fontFamily: field.style?.fontFamily,
       fontWeight: 600, textAlign: field.style?.textAlign || 'left', backgroundColor: 'transparent',
       borderWidth: 0, padding: 0, boxShadow: 'none'
     };
@@ -9952,7 +10004,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         borderWidth: 1,
         borderStyle: 'solid',
         borderRadius: 12,
-        color: isXv ? '#faf6f0' : layer.style?.color,
+        color: isXv ? '#faf6f0' : (this.isDarkThemeSurface() ? '#241c16' : layer.style?.color),
         padding: 10,
         textAlign: 'left',
         showPlaceholder: true,
@@ -10049,7 +10101,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         borderWidth: 1,
         borderStyle: 'solid',
         borderRadius: 12,
-        color: isXv ? '#faf6f0' : layer.style?.color,
+        color: isXv ? '#faf6f0' : (this.isDarkThemeSurface() ? '#241c16' : layer.style?.color),
         padding: 10,
         textAlign: 'left',
         showPlaceholder: true,
@@ -10390,6 +10442,27 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     return layer;
   }
 
+  isChateauDor(): boolean {
+    return isChateauDorDesign(this.design, this.invitation?.content?.template || this.invitation?.template);
+  }
+
+  isPalaisCeleste(): boolean {
+    if (!this.design) return false;
+    if (this.design.accessScreen?.templateKey === 'palais-celeste') return true;
+    return Boolean(this.design.sections?.some((s) => s.background?.imageUrl?.includes('palais-celeste')));
+  }
+
+  private isDarkThemeSurface(): boolean {
+    const hex = String(this.design?.theme?.backgroundColor || '').trim().replace('#', '');
+    if (hex.length !== 6) return false;
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    if ([r, g, b].some(Number.isNaN)) return false;
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance < 0.35;
+  }
+
   isPalazzoOrangerie(): boolean {
     return isPalazzoOrangerieDesign(this.design, this.invitation?.content?.template || this.invitation?.template);
   }
@@ -10413,7 +10486,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     if (this.invitation?.template === 'xv-burgundy' || this.invitation?.content?.template === 'template-xv-burgundy' || this.invitation?.content?.template === 'xv-burgundy') {
       return true;
     }
-    if (font.includes('great vibes') || (accent === '#d4af37' || accent === '#e8c85c')) {
+    if (font.includes('great vibes') && (accent === '#d4af37' || accent === '#e8c85c')) {
       return true;
     }
     if (this.design?.sections?.some((s) => s.background?.imageUrl?.includes('xv-burgundy'))) {
@@ -10601,6 +10674,14 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
           layer.style = { ...(layer.style || {}), letterSpacing: 2.5, fontWeight: 700, color: '#dfba47' };
         } else if (definition.binding === 'display.locations.title') {
           layer.style = { ...(layer.style || {}), fontFamily: "'Great Vibes', cursive", fontSize: 44, fontWeight: 700, color: '#faf6f0' };
+        }
+      } else if (this.isDarkThemeSurface() && !definition.binding.startsWith('display.locations.')) {
+        if (definition.binding.endsWith('.name')) {
+          layer.style = { ...(layer.style || {}), fontWeight: 700, color: '#241c16' };
+        } else if (definition.binding.endsWith('.address') || definition.binding.endsWith('.details')) {
+          layer.style = { ...(layer.style || {}), color: '#4a4039' };
+        } else if (definition.binding.endsWith('.notes')) {
+          layer.style = { ...(layer.style || {}), color: '#8f6a22', fontStyle: 'italic' };
         }
       }
     }
@@ -10848,6 +10929,14 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         } else if (definition.binding === 'envelope.feedback') {
           layer.style = { ...(layer.style || {}), color: '#dfba47', textAlign: 'center' };
         }
+      } else if (this.isDarkThemeSurface() && !definition.binding.startsWith('display.gifts.')) {
+        if (definition.binding.endsWith('.title') || definition.binding === 'envelope.bank' || definition.binding === 'envelope.holder') {
+          layer.style = { ...(layer.style || {}), fontWeight: 700, color: '#241c16' };
+        } else if (definition.binding.endsWith('.store') || definition.binding === 'envelope.account' || definition.binding === 'envelope.clabe') {
+          layer.style = { ...(layer.style || {}), fontWeight: 700, color: '#8f6a22' };
+        } else {
+          layer.style = { ...(layer.style || {}), color: '#4a4039' };
+        }
       }
     }
     return layer;
@@ -10968,6 +11057,14 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         } else if (definition.binding === 'display.itinerary.intro') {
           layer.style = { ...(layer.style || {}), color: '#e2d5c3' };
         }
+      } else if (this.isDarkThemeSurface() && !definition.binding.startsWith('display.itinerary.')) {
+        if (definition.binding.endsWith('.title')) {
+          layer.style = { ...(layer.style || {}), fontWeight: 700, color: '#241c16' };
+        } else if (definition.binding.endsWith('.time') || definition.binding.endsWith('.icon')) {
+          layer.style = { ...(layer.style || {}), fontWeight: 700, color: '#8f6a22' };
+        } else {
+          layer.style = { ...(layer.style || {}), color: '#4a4039' };
+        }
       }
     }
     return layer;
@@ -10979,7 +11076,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const options = this.invitation?.content?.dressCodeOptions || [];
     const dressImgUrl = isXv
       ? (this.invitation?.content?.dressCodeImageUrl || 'assets/templates/xv-burgundy/dresscode-art.jpg')
-      : this.invitation?.content?.dressCodeImageUrl;
+      : (this.invitation?.content?.dressCodeImageUrl || 'assets/templates/chateau-dor/couture-dresscode-illustration.jpg');
     const hasImage = Boolean(dressImgUrl);
     const rows = Math.max(1, Math.ceil(options.length / 2));
     const requiredHeight = isXv
@@ -12342,6 +12439,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const passDraft = this.invitation?.content?.passDesignDraft || this.invitation?.content?.passDesign;
     if (passDraft?.sections?.length) {
       this.passDesign = this.clone(passDraft);
+    } else if (this.isChateauDor()) {
+      this.passDesign = buildPassDesignFromTemplateSet('chateau-dor-couture', (p) => this.uid(p));
+    } else if (this.isPalaisCeleste()) {
+      this.passDesign = buildPassDesignFromTemplateSet('palais-celeste-astral', (p) => this.uid(p));
     } else {
       this.passDesign = buildDefaultPassDesign(this.invitation, this.event, (p) => this.uid(p), () => this.inferTheme());
     }

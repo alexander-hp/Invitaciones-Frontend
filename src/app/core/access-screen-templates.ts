@@ -49,6 +49,52 @@ export interface AccessScreenTemplateOption {
 
 export const ACCESS_SCREEN_TEMPLATES: AccessScreenTemplateOption[] = [
   {
+    key: 'chateau-dor',
+    name: 'Château d’Or · Haute Couture',
+    subtitle: 'Algodón marfil, sello de lacre imperial y tinta espresso',
+    tag: 'Insignia · Editorial',
+    description: 'Sobre editorial estilo Vogue Weddings en papel algodón marfil con doble filete champagne, destellos cálidos y alto contraste.',
+    icon: 'sparkles',
+    previewBg: 'radial-gradient(ellipse at 50% 24%, #fffdf9 0%, #f6efe3 62%, #e9dec9 100%)',
+    previewCardBg: '#ffffff',
+    previewAccent: '#b99246',
+    previewText: '#1f1915',
+    cardStyle: 'bordered',
+    cardBgColor: '#ffffff',
+    cardOpacity: 98,
+    cardRadius: 24,
+    cardShadow: 'elevated',
+    backgroundType: 'gradient',
+    backgroundColor: '#fbf8f2',
+    backgroundGradient: 'radial-gradient(ellipse at 50% 24%, #fffdf9 0%, #f6efe3 62%, #e9dec9 100%)',
+    backgroundOverlayOpacity: 10,
+    backgroundBlur: 2,
+    backgroundFilter: 'golden',
+    backgroundVignette: false,
+    backgroundEffect: 'sparkles',
+    textColor: '#1f1915',
+    accentColor: '#9a7329',
+    buttonBgColor: '#1f1915',
+    buttonTextColor: '#f3dfb2',
+    buttonRadius: 30,
+    headingFont: 'Cormorant Garamond',
+    bodyFont: 'Montserrat',
+    badgeText: '✦ CHÂTEAU D’OR · HAUTE COUTURE ✦',
+    defaultTitle: 'Invitación Personal de Gala',
+    defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu sobre digital y pase VIP.',
+    inputLabel: 'Correo o teléfono registrado',
+    inputPlaceholder: 'invitado@ejemplo.com o 55 0000 0000',
+    pinInputLabel: 'NIP de acceso',
+    pinInputPlaceholder: 'Ingresa tu clave NIP',
+    buttonText: 'ABRIR INVITACIÓN',
+    selfRegBadgeText: '✦ SOLICITUD DE INVITACIÓN ✦',
+    selfRegTitle: 'Solicitar Invitación Personal',
+    selfRegSubtitle: 'Registra tus datos y los anfitriones validarán tu acceso para enviarte tu pase QR.',
+    selfRegButtonText: 'ENVIAR SOLICITUD',
+    selfRegLinkText: '¿No apareces en la lista? Solicitar invitación →',
+    selfRegBackLinkText: '← Ya tengo invitación, volver al acceso'
+  },
+  {
     key: 'gala-imperial',
     name: 'Gala Imperial · Papelería',
     subtitle: 'Marfil crema, doble filete dorado y elegancia clásica',
@@ -323,7 +369,43 @@ export function buildAccessTemplateLayers(
   });
 
   // ── TEMPLATE-SPECIFIC SHARED ARCHITECTURAL ACCENTS ──
-  if (tpl.key === 'gala-imperial') {
+  if (tpl.key === 'chateau-dor') {
+    layers.push(
+      {
+        id: `${prefix}-inner-arch`,
+        name: 'Arco Arquitectónico Champagne',
+        type: 'shape',
+        text: '',
+        x: 8.5,
+        y: 5.5,
+        width: 83,
+        height: 89,
+        zIndex: ++z,
+        style: {
+          backgroundColor: 'transparent',
+          borderColor: 'rgba(185, 146, 70, 0.42)',
+          borderWidth: 1.2,
+          borderStyle: 'solid',
+          borderRadius: 20
+        }
+      },
+      {
+        id: `${prefix}-wax-seal`,
+        name: 'Sello Imperial de Lacre',
+        type: 'image',
+        text: '',
+        url: 'assets/templates/chateau-dor/crest-monogram-seal.svg',
+        x: 42.5,
+        y: 1.4,
+        width: 15,
+        height: 7.4,
+        zIndex: ++z,
+        style: {
+          objectFit: 'contain'
+        }
+      }
+    );
+  } else if (tpl.key === 'gala-imperial') {
     // Inner gold hairline frame
     layers.push({
       id: `${prefix}-inner-frame`,

@@ -353,6 +353,7 @@ export class LandingDraftService {
     const isGrad = meta?.category === 'graduacion' || templateKey.includes('graduacion');
     const isNavy = templateKey === 'boda-navy-blue';
     const isJardin = templateKey === 'boda-jardin-imperial';
+    const isChateau = templateKey === 'chateau-dor';
 
     const eventType: EventType = meta?.category || (isXv ? 'xv' : isGrad ? 'graduacion' : 'boda');
     const defaultDate = this.defaultFutureDate(110);
@@ -393,6 +394,8 @@ export class LandingDraftService {
       ? 'Salón Imperial & Terraza Azul'
       : isXv
       ? 'Palacio Real de Cristal'
+      : isChateau
+      ? 'Château d’Or · Gran Orangerie'
       : 'Hacienda Los Girasoles';
 
     const venueAddress = isNavy
@@ -404,25 +407,33 @@ export class LandingDraftService {
         type: isGrad ? 'Acto Académico' : 'Ceremonia Religiosa',
         name: isNavy ? 'Parroquia de San Agustín' : 'Capilla de Santa María',
         address: isNavy ? 'Horacio 921, Polanco, CDMX' : 'Plaza Principal s/n, Centro Histórico',
-        mapUrl: 'https://maps.google.com/?q=Parroquia+San+Agustin+Polanco'
+        notes: 'Recepción de invitados 20 minutos antes.',
+        mapUrl: 'https://maps.google.com/?q=Parroquia+San+Agustin+Polanco',
+        wazeUrl: 'https://waze.com/ul?q=Parroquia+San+Agustin+Polanco',
+        ...(isChateau ? { imageUrl: 'assets/templates/chateau-dor/ceremony-chapel-etching.jpg' } : {})
       },
       {
         type: 'Recepción & Gala',
         name: venueName,
         address: venueAddress,
-        mapUrl: 'https://maps.google.com/?q=San+Miguel+de+Allende'
+        notes: 'Servicio de Valet Parking en acceso principal.',
+        mapUrl: 'https://maps.google.com/?q=San+Miguel+de+Allende',
+        wazeUrl: 'https://waze.com/ul?q=San+Miguel+de+Allende',
+        ...(isChateau ? { imageUrl: 'assets/templates/chateau-dor/reception-chateau-etching.jpg' } : {})
       }
     ];
 
     const itinerary = [
-      { time: '17:00', title: isGrad ? 'Acto Académico' : 'Ceremonia', description: locations[0].name || '' },
-      { time: '19:00', title: 'Cóctel de Bienvenida', description: 'Jardín principal y recepción de invitados' },
-      { time: '20:30', title: isXv ? 'Vals Principal & Brindis' : 'Cena & Primer Baile', description: venueName },
-      { time: '22:00', title: 'Fiesta & Celebración', description: 'Pista abierta toda la noche' }
+      { time: '17:00', title: isGrad ? 'Acto Académico' : 'Ceremonia', description: locations[0].name || '', locationLabel: 'Capilla', locationUrl: locations[0].mapUrl },
+      { time: '19:00', title: 'Cóctel de Bienvenida', description: 'Jardín principal y recepción de invitados', locationLabel: 'Jardín', locationUrl: locations[1].mapUrl },
+      { time: '20:30', title: isXv ? 'Vals Principal & Brindis' : 'Cena & Primer Baile', description: venueName, locationLabel: 'Salón', locationUrl: locations[1].mapUrl },
+      { time: '22:00', title: 'Fiesta & Celebración', description: 'Pista abierta toda la noche', locationLabel: 'Pista', locationUrl: locations[1].mapUrl }
     ];
 
     const dressCode = isNavy
       ? 'Etiqueta Rigurosa / Formal de Noche'
+      : isChateau
+      ? 'Etiqueta Rigurosa · Formal de Gala'
       : 'Formal Campestre / Etiqueta Elegante';
 
     const hosts = isXv
@@ -435,6 +446,8 @@ export class LandingDraftService {
       ? { primary: '#0d1b2a', secondary: '#1b263b', accent: '#d4af37' }
       : isJardin
       ? { primary: '#1d3528', secondary: '#f7f3eb', accent: '#b68b3a' }
+      : isChateau
+      ? { primary: '#1f1915', secondary: '#fbf8f2', accent: '#b99246' }
       : { primary: '#3d2b1f', secondary: '#faf3e8', accent: '#d49b27' };
 
     const event: EventModel = {
@@ -461,7 +474,41 @@ export class LandingDraftService {
       storyBody,
       message: storyBody,
       dressCode,
-      musicUrl: meta?.musicUrl || '',
+      ...(isChateau
+        ? {
+            coverImageUrl: 'assets/templates/chateau-dor/hero-editorial-couple.jpg',
+            dressCodeImageUrl: 'assets/templates/chateau-dor/couture-dresscode-illustration.jpg',
+            dressCodeDescription:
+              'Damas: Vestido largo de gala (agradecemos reservar blanco, marfil y perla para la novia).\nCaballeros: Esmoquin clásico o traje formal oscuro.',
+            gallery: [
+              'assets/templates/chateau-dor/hero-editorial-couple.jpg',
+              'assets/templates/chateau-dor/story-romance-moment.jpg',
+              'assets/templates/chateau-dor/gallery-toast-champagne.jpg',
+              'assets/templates/chateau-dor/gallery-floral-tablescape.jpg'
+            ],
+            galleryItems: [
+              { id: 'cd-1', url: 'assets/templates/chateau-dor/hero-editorial-couple.jpg', title: 'I · Promesa bajo los Arcos', description: 'Sesión Editorial' },
+              { id: 'cd-2', url: 'assets/templates/chateau-dor/story-romance-moment.jpg', title: 'II · Jardines del Château', description: 'Atardecer Dorado' },
+              { id: 'cd-3', url: 'assets/templates/chateau-dor/gallery-toast-champagne.jpg', title: 'III · Brindis de Cristal', description: 'Champagne & Luz' },
+              { id: 'cd-4', url: 'assets/templates/chateau-dor/gallery-floral-tablescape.jpg', title: 'IV · Mesa Imperial', description: 'L’Orangerie Real' }
+            ],
+            lodging: [
+              {
+                name: 'Hotel Rosewood & Château Suites',
+                description: 'A 5 minutos de la recepción principal con transporte privado y late check-out.',
+                address: 'Calle Nemesio Diez 11, Centro Histórico · San Miguel de Allende',
+                priceLabel: 'Tarifa preferencial desde $3,400 MXN',
+                agreementLabel: 'Convenio Boda Sofía & Mateo',
+                discountCode: 'CHATEAU27',
+                services: ['Desayuno incluido', 'Valet Parking', 'Shuttle al evento'],
+                url: 'https://maps.google.com/?q=Rosewood+San+Miguel+de+Allende',
+                mapUrl: 'https://maps.google.com/?q=Rosewood+San+Miguel+de+Allende',
+                imageUrl: 'assets/templates/chateau-dor/boutique-hotel-estate.jpg'
+              }
+            ]
+          }
+        : {}),
+      musicUrl: meta?.musicUrl || (isChateau ? 'assets/boda-eleganza/waltz-sentimental.mp3' : ''),
       palette,
       locations,
       itinerary,
@@ -502,7 +549,7 @@ export class LandingDraftService {
         rsvp: true,
         giftRegistry: true,
         digitalEnvelope: true,
-        lodging: false,
+        lodging: isChateau,
         gallery: true,
         guestAlbum: false,
         dedications: true,
@@ -581,34 +628,50 @@ export class LandingDraftService {
     const existing = this.getDraft();
     const effectivePreset =
       presetKey ||
-      existing?.visualPresetKey ||
-      (existing?.templateKey ? this.getTemplateMeta(existing.templateKey)?.visualPresetKey : undefined) ||
-      'boda-girasoles';
+      (existing?.hasUserEdits && existing?.visualPresetKey ? existing.visualPresetKey : undefined) ||
+      'chateau-dor';
 
     const baseTemplateKey =
-      presetKey === 'boda-navy-blue'
+      effectivePreset === 'chateau-dor'
+        ? 'chateau-dor'
+        : effectivePreset === 'boda-navy-blue'
         ? 'boda-navy-blue'
-        : presetKey === 'boda-jardin-imperial'
+        : effectivePreset === 'boda-jardin-imperial'
         ? 'boda-jardin-imperial'
-        : presetKey === 'boda-girasoles'
+        : effectivePreset === 'boda-girasoles'
         ? 'boda-girasoles'
         : existing?.templateKey && existing.templateKey !== 'visual-builder'
         ? existing.templateKey
-        : 'boda-girasoles';
+        : 'chateau-dor';
 
-    const base = existing ? { ...existing } : this.buildDefaultDraftForTemplate(baseTemplateKey);
+    const freshBase = this.buildDefaultDraftForTemplate(baseTemplateKey);
     const shouldResetVisualCanvas = Boolean(
-      presetKey && existing?.visualPresetKey && presetKey !== existing.visualPresetKey
+      !existing ||
+        !existing.hasUserEdits ||
+        (presetKey && existing.visualPresetKey && presetKey !== existing.visualPresetKey)
     );
 
+    const base = shouldResetVisualCanvas && !existing?.hasUserEdits ? freshBase : existing ? { ...existing } : freshBase;
+
+    const cleanTypo = (val?: string) =>
+      val ? val.replace(/contigo\.w\b/g, 'contigo.').replace(/Elegantew\b/g, 'Elegante') : val;
+
     const nextContent: InvitationContent = {
+      ...(effectivePreset === 'chateau-dor' ? freshBase.invitation.content : {}),
       ...base.invitation.content,
+      ...(effectivePreset === 'chateau-dor' && !base.hasUserEdits ? freshBase.invitation.content : {}),
+      storyBody: cleanTypo(base.invitation.content?.storyBody) || freshBase.invitation.content?.storyBody,
+      message: cleanTypo(base.invitation.content?.message) || freshBase.invitation.content?.message,
+      dressCode: cleanTypo(base.invitation.content?.dressCode) || freshBase.invitation.content?.dressCode,
       template: 'visual-builder'
     };
 
     if (shouldResetVisualCanvas) {
       delete nextContent.visualDesign;
       delete nextContent.visualDesignDraft;
+      delete nextContent.passDesign;
+      delete nextContent.passDesignDraft;
+      delete nextContent.accessScreen;
     }
 
     const updated: LandingDraftState = {
