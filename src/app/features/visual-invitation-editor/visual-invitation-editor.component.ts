@@ -6235,6 +6235,34 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     return normalizeMediaUrl(resolved);
   }
 
+  showStaticTextLayer(layer: VisualInvitationLayer): boolean {
+    return (layer.type === 'button' || (layer.type === 'text' && !this.isIconLayer(layer))) && this.editingLayerId !== layer.id;
+  }
+
+  showInlineTextEditor(layer: VisualInvitationLayer): boolean {
+    return (layer.type === 'button' || (layer.type === 'text' && !this.isIconLayer(layer))) && this.editingLayerId === layer.id;
+  }
+
+  isPassQrField(layer: VisualInvitationLayer): boolean {
+    return layer.type === 'field' && layer.binding === 'pass.qr';
+  }
+
+  isStandardField(layer: VisualInvitationLayer): boolean {
+    return layer.type === 'field' && layer.binding !== 'pass.qr';
+  }
+
+  showFieldLabel(layer: VisualInvitationLayer): boolean {
+    return Boolean(layer.text) && layer.style?.showLabel !== false;
+  }
+
+  showFieldSpan(layer: VisualInvitationLayer): boolean {
+    return layer.binding !== 'rsvp.response' || layer.style?.controlVariant !== 'cards';
+  }
+
+  showFieldResponseCards(layer: VisualInvitationLayer): boolean {
+    return layer.binding === 'rsvp.response' && layer.style?.controlVariant === 'cards';
+  }
+
   passQrPreviewUrl(layer?: VisualInvitationLayer): string {
     const fg = encodeURIComponent(String(layer?.style?.color || '#191512'));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><rect width="25" height="25" fill="#ffffff"/><path fill="${fg}" d="M2,2h7v7H2V2zm1,1v5h5V3H3zm1,1h3v3H4V4zm12-2h7v7h-7V2zm1,1v5h5V3h-5zm1,1h3v3h-3V4zM2,16h7v7H2v-7zm1,1v5h5v-5H3zm1,1h3v3H4v-3zM10,2h1v2h2V2h2v1h-1v2h1v2h-2V6h-2v2h-1V5h1V3h-1V2zm0,7h2v1h2V9h1v2h-2v2h2v1h-3v-1h-2v-2h1v-1h-1V9zm-8,1h2v2H2v-2zm3,1h2v1h2v2H7v-1H5v-2zm-3,2h2v2H2v-2zm14-3h2v2h2v-1h3v2h-2v2h2v2h-1v-1h-2v2h2v3h-2v-1h-2v1h-2v-3h1v-2h-2v-2h2v-2h-1v-2zm-5,5h2v2h1v2h-2v3h-1v-2h-1v-3h1v-2zm4,4h2v2h-2v-2z"/></svg>`;
