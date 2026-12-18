@@ -31,7 +31,7 @@ import { VISUAL_ICON_CATALOG, VisualIconOption } from '../../shared/components/v
 import { isSingleInstanceControl, visibleControlDuplicates } from '../../shared/components/visual-invitation-renderer/visual-functional-controls';
 import { visualCanvasHeight, visualSectionHeight, visualSectionOffset } from '../../shared/components/visual-invitation-renderer/visual-canvas-geometry';
 import { buildCompleteDesign, COMPLETE_DESIGN_PRESETS, CompleteDesignPreset } from './complete-design-library';
-import { buildChateauDorDesign, CHATEAU_DOR_THEME, isChateauDorDesign } from './chateau-dor-design';
+import { buildChateauDorDesign, CHATEAU_DOR_LAYOUT_VERSION, CHATEAU_DOR_THEME, isChateauDorDesign } from './chateau-dor-design';
 import { buildPalaisCelesteDesign, PALAIS_CELESTE_THEME } from './palais-celeste-design';
 import { buildPalazzoOrangerieDesign, isPalazzoOrangerieDesign, PALAZZO_ORANGERIE_THEME, resolveGiftStoreLogo } from './palazzo-orangerie-design';
 import { createVisualDesignAiPrompt, createVisualDesignExchange } from './visual-design-exchange';
@@ -2748,6 +2748,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       color: String(style.color || '#2d2927'), backgroundColor: shape || maskedImage ? 'transparent' : String(style.backgroundColor || 'transparent'),
       fontFamily: String(style.fontFamily || 'Arial, sans-serif'), fontSize: `${this.scaledLayerPixels(style.fontSize || 30, responsiveScale, 10)}px`,
       fontWeight: String(style.fontWeight || 400), fontStyle: String(style.fontStyle || 'normal'), textAlign: String(style.textAlign || 'center'),
+      justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
       lineHeight: String(style.lineHeight || 1.2), letterSpacing: `${this.scaledLayerPixels(style.letterSpacing || 0, responsiveScale)}px`, textTransform: String(style.textTransform || 'none'),
       textDecoration: String(style.textDecoration || 'none'), textShadow: String(style.textShadow || 'none'),
       borderRadius: shape ? '0' : `${this.scaledLayerPixels(style.borderRadius || 0, responsiveScale)}px`, borderColor: shape ? 'transparent' : String(style.borderColor || 'transparent'),
@@ -5399,6 +5400,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       color: String(s.color || '#2d2927'), backgroundColor: shape || maskedImage ? 'transparent' : String(s.backgroundColor || 'transparent'),
       fontFamily: String(s.fontFamily || 'Arial, sans-serif'), fontSize: `${this.scaledLayerPixels(s.fontSize || 30, responsiveScale, 10)}px`,
       fontWeight: String(s.fontWeight || 400), fontStyle: String(s.fontStyle || 'normal'), textAlign: String(s.textAlign || 'center'),
+      justifyContent: s.textAlign === 'left' ? 'flex-start' : s.textAlign === 'right' ? 'flex-end' : 'center',
       lineHeight: isIcon ? '1' : String(s.lineHeight || 1.2), letterSpacing: `${this.scaledLayerPixels(s.letterSpacing || 0, responsiveScale)}px`, textTransform: String(s.textTransform || 'none'),
       textDecoration: String(s.textDecoration || 'none'), textShadow: String(s.textShadow || 'none'),
       borderRadius: shape ? '0' : this.resolveLayerOuterBorderRadius(layer, mask, this.scaledLayerPixels(s.borderRadius || 0, responsiveScale)), borderColor: shape ? 'transparent' : String(s.borderColor || 'transparent'),
@@ -6231,6 +6233,12 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     }
     else resolved = layer.url || '';
     return normalizeMediaUrl(resolved);
+  }
+
+  passQrPreviewUrl(layer?: VisualInvitationLayer): string {
+    const fg = encodeURIComponent(String(layer?.style?.color || '#191512'));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><rect width="25" height="25" fill="#ffffff"/><path fill="${fg}" d="M2,2h7v7H2V2zm1,1v5h5V3H3zm1,1h3v3H4V4zm12-2h7v7h-7V2zm1,1v5h5V3h-5zm1,1h3v3h-3V4zM2,16h7v7H2v-7zm1,1v5h5v-5H3zm1,1h3v3H4v-3zM10,2h1v2h2V2h2v1h-1v2h1v2h-2V6h-2v2h-1V5h1V3h-1V2zm0,7h2v1h2V9h1v2h-2v2h2v1h-3v-1h-2v-2h1v-1h-1V9zm-8,1h2v2H2v-2zm3,1h2v1h2v2H7v-1H5v-2zm-3,2h2v2H2v-2zm14-3h2v2h2v-1h3v2h-2v2h2v2h-1v-1h-2v2h2v3h-2v-1h-2v1h-2v-3h1v-2h-2v-2h2v-2h-1v-2zm-5,5h2v2h1v2h-2v3h-1v-2h-1v-3h1v-2zm4,4h2v2h-2v-2z"/></svg>`;
+    return `data:image/svg+xml;utf8,${svg}`;
   }
 
   layerMediaSource(layer: any): string {
@@ -8431,9 +8439,14 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     this.event = this.clone(draft.event);
     const storedDesign = this.invitation?.content?.visualDesignDraft;
     const presetKey = presetParam || draft.visualPresetKey || 'chateau-dor';
+    const isOutdatedChateau =
+      Boolean(storedDesign?.sections?.length) &&
+      (presetKey === 'chateau-dor' || isChateauDorDesign(storedDesign)) &&
+      (storedDesign!.responsiveMode !== 'independent' ||
+        storedDesign!.sections.some((s) => s.pluginSettings?.['chateauLayoutVersion'] !== CHATEAU_DOR_LAYOUT_VERSION));
     this.showOnboarding = false;
     this.design = this.clone(
-      storedDesign?.sections?.length ? storedDesign : this.buildPreset(presetKey, true)
+      storedDesign?.sections?.length && !isOutdatedChateau ? storedDesign : this.buildPreset(presetKey, true)
     );
     // Migrate legacy portada-bg.webp (with baked-in text) to clean background + editable text layers
     for (const sec of this.design.sections || []) {
@@ -8774,21 +8787,60 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   shouldRenderEditorLayer(section: VisualInvitationSection, layer: VisualInvitationLayer): boolean {
-    if (section.id !== "__access_screen__") {
-      return true;
+    const binding = String(layer.binding || '');
+    if (section.id === '__access_screen__') {
+      if (binding === 'access.card') return true;
+      if (this.accessSimView === 'login') {
+        if (binding.startsWith('selfReg.')) return false;
+        const acc = this.design?.accessScreen;
+        if (!acc?.requirePin && binding === 'access.pin') return false;
+        if (!acc?.allowSelfRegistration && binding === 'access.selfRegLink') return false;
+        return true;
+      } else {
+        if (binding.startsWith('access.')) return false;
+        return true;
+      }
     }
-    const binding = String(layer.binding || "");
-    if (binding === "access.card") return true;
-    if (this.accessSimView === "login") {
-      if (binding.startsWith("selfReg.")) return false;
-      const acc = this.design?.accessScreen;
-      if (!acc?.requirePin && binding === "access.pin") return false;
-      if (!acc?.allowSelfRegistration && binding === "access.selfRegLink") return false;
-      return true;
-    } else {
-      if (binding.startsWith("access.")) return false;
-      return true;
+    if (section.type === 'guestPass') {
+      const viewMode = String(this.pluginSetting(section, 'editorViewMode') || 'pass');
+      const isFormLayer =
+        ['pass.email', 'pass.phone', 'pass.identify', 'pass.feedback'].includes(binding) ||
+        binding.startsWith('display.label.pass.');
+      const isPassLayer = [
+        'pass.qr',
+        'pass.qrCode',
+        'pass.name',
+        'pass.group',
+        'pass.table',
+        'pass.seat',
+        'pass.companions',
+        'display.guestPass.footerNote'
+      ].includes(binding);
+      return viewMode === 'form' ? !isPassLayer : !isFormLayer;
     }
+    if (section.type === 'guestActivity') {
+      const viewMode = String(this.pluginSetting(section, 'editorViewMode') || 'activity');
+      const isFormLayer =
+        ['activity.email', 'activity.phone', 'activity.identify'].includes(binding) ||
+        binding.startsWith('display.label.activity.');
+      const isActivityLayer = [
+        'activity.greeting',
+        'activity.rsvp',
+        'activity.pass',
+        'activity.album',
+        'activity.songs',
+        'activity.dedications',
+        'activity.manage',
+        'activity.full'
+      ].includes(binding);
+      return viewMode === 'form' ? !isActivityLayer : !isFormLayer;
+    }
+    if (section.type === 'gallery') {
+      const carousel = String(this.pluginSetting(section, 'displayStyle') || 'grid') === 'carousel';
+      if (binding.startsWith('gallery.carousel.')) return carousel;
+      if (binding.startsWith('gallery.item.')) return !carousel;
+    }
+    return true;
   }
 
   accessScreenSectionStyle(): Record<string, string> {
@@ -9506,7 +9558,12 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     for (const section of this.design.sections) {
       section.background = { color: '#ffffff', overlay: 0, ...(section.background || {}) };
       if (this.isChateauDor() || this.isPalaisCeleste()) {
-        if (!section.layers?.length) {
+        if (this.isChateauDor()) {
+          this.design.responsiveMode = 'independent';
+        }
+        const needsChateauUpgrade =
+          this.isChateauDor() && section.pluginSettings?.['chateauLayoutVersion'] !== CHATEAU_DOR_LAYOUT_VERSION;
+        if (!section.layers?.length || needsChateauUpgrade) {
           const built = this.isChateauDor()
             ? buildChateauDorDesign(this.invitation?.content || {}, this.event, (prefix) => this.uid(prefix), true)
             : buildPalaisCelesteDesign(this.invitation?.content || {}, this.event, (prefix) => this.uid(prefix), true);
@@ -9918,7 +9975,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         if (layout) label.layouts[device] = splitLayout(layout);
       }
     }
-    field.style = { ...(field.style || {}), showPlaceholder: field.style?.showPlaceholder !== false };
+    field.style = { ...(field.style || {}), showLabel: false, showPlaceholder: field.style?.showPlaceholder !== false };
     return label;
   }
 

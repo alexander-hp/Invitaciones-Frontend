@@ -3022,7 +3022,8 @@
                   [strokeWidth]="layer.style?.iconStrokeWidth || 2"
                   [style.fill]="layer.style?.iconFilled ? 'currentColor' : 'none'"></lucide-icon>
                 <div
-                  *ngIf="(layer.type === 'button' || (layer.type === 'text' && !isIconLayer(layer))) && editingLayerId !== layer.id">
+                  *ngIf="(layer.type === 'button' || (layer.type === 'text' && !isIconLayer(layer))) && editingLayerId !== layer.id"
+                  [class.canvas-text-content]="layer.type === 'text' && !isIconLayer(layer)">
                   {{ editorLayerText(layer) }}</div>
                 <div
                   *ngIf="(layer.type === 'button' || (layer.type === 'text' && !isIconLayer(layer))) && editingLayerId === layer.id"
@@ -3031,15 +3032,18 @@
                   (pointerdown)="$event.stopPropagation()" (keydown)="handleInlineKeydown($event, layer)"
                   (blur)="finishInlineEdit($event, layer)"></div>
                 <div *ngIf="layer.type === 'field'" class="functional-field-preview"
+                  [class.is-pass-qr-preview]="layer.binding === 'pass.qr'"
                   [class.control-cards]="layer.style?.controlVariant === 'cards'"
                   [class.control-cloud]="layer.style?.controlShape === 'cloud'"
                   [class.control-notebook]="layer.style?.controlShape === 'notebook'">
-                  <strong *ngIf="layer.text && layer.style?.showLabel !== false">{{ layer.text }}</strong>
-                  <span *ngIf="layer.binding !== 'rsvp.response' || layer.style?.controlVariant !== 'cards'">{{
+                  <img *ngIf="layer.binding === 'pass.qr'" class="pass-qr-preview-img" [src]="passQrPreviewUrl(layer)"
+                    alt="Código QR de acceso" />
+                  <strong *ngIf="layer.binding !== 'pass.qr' && layer.text && layer.style?.showLabel !== false">{{ layer.text }}</strong>
+                  <span *ngIf="layer.binding !== 'pass.qr' && (layer.binding !== 'rsvp.response' || layer.style?.controlVariant !== 'cards')">{{
                     rsvpFieldPreview(layer) }}</span>
                   <div *ngIf="layer.binding === 'rsvp.response' && layer.style?.controlVariant === 'cards'"
                     class="functional-response-preview"><i>Sí asistiré</i><i>Tal vez</i><i>No asistiré</i></div>
-                  <small>{{ layer.binding }}</small>
+                  <small *ngIf="layer.binding !== 'pass.qr'">{{ layer.binding }}</small>
                 </div>
                 <!-- QR CODE ESTILIZADO -->
                 <div *ngIf="layer.type === 'image' && isQrLayer(layer)" class="styled-qr-wrapper"

@@ -610,6 +610,7 @@ export class VisualInvitationRendererComponent implements OnChanges, OnDestroy {
   shouldRenderGuestPassLayer(section: VisualInvitationSection, layer: VisualInvitationLayer): boolean {
     if (layer.hidden) return false;
     const binding = String(layer.binding || '');
+    if (binding === 'display.guestPass.footerNote') return Boolean(this.verifiedGuest);
     if (binding.startsWith('display.guestPass.')) return true;
     if (binding === 'pass.feedback') return Boolean(this.error);
     if (!this.verifiedGuest) return ['pass.email', 'pass.phone', 'pass.identify', 'pass.card', 'display.label.pass.email', 'display.label.pass.phone'].includes(binding) || binding.startsWith('display.label.pass.');
@@ -1390,6 +1391,7 @@ export class VisualInvitationRendererComponent implements OnChanges, OnDestroy {
       color: String(style.color || '#25211f'), backgroundColor: shape || maskedImage ? 'transparent' : String(style.backgroundColor || 'transparent'),
       fontFamily: String(style.fontFamily || 'Arial, sans-serif'), fontSize: `${this.scaledLayerPixels(style.fontSize || 30, responsiveScale, 10)}px`,
       fontWeight: String(style.fontWeight || 400), fontStyle: String(style.fontStyle || 'normal'), textAlign: String(style.textAlign || 'center'),
+      justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
       lineHeight: isIcon ? '1' : String(style.lineHeight || 1.2), letterSpacing: `${this.scaledLayerPixels(style.letterSpacing || 0, responsiveScale)}px`, textTransform: String(style.textTransform || 'none'),
       textDecoration: String(style.textDecoration || 'none'), textShadow: String(style.textShadow || 'none'),
       borderRadius: shape ? '0' : this.resolveLayerOuterBorderRadius(layer, mask, this.scaledLayerPixels(style.borderRadius || 0, responsiveScale)), borderColor: shape ? 'transparent' : String(style.borderColor || 'transparent'),

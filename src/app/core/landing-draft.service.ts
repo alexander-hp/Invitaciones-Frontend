@@ -388,7 +388,13 @@ export class LandingDraftService {
       ? 'Después de años de esfuerzo, dedicación y amistad, ha llegado el momento de celebrar juntos esta gran meta.'
       : isNavy
       ? 'Tenemos el honor de invitarte a celebrar con nosotros el día más importante de nuestras vidas. Tu compañía iluminará nuestra velada.'
+      : isChateau
+      ? 'Desde aquella primera conversación supimos que nuestros caminos estaban hechos para encontrarse. Hoy celebramos la promesa de construir una vida llena de complicidad, luz y amor eterno.'
       : 'Hoy queremos agradecer a la vida por encontrarnos y caminar de la mano. Nada nos hace más felices que celebrar nuestra unión contigo.';
+
+    const welcomeMessage = isChateau
+      ? 'Con inmensa alegría y el cariño de nuestros padres, tenemos el honor de invitarles a celebrar nuestra unión matrimonial y compartir juntos el inicio de nuestra nueva familia.'
+      : storyBody;
 
     const venueName = isNavy
       ? 'Salón Imperial & Terraza Azul'
@@ -472,7 +478,7 @@ export class LandingDraftService {
       subheadline,
       storyTitle,
       storyBody,
-      message: storyBody,
+      message: welcomeMessage,
       dressCode,
       ...(isChateau
         ? {
@@ -500,6 +506,7 @@ export class LandingDraftService {
                 priceLabel: 'Tarifa preferencial desde $3,400 MXN',
                 agreementLabel: 'Convenio Boda Sofía & Mateo',
                 discountCode: 'CHATEAU27',
+                discountDescription: 'Tarifa preferencial desde $3,400 MXN',
                 services: ['Desayuno incluido', 'Valet Parking', 'Shuttle al evento'],
                 url: 'https://maps.google.com/?q=Rosewood+San+Miguel+de+Allende',
                 mapUrl: 'https://maps.google.com/?q=Rosewood+San+Miguel+de+Allende',
@@ -645,13 +652,27 @@ export class LandingDraftService {
         : 'chateau-dor';
 
     const freshBase = this.buildDefaultDraftForTemplate(baseTemplateKey);
+    const existingChateauDesign = existing?.invitation?.content?.visualDesignDraft;
+    const isOutdatedChateauDraft = Boolean(
+      effectivePreset === 'chateau-dor' &&
+        existingChateauDesign?.sections?.length &&
+        (existingChateauDesign.responsiveMode !== 'independent' ||
+          existingChateauDesign.sections.some((sec) => sec.pluginSettings?.['chateauLayoutVersion'] !== 2))
+    );
+
     const shouldResetVisualCanvas = Boolean(
       !existing ||
         !existing.hasUserEdits ||
+        isOutdatedChateauDraft ||
         (presetKey && existing.visualPresetKey && presetKey !== existing.visualPresetKey)
     );
 
-    const base = shouldResetVisualCanvas && !existing?.hasUserEdits ? freshBase : existing ? { ...existing } : freshBase;
+    const base =
+      shouldResetVisualCanvas && (!existing?.hasUserEdits || isOutdatedChateauDraft)
+        ? freshBase
+        : existing
+        ? { ...existing }
+        : freshBase;
 
     const cleanTypo = (val?: string) =>
       val ? val.replace(/contigo\.w\b/g, 'contigo.').replace(/Elegantew\b/g, 'Elegante') : val;
