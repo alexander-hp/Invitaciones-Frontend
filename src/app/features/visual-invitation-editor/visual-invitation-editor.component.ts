@@ -437,18 +437,9 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         : (this.invitation?.event as any)?._id;
       if (eventId) {
         try {
-          const ext = file.type?.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
-          const cleanName = file.name && file.name !== 'image.png' ? file.name : `qr_logo_${Date.now()}.${ext}`;
           const res = await firstValueFrom(
-            this.api.createUploadUrl({
-              fileName: cleanName,
-              contentType: file.type || 'image/png',
-              folder: 'assets',
-              event: eventId,
-              size: file.size
-            })
+            this.api.uploadOptimizedAsset(file, { folder: 'assets', event: eventId })
           );
-          await firstValueFrom(this.api.uploadAsset(res.uploadUrl, file));
           if (res.publicUrl) {
             this.setQrStyleProp(layer, 'qrCenterLogoUrl', res.publicUrl);
           }
@@ -4252,10 +4243,10 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     this.error = '';
 
     const uploads = validFiles.map((file) => {
-      const { mimeType, kind } = this.resolveFileType(file);
+      const { kind } = this.resolveFileType(file);
       const folder = kind === 'audio' ? 'music' : 'assets';
-      return this.api.createUploadUrl({ fileName: file.name, contentType: mimeType, folder, event: eventId, size: file.size }).pipe(
-        switchMap(({ uploadUrl, publicUrl }) => this.api.uploadAsset(uploadUrl, file).pipe(map(() => ({ file, publicUrl, type: kind }))))
+      return this.api.uploadOptimizedAsset(file, { folder, event: eventId }).pipe(
+        map(({ publicUrl, file: uploadedFile }) => ({ file: uploadedFile, publicUrl, type: kind }))
       );
     });
 
@@ -4369,8 +4360,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const uploads = files.map((file) => {
       const type = file.type.split('/')[0] as DesignMedia['type'];
       const folder = type === 'audio' ? 'music' : 'assets';
-      return this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder, event: eventId, size: file.size }).pipe(
-        switchMap(({ uploadUrl, publicUrl }) => this.api.uploadAsset(uploadUrl, file).pipe(map(() => ({ file, publicUrl, type }))))
+      return this.api.uploadOptimizedAsset(file, { folder, event: eventId }).pipe(
+        map(({ publicUrl, file: uploadedFile }) => ({ file: uploadedFile, publicUrl, type }))
       );
     });
     forkJoin(uploads).subscribe({
@@ -4874,16 +4865,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     this.uploading = true;
-    this.api.createUploadUrl({
-      fileName: file.name,
-      contentType: file.type || 'image/jpeg',
-      folder: 'assets',
-      event: eventId,
-      size: file.size
-    }).pipe(
-      switchMap(({ uploadUrl, publicUrl }) =>
-        this.api.uploadAsset(uploadUrl, file).pipe(map(() => publicUrl))
-      )
+    this.api.uploadOptimizedAsset(file, { folder: 'assets', event: eventId }).pipe(
+      map(({ publicUrl }) => publicUrl)
     ).subscribe({
       next: (publicUrl) => {
         try { URL.revokeObjectURL(blobUrl); } catch { }
@@ -6083,8 +6066,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     if (!file || !this.invitation) return;
     const eventId = typeof this.invitation.event === 'string' ? this.invitation.event : (this.invitation.event._id || this.invitation.event.id);
     this.uploading = true;
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder: 'assets', event: eventId, size: file.size }).pipe(
-      switchMap(({ uploadUrl, publicUrl }) => this.api.uploadAsset(uploadUrl, file).pipe(map(() => publicUrl)))
+    this.api.uploadOptimizedAsset(file, { folder: 'assets', event: eventId }).pipe(
+      map(({ publicUrl }) => publicUrl)
     ).subscribe({
       next: (publicUrl) => { this.recordHistory(); this.setPluginPartDesign(section, key, 'backgroundImageUrl', publicUrl); this.uploading = false; fileInput.value = ''; },
       error: () => { this.uploading = false; this.error = 'No fue posible subir el fondo del control.'; }
@@ -7143,8 +7126,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const eventId = typeof this.invitation.event === 'string' ? this.invitation.event : (this.invitation.event._id || this.invitation.event.id);
     this.uploading = true;
     this.error = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder: 'assets', event: eventId, size: file.size }).pipe(
-      switchMap(({ uploadUrl, publicUrl }) => this.api.uploadAsset(uploadUrl, file).pipe(map(() => publicUrl)))
+    this.api.uploadOptimizedAsset(file, { folder: 'assets', event: eventId }).pipe(
+      map(({ publicUrl }) => publicUrl)
     ).subscribe({
       next: (publicUrl) => {
         this.recordHistory();
@@ -7175,8 +7158,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     const folder = file.type.startsWith('audio/') ? 'music' : 'assets';
     this.uploading = true;
     this.error = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder, event: eventId, size: file.size }).pipe(
-      switchMap(({ uploadUrl, publicUrl }) => this.api.uploadAsset(uploadUrl, file).pipe(map(() => publicUrl)))
+    this.api.uploadOptimizedAsset(file, { folder, event: eventId }).pipe(
+      map(({ publicUrl }) => publicUrl)
     ).subscribe({
       next: (publicUrl) => {
         this.recordHistory();
@@ -12781,18 +12764,9 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         : (this.invitation?.event as any)?._id;
       if (eventId) {
         try {
-          const ext = file.type?.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
-          const cleanName = file.name && file.name !== 'image.png' ? file.name : `pass_bg_${Date.now()}.${ext}`;
           const res = await firstValueFrom(
-            this.api.createUploadUrl({
-              fileName: cleanName,
-              contentType: file.type || 'image/png',
-              folder: 'assets',
-              event: eventId,
-              size: file.size
-            })
+            this.api.uploadOptimizedAsset(file, { folder: 'assets', event: eventId })
           );
-          await firstValueFrom(this.api.uploadAsset(res.uploadUrl, file));
           if (res.publicUrl) {
             bgLayer.url = res.publicUrl;
           }

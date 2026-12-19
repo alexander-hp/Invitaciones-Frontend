@@ -1311,31 +1311,25 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     const id = (this.event?._id || this.event?.id);
     if (!id || !this.selectedWhatsappMediaFile) return;
     this.whatsappMediaUploading = true;
-    this.apiService.createUploadUrl({
-      fileName: this.selectedWhatsappMediaFile.name,
-      contentType: this.selectedWhatsappMediaFile.type,
+    this.apiService.uploadOptimizedAsset(this.selectedWhatsappMediaFile, {
       folder: 'whatsapp-media',
       event: id
     }).subscribe({
       next: uploadRes => {
-        this.apiService.uploadAsset(uploadRes.uploadUrl, this.selectedWhatsappMediaFile!).subscribe({
-          next: () => {
-            this.apiService.createWhatsAppMedia(id, {
-              key: uploadRes.key,
-              url: uploadRes.publicUrl,
-              type: this.whatsappMedia.type,
-              fileName: this.selectedWhatsappMediaFile!.name,
-              mimetype: this.selectedWhatsappMediaFile!.type
-            }).subscribe({
-              next: res => {
-                this.whatsappMediaUploading = false;
-                this.whatsappMediaAssets.push(res.asset);
-                this.whatsappMedia.assetId = this.getWhatsAppMediaAssetId(res.asset);
-                this.selectedWhatsappMediaFile = undefined;
-                this.guestMessage = `Media ${res.asset.fileName} subida.`;
-              },
-              error: () => { this.whatsappMediaUploading = false; }
-            });
+        this.apiService.createWhatsAppMedia(id, {
+          key: uploadRes.key,
+          url: uploadRes.publicUrl,
+          type: this.whatsappMedia.type,
+          fileName: uploadRes.file.name,
+          mimetype: uploadRes.file.type,
+          size: uploadRes.file.size
+        }).subscribe({
+          next: res => {
+            this.whatsappMediaUploading = false;
+            this.whatsappMediaAssets.push(res.asset);
+            this.whatsappMedia.assetId = this.getWhatsAppMediaAssetId(res.asset);
+            this.selectedWhatsappMediaFile = undefined;
+            this.guestMessage = `Media ${res.asset.fileName} subida.`;
           },
           error: () => { this.whatsappMediaUploading = false; }
         });

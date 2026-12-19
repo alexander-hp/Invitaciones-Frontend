@@ -781,21 +781,12 @@ export class EventDetailComponent implements OnInit {
     this.externalAssetUploading = uploadKey;
     this.guestError = '';
     this.guestMessage = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder, event: eventId, size: file.size }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder, event: eventId }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file).subscribe({
-          next: () => {
-            this.applyExternalAssetUrl(target, upload.publicUrl, index);
-            this.guestMessage = 'Archivo subido. Guarda la integracion para publicarlo.';
-            this.externalAssetUploading = '';
-            input.value = '';
-          },
-          error: () => {
-            this.guestError = 'S3 rechazo la subida. Revisa CORS del bucket, permisos PutObject y que el archivo coincida con el tipo permitido.';
-            this.externalAssetUploading = '';
-            input.value = '';
-          }
-        });
+        this.applyExternalAssetUrl(target, upload.publicUrl, index);
+        this.guestMessage = 'Archivo subido. Guarda la integracion para publicarlo.';
+        this.externalAssetUploading = '';
+        input.value = '';
       },
       error: (error) => {
         this.guestError = error.error?.message || 'No se pudo preparar la subida. Revisa AWS_S3_BUCKET, MEDIA_PUBLIC_BASE_URL, region, credenciales y tipo de archivo.';
@@ -1246,19 +1237,17 @@ export class EventDetailComponent implements OnInit {
     }
     this.whatsappMediaUploading = true;
     this.guestError = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder: 'whatsapp-media', event: eventId, size: file.size }).subscribe({
-      next: ({ key, uploadUrl, publicUrl }) => {
-        this.api.uploadAsset(uploadUrl, file).subscribe({
-          next: () => {
-            this.api.createWhatsAppMedia(eventId, {
-              key,
-              url: publicUrl,
-              type,
-              fileName: file.name,
-              mimetype: file.type,
-              size: file.size,
-              caption: this.whatsappMedia.caption.trim() || undefined
-            }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder: 'whatsapp-media', event: eventId }).subscribe({
+      next: ({ key, publicUrl, file: uploadedFile }) => {
+        this.api.createWhatsAppMedia(eventId, {
+          key,
+          url: publicUrl,
+          type,
+          fileName: uploadedFile.name,
+          mimetype: uploadedFile.type,
+          size: uploadedFile.size,
+          caption: this.whatsappMedia.caption.trim() || undefined
+        }).subscribe({
               next: ({ asset }) => {
                 this.whatsappMediaAssets = [asset, ...this.whatsappMediaAssets];
                 this.whatsappMedia.enabled = true;
@@ -1276,15 +1265,9 @@ export class EventDetailComponent implements OnInit {
                 this.whatsappMediaUploading = false;
               }
             });
-          },
-          error: () => {
-            this.guestError = 'No se pudo subir la media a S3.';
-            this.whatsappMediaUploading = false;
-          }
-        });
       },
       error: (error) => {
-        this.guestError = error.error?.message || 'No se pudo preparar la subida de media WhatsApp.';
+        this.guestError = error.error?.message || 'No se pudo subir la media WhatsApp.';
         this.whatsappMediaUploading = false;
       }
     });
@@ -1799,9 +1782,13 @@ export class EventDetailComponent implements OnInit {
   private validateExternalAsset(file: File, folder: AssetFolder): string {
     const isMusic = folder === 'music';
     const allowedTypes = isMusic ? this.audioTypes : this.imageTypes;
-    const maxSize = isMusic ? this.maxAudioSize : this.maxImageSize;
     if (!allowedTypes.has(file.type)) return isMusic ? 'Formato de audio no soportado. Usa MP3 o WAV.' : 'Formato de imagen no soportado. Usa JPG, PNG, WEBP o GIF.';
-    if (file.size > maxSize) return isMusic ? 'El audio no debe exceder 10MB.' : 'La imagen no debe exceder 5MB.';
+    if (isMusic) {
+      if (file.size > this.maxAudioSize) return 'El audio no debe exceder 10MB.';
+      return '';
+    }
+    if (file.type === 'image/gif' && file.size > this.maxImageSize) return 'El GIF animado no debe exceder 5MB.';
+    if (file.size > 50 * 1024 * 1024) return 'La imagen es demasiado grande (máximo 50MB antes de optimizar).';
     return '';
   }
 

@@ -1909,18 +1909,9 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
     if (!eventId) return null;
 
     try {
-      const ext = file.type?.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
-      const cleanFileName = file.name && file.name !== 'image.png' ? file.name : `pass_img_${Date.now()}.${ext}`;
       const res = await firstValueFrom(
-        this.apiService.createUploadUrl({
-          fileName: cleanFileName,
-          contentType: file.type || 'image/png',
-          folder: 'assets',
-          event: eventId,
-          size: file.size
-        })
+        this.apiService.uploadOptimizedAsset(file, { folder: 'assets', event: eventId })
       );
-      await firstValueFrom(this.apiService.uploadAsset(res.uploadUrl, file));
       if (res.publicUrl) {
         layer.url = res.publicUrl;
         this.scheduleAutosave();
@@ -1946,15 +1937,8 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
           if (file) {
             try {
               const res = await firstValueFrom(
-                this.apiService.createUploadUrl({
-                  fileName: file.name,
-                  contentType: file.type || 'image/png',
-                  folder: 'assets',
-                  event: eventId,
-                  size: file.size
-                })
+                this.apiService.uploadOptimizedAsset(file, { folder: 'assets', event: eventId })
               );
-              await firstValueFrom(this.apiService.uploadAsset(res.uploadUrl, file));
               if (res.publicUrl) {
                 layer.url = res.publicUrl;
               }

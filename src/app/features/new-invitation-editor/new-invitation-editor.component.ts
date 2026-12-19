@@ -1570,30 +1570,15 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         }
 
         const currentFile = validFiles[currentIdx];
-        this.assetMessage = `Subiendo foto ${currentIdx + 1} de ${total}...`;
-        this.api.createUploadUrl({
-          fileName: currentFile.name,
-          contentType: currentFile.type,
-          folder,
-          event: this.getEventId(),
-          size: currentFile.size
-        }).subscribe({
+        this.assetMessage = `Optimizando y subiendo foto ${currentIdx + 1} de ${total}...`;
+        this.api.uploadOptimizedAsset(currentFile, { folder, event: this.getEventId() }).subscribe({
           next: (upload) => {
-            this.api.uploadAsset(upload.uploadUrl, currentFile).subscribe({
-              next: () => {
-                uploadedUrls.push(upload.publicUrl);
-                currentIdx++;
-                uploadNext();
-              },
-              error: () => {
-                this.error = `Error al subir "${currentFile.name}". Se intentará continuar con las siguientes.`;
-                currentIdx++;
-                uploadNext();
-              }
-            });
+            uploadedUrls.push(upload.publicUrl);
+            currentIdx++;
+            uploadNext();
           },
           error: () => {
-            this.error = `No se pudo preparar la URL para "${currentFile.name}".`;
+            this.error = `Error al subir "${currentFile.name}". Se intentará continuar con las siguientes.`;
             currentIdx++;
             uploadNext();
           }
@@ -1610,44 +1595,30 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.assetMessage = '';
     this.error = '';
 
-    this.api.createUploadUrl({
-      fileName: file.name,
-      contentType: file.type,
-      folder,
-      event: this.getEventId(),
-      size: file.size
-    }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder, event: this.getEventId() }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file).subscribe({
-          next: () => {
-            if (!this.invitation) return;
-            if (folder === 'covers') {
-              this.invitation.content.coverImageUrl = upload.publicUrl;
-              this.message = '✅ ¡Foto de portada actualizada exitosamente!';
-            }
-            if (folder === 'music') {
-              this.invitation.content.musicUrl = upload.publicUrl;
-              this.message = '🎉 ¡Archivo de música de fondo subido exitosamente!';
-            }
-            if (folder === 'gallery') {
-              this.invitation.content.gallery = [...(this.invitation.content.gallery || []), upload.publicUrl];
-              this.message = '✅ ¡Foto agregada a la galería exitosamente!';
-            }
-            if (folder === 'assets') {
-              this.invitation.content.privateAlbumEnabled = true;
-              this.invitation.content.privateAlbum = [...(this.invitation.content.privateAlbum || []), upload.publicUrl];
-            }
-            this.persistUploadedAsset();
-            this.assetUploading = false;
-          },
-          error: () => {
-            this.error = 'S3 rechazó la subida. Revisa CORS del bucket, permisos PutObject y que el archivo coincida con el tipo permitido.';
-            this.assetUploading = false;
-          }
-        });
+        if (!this.invitation) return;
+        if (folder === 'covers') {
+          this.invitation.content.coverImageUrl = upload.publicUrl;
+          this.message = '✅ ¡Foto de portada actualizada exitosamente!';
+        }
+        if (folder === 'music') {
+          this.invitation.content.musicUrl = upload.publicUrl;
+          this.message = '🎉 ¡Archivo de música de fondo subido exitosamente!';
+        }
+        if (folder === 'gallery') {
+          this.invitation.content.gallery = [...(this.invitation.content.gallery || []), upload.publicUrl];
+          this.message = '✅ ¡Foto agregada a la galería exitosamente!';
+        }
+        if (folder === 'assets') {
+          this.invitation.content.privateAlbumEnabled = true;
+          this.invitation.content.privateAlbum = [...(this.invitation.content.privateAlbum || []), upload.publicUrl];
+        }
+        this.persistUploadedAsset();
+        this.assetUploading = false;
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo preparar la URL de subida.';
+        this.error = error?.error?.message || 'No se pudo subir el archivo.';
         this.assetUploading = false;
       }
     });
@@ -1674,27 +1645,19 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.assetUploading = true;
     this.assetMessage = '';
     this.error = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder: 'covers', event: this.getEventId(), size: file.size }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder: 'covers', event: this.getEventId() }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file!).subscribe({
-          next: () => {
-            if (!this.invitation) return;
-            if (!this.invitation.content.digitalEnvelope) {
-              this.invitation.content.digitalEnvelope = { bank: '', account: '', clabe: '', holder: '', note: '', qrImageUrl: '' };
-            }
-            this.invitation.content.digitalEnvelope.qrImageUrl = upload.publicUrl;
-            this.persistUploadedAsset();
-            this.message = '✅ Foto de código QR bancario subida exitosamente.';
-            this.assetUploading = false;
-          },
-          error: () => {
-            this.error = '❌ Error al subir la foto del código QR bancario.';
-            this.assetUploading = false;
-          }
-        });
+        if (!this.invitation) return;
+        if (!this.invitation.content.digitalEnvelope) {
+          this.invitation.content.digitalEnvelope = { bank: '', account: '', clabe: '', holder: '', note: '', qrImageUrl: '' };
+        }
+        this.invitation.content.digitalEnvelope.qrImageUrl = upload.publicUrl;
+        this.persistUploadedAsset();
+        this.message = '✅ Foto de código QR bancario subida exitosamente.';
+        this.assetUploading = false;
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo preparar la URL para subir la imagen del QR.';
+        this.error = error?.error?.message || '❌ Error al subir la foto del código QR bancario.';
         this.assetUploading = false;
       }
     });
@@ -1721,25 +1684,17 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.assetUploading = true;
     this.assetMessage = '';
     this.error = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder: 'covers', event: this.getEventId(), size: file.size }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder: 'covers', event: this.getEventId() }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file!).subscribe({
-          next: () => {
-            if (!this.invitation) return;
-            if (!this.invitation.content) this.invitation.content = {};
-            this.invitation.content.dressCodeImageUrl = upload.publicUrl;
-            this.persistUploadedAsset();
-            this.message = '✅ Foto de código de vestimenta subida exitosamente.';
-            this.assetUploading = false;
-          },
-          error: () => {
-            this.error = '❌ Error al subir la foto de vestimenta.';
-            this.assetUploading = false;
-          }
-        });
+        if (!this.invitation) return;
+        if (!this.invitation.content) this.invitation.content = {};
+        this.invitation.content.dressCodeImageUrl = upload.publicUrl;
+        this.persistUploadedAsset();
+        this.message = '✅ Foto de código de vestimenta subida exitosamente.';
+        this.assetUploading = false;
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo preparar la URL para subir la foto de vestimenta.';
+        this.error = error?.error?.message || '❌ Error al subir la foto de vestimenta.';
         this.assetUploading = false;
       }
     });
@@ -1766,31 +1721,16 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     const label = target === 'monogram' ? 'monograma' : target === 'pass' ? 'logo del pase' : 'logo horizontal';
     this.assetMessage = `Subiendo ${label}...`;
     this.error = '';
-    this.api.createUploadUrl({
-      fileName: file.name,
-      contentType: file.type,
-      folder: 'covers',
-      event: this.getEventId(),
-      size: file.size
-    }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder: 'covers', event: this.getEventId() }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file).subscribe({
-          next: () => {
-            if (!this.invitation) return;
-            if (!this.invitation.content) this.invitation.content = {};
-            this.setBrandAssetUrl(target, upload.publicUrl);
-            this.persistUploadedAsset();
-            this.message = `${label.charAt(0).toUpperCase()}${label.slice(1)} subido correctamente.`;
-          },
-          error: () => {
-            this.error = 'No se pudo subir el logo. Revisa la conexión e intenta nuevamente.';
-            this.assetUploading = false;
-            this.assetMessage = '';
-          }
-        });
+        if (!this.invitation) return;
+        if (!this.invitation.content) this.invitation.content = {};
+        this.setBrandAssetUrl(target, upload.publicUrl);
+        this.persistUploadedAsset();
+        this.message = `${label.charAt(0).toUpperCase()}${label.slice(1)} subido correctamente.`;
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo preparar la subida del logo.';
+        this.error = error?.error?.message || 'No se pudo subir el logo. Revisa la conexión e intenta nuevamente.';
         this.assetUploading = false;
         this.assetMessage = '';
       }
@@ -1818,9 +1758,13 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   private validateAsset(file: File, folder: AssetFolder): string {
     const isMusic = folder === 'music';
     const allowedTypes = isMusic ? this.audioTypes : this.imageTypes;
-    const maxSize = isMusic ? this.maxAudioSize : this.maxImageSize;
     if (!allowedTypes.has(file.type)) return isMusic ? 'Formato de audio no soportado.' : 'Formato de imagen no soportado.';
-    if (file.size > maxSize) return isMusic ? 'El audio no debe exceder 10MB.' : 'La imagen no debe exceder 5MB.';
+    if (isMusic) {
+      if (file.size > this.maxAudioSize) return 'El audio no debe exceder 10MB.';
+      return '';
+    }
+    if (file.type === 'image/gif' && file.size > this.maxImageSize) return 'El GIF animado no debe exceder 5MB.';
+    if (file.size > 50 * 1024 * 1024) return 'La imagen es demasiado grande (máximo 50MB antes de optimizar).';
     return '';
   }
 

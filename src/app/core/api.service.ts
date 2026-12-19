@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
+import { Observable, from, of, throwError } from 'rxjs';
+import { map, catchError, switchMap, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { optimizeImageForUpload } from './utils/image-optimizer';
 import {
   AlbumAssetModel,
   AssetFolder,
@@ -455,13 +456,17 @@ export class ApiService {
   }
 
   uploadPublicExternalAlbumPhoto(portalSlug: string, payload: { file: File; name?: string; email?: string; guest?: string; guestSessionToken?: string }): Observable<{ asset: AlbumAssetModel }> {
-    const formData = new FormData();
-    formData.append('file', payload.file);
-    if (payload.name) formData.append('name', payload.name);
-    if (payload.email) formData.append('email', payload.email);
-    if (payload.guest) formData.append('guest', payload.guest);
-    const options = payload.guestSessionToken ? { headers: { Authorization: `Bearer ${payload.guestSessionToken}` } } : {};
-    return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/external/${portalSlug}/album`, formData, options);
+    return from(optimizeImageForUpload(payload.file, { maxBytes: Math.floor(7.5 * 1024 * 1024), maxDimension: 2048 })).pipe(
+      switchMap((optimizedFile) => {
+        const formData = new FormData();
+        formData.append('file', optimizedFile);
+        if (payload.name) formData.append('name', payload.name);
+        if (payload.email) formData.append('email', payload.email);
+        if (payload.guest) formData.append('guest', payload.guest);
+        const options = payload.guestSessionToken ? { headers: { Authorization: `Bearer ${payload.guestSessionToken}` } } : {};
+        return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/external/${portalSlug}/album`, formData, options);
+      })
+    );
   }
 
   listEventAccessLinks(eventId: string): Observable<{ links: EventAccessLinkModel[] }> {
@@ -539,12 +544,16 @@ export class ApiService {
   }
 
   uploadEventAccessAlbum(token: string, file: File, payload: { uploaderName?: string; uploaderEmail?: string; status?: 'pending' | 'approved' } = {}): Observable<{ asset: AlbumAssetModel }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (payload.uploaderName) formData.append('uploaderName', payload.uploaderName);
-    if (payload.uploaderEmail) formData.append('uploaderEmail', payload.uploaderEmail);
-    if (payload.status) formData.append('status', payload.status);
-    return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/event-access/${token}/album`, formData);
+    return from(optimizeImageForUpload(file, { maxBytes: Math.floor(7.5 * 1024 * 1024), maxDimension: 2048 })).pipe(
+      switchMap((optimizedFile) => {
+        const formData = new FormData();
+        formData.append('file', optimizedFile);
+        if (payload.uploaderName) formData.append('uploaderName', payload.uploaderName);
+        if (payload.uploaderEmail) formData.append('uploaderEmail', payload.uploaderEmail);
+        if (payload.status) formData.append('status', payload.status);
+        return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/event-access/${token}/album`, formData);
+      })
+    );
   }
 
   updateEventAccessSong(token: string, songRequestId: string, payload: SongRequestStatus | { status?: SongRequestStatus; sortOrder?: number; priority?: SongRequestPriority }): Observable<{ songRequest: SongRequestModel }> {
@@ -820,13 +829,17 @@ export class ApiService {
   }
 
   uploadPublicAlbumPhoto(slug: string, payload: { file: File; name?: string; email?: string; guest?: string; guestSessionToken?: string }): Observable<{ asset: { id: string; status: string } }> {
-    const formData = new FormData();
-    formData.append('file', payload.file);
-    if (payload.name) formData.append('name', payload.name);
-    if (payload.email) formData.append('email', payload.email);
-    if (payload.guest) formData.append('guest', payload.guest);
-    const options = payload.guestSessionToken ? { headers: { Authorization: `Bearer ${payload.guestSessionToken}` } } : {};
-    return this.http.post<{ asset: { id: string; status: string } }>(`${this.apiUrl}/invitations/public/${slug}/album-upload`, formData, options);
+    return from(optimizeImageForUpload(payload.file, { maxBytes: Math.floor(7.5 * 1024 * 1024), maxDimension: 2048 })).pipe(
+      switchMap((optimizedFile) => {
+        const formData = new FormData();
+        formData.append('file', optimizedFile);
+        if (payload.name) formData.append('name', payload.name);
+        if (payload.email) formData.append('email', payload.email);
+        if (payload.guest) formData.append('guest', payload.guest);
+        const options = payload.guestSessionToken ? { headers: { Authorization: `Bearer ${payload.guestSessionToken}` } } : {};
+        return this.http.post<{ asset: { id: string; status: string } }>(`${this.apiUrl}/invitations/public/${slug}/album-upload`, formData, options);
+      })
+    );
   }
 
   getStaffCheckInSession(token: string): Observable<StaffCheckInSession> {
@@ -1237,6 +1250,37 @@ export class ApiService {
 
   uploadAsset(uploadUrl: string, file: File): Observable<unknown> {
     return this.http.put(uploadUrl, file, { headers: { 'Content-Type': file.type } });
+  }
+
+  uploadOptimizedAsset(
+    file: File,
+    options: { folder: AssetFolder; event?: string; maxBytes?: number; maxDimension?: number; preferWebp?: boolean }
+  ): Observable<UploadUrlResponse & { file: File }> {
+    const isWhatsApp = options.folder === 'whatsapp-media';
+    const maxBytes = options.maxBytes ?? Math.floor(4.5 * 1024 * 1024);
+    return from(
+      optimizeImageForUpload(file, {
+        maxBytes,
+        maxDimension: options.maxDimension ?? 2048,
+        preferWebp: options.preferWebp ?? !isWhatsApp
+      })
+    ).pipe(
+      switchMap((optimizedFile) =>
+        this.createUploadUrl({
+          fileName: optimizedFile.name,
+          contentType: optimizedFile.type || file.type || 'application/octet-stream',
+          folder: options.folder,
+          event: options.event,
+          size: optimizedFile.size
+        }).pipe(
+          switchMap((upload) =>
+            this.uploadAsset(upload.uploadUrl, optimizedFile).pipe(
+              map(() => ({ ...upload, file: optimizedFile }))
+            )
+          )
+        )
+      )
+    );
   }
 
   listWhatsAppMedia(eventId: string): Observable<{ assets: WhatsAppMediaAssetModel[] }> {

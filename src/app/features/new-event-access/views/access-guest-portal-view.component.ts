@@ -526,9 +526,9 @@ export class AccessGuestPortalViewComponent implements OnInit, OnDestroy {
 
   uploadFilesBatch(files: File[]): void {
     if (!files.length || this.uploadingPhotos) return;
-    const validFiles = files.filter(f => f.type.startsWith('image/') && f.size <= 8 * 1024 * 1024);
+    const validFiles = files.filter(f => f.type.startsWith('image/') && f.size <= 50 * 1024 * 1024 && (f.type !== 'image/gif' || f.size <= 8 * 1024 * 1024));
     if (!validFiles.length) {
-      this.notifyError.emit('Selecciona imágenes válidas (JPG, PNG, WEBP) menores a 8MB.');
+      this.notifyError.emit('Selecciona imágenes válidas (JPG, PNG, WEBP).');
       return;
     }
 

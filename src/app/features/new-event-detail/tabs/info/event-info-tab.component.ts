@@ -1057,34 +1057,27 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       this.showError('Formato no válido. Sube una imagen (JPG, PNG, WEBP, GIF).');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      this.showError('La imagen no debe sobrepasar 5MB.');
+    if (file.type === 'image/gif' && file.size > 5 * 1024 * 1024) {
+      this.showError('El GIF animado no debe sobrepasar 5MB.');
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      this.showError('La imagen es demasiado grande (máximo 50MB antes de optimizar).');
       return;
     }
 
     this.uploadingCover = true;
-    this.apiService.createUploadUrl({
-      fileName: file.name,
-      contentType: file.type || 'image/png',
+    this.apiService.uploadOptimizedAsset(file, {
       folder: 'covers',
-      event: targetEventId,
-      size: file.size
+      event: targetEventId
     }).subscribe({
       next: upload => {
-        this.apiService.uploadAsset(upload.uploadUrl, file).subscribe({
-          next: () => {
-            const publicUrl = upload.publicUrl;
-            this.coverImageUrl = publicUrl;
-            this.saveCoverImage(publicUrl);
-          },
-          error: () => {
-            this.showError('Error al subir el archivo de imagen.');
-            this.uploadingCover = false;
-          }
-        });
+        const publicUrl = upload.publicUrl;
+        this.coverImageUrl = publicUrl;
+        this.saveCoverImage(publicUrl);
       },
       error: err => {
-        this.showError(err?.error?.message || 'No se pudo preparar la URL de subida.');
+        this.showError(err?.error?.message || 'Error al subir el archivo de imagen.');
         this.uploadingCover = false;
       }
     });

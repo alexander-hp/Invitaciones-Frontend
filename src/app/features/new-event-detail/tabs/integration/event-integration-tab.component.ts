@@ -1428,30 +1428,20 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
 
     const file = input.files[0];
     this.externalAssetUploading = kind;
-    this.apiService.createUploadUrl({
-      fileName: file.name,
-      contentType: file.type,
+    this.apiService.uploadOptimizedAsset(file, {
       folder: 'assets',
       event: id
     }).subscribe({
       next: uploadRes => {
-        this.apiService.uploadAsset(uploadRes.uploadUrl, file).subscribe({
-          next: () => {
-            this.externalAssetUploading = '';
-            if (kind === 'cover') this.externalForm.patchValue({ coverImageUrl: uploadRes.publicUrl });
-            if (kind === 'hero') this.externalForm.patchValue({ heroImageUrl: uploadRes.publicUrl });
-            if (kind === 'music') this.externalForm.patchValue({ musicUrl: uploadRes.publicUrl });
-            this.showSuccess(`Archivo de ${kind} subido correctamente.`);
-          },
-          error: (err: any) => {
-            this.externalAssetUploading = '';
-            this.showError(err?.error?.message || `Error al subir archivo de ${kind}`);
-          }
-        });
+        this.externalAssetUploading = '';
+        if (kind === 'cover') this.externalForm.patchValue({ coverImageUrl: uploadRes.publicUrl });
+        if (kind === 'hero') this.externalForm.patchValue({ heroImageUrl: uploadRes.publicUrl });
+        if (kind === 'music') this.externalForm.patchValue({ musicUrl: uploadRes.publicUrl });
+        this.showSuccess(`Archivo de ${kind} subido correctamente.`);
       },
       error: (err: any) => {
         this.externalAssetUploading = '';
-        this.showError(err?.error?.message || `Error al obtener URL de subida`);
+        this.showError(err?.error?.message || `Error al subir archivo de ${kind}`);
       }
     });
   }

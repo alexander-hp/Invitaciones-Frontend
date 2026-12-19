@@ -270,32 +270,24 @@ export class InvitationEditorComponent implements OnInit {
     this.assetUploading = true;
     this.assetMessage = '';
     this.error = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder, event: this.getEventId(), size: file.size }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder, event: this.getEventId() }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file).subscribe({
-          next: () => {
-            if (!this.invitation) return;
-            if (folder === 'covers') this.invitation.content.coverImageUrl = upload.publicUrl;
-            if (folder === 'music') {
-              this.invitation.content.musicUrl = upload.publicUrl;
-              this.message = '🎉 ¡Archivo de música de fondo subido exitosamente!';
-            }
-            if (folder === 'gallery') this.invitation.content.gallery = [...(this.invitation.content.gallery || []), upload.publicUrl];
-            if (folder === 'assets') {
-              this.invitation.content.privateAlbumEnabled = true;
-              this.invitation.content.privateAlbum = [...(this.invitation.content.privateAlbum || []), upload.publicUrl];
-            }
-            this.persistUploadedAsset();
-            input.value = '';
-          },
-          error: () => {
-            this.error = 'S3 rechazo la subida. Revisa CORS del bucket, permisos PutObject y que el archivo coincida con el tipo permitido.';
-            this.assetUploading = false;
-          }
-        });
+        if (!this.invitation) return;
+        if (folder === 'covers') this.invitation.content.coverImageUrl = upload.publicUrl;
+        if (folder === 'music') {
+          this.invitation.content.musicUrl = upload.publicUrl;
+          this.message = '🎉 ¡Archivo de música de fondo subido exitosamente!';
+        }
+        if (folder === 'gallery') this.invitation.content.gallery = [...(this.invitation.content.gallery || []), upload.publicUrl];
+        if (folder === 'assets') {
+          this.invitation.content.privateAlbumEnabled = true;
+          this.invitation.content.privateAlbum = [...(this.invitation.content.privateAlbum || []), upload.publicUrl];
+        }
+        this.persistUploadedAsset();
+        input.value = '';
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo preparar la URL de subida. Revisa AWS_S3_BUCKET, MEDIA_PUBLIC_BASE_URL, region, credenciales y tipo de archivo.';
+        this.error = error?.error?.message || 'No se pudo subir el archivo.';
         this.assetUploading = false;
       }
     });
@@ -309,27 +301,19 @@ export class InvitationEditorComponent implements OnInit {
     this.assetUploading = true;
     this.assetMessage = '';
     this.error = '';
-    this.api.createUploadUrl({ fileName: file.name, contentType: file.type, folder: 'covers', event: this.getEventId(), size: file.size }).subscribe({
+    this.api.uploadOptimizedAsset(file, { folder: 'covers', event: this.getEventId() }).subscribe({
       next: (upload) => {
-        this.api.uploadAsset(upload.uploadUrl, file).subscribe({
-          next: () => {
-            if (!this.invitation) return;
-            if (!this.invitation.content.digitalEnvelope) {
-              this.invitation.content.digitalEnvelope = { bank: '', account: '', clabe: '', holder: '', note: '', qrImageUrl: '' };
-            }
-            this.invitation.content.digitalEnvelope.qrImageUrl = upload.publicUrl;
-            this.persistUploadedAsset();
-            this.message = '✅ Foto de código QR bancario subida exitosamente.';
-            input.value = '';
-          },
-          error: () => {
-            this.error = '❌ Error al subir la foto del codigo QR bancario.';
-            this.assetUploading = false;
-          }
-        });
+        if (!this.invitation) return;
+        if (!this.invitation.content.digitalEnvelope) {
+          this.invitation.content.digitalEnvelope = { bank: '', account: '', clabe: '', holder: '', note: '', qrImageUrl: '' };
+        }
+        this.invitation.content.digitalEnvelope.qrImageUrl = upload.publicUrl;
+        this.persistUploadedAsset();
+        this.message = '✅ Foto de código QR bancario subida exitosamente.';
+        input.value = '';
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo preparar la URL para subir la imagen del QR.';
+        this.error = error?.error?.message || '❌ Error al subir la foto del codigo QR bancario.';
         this.assetUploading = false;
       }
     });
@@ -338,9 +322,13 @@ export class InvitationEditorComponent implements OnInit {
   private validateAsset(file: File, folder: AssetFolder): string {
     const isMusic = folder === 'music';
     const allowedTypes = isMusic ? this.audioTypes : this.imageTypes;
-    const maxSize = isMusic ? this.maxAudioSize : this.maxImageSize;
     if (!allowedTypes.has(file.type)) return isMusic ? 'Formato de audio no soportado.' : 'Formato de imagen no soportado.';
-    if (file.size > maxSize) return isMusic ? 'El audio no debe exceder 10MB.' : 'La imagen no debe exceder 5MB.';
+    if (isMusic) {
+      if (file.size > this.maxAudioSize) return 'El audio no debe exceder 10MB.';
+      return '';
+    }
+    if (file.type === 'image/gif' && file.size > this.maxImageSize) return 'El GIF animado no debe exceder 5MB.';
+    if (file.size > 50 * 1024 * 1024) return 'La imagen es demasiado grande (máximo 50MB antes de optimizar).';
     return '';
   }
   checkout(pack: PaymentPackage): void {
