@@ -699,8 +699,12 @@ export class ApiService {
     return this.http.post<AutoAssignTablesResponse>(`${this.apiUrl}/events/${eventId}/tables/auto-assign`, payload);
   }
 
-  listAlbum(eventId: string): Observable<{ assets: AlbumAssetModel[] }> {
-    return this.http.get<{ assets: AlbumAssetModel[] }>(`${this.apiUrl}/events/${eventId}/album`);
+  listAlbum(eventId: string): Observable<{ assets: AlbumAssetModel[]; usage?: { count: number; bytes: number } }> {
+    return this.http.get<{ assets: AlbumAssetModel[]; usage?: { count: number; bytes: number } }>(`${this.apiUrl}/events/${eventId}/album`);
+  }
+
+  deleteAlbumAsset(eventId: string, assetId: string): Observable<{ message: string; usage: { count: number; bytes: number } }> {
+    return this.http.delete<{ message: string; usage: { count: number; bytes: number } }>(`${this.apiUrl}/events/${eventId}/album/${assetId}`);
   }
 
   updateAlbumAsset(eventId: string, assetId: string, payload: AlbumAssetModel['status'] | { status?: AlbumAssetModel['status']; tags?: string[] }): Observable<{ asset: AlbumAssetModel }> {
@@ -1311,6 +1315,10 @@ export class ApiService {
   getPaymentStatus(eventId?: string): Observable<PaymentStatusResponse> {
     const options = eventId ? { params: new HttpParams().set('eventId', eventId) } : {};
     return this.http.get<PaymentStatusResponse>(`${this.apiUrl}/payments/status`, options);
+  }
+
+  openBillingPortal(): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(`${this.apiUrl}/payments/billing-portal`, {});
   }
 
   createCheckout(payload: {

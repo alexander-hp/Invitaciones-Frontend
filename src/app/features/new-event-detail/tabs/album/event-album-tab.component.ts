@@ -17,6 +17,9 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
   @Input() focusSection = '';
 
   albumAssets: AlbumAssetModel[] = [];
+  albumUsageBytes = 0;
+  deletingAssetId = '';
+  assetToDelete?: AlbumAssetModel;
   loadingAlbum = false;
   albumError = '';
   albumMessage = '';
@@ -262,7 +265,36 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
 
   get isAlbumPhotoLimitReached(): boolean {
     if (!this.currentPlan) return false;
-    return this.albumAssets.length >= this.maxAlbumPhotos;
+    return this.albumAssets.length >= this.maxAlbumPhotos || this.isAlbumStorageLimitReached;
+  }
+
+  get isAlbumStorageLimitReached(): boolean {
+    const limit = this.resolvedPlan.limits.albumStorageBytes;
+    return Boolean(limit && this.albumUsageBytes >= limit);
+  }
+
+  get albumUsedStorageLabel(): string {
+    return `${(this.albumUsageBytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  confirmDeleteAsset(): void {
+    const id = this.eventId || this.event?._id || this.event?.id;
+    const assetId = this.assetToDelete?._id || this.assetToDelete?.id;
+    if (!id || !assetId || this.deletingAssetId) return;
+    this.deletingAssetId = assetId;
+    this.apiService.deleteAlbumAsset(id, assetId).subscribe({
+      next: res => {
+        this.albumAssets = this.albumAssets.filter(asset => (asset._id || asset.id) !== assetId);
+        this.albumUsageBytes = res.usage.bytes;
+        this.assetToDelete = undefined;
+        this.deletingAssetId = '';
+        this.showSuccess('Fotografia eliminada.');
+      },
+      error: err => {
+        this.deletingAssetId = '';
+        this.showError(err.error?.message || 'No se pudo eliminar la fotografia.');
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -332,6 +364,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
     this.loadingAlbum = true;
     this.apiService.listAlbum(id).subscribe({
       next: res => {
+        this.albumUsageBytes = res.usage?.bytes || 0;
         this.albumAssets = (res.assets || []).map(asset => ({
           ...asset,
           tags: Array.isArray(asset.tags) ? asset.tags : []

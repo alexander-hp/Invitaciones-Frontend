@@ -398,9 +398,10 @@ export class NewEventsComponent implements OnInit {
             }
             this.router.navigate(['/new/events', createdId], { queryParams: { tab: 'album' } });
           },
-          error: () => {
+          error: err => {
             this.showCreateModal = false;
             this.creating = false;
+            window.alert(err.error?.message || 'El album se guardo como borrador, pero el pago no se pudo iniciar. Puedes contratarlo desde Plan y Facturacion.');
             this.router.navigate(['/new/events', createdId], { queryParams: { tab: 'album' } });
           }
         });

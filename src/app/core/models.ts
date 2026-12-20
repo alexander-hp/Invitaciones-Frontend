@@ -1302,7 +1302,7 @@ export type PaymentPackage =
   | 'event_12m';
 export type BillingType = 'free' | 'one_time' | 'subscription';
 export type PlanScope = 'event' | 'account';
-export type SubscriptionStatus = 'inactive' | 'active' | 'trialing' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete';
+export type SubscriptionStatus = 'inactive' | 'active' | 'trialing' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused';
 
 export interface PlanLimits {
   guests: number;
@@ -1447,6 +1447,8 @@ export interface PaymentStatusResponse {
   subscriptionStatus?: SubscriptionStatus;
   subscriptionActive?: boolean;
   subscriptionCurrentPeriodEnd?: string;
+  subscriptionCancelAtPeriodEnd?: boolean;
+  billingPortalAvailable?: boolean;
   plannerUsage?: {
     activeUsed: number;
     activeLimit: number;
@@ -1459,6 +1461,7 @@ export interface PaymentStatusResponse {
   eventPlanActive?: boolean;
   eventPlanActivatedAt?: string;
   eventPlanExpiresAt?: string;
+  eventPublicAvailability?: 'active' | 'expired' | 'unavailable';
   eventPlannerCovered?: boolean;
   eventMode?: EventMode;
   payments: PaymentModel[];

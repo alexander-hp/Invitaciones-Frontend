@@ -96,7 +96,7 @@ describe('complete design library', () => {
 
     const modules = design.sections.filter((s) => s.type !== 'hero' && s.type !== 'custom');
     expect(modules.every((m) => m.moduleStyle?.surface === 'soft')).toBeTrue();
-    expect(modules.every((m) => m.moduleStyle?.cardStyle === 'elevated')).toBeTrue();
+    expect(modules.every((m) => m.moduleStyle?.cardStyle === 'bordered')).toBeTrue();
     expect(modules.map((m) => m.type)).toEqual([
       'countdown', 'story', 'locations', 'itinerary', 'dressCode', 'gallery', 'gifts', 'lodging', 'rsvp', 'album', 'dedications', 'songs'
     ]);
@@ -118,7 +118,7 @@ describe('complete design library', () => {
     const design = buildCompleteDesign('xv-burgundy', content, xvEvent, nextId);
     expect(design.theme?.headingFont).toBe("'Great Vibes', cursive");
     expect(design.theme?.accentColor).toBe('#d4af37');
-    expect(design.theme?.backgroundColor).toBe('#5c0d18');
+    expect(design.theme?.backgroundColor).toBe('#240308');
     expect(design.theme?.buttonRadius).toBe(30);
 
     const hero = design.sections[0];
@@ -135,19 +135,19 @@ describe('complete design library', () => {
     expect(intro.layers.some((l) => l.text === 'MIS QUINCE AÑOS')).toBeTrue();
 
     const modules = design.sections.filter((s) => s.type !== 'hero' && s.type !== 'custom');
-    expect(modules.every((m) => m.moduleStyle?.surface === 'soft')).toBeTrue();
-    expect(modules.every((m) => m.moduleStyle?.cardStyle === 'elevated')).toBeTrue();
+    expect(modules.every((m) => m.moduleStyle?.surface === 'transparent')).toBeTrue();
+    expect(modules.every((m) => m.moduleStyle?.cardStyle === 'bordered')).toBeTrue();
     expect(modules.map((m) => m.type)).toEqual([
       'countdown', 'locations', 'itinerary', 'dressCode', 'gallery', 'gifts', 'lodging', 'rsvp', 'story', 'dedications', 'album', 'songs'
     ]);
 
     const locationsSec = design.sections.find((s) => s.type === 'locations');
-    expect(locationsSec?.height).toBe(820);
+    expect(locationsSec?.height).toBe(580);
     const itinerarySec = design.sections.find((s) => s.type === 'itinerary');
-    expect(itinerarySec?.height).toBe(800);
+    expect(itinerarySec?.height).toBe(560);
     const gallerySec = design.sections.find((s) => s.type === 'gallery');
-    expect(gallerySec?.height).toBe(840);
+    expect(gallerySec?.height).toBe(520);
     const giftsSec = design.sections.find((s) => s.type === 'gifts');
-    expect(giftsSec?.height).toBe(880);
+    expect(giftsSec?.height).toBe(580);
   });
 });

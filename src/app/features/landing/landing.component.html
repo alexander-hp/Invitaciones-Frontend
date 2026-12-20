@@ -548,7 +548,7 @@
               <p class="vl-pricing-desc">{{ plan.description }}</p>
               <div class="vl-pricing-amount">
                 <strong>{{ plan.price === 0 ? 'Gratis' : ('$' + plan.price) }}</strong>
-                <span *ngIf="plan.price > 0">MXN / mes</span>
+                <span *ngIf="plan.price > 0">MXN / evento</span>
               </div>
               <small class="vl-pricing-validity">Alojamiento en servidores: {{ plan.validity }}</small>
 
@@ -672,9 +672,9 @@
                 <tr>
                   <th>Función / Permiso</th>
                   <th>Free<br><small>$0</small></th>
-                  <th>Essential<br><small>$99/mes</small></th>
-                  <th>Signature<br><small>$249/mes</small></th>
-                  <th>Experience<br><small>$449/mes</small></th>
+                  <th>Essential<br><small>$99/evento</small></th>
+                  <th>Signature<br><small>$249/evento</small></th>
+                  <th>Experience<br><small>$449/evento</small></th>
                 </tr>
               </thead>
               <tbody>

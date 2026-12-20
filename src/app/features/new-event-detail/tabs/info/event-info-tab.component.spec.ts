@@ -1,10 +1,11 @@
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import { EventModel } from '../../../../core/models';
 import { SimpleChange } from '@angular/core';
 import { EventInfoTabComponent } from './event-info-tab.component';
 
 describe('EventInfoTabComponent overview', () => {
   const create = () => {
-    const page = new EventInfoTabComponent({} as any, {} as any);
+    const page = new EventInfoTabComponent({} as any, {} as any, new PlanPermissionsService({} as any));
     page.event = {
       _id: 'event-1', title: 'Evento', type: 'boda', date: '2026-12-01',
       hosts: [], venue: {}, status: 'draft', mode: 'invitation',

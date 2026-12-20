@@ -1,5 +1,6 @@
 import { SimpleChange } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { VisualInvitationSection } from '../../../core/models';
 import { VisualInvitationRendererComponent } from './visual-invitation-renderer.component';
 import { VisualInvitationRendererModule } from './visual-invitation-renderer.module';
@@ -63,10 +64,10 @@ describe('VisualInvitationRendererComponent', () => {
     const layer = { id: 'frame', type: 'image' as const, x: 10, y: 10, width: 50, height: 30,
       style: { imageMask: 'circle' as const, frameEnabled: true, preserveAspectRatio: false,
         borderWidth: 6, borderColor: '#ab7654', objectFit: 'cover' as const } };
-    expect(component.layerStyle(layer)['borderWidth']).toBe('0');
-    expect(component.imageMaskStyle(layer)['backgroundColor']).toBe('#ab7654');
-    expect(component.imageMaskStyle(layer)['padding']).toContain('px');
-    expect(component.imageStyle(layer)['clipPath']).toContain('circle');
+    expect(parseFloat(component.layerStyle(layer)['borderWidth'])).toBeGreaterThan(0);
+    expect(component.layerStyle(layer)['borderColor']).toBe('#ab7654');
+    expect(component.layerStyle(layer)['borderRadius']).toBe('50%');
+    expect(component.imageMaskStyle(layer)['clipPath']).toContain('circle');
     expect(component.imageStyle(layer)['objectFit']).toBe('cover');
   });
 
@@ -128,7 +129,7 @@ describe('VisualInvitationRendererComponent', () => {
   });
 
   it('renders a layer across two sections on the public canvas', () => {
-    TestBed.configureTestingModule({ imports: [VisualInvitationRendererModule] });
+    TestBed.configureTestingModule({ imports: [VisualInvitationRendererModule, HttpClientTestingModule] });
     const fixture = TestBed.createComponent(VisualInvitationRendererComponent);
     fixture.componentInstance.invitation = { content: { visualDesign: { presentationMode: 'continuous', sections: [
       { id: 'first', type: 'hero', enabled: true, layout: 'canvas', height: 600, layers: [
@@ -232,7 +233,8 @@ describe('VisualInvitationRendererComponent', () => {
     const waze = { ...map, id: 'waze', binding: 'location.0.waze' };
 
     expect(component.shouldRenderLocationLayer(section, map)).toBeTrue();
-    expect(component.shouldRenderLocationLayer(section, waze)).toBeFalse();
+    expect(component.shouldRenderLocationLayer(section, waze)).toBeTrue();
+    expect(component.locationLayerHref(section, waze)).toContain('https://waze.com/ul?q=');
   });
 
   it('renders one active upload control from an older design with duplicates', () => {

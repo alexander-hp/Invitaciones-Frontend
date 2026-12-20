@@ -47,6 +47,11 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   subscriptionStatus: SubscriptionStatus = 'inactive';
   subscriptionActive = false;
   subscriptionCurrentPeriodEnd = '';
+  subscriptionCancelAtPeriodEnd = false;
+  billingPortalAvailable = false;
+  billingPortalLoading = false;
+  eventPublicAvailability?: 'active' | 'expired' | 'unavailable';
+  eventValidityEnd = '';
   plannerUsage: { activeUsed: number; activeLimit: number; monthUsed: number; monthLimit: number; planName?: string } | null = null;
   plannerSlotLoadingId = '';
   payments: PaymentModel[] = [];
@@ -321,12 +326,16 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   }
 
   private loadSelectedEventPlanStatus(): void {
+    this.eventPublicAvailability = undefined;
+    this.eventValidityEnd = '';
     if (!this.selectedEventId) {
       this.selectedEventPlanDefinition = undefined;
       return;
     }
     this.api.getPaymentStatus(this.selectedEventId).subscribe({
-      next: ({ eventPlanDefinition }) => {
+      next: ({ eventPlanDefinition, eventPublicAvailability, eventPlanExpiresAt }) => {
+        this.eventPublicAvailability = eventPublicAvailability;
+        this.eventValidityEnd = eventPlanExpiresAt || '';
         this.selectedEventPlanDefinition = eventPlanDefinition
           ? this.planPermissions.resolvePlanDefinition(eventPlanDefinition, this.selectedEventId)
           : undefined;
@@ -381,7 +390,9 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
     this.api.getPaymentStatus().subscribe({
-      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, plannerUsage, devPlanSwitchEnabled, stripeCheckoutEnabled }) => {
+      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, subscriptionCancelAtPeriodEnd, billingPortalAvailable, plannerUsage, devPlanSwitchEnabled, stripeCheckoutEnabled }) => {
+        this.subscriptionCancelAtPeriodEnd = Boolean(subscriptionCancelAtPeriodEnd);
+        this.billingPortalAvailable = Boolean(billingPortalAvailable);
         if (typeof devPlanSwitchEnabled === 'boolean') {
           this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
         }
@@ -572,7 +583,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     }
     // Solo pasa eventId si el producto aplica a un evento existente (ej. Renovación anual).
     // Los productos independientes (Dashboard externo, Álbum independiente) crean su propio espacio al confirmarse el pago.
-    const targetEventId = product.requiresEvent ? (this.selectedEventId || undefined) : undefined;
+    const targetEventId = product.requiresEvent || this.canActivateSelectedSpace(product) ? (this.selectedEventId || undefined) : undefined;
     this.startExtraCheckout(
       product.packageKey,
       product.name,
@@ -580,6 +591,13 @@ export class NewPlanComponent implements OnInit, OnDestroy {
       product.unit,
       targetEventId
     );
+  }
+
+  canActivateSelectedSpace(product: VelisseOtherProduct): boolean {
+    const mode = this.selectedEvent?.mode;
+    if (this.eventPublicAvailability !== 'expired') return false;
+    return (mode === 'external_dashboard' && product.packageKey === 'external_dashboard_12m') ||
+      (mode === 'standalone_album' && ['product_album_basic', 'product_album_large'].includes(product.packageKey));
   }
 
   requestConcierge(): void {
@@ -867,5 +885,17 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     return this.subscriptionCurrentPeriodEnd
       ? new Date(this.subscriptionCurrentPeriodEnd).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
+  }
+
+  manageBilling(): void {
+    if (this.billingPortalLoading) return;
+    this.billingPortalLoading = true;
+    this.api.openBillingPortal().subscribe({
+      next: ({ url }) => { this.billingPortalLoading = false; window.location.href = url; },
+      error: err => {
+        this.billingPortalLoading = false;
+        this.showToast('error', err.error?.message || 'No se pudo abrir la gestion de suscripcion.');
+      }
+    });
   }
 }

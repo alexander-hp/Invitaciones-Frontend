@@ -1,3 +1,4 @@
+import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { ApiService } from '../../../../core/api.service';
@@ -12,8 +13,11 @@ describe('EventCommunicationTabComponent', () => {
     component = new EventCommunicationTabComponent(
       {} as ApiService,
       {} as ConfirmDialogService,
-      {} as DomSanitizer
+      {} as DomSanitizer,
+      { isRunning: () => false } as any,
+      new PlanPermissionsService({} as any)
     );
+    component.currentPlan = new PlanPermissionsService({} as any).resolvePlanDefinition('signature');
   });
 
   it('requires an active OpenWA session but not an OpenWA session for Meta', () => {
@@ -53,7 +57,7 @@ describe('EventCommunicationTabComponent', () => {
   it('sends the edited body to the email API', () => {
     const api = jasmine.createSpyObj<ApiService>('ApiService', ['sendGuestEmail']);
     api.sendGuestEmail.and.returnValue(of({} as any));
-    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer);
+    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer, { isRunning: () => false } as any, new PlanPermissionsService({} as any));
     component.isMessageEdited = true;
     component.customMessageBody = '  Te esperamos con alegría.  ';
     component.sendRealEmail({ _id: 'guest-id', name: 'Ana', email: 'ana@example.com' } as GuestModel);
@@ -98,11 +102,12 @@ describe('EventCommunicationTabComponent', () => {
   it('ignores stale browser success flags and restores confirmed passes from the API', () => {
     const eventId = 'pass-status-spec';
     const staleKey = `special_pass_image_sent_ids_v2_${eventId}`;
-    const api = jasmine.createSpyObj<ApiService>('ApiService', ['getWhatsAppPassStatus', 'getWhatsAppStatus', 'listWhatsAppMedia']);
+    const api = jasmine.createSpyObj<ApiService>('ApiService', ['getWhatsAppPassStatus', 'getWhatsAppStatus', 'listWhatsAppMedia', 'listEventAccessLinks']);
+    api.listEventAccessLinks.and.returnValue(of({ links: [] }));
     api.getWhatsAppPassStatus.and.returnValue(of({ sentGuestIds: ['confirmed-guest'] }));
     api.getWhatsAppStatus.and.returnValue(of({} as any));
     api.listWhatsAppMedia.and.returnValue(of({ assets: [] }));
-    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer);
+    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer, { isRunning: () => false } as any, new PlanPermissionsService({} as any));
     component.event = { _id: eventId } as any;
     component.selectedSpecialGuestIds = new Set(['stale-guest', 'confirmed-guest']);
     localStorage.setItem(staleKey, JSON.stringify(['stale-guest']));
@@ -124,7 +129,7 @@ describe('EventCommunicationTabComponent', () => {
       component.setIncludePassInMessage(true);
       component.setDeliveryModeWithImage(true);
 
-      const restored = new EventCommunicationTabComponent({} as ApiService, {} as ConfirmDialogService, {} as DomSanitizer);
+      const restored = new EventCommunicationTabComponent({} as ApiService, {} as ConfirmDialogService, {} as DomSanitizer, { isRunning: () => false } as any, new PlanPermissionsService({} as any));
       restored.event = { _id: eventId } as any;
       restored.ngOnChanges({ event: { firstChange: true } as any });
       expect(restored.includePassInMessage).toBeTrue();
@@ -140,7 +145,8 @@ describe('EventCommunicationTabComponent', () => {
     const dialog = jasmine.createSpyObj<ConfirmDialogService>('ConfirmDialogService', ['confirm']);
     api.sendGuestWhatsApp.and.returnValue(of({ status: 'sent' } as any));
     dialog.confirm.and.returnValue(Promise.resolve(true));
-    component = new EventCommunicationTabComponent(api, dialog, {} as DomSanitizer);
+    component = new EventCommunicationTabComponent(api, dialog, {} as DomSanitizer, { isRunning: () => false } as any, new PlanPermissionsService({} as any));
+    component.currentPlan = new PlanPermissionsService({} as any).resolvePlanDefinition('signature');
     component.event = { _id: eventId } as any;
     component.whatsappEnabled = true;
     component.whatsappProvider = 'openwa';
@@ -159,8 +165,9 @@ describe('EventCommunicationTabComponent', () => {
     const eventId = 'automatic-pass-spec';
     const api = jasmine.createSpyObj<ApiService>('ApiService', ['sendGuestWhatsApp']);
     api.sendGuestWhatsApp.and.returnValue(of({ status: 'sent' } as any));
-    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer);
+    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer, { isRunning: () => false } as any, new PlanPermissionsService({} as any));
     component.event = { _id: eventId, title: 'Evento de prueba' } as any;
+    component.currentPlan = new PlanPermissionsService({} as any).resolvePlanDefinition('signature');
     component.invitation = { slug: 'evento-prueba' } as any;
     component.whatsappEnabled = true;
     component.whatsappProvider = 'openwa';
@@ -179,7 +186,8 @@ describe('EventCommunicationTabComponent', () => {
   it('does not report an automatic WhatsApp send as successful without a sent status', () => {
     const api = jasmine.createSpyObj<ApiService>('ApiService', ['sendGuestWhatsApp']);
     api.sendGuestWhatsApp.and.returnValue(of({ status: 'skipped' } as any));
-    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer);
+    component = new EventCommunicationTabComponent(api, {} as ConfirmDialogService, {} as DomSanitizer, { isRunning: () => false } as any, new PlanPermissionsService({} as any));
+    component.currentPlan = new PlanPermissionsService({} as any).resolvePlanDefinition('signature');
     component.whatsappEnabled = true;
     component.whatsappProvider = 'openwa';
     component.openWaReady = true;

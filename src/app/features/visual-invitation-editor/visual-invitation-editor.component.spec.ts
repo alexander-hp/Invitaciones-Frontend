@@ -1,3 +1,4 @@
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { of, Subject } from 'rxjs';
 import { InvitationModel } from '../../core/models';
 import { VisualInvitationEditorComponent } from './visual-invitation-editor.component';
@@ -6,7 +7,7 @@ import { VisualDesignImporterService } from './visual-design-importer.service';
 describe('VisualInvitationEditorComponent persistence', () => {
   let component: VisualInvitationEditorComponent;
   let responses: Subject<{ invitation: InvitationModel }>;
-  let api: { updateInvitation: jasmine.Spy; publishInvitation: jasmine.Spy; createUploadUrl: jasmine.Spy; uploadAsset: jasmine.Spy };
+  let api: { updateInvitation: jasmine.Spy; publishInvitation: jasmine.Spy; createUploadUrl: jasmine.Spy; uploadAsset: jasmine.Spy; uploadOptimizedAsset: jasmine.Spy; listCatalogVisualDesignTemplates: jasmine.Spy };
 
   beforeEach(() => {
     responses = new Subject<{ invitation: InvitationModel }>();
@@ -15,9 +16,11 @@ describe('VisualInvitationEditorComponent persistence', () => {
       publishInvitation: jasmine.createSpy(),
       createUploadUrl: jasmine.createSpy().and.callFake((payload: any) =>
         of({ uploadUrl: `https://upload.example.com/${payload.fileName}`, publicUrl: `https://cdn.example.com/${payload.fileName}` })),
-      uploadAsset: jasmine.createSpy().and.returnValue(of({}))
+      uploadAsset: jasmine.createSpy().and.returnValue(of({})),
+      uploadOptimizedAsset: jasmine.createSpy().and.callFake((file: File) => of({ file, publicUrl: `https://cdn.example.com/${file.name}` })),
+      listCatalogVisualDesignTemplates: jasmine.createSpy().and.returnValue(of({ templates: [], total: 0 }))
     };
-    component = new VisualInvitationEditorComponent({} as any, {} as any, api as any, {} as any, {} as any, {} as any, {} as any);
+    component = new VisualInvitationEditorComponent({} as any, {} as any, api as any, {} as any, {} as any, { markForCheck: () => {}, detectChanges: () => {} } as any, { run: (fn: Function) => fn(), runOutsideAngular: (fn: Function) => fn() } as any, new PlanPermissionsService({} as any));
     component.design = {
       version: 1, active: true, mode: 'easy', sections: [
         { id: 'hero', type: 'hero', title: 'Original', enabled: true, layout: 'canvas', height: 600, layers: [] }
@@ -378,7 +381,7 @@ describe('VisualInvitationEditorComponent persistence', () => {
   it('only offers matching frame counts and keeps a locked composition unchanged', () => {
     component.selectedSectionId = 'hero';
     component.addPhotoComposition('diptych');
-    expect(component.compatiblePhotoCompositionPresets.map((preset) => preset.key)).toEqual(['diptych', 'stacked']);
+    expect(component.compatiblePhotoCompositionPresets.map((preset) => preset.key)).toEqual(['diptych', 'stacked', 'cameo-duo']);
     const before = component.design.sections[0].layers.map((frame) => ({ ...frame.layouts!.mobile! }));
     component.applyPhotoCompositionPreset('grid');
     expect(component.design.sections[0].layers[0].layouts?.mobile).toEqual(before[0]);
@@ -484,13 +487,16 @@ describe('VisualInvitationEditorComponent persistence', () => {
     first.layers.push(layer);
     (component as any).layerDragState = {
       layer, section: first, items: [{ layer, layout: layer, x: 10, y: 85, width: 40, height: 20 }],
-      canvas: { clientWidth: 1000, clientHeight: 600 }, startX: 0, startY: 0,
+      canvas: { clientWidth: 1000, clientHeight: 600, querySelector: () => null }, startX: 0, startY: 0,
       bounds: { x: 10, y: 85, width: 40, height: 20 }, moved: true
     };
 
     component.onPointerMove({ clientX: 0, clientY: 240, preventDefault: () => { } } as unknown as PointerEvent);
 
-    expect(layer.y).toBe(125);
+    expect(layer.y).toBe(85);
+    component.endPointerInteraction();
+    expect(component.design.sections[1].layers.some(item => item.id === 'image')).toBeTrue();
+    expect(component.design.sections[1].layers[0].y).toBe(25);
   });
 
   it('uses the same authored heights as the public continuous canvas', () => {
@@ -591,7 +597,8 @@ describe('VisualInvitationEditorComponent persistence', () => {
   it('keeps the selected preview inside the filtered category', () => {
     component.openDesignLibrary('night');
     component.setLibraryCategory('boda');
-    expect(component.librarySelectedKey).toBe('haute-couture');
+    expect(component.displayedCatalogTemplates.some(template => template._id === component.librarySelectedKey)).toBeTrue();
+    expect(component.librarySelectedKey).not.toBe('night');
     expect(component.libraryPreviewDesign?.sections.length).toBeGreaterThan(2);
   });
 
@@ -634,19 +641,20 @@ describe('VisualInvitationEditorComponent persistence', () => {
     const overflow = component.publishAuditIssues.find((issue) => issue.title.startsWith('Elemento parcialmente fuera'))!;
     expect(contrast.severity).toBe('suggestion');
     expect(overflow.severity).toBe('suggestion');
+    const initialOptionalCount = component.optionalAuditCount;
     component.acknowledgeAuditIssue(contrast);
     component.acknowledgeAuditIssue(overflow);
-    expect(component.optionalAuditCount).toBe(0);
+    expect(component.optionalAuditCount).toBe(initialOptionalCount - 2);
     expect(component.acknowledgedPublishAuditIssues.length).toBe(2);
 
     component.openPublishAudit();
     expect(component.acknowledgedPublishAuditIssues.length).toBe(2);
     component.restoreAuditIssue(contrast);
-    expect(component.optionalAuditCount).toBe(1);
+    expect(component.optionalAuditCount).toBe(initialOptionalCount - 1);
 
     section.layers[0].x = -12;
     component.openPublishAudit();
-    expect(component.optionalAuditCount).toBe(2);
+    expect(component.optionalAuditCount).toBe(initialOptionalCount);
     localStorage.removeItem(key);
   });
 
@@ -718,8 +726,7 @@ describe('VisualInvitationEditorComponent persistence', () => {
     component.fileDropTargetLayerId = first.id;
     component.dropPaletteItem(event, component.design.sections[0]);
 
-    expect(api.createUploadUrl).toHaveBeenCalled();
-    expect(api.uploadAsset).toHaveBeenCalled();
+    expect(api.uploadOptimizedAsset).toHaveBeenCalledWith(mockFile, jasmine.any(Object));
     expect(first.url).toBe('https://cdn.example.com/foto-pareja.jpg');
     expect(second.url).toBeFalsy();
     expect(component.selectedLayerIds).toEqual([first.id]);

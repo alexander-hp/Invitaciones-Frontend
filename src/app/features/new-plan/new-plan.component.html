@@ -109,6 +109,8 @@
                 <h2 class="np-event-title" [title]="selectedEvent.title">{{ selectedEvent.title }}</h2>
                 <div class="np-event-meta">
                   <span class="np-badge-active">Plan {{ displayedPlan.name }}</span>
+                  <span *ngIf="eventPublicAvailability === 'expired'" class="nw-pill warning">Acceso publico vencido</span>
+                  <span *ngIf="eventValidityEnd" class="np-event-meta-item">Vigencia individual: {{ eventValidityEnd | date:'dd/MM/yyyy' }}</span>
                   <span *ngIf="subscriptionActive && selectedEvent.plannerCovered" class="np-badge-dark">Cubierto por {{ activePlannerName }}</span>
                   <span class="np-event-meta-item">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -228,7 +230,11 @@
             </div>
             <div *ngIf="subscriptionActive && subscriptionEndDateLabel" style="font-size:12px; color:#5e5046;">
               Suscripción <strong>{{ activePlannerName }}</strong> activa hasta el <strong>{{ subscriptionEndDateLabel }}</strong>.
+              <span *ngIf="subscriptionCancelAtPeriodEnd"> No se renovará automáticamente.</span>
             </div>
+            <button *ngIf="billingPortalAvailable" class="nw-btn nw-btn-secondary nw-btn-sm" type="button" (click)="manageBilling()" [disabled]="billingPortalLoading">
+              {{ billingPortalLoading ? 'Abriendo...' : 'Gestionar suscripción y facturas' }}
+            </button>
           </div>
         </div>
       </section>
@@ -308,7 +314,7 @@
 
                 <div class="np-plan-price">
                   <strong>{{ p.price === 0 ? 'Gratis' : ('$' + p.price) }}</strong>
-                  <span *ngIf="p.price > 0">MXN / mes</span>
+                  <span *ngIf="p.price > 0">MXN / evento</span>
                 </div>
                 <span class="np-plan-validity">Alojamiento en servidores: {{ p.validity }}</span>
 
@@ -640,7 +646,7 @@
                     <button type="button" class="np-cta-btn np-cta-obsidian" style="width:auto; padding:8px 16px;"
                       [disabled]="!!checkoutLoading"
                       (click)="purchaseOtherProduct(prod)">
-                      {{ checkoutLoading === prod.packageKey ? 'Abriendo pago...' : 'Comprar ahora' }}
+                      {{ checkoutLoading === prod.packageKey ? 'Abriendo pago...' : (canActivateSelectedSpace(prod) ? 'Activar espacio seleccionado' : 'Comprar ahora') }}
                     </button>
                   </div>
                 </div>

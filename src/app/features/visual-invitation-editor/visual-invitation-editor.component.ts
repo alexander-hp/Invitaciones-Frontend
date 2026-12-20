@@ -7324,7 +7324,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         this.selectCatalogTemplate(builtInMatch);
       }
     } else if (this.catalogTab === 'builtin' && this.builtInCatalogTemplates.length > 0) {
-      const selectedMatch = this.builtInCatalogTemplates.find((t) => t._id === this.librarySelectedKey);
+      const selectedMatch = this.builtInCatalogTemplates.find((t) => t._id === this.recommendedCompleteDesignKey());
       this.selectCatalogTemplate(selectedMatch || this.builtInCatalogTemplates[0]);
     }
     this.loadCatalogTemplates();
@@ -9805,9 +9805,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       }
       if (section.type === 'locations') {
         const hasCard = section.layers.some((l) => l.binding?.startsWith('location.') || l.binding?.startsWith('display.locations.'));
-        if (!hasCard) {
-          section.layers = [];
-        }
+        if (!hasCard && section.layers.length) continue;
         if (isXv && section.height > 620) {
           section.height = 580;
         }
@@ -9834,6 +9832,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         this.ensureItineraryCanvasLayers(section);
       }
       if (section.type === 'dressCode') {
+        if (section.layers.length && !this.hasNativeFunctionalLayers(section)) continue;
         if (isXv) {
           const hasMainCard = section.layers.some((l) => l.binding === 'dress.mainCard');
           if (!hasMainCard) {

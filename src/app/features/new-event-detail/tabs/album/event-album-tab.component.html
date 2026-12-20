@@ -40,7 +40,7 @@
         Álbum Colaborativo
         <span class="nw-badge"
           style="background: var(--nw-surface-2, #f5f1ea); color: var(--nw-text-2, #6e6157); font-size: 13px; padding: 2px 10px; border-radius: 20px; font-weight: 600; border: 1px solid var(--nw-border, #eadecc);">
-          {{ albumAssets.length }}<ng-container *ngIf="currentPlan"> / {{ maxAlbumPhotos }}</ng-container> {{ albumAssets.length === 1 ? 'fotografía' : 'fotografías' }}<ng-container *ngIf="currentPlan"> · {{ albumStorageLabel }}</ng-container>
+          {{ albumAssets.length }}<ng-container *ngIf="currentPlan"> / {{ maxAlbumPhotos }}</ng-container> {{ albumAssets.length === 1 ? 'fotografía' : 'fotografías' }}<ng-container *ngIf="currentPlan"> · {{ albumUsedStorageLabel }} / {{ albumStorageLabel }}</ng-container>
         </span>
         <span *ngIf="pendingAlbumAssets > 0" class="nw-pill warning"
           style="font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
@@ -87,9 +87,14 @@
     </div>
   </div>
 
+  <div *ngIf="assetToDelete" role="alertdialog" aria-label="Eliminar fotografia" style="padding:12px; margin-bottom:12px; border:1px solid var(--nw-border);">
+    <p>Eliminar definitivamente esta fotografia? Se liberara espacio del album.</p>
+    <button type="button" class="nw-btn nw-btn-danger nw-btn-sm" [disabled]="!!deletingAssetId" (click)="confirmDeleteAsset()">Eliminar</button>
+    <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" [disabled]="!!deletingAssetId" (click)="assetToDelete = undefined">Cancelar</button>
+  </div>
   <div *ngIf="isAlbumPhotoLimitReached" style="margin-bottom: 18px;">
     <app-plan-locked-section
-      featureKey="album_photos"
+      [featureKey]="isAlbumStorageLimitReached ? 'album_storage' : 'album_photos'"
       [currentPlan]="currentPlan"
       [eventId]="eventId || event?._id || event?.id"
       [eventTitle]="event?.title"
@@ -753,6 +758,9 @@
             style="flex: 1; height: 34px; font-size: 12px; font-weight: 600; justify-content: center;"
             title="Rechazar esta fotografía">
             {{ asset.status === 'rejected' ? 'Rechazada' : 'Rechazar' }}
+          </button>
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" title="Eliminar fotografia y liberar espacio" aria-label="Eliminar fotografia" (click)="$event.stopPropagation(); assetToDelete = asset" [disabled]="!!deletingAssetId">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>
           </button>
         </div>
       </div>

@@ -8,7 +8,7 @@ describe('AuthTokenInterceptor', () => {
 
   it('does not send the owner token to public guest routes', () => {
     localStorage.setItem('invitaciones_token', 'owner-token');
-    const interceptor = new AuthTokenInterceptor({ url: '/i/prueba' } as any);
+    const interceptor = new AuthTokenInterceptor({ url: '/i/prueba' } as any, {} as any);
     let forwarded: HttpRequest<unknown> | undefined;
     const handler: HttpHandler = { handle: (request) => { forwarded = request; return of(new HttpResponse({ status: 200 })); } };
 
@@ -19,7 +19,7 @@ describe('AuthTokenInterceptor', () => {
 
   it('preserves an explicitly supplied guest session', () => {
     localStorage.setItem('invitaciones_token', 'owner-token');
-    const interceptor = new AuthTokenInterceptor({ url: '/i/prueba' } as any);
+    const interceptor = new AuthTokenInterceptor({ url: '/i/prueba' } as any, {} as any);
     let forwarded: HttpRequest<unknown> | undefined;
     const handler: HttpHandler = { handle: (request) => { forwarded = request; return of(new HttpResponse({ status: 200 })); } };
     const request = new HttpRequest('GET', `${environment.apiUrl}/invitations/public/prueba`).clone({

@@ -1,3 +1,4 @@
+import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { EventModel } from '../../core/models';
 import { NewEventDetailComponent } from './new-event-detail.component';
 
@@ -9,7 +10,7 @@ describe('NewEventDetailComponent preparation', () => {
 
   const create = () => {
     const navigate = jasmine.createSpy();
-    const page = new NewEventDetailComponent({} as any, { navigate } as any, {} as any);
+    const page = new NewEventDetailComponent({} as any, { navigate } as any, {} as any, new PlanPermissionsService({} as any));
     page.event = event();
     page.eventId = 'event-1';
     page.invitationsLoaded = true;

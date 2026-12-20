@@ -728,10 +728,10 @@ export class VisualInvitationRendererComponent implements OnChanges, OnDestroy {
     if (parsed.key === 'card') return true;
     if (parsed.key === 'image') return Boolean(location.imageUrl || layer.url);
     if (parsed.key === 'details') return Boolean(location.parking || location.transport || location.accessibility || location.schedule?.length || layer.text);
-    if (parsed.key === 'map') return true;
-    if (parsed.key === 'waze') return true;
-    if (parsed.key === 'phone') return true;
-    if (parsed.key === 'website') return true;
+    if (parsed.key === 'map') return Boolean(location.mapUrl || location.name || location.address || layer.url);
+    if (parsed.key === 'waze') return Boolean(location.wazeUrl || location.name || location.address || layer.url);
+    if (parsed.key === 'phone') return Boolean(location.phone || layer.url);
+    if (parsed.key === 'website') return Boolean(location.websiteUrl || layer.url);
     return Boolean(this.locationLayerText(section, layer) || layer.text);
   }
 
