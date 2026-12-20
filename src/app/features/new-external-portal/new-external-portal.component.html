@@ -270,6 +270,11 @@
                 placeholder="ej: email, celular o código" (keyup.enter)="identify()">
             </div>
 
+            <div *ngIf="identifierMode !== 'token'" class="nw-portal-field">
+              <label for="portal-guest-pin">NIP individual</label>
+              <input id="portal-guest-pin" class="nw-portal-input" name="guestPin" [(ngModel)]="guestPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" (keyup.enter)="identify()">
+              <small>Usa el NIP que te compartio el anfitrion o entra desde tu enlace personalizado.</small>
+            </div>
             <button class="nw-portal-btn nw-portal-btn-gold nw-portal-btn-full" type="button" (click)="identify()">
               Ingresar al Portal
             </button>

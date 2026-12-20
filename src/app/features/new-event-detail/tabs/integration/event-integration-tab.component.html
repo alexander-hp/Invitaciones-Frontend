@@ -1537,7 +1537,7 @@
           <h4 style="margin:0; font-size:16px; font-weight:700;">Identificación del Invitado & Token de Sesión</h4>
         </div>
         <p style="font-size:13px; color:var(--nw-text-2); margin:0 0 8px 0; line-height:1.5;">
-          Solicita el email o teléfono del invitado y envía a <code
+          Solicita el email o teléfono y NIP individual del invitado, o el token de su enlace personalizado. Envía a <code
             style="background:var(--nw-surface); padding:2px 6px;">POST /api/external/:portalSlug/guest/identify</code>.
           Guarda el <code style="background:var(--nw-surface); padding:2px 6px;">guestSessionToken</code> para
           adjuntarlo en las siguientes peticiones como Bearer Token.
@@ -1615,12 +1615,12 @@ async function inicializarInvitacion() &#123;
   console.log('Evento:', data.event.title, 'Fecha:', data.event.date);
 &#125;
 
-// 2. Identificar Invitado por Email
-async function identificarInvitado(email) &#123;
+// 2. Identificar invitado por email y NIP
+async function identificarInvitado(email, pin) &#123;
   const res = await fetch(API_BASE + '/guest/identify', &#123;
     method: 'POST',
     headers: &#123; 'Content-Type': 'application/json' &#125;,
-    body: JSON.stringify(&#123; email &#125;)
+    body: JSON.stringify(&#123; email, pin &#125;)
   &#125;);
   const data = await res.json();
   guestToken = data.guestSessionToken;

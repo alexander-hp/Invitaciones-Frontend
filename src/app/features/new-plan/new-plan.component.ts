@@ -196,11 +196,14 @@ export class NewPlanComponent implements OnInit, OnDestroy {
               );
               this.loadPaymentStatus();
               this.loadUserEvents(res.createdEventId || undefined);
+            } else {
+              this.showToast('error', 'Stripe aun no confirma tu pago. Recarga esta pagina para consultar nuevamente; no necesitas volver a pagar.', 'Pago pendiente');
+              return;
             }
             this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
           },
           error: () => {
-            this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+            this.showToast('error', 'No pudimos verificar el pago. Recarga esta pagina para volver a consultar.', 'Verificacion pendiente');
           }
         });
       } else if (paymentState === 'cancelled') {
@@ -378,10 +381,11 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
     this.api.getPaymentStatus().subscribe({
-      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, plannerUsage, devPlanSwitchEnabled }) => {
+      next: ({ planDefinition, payments, subscriptionPlan, subscriptionStatus, subscriptionActive, subscriptionCurrentPeriodEnd, plannerUsage, devPlanSwitchEnabled, stripeCheckoutEnabled }) => {
         if (typeof devPlanSwitchEnabled === 'boolean') {
           this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
         }
+        this.planPermissions.stripeCheckoutEnabled = stripeCheckoutEnabled;
         this.currentPlan = this.planPermissions.resolvePlanDefinition(planDefinition);
         this.subscriptionPlan = subscriptionPlan || '';
         this.subscriptionStatus = subscriptionStatus || 'inactive';

@@ -1463,6 +1463,7 @@ export interface PaymentStatusResponse {
   eventMode?: EventMode;
   payments: PaymentModel[];
   devPlanSwitchEnabled?: boolean;
+  stripeCheckoutEnabled?: boolean;
 }
 
 export interface CheckoutResponse {

@@ -28,6 +28,7 @@
         </select>
       </label>
       <label>Dato<input name="identifier" [(ngModel)]="identifier" placeholder="correo, telefono o token"></label>
+      <label *ngIf="identifierMode !== 'token'">NIP individual<input name="guestPin" [(ngModel)]="guestPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       <button class="ghost" type="button" (click)="identify()">Identificarme</button>
     </div>
 

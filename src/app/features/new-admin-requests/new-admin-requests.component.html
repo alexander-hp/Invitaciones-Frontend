@@ -38,7 +38,7 @@
             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
             <line x1="2" y1="10" x2="22" y2="10"></line>
           </svg>
-          <span>Stripe IDs ({{ configuredStripeCount }}/{{ stripeRows.length }})</span>
+          <span>Stripe ({{ configuredStripeCount }}/{{ stripeRows.length }})</span>
         </button>
         <button type="button" class="nw-btn nw-btn-primary nw-btn-sm ar-icon-btn" (click)="loadRequests()" [disabled]="loading">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -256,8 +256,8 @@
       <div class="ar-modal" (click)="$event.stopPropagation()">
         <div class="ar-modal-header">
           <div>
-            <h3 id="arStripeModalTitle">Estado de Price IDs de Stripe</h3>
-            <p>Configura tus <code>price_...</code> en <code>velisse-plans.config.ts</code> o en <code>.env</code> del backend. Los que tengan ID abren Stripe Checkout automáticamente.</p>
+            <h3 id="arStripeModalTitle">Configuración de cobros Stripe</h3>
+            <p>Los importes provienen del catálogo del servidor. Los precios Stripe configurados se verifican al iniciar el cobro.</p>
           </div>
           <button type="button" class="ar-modal-close" (click)="showStripeStatus = false" aria-label="Cerrar">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -278,7 +278,7 @@
                 <svg *ngIf="row.configured" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
-                <span>{{ row.configured ? row.stripePriceId : 'Sin ID' }}</span>
+                <span>{{ row.configured ? row.stripePriceId : 'No habilitado' }}</span>
               </span>
             </div>
           </div>

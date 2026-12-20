@@ -414,15 +414,15 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       method: 'POST',
       path: '/api/external/{portalSlug}/guest/identify',
       summary: 'rsvp: Identificar invitado y obtener Token de Sesión',
-      description: 'Sección 5 (rsvp): Valida email/teléfono y entrega el guestSessionToken, mesa asignada y límite de acompañantes.',
+      description: 'Sección 5 (rsvp): Valida el enlace personalizado o email/teléfono y NIP individual de cuatro dígitos. Devuelve el guestSessionToken.',
       tag: 'RSVP & Pases (rsvp)',
       authType: 'public',
       requiresAuth: false,
       parameters: [
         { name: 'portalSlug', type: 'string ($path)', in: 'path', required: true, description: 'Slug del portal' }
       ],
-      requestBodySchema: `{\n  "email": "carlos.mendoza@ejemplo.com"\n}`,
-      requestBodyInput: `{\n  "email": "carlos.mendoza@ejemplo.com"\n}`,
+      requestBodySchema: `{\n  "email": "carlos.mendoza@ejemplo.com",\n  "pin": "1234"\n}`,
+      requestBodyInput: `{\n  "email": "carlos.mendoza@ejemplo.com",\n  "pin": "1234"\n}`,
       responses: [
         {
           code: 200,
@@ -438,10 +438,11 @@ export class EventIntegrationTabComponent implements OnInit, OnChanges {
       summary: 'rsvp: Registrar confirmación de asistencia',
       description: 'Sección 5 (rsvp): Envía confirmación (confirmed/declined), acompañantes y requerimientos alimenticios.',
       tag: 'RSVP & Pases (rsvp)',
-      authType: 'public',
-      requiresAuth: false,
+      authType: 'token',
+      requiresAuth: true,
       parameters: [
-        { name: 'portalSlug', type: 'string ($path)', in: 'path', required: true, description: 'Slug del portal' }
+        { name: 'portalSlug', type: 'string ($path)', in: 'path', required: true, description: 'Slug del portal' },
+        { name: 'Authorization', type: 'string ($header)', in: 'header', required: true, description: 'Bearer <guestSessionToken>' }
       ],
       requestBodySchema: `{\n  "guest": "651f98...",\n  "response": "confirmed",\n  "companions": 1,\n  "companionNames": ["Ana Morales"],\n  "dietaryRestrictions": "Sin gluten"\n}`,
       requestBodyInput: `{\n  "guest": "651f98...",\n  "response": "confirmed",\n  "companions": 1,\n  "companionNames": ["Ana Morales"],\n  "dietaryRestrictions": "Sin gluten"\n}`,

@@ -171,11 +171,11 @@ export const DOC_ENDPOINTS: DocEndpoint[] = [
   {
     "method": "POST",
     "path": "/api/events/public/:portalSlug/guest-access",
-    "summary": "Permite a un invitado identificarse con su email en el portal externo",
+    "summary": "Permite a un invitado identificarse con su email y NIP en el portal externo",
     "tag": "Eventos",
     "auth": "Público",
-    "desc": "Permite a un invitado identificarse con su email en el portal externo.",
-    "payload": "{ \"email\": \"invitado@email.com\" }",
+    "desc": "Permite a un invitado identificarse con su email y NIP en el portal externo.",
+    "payload": "{ \"email\": \"invitado@email.com\", \"pin\": \"1234\" }",
     "response": "{\n  \"guest\": {\n    \"id\": \"string\",\n    \"name\": \"string\",\n    \"email\": \"string\",\n    \"allowedCompanions\": 2,\n    \"status\": \"pending | confirmed | declined\",\n    \"communicationStatus\": \"string\",\n    \"checkInCode\": \"ABC123\",\n    \"qrCode\": \"string\",\n    \"tableName\": \"Mesa 1\",\n    \"seatLabel\": \"1\",\n    \"companions\": []\n  }\n}"
   },
   {
@@ -483,8 +483,8 @@ export const DOC_ENDPOINTS: DocEndpoint[] = [
     "path": "/api/rsvps/public-event/:portalSlug",
     "summary": "RSVP para portal externo de evento (mismos campos que arriba)",
     "tag": "RSVP (Confirmaciones)",
-    "auth": "Público",
-    "desc": "RSVP para portal externo de evento (mismos campos que arriba).",
+    "auth": "Token de Acceso",
+    "desc": "RSVP para portal externo con Authorization: Bearer <guestSessionToken>.",
     "payload": "",
     "response": ""
   },
@@ -1034,8 +1034,8 @@ export const DOC_ENDPOINTS: DocEndpoint[] = [
     "summary": "Identifica a un invitado y genera un token de sesión",
     "tag": "API de Integración Externa",
     "auth": "Público",
-    "desc": "Identifica a un invitado y genera un token de sesión.",
-    "payload": "{\n  \"email\": \"string (opcional)\",\n  \"phone\": \"string (opcional)\",\n  \"token\": \"string (opcional, invitationToken del guest)\"\n}",
+    "desc": "Identifica por token personalizado o correo/telefono con NIP individual de cuatro digitos.",
+    "payload": "{\n  \"email\": \"string (opcional)\",\n  \"phone\": \"string (opcional)\",\n  \"pin\": \"4 digitos (si no hay token)\",\n  \"token\": \"string (opcional, invitationToken del guest)\"\n}",
     "response": "{\n  \"guest\": {\n    \"id\": \"string\",\n    \"name\": \"string\",\n    \"group\": \"string\",\n    \"roles\": [],\n    \"tags\": [],\n    \"relationshipLabel\": \"string\",\n    \"visibilityGroup\": \"string\",\n    \"allowedCompanions\": 2,\n    \"status\": \"pending\",\n    \"communicationStatus\": \"string\",\n    \"checkInCode\": \"ABC123\",\n    \"qrCode\": \"string\",\n    \"tableName\": \"string\",\n    \"seatLabel\": \"string\",\n    \"companions\": []\n  },\n  \"guestSessionToken\": \"JWT string para endpoints que requieren sesión de invitado\"\n}"
   },
   {
@@ -1053,8 +1053,8 @@ export const DOC_ENDPOINTS: DocEndpoint[] = [
     "path": "/api/external/:portalSlug/rsvp",
     "summary": "Envía RSVP por portal externo (el invitado debe existir en el evento)",
     "tag": "API de Integración Externa",
-    "auth": "Público",
-    "desc": "Envía RSVP por portal externo (el invitado debe existir en el evento).",
+    "auth": "Token de Acceso",
+    "desc": "Envia RSVP con Authorization: Bearer <guestSessionToken>; el ID debe corresponder a la sesion.",
     "payload": "{\n  \"guest\": \"guestId (requerido)\",\n  \"name\": \"string (opcional)\",\n  \"email\": \"string (opcional)\",\n  \"response\": \"confirmed | declined | maybe\",\n  \"companions\": 2,\n  \"companionNames\": [\"Ana\"],\n  \"dietaryRestrictions\": \"string\",\n  \"mealPreference\": \"string\",\n  \"menuSelection\": \"string\",\n  \"customAnswers\": [{ \"key\": \"\", \"label\": \"\", \"value\": \"\" }],\n  \"message\": \"string\"\n}",
     "response": ""
   },

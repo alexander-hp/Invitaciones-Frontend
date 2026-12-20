@@ -15,6 +15,7 @@ export class ExternalEmbedComponent implements OnInit, OnDestroy {
   guestSessionToken = '';
   identifier = '';
   identifierMode: 'email' | 'phone' | 'token' = 'email';
+  guestPin = '';
   companionNamesText = '';
   song = { query: '', title: '', artist: '', dedication: '', sourceUrl: '' };
   dedication = { publicName: '', message: '', type: 'dedication' };
@@ -66,7 +67,11 @@ export class ExternalEmbedComponent implements OnInit, OnDestroy {
     const value = this.identifier.trim();
     if (!value) return;
     this.error = '';
-    const payload = this.identifierMode === 'email' ? { email: value } : this.identifierMode === 'phone' ? { phone: value } : { token: value };
+    if (this.identifierMode !== 'token' && !/^\d{4}$/.test(this.guestPin)) {
+      this.error = 'Ingresa tu NIP individual de 4 digitos o usa tu enlace personalizado.';
+      return;
+    }
+    const payload = this.identifierMode === 'email' ? { email: value, pin: this.guestPin } : this.identifierMode === 'phone' ? { phone: value, pin: this.guestPin } : { token: value };
     this.api.identifyExternalGuest(this.portalSlug, payload).subscribe({
       next: ({ guest, guestSessionToken }) => {
         this.guest = guest;
@@ -96,7 +101,7 @@ export class ExternalEmbedComponent implements OnInit, OnDestroy {
       dietaryRestrictions: this.rsvp.dietaryRestrictions,
       menuSelection: this.rsvp.menuSelection,
       message: this.rsvp.message
-    }).subscribe({
+    }, this.guestSessionToken).subscribe({
       next: () => {
         this.message = 'Respuesta registrada.';
         this.sending = false;
@@ -149,7 +154,7 @@ export class ExternalEmbedComponent implements OnInit, OnDestroy {
       query: this.song.query,
       sourceUrl: this.song.sourceUrl || this.songPreview?.sourceUrl,
       dedication: this.song.dedication
-    }).subscribe({
+    }, this.guestSessionToken).subscribe({
       next: ({ songRequest }) => {
         this.message = 'Cancion solicitada.';
         this.mySongRequests = [songRequest, ...this.mySongRequests.filter((item) => item.id !== songRequest.id && item._id !== songRequest._id)];

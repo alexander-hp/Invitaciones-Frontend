@@ -893,7 +893,7 @@ export class EventDetailComponent implements OnInit {
     return `fetch('${this.apiBaseUrl}/external/${slug}/guest/identify', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: 'invitado@email.com' })
+  body: JSON.stringify({ email: 'invitado@email.com', pin: 'NIP_INDIVIDUAL' })
 }).then((res) => res.json());`;
   }
 
@@ -901,7 +901,7 @@ export class EventDetailComponent implements OnInit {
     const slug = this.event?.externalPortalSlug || ':portalSlug';
     return `fetch('${this.apiBaseUrl}/external/${slug}/rsvp', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + guestSessionToken },
   body: JSON.stringify({
     guest: 'GUEST_ID_IDENTIFICADO',
     response: 'confirmed',
@@ -915,7 +915,7 @@ export class EventDetailComponent implements OnInit {
     const slug = this.event?.externalPortalSlug || ':portalSlug';
     return `fetch('${this.apiBaseUrl}/external/${slug}/song-requests', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + guestSessionToken },
   body: JSON.stringify({
     guest: 'GUEST_ID_IDENTIFICADO',
     title: 'September',

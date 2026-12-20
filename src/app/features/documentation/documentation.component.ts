@@ -42,9 +42,10 @@ export class DocumentationComponent implements OnInit {
 
   step3Curl = `curl -X POST https://tu-dominio.com/api/external/{portalSlug}/guest/identify \\
   -H "Content-Type: application/json" \\
-  -d '{ "email": "invitado@email.com" }'`;
+  -d '{ "email": "invitado@email.com", "pin": "1234" }'`;
 
   step4Curl = `curl -X POST https://tu-dominio.com/api/external/{portalSlug}/rsvp \\
+  -H "Authorization: Bearer <guestSessionToken>" \\
   -H "Content-Type: application/json" \\
   -d '{
     "guest": "<guestId>",

@@ -314,7 +314,7 @@ export class ApiService {
     return this.http.get<{ gifts: { giftRegistry?: unknown[]; digitalEnvelope?: Record<string, unknown>; giftSettings?: Record<string, unknown> } }>(`${this.apiUrl}/external/${portalSlug}/gifts`);
   }
 
-  identifyExternalGuest(portalSlug: string, payload: { email?: string; phone?: string; token?: string }): Observable<GuestAccessResponse> {
+  identifyExternalGuest(portalSlug: string, payload: { email?: string; phone?: string; token?: string; pin?: string }): Observable<GuestAccessResponse> {
     return this.http.post<GuestAccessResponse>(`${this.apiUrl}/external/${portalSlug}/guest/identify`, payload);
   }
 
@@ -324,16 +324,17 @@ export class ApiService {
     });
   }
 
-  submitExternalApiRsvp(portalSlug: string, payload: RsvpPayload): Observable<{ rsvp: RsvpModel; updated?: boolean }> {
-    return this.http.post<{ rsvp: RsvpModel; updated?: boolean }>(`${this.apiUrl}/external/${portalSlug}/rsvp`, payload);
+  submitExternalApiRsvp(portalSlug: string, payload: RsvpPayload, guestSessionToken: string): Observable<{ rsvp: RsvpModel; updated?: boolean }> {
+    return this.http.post<{ rsvp: RsvpModel; updated?: boolean }>(`${this.apiUrl}/external/${portalSlug}/rsvp`, payload, { headers: { Authorization: `Bearer ${guestSessionToken}` } });
   }
 
   lookupExternalSong(portalSlug: string, payload: { query?: string; url?: string; title?: string; artist?: string }): Observable<SongLookupResponse> {
     return this.http.post<SongLookupResponse>(`${this.apiUrl}/external/${portalSlug}/song-lookup`, payload);
   }
 
-  createExternalSongRequest(portalSlug: string, payload: SongRequestPayload): Observable<{ songRequest: SongRequestModel }> {
-    return this.http.post<{ songRequest: SongRequestModel }>(`${this.apiUrl}/external/${portalSlug}/song-requests`, payload);
+  createExternalSongRequest(portalSlug: string, payload: SongRequestPayload, guestSessionToken?: string): Observable<{ songRequest: SongRequestModel }> {
+    const headers = guestSessionToken ? { Authorization: `Bearer ${guestSessionToken}` } : undefined;
+    return this.http.post<{ songRequest: SongRequestModel }>(`${this.apiUrl}/external/${portalSlug}/song-requests`, payload, { headers });
   }
 
   listExternalDedications(portalSlug: string): Observable<{ dedications: DedicationModel[] }> {
@@ -443,7 +444,7 @@ export class ApiService {
     return this.http.patch<{ dedication: DedicationModel }>(`${this.apiUrl}/events/${eventId}/dedications/${dedicationId}`, { status });
   }
 
-  checkExternalGuestAccess(portalSlug: string, payload: { email?: string; phone?: string }): Observable<GuestAccessResponse> {
+  checkExternalGuestAccess(portalSlug: string, payload: { email?: string; pin?: string }): Observable<GuestAccessResponse> {
     return this.http.post<GuestAccessResponse>(`${this.apiUrl}/events/public/${portalSlug}/guest-access`, payload);
   }
 
@@ -1303,8 +1304,8 @@ export class ApiService {
     return this.http.delete<{ asset: WhatsAppMediaAssetModel }>(`${this.apiUrl}/assets/events/${eventId}/whatsapp-media/${assetId}`);
   }
 
-  listPlans(): Observable<{ plans: PlanDefinition[] }> {
-    return this.http.get<{ plans: PlanDefinition[] }>(`${this.apiUrl}/payments/plans`);
+  listPlans(): Observable<{ plans: PlanDefinition[]; checkoutItems?: { packageKey: string; mode: 'subscription' | 'payment'; priceSource: 'disabled' | 'stripe_price' | 'catalog' }[] }> {
+    return this.http.get<{ plans: PlanDefinition[]; checkoutItems?: { packageKey: string; mode: 'subscription' | 'payment'; priceSource: 'disabled' | 'stripe_price' | 'catalog' }[] }>(`${this.apiUrl}/payments/plans`);
   }
 
   getPaymentStatus(eventId?: string): Observable<PaymentStatusResponse> {
@@ -1314,7 +1315,6 @@ export class ApiService {
 
   createCheckout(payload: {
     package: Exclude<PaymentPackage, 'free'>;
-    stripePriceId?: string;
     event?: string;
     billingCycle?: 'monthly' | 'yearly';
     invitation?: string;
@@ -1364,8 +1364,8 @@ export class ApiService {
     return this.http.post<{ rsvp: RsvpModel; updated?: boolean }>(`${this.apiUrl}/rsvps/public/${slug}`, payload, { headers });
   }
 
-  submitExternalRsvp(portalSlug: string, payload: RsvpPayload): Observable<{ rsvp: RsvpModel; updated?: boolean }> {
-    return this.http.post<{ rsvp: RsvpModel; updated?: boolean }>(`${this.apiUrl}/rsvps/public-event/${portalSlug}`, payload);
+  submitExternalRsvp(portalSlug: string, payload: RsvpPayload, guestSessionToken: string): Observable<{ rsvp: RsvpModel; updated?: boolean }> {
+    return this.http.post<{ rsvp: RsvpModel; updated?: boolean }>(`${this.apiUrl}/rsvps/public-event/${portalSlug}`, payload, { headers: { Authorization: `Bearer ${guestSessionToken}` } });
   }
 
   searchPlaces(query: string): Observable<PlaceSearchResult[]> {

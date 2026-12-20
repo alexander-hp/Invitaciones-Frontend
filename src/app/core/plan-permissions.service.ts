@@ -15,7 +15,6 @@ import {
   DEFAULT_VELISSE_PLAN_DEFINITIONS,
   FEATURE_KEY_ALIASES,
   VELISSE_COMMERCIAL_PROPOSAL,
-  VELISSE_STRIPE_PRICE_IDS,
   VelisseAddon,
   VelisseFeatureGroup,
   VelisseFeatureRow
@@ -82,6 +81,7 @@ const LEGACY_ALIASES: Record<string, string> = {
 export class PlanPermissionsService {
   readonly catalog = VELISSE_COMMERCIAL_PROPOSAL;
   devPlanSwitchEnabled = !environment.production;
+  stripeCheckoutEnabled?: boolean;
   activeEventContextId?: string;
 
   private readonly featureIndex = new Map<string, { row: VelisseFeatureRow; group: VelisseFeatureGroup }>();
@@ -323,10 +323,8 @@ export class PlanPermissionsService {
     context: { eventId?: string; invitationId?: string; billingCycle?: 'monthly' | 'yearly' } = {}
   ): Observable<CheckoutResponse> {
     const def = this.resolvePlanDefinition(packageKey);
-    const stripePriceId = VELISSE_STRIPE_PRICE_IDS[packageKey]?.stripePriceId || undefined;
     return this.api.createCheckout({
       package: packageKey,
-      ...(stripePriceId ? { stripePriceId } : {}),
       ...(def.scope === 'event' && context.eventId ? { event: context.eventId } : {}),
       ...(context.invitationId ? { invitation: context.invitationId } : {}),
       ...(context.billingCycle ? { billingCycle: context.billingCycle } : {})
@@ -526,12 +524,12 @@ export class PlanPermissionsService {
     };
   }
 
-  hasConfiguredStripePrice(packageKey: Exclude<PaymentPackage, 'free'>): boolean {
-    return Boolean(VELISSE_STRIPE_PRICE_IDS[packageKey]?.stripePriceId?.trim());
+  hasConfiguredStripePrice(_packageKey: Exclude<PaymentPackage, 'free'>): boolean {
+    return this.stripeCheckoutEnabled === true;
   }
 
   shouldUseStripeCheckout(packageKey: Exclude<PaymentPackage, 'free'>): boolean {
-    return this.hasConfiguredStripePrice(packageKey) || !this.devPlanSwitchEnabled;
+    return this.stripeCheckoutEnabled !== false || !this.devPlanSwitchEnabled;
   }
 
   getLocalAdminRequests(): ServiceRequestModel[] {
@@ -594,8 +592,7 @@ export class PlanPermissionsService {
       userEmail?: string;
     } = {}
   ): Observable<CheckoutResponse> {
-    const stripePriceId = VELISSE_STRIPE_PRICE_IDS[packageKey]?.stripePriceId?.trim() || undefined;
-    const useStripe = Boolean(stripePriceId) || !this.devPlanSwitchEnabled;
+    const useStripe = this.shouldUseStripeCheckout(packageKey);
 
     if (!useStripe) {
       this.recordDevExtraPurchase({
@@ -632,7 +629,6 @@ export class PlanPermissionsService {
 
     return this.api.createCheckout({
       package: packageKey,
-      ...(stripePriceId ? { stripePriceId } : {}),
       ...(context.eventId ? { event: context.eventId } : {}),
       ...(context.invitationId ? { invitation: context.invitationId } : {})
     }).pipe(
@@ -644,7 +640,6 @@ export class PlanPermissionsService {
           itemName: context.itemName || packageKey,
           price: context.price ?? 0,
           unit: context.unit,
-          stripePriceId,
           paymentStatus: 'checkout_started',
           status: 'pending',
           userName: context.userName || 'Usuario Velisse',
@@ -670,7 +665,6 @@ export class PlanPermissionsService {
     notes?: string;
   }): Observable<{ message: string; request?: ServiceRequestModel }> {
     const pkgKey: Exclude<PaymentPackage, 'free'> = payload.packageKey || 'service_concierge';
-    const stripePriceId = VELISSE_STRIPE_PRICE_IDS[pkgKey]?.stripePriceId?.trim() || undefined;
     const localRecord: ServiceRequestModel = {
       id: `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       packageKey: pkgKey,
@@ -678,8 +672,7 @@ export class PlanPermissionsService {
       itemName: payload.itemName,
       price: payload.price,
       unit: payload.unit,
-      stripePriceId,
-      paymentStatus: stripePriceId ? 'checkout_started' : 'unpaid',
+      paymentStatus: 'unpaid',
       status: 'pending',
       userName: payload.userName || 'Usuario Velisse',
       userEmail: payload.userEmail || 'soporte@velisse.com',

@@ -69,7 +69,8 @@
               <option value="token">Token</option>
             </select>
           </label>
-          <label>Dato<input id="identifyValue" value="hdezppalex@gmail.com"></label>
+          <label>Dato<input id="identifyValue" placeholder="Correo, telefono o token"></label>
+          <label>NIP individual (si no usas token)<input id="identifyPin" type="password" inputmode="numeric" maxlength="4"></label>
           <button type="submit">Identificar</button>
           <p class="muted" id="identifyResult">Sin invitado identificado.</p>
         </form>
@@ -153,7 +154,7 @@ Acompanante Demo 2</textarea></label>
     async function postJson(path, payload) {
       const response = await fetch(`${apiBase}/external/${encodeURIComponent(portal)}${path}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(guestSessionToken ? { Authorization: `Bearer ${guestSessionToken}` } : {}) },
         body: JSON.stringify(payload)
       });
       const json = await response.json().catch(() => ({}));
@@ -258,7 +259,7 @@ Acompanante Demo 2</textarea></label>
       try {
         const mode = document.getElementById('identifyMode').value;
         const value = document.getElementById('identifyValue').value.trim();
-        const result = await postJson('/guest/identify', { [mode]: value });
+        const result = await postJson('/guest/identify', { [mode]: value, ...(mode === 'token' ? {} : { pin: document.getElementById('identifyPin').value }) });
         identifiedGuest = result.guest;
         guestSessionToken = result.guestSessionToken || '';
         text('identifyResult', `${identifiedGuest.name} - ${identifiedGuest.relationshipLabel || identifiedGuest.group || 'Invitado'} - ${identifiedGuest.id}`);

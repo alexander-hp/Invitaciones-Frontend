@@ -7,7 +7,6 @@ import {
   ServiceRequestStatus
 } from '../../core/models';
 import { PlanPermissionsService } from '../../core/plan-permissions.service';
-import { VELISSE_STRIPE_PRICE_IDS } from '../../core/velisse-plans.config';
 
 interface StripeConfigRow {
   packageKey: Exclude<PaymentPackage, 'free'>;
@@ -38,12 +37,7 @@ export class NewAdminRequestsComponent implements OnInit {
   editingNotesId = '';
   adminNotesDraft = '';
 
-  readonly stripeRows: StripeConfigRow[] = Object.entries(VELISSE_STRIPE_PRICE_IDS).map(([key, cfg]) => ({
-    packageKey: key as Exclude<PaymentPackage, 'free'>,
-    stripePriceId: cfg?.stripePriceId || '',
-    mode: cfg?.mode || 'payment',
-    configured: Boolean(cfg?.stripePriceId?.trim())
-  }));
+  stripeRows: StripeConfigRow[] = [];
 
   constructor(
     private api: ApiService,
@@ -52,6 +46,15 @@ export class NewAdminRequestsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadRequests();
+    this.api.listPlans().subscribe({
+      next: ({ checkoutItems }) => this.stripeRows = (checkoutItems || []).map(item => ({
+        packageKey: item.packageKey as Exclude<PaymentPackage, 'free'>,
+        stripePriceId: item.priceSource === 'stripe_price' ? 'Precio del servidor' : item.priceSource === 'catalog' ? 'Catalogo del servidor' : '',
+        mode: item.mode,
+        configured: item.priceSource !== 'disabled'
+      })),
+      error: () => this.stripeRows = []
+    });
   }
 
   loadRequests(): void {

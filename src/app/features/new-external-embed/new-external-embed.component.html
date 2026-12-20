@@ -59,6 +59,11 @@
           </div>
         </div>
 
+        <div *ngIf="identifierMode !== 'token'" class="nw-embed-field">
+          <label for="embed-guest-pin">NIP individual</label>
+          <input id="embed-guest-pin" class="nw-embed-input" name="guestPin" [(ngModel)]="guestPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" (keyup.enter)="identify()">
+          <small>Usa el NIP de tu anfitrion o tu enlace personalizado.</small>
+        </div>
         <button class="nw-embed-btn nw-embed-btn-gold nw-embed-btn-full" type="button" (click)="identify()">
           Ingresar al portal
         </button>

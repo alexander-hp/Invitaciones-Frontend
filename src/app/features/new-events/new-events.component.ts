@@ -141,11 +141,12 @@ export class NewEventsComponent implements OnInit {
   loadAccountPlan(): void {
     if (!this.api.getPaymentStatus || !this.planPermissions) return;
     this.api.getPaymentStatus().subscribe({
-      next: ({ planDefinition, devPlanSwitchEnabled }) => {
+      next: ({ planDefinition, devPlanSwitchEnabled, stripeCheckoutEnabled }) => {
         if (!this.planPermissions) return;
         if (typeof devPlanSwitchEnabled === 'boolean') {
           this.planPermissions.devPlanSwitchEnabled = devPlanSwitchEnabled;
         }
+        this.planPermissions.stripeCheckoutEnabled = stripeCheckoutEnabled;
         this.accountPlan = this.planPermissions.resolvePlanDefinition(planDefinition);
       },
       error: () => {}

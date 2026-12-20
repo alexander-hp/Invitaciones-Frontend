@@ -15,6 +15,8 @@ export class ExternalPortalComponent implements OnInit {
   albumMessage = '';
   dedicationMessage = '';
   guestAccessEmail = '';
+  guestPin = '';
+  guestSessionToken = '';
   verifiedGuest?: GuestAccessResponse['guest'];
   selectedAlbumFile?: File;
   albumAssets: AlbumAssetModel[] = [];
@@ -62,8 +64,9 @@ export class ExternalPortalComponent implements OnInit {
     if (!this.guestAccessEmail) return;
     this.checkingGuest = true;
     this.error = '';
-    this.api.checkExternalGuestAccess(this.portalSlug, { email: this.guestAccessEmail }).subscribe({
-      next: ({ guest }) => {
+    this.api.checkExternalGuestAccess(this.portalSlug, { email: this.guestAccessEmail, pin: this.guestPin }).subscribe({
+      next: ({ guest, guestSessionToken }) => {
+        this.guestSessionToken = guestSessionToken || '';
         this.verifiedGuest = guest;
         this.rsvp.name = guest.name;
         this.rsvp.email = guest.email || this.guestAccessEmail;
@@ -99,7 +102,7 @@ export class ExternalPortalComponent implements OnInit {
       mealPreference: this.rsvp.response === 'confirmed' ? this.rsvp.mealPreference : undefined,
       dietaryRestrictions: this.rsvp.response === 'confirmed' ? this.rsvp.dietaryRestrictions : undefined,
       menuSelection: this.rsvp.response === 'confirmed' ? this.rsvp.menuSelection : undefined
-    }).subscribe({
+    }, this.guestSessionToken).subscribe({
       next: (response) => {
         this.success = response.updated ? 'Tu respuesta fue actualizada.' : 'Gracias, tu respuesta fue registrada.';
         this.sending = false;
@@ -125,7 +128,8 @@ export class ExternalPortalComponent implements OnInit {
       file: this.selectedAlbumFile,
       name: this.verifiedGuest?.name || this.rsvp.name,
       email: this.verifiedGuest?.email || this.rsvp.email || this.guestAccessEmail,
-      guest: this.verifiedGuest?.id
+      guest: this.verifiedGuest?.id,
+      guestSessionToken: this.guestSessionToken
     }).subscribe({
       next: () => {
         this.albumMessage = 'Foto enviada para revision.';
@@ -150,7 +154,7 @@ export class ExternalPortalComponent implements OnInit {
       email: this.verifiedGuest?.email || this.rsvp.email || this.guestAccessEmail,
       message: this.dedication.message,
       type: this.dedication.type
-    }).subscribe({
+    }, this.guestSessionToken).subscribe({
       next: () => {
         this.dedicationMessage = 'Dedicatoria enviada para revision.';
         this.dedication = { publicName: '', message: '', type: 'dedication' };
@@ -211,7 +215,8 @@ export class ExternalPortalComponent implements OnInit {
     if (!token) return;
     this.checkingGuest = true;
     this.api.getExternalGuestByToken(this.portalSlug, token).subscribe({
-      next: ({ guest }) => {
+      next: ({ guest, guestSessionToken }) => {
+        this.guestSessionToken = guestSessionToken || '';
         this.verifiedGuest = guest;
         this.rsvp.name = guest.name;
         this.rsvp.email = guest.email || '';

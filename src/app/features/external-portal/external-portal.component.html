@@ -36,9 +36,10 @@
     <form class="rsvp-panel" (ngSubmit)="submit()" *ngIf="event.externalPortalSettings?.rsvpEnabled !== false">
       <h2>RSVP y pase</h2>
       <div *ngIf="!verifiedGuest" class="guest-access-box">
-        <p class="muted">Ingresa el email registrado en la lista de invitados.</p>
+        <p class="muted">Ingresa tu correo registrado y el NIP individual que te compartio el anfitrion.</p>
         <label>Email invitado<input name="guestAccessEmail" type="email" [(ngModel)]="guestAccessEmail"
             required></label>
+        <label>NIP individual<input name="guestPin" [(ngModel)]="guestPin" type="password" inputmode="numeric" maxlength="4" required></label>
         <button class="ghost" type="button" (click)="checkGuestAccess()" [disabled]="checkingGuest">{{ checkingGuest ?
           'Validando...' : 'Validar invitado' }}</button>
       </div>
