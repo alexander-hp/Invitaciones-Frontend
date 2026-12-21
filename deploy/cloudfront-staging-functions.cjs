@@ -10,6 +10,7 @@ function buildFunctions(ip, routerSource) {
   return {
     static: `${router}\nfunction handler(event) { ${gate} return routeSpa(event); }\n`,
     api: `function handler(event) { ${gate} return event.request; }\n`,
+    media: `function handler(event) { ${gate} if (event.request.uri.indexOf('/media/') !== 0) return {statusCode:403,statusDescription:'Forbidden'}; event.request.uri = event.request.uri.slice(6); return event.request; }\n`,
   };
 }
 
