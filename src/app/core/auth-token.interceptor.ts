@@ -8,13 +8,25 @@ import { normalizeMediaUrlsDeep } from './utils/media-url';
 
 const TOKEN_KEY = 'invitaciones_token';
 
+function isBackendRequest(url: string): boolean {
+  try {
+    const target = new URL(url, window.location.origin);
+    const api = new URL(environment.apiUrl, window.location.origin);
+    const prefix = api.pathname.replace(/\/+$/, '');
+    return target.origin === api.origin &&
+      (target.pathname === prefix || target.pathname.startsWith(prefix + '/'));
+  } catch {
+    return false;
+  }
+}
+
 @Injectable()
 export class AuthTokenInterceptor implements HttpInterceptor {
   constructor(private router: Router, private injector: Injector) {}
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const token = localStorage.getItem(TOKEN_KEY);
-    const isApiRequest = req.url.startsWith(environment.apiUrl);
+    const isApiRequest = isBackendRequest(req.url);
     const isPublicGuestRequest = /\/(public|public-event|external|event-access)\//.test(req.url);
     const isMediaUpload = /\/api\/media\//.test(req.url) || req.url.includes('X-Amz-');
     const authReq = token && isApiRequest && !isPublicGuestRequest && !isMediaUpload && !req.headers.has('Authorization')

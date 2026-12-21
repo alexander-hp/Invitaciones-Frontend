@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as ExcelJS from 'exceljs';
+import type * as ExcelJS from 'exceljs';
 
 export interface GuestTemplateOptions {
   eventName?: string;
@@ -13,6 +13,7 @@ export interface GuestTemplateOptions {
 export class GuestExcelService {
 
   async generateTemplate(options: GuestTemplateOptions = {}): Promise<Blob> {
+    const ExcelJS = await import('exceljs');
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Velisse Invitaciones';
     workbook.lastModifiedBy = 'Velisse Invitaciones';
@@ -354,6 +355,7 @@ export class GuestExcelService {
   }
 
   async exportGuestsToExcel(guests: any[], eventTitle?: string): Promise<Blob> {
+    const ExcelJS = await import('exceljs');
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Velisse Invitaciones';
     const sheet = workbook.addWorksheet('Invitados', {
