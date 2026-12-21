@@ -1,8 +1,7 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
-import { GoogleAuthService } from '../../core/google-auth.service';
+import { SocialLoginPayload } from '../../core/models';
 import { LandingDraftService } from '../../core/landing-draft.service';
 
 @Component({
@@ -10,11 +9,9 @@ import { LandingDraftService } from '../../core/landing-draft.service';
   templateUrl: './new-login.component.html',
   styleUrls: ['./new-login.component.css']
 })
-export class NewLoginComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild('googleBtnContainer') googleBtnContainer?: ElementRef<HTMLDivElement>;
-  private sub?: Subscription;
+export class NewLoginComponent implements OnInit, OnDestroy {
 
-  form = { email: 'demo@invitaciones.mx', password: 'Password123' };
+  form = { email: '', password: '' };
   loading = false;
   error = '';
   showPassword = false;
@@ -47,7 +44,6 @@ export class NewLoginComponent implements OnInit, OnDestroy, AfterViewInit {
     private auth: AuthService,
     private router: Router,
     private route: ActivatedRoute,
-    private googleAuth: GoogleAuthService,
     private landingDraft: LandingDraftService
   ) {}
 
@@ -64,23 +60,11 @@ export class NewLoginComponent implements OnInit, OnDestroy, AfterViewInit {
       this.nextTestimonial();
     }, 5000);
 
-    this.sub = this.googleAuth.credential$.subscribe((idToken) => {
-      this.handleGoogleSignIn(idToken);
-    });
-  }
-
-  ngAfterViewInit(): void {
-    if (this.googleBtnContainer?.nativeElement) {
-      this.googleAuth.renderHiddenButton(this.googleBtnContainer.nativeElement);
-    }
   }
 
   ngOnDestroy(): void {
     if (this.carouselInterval) {
       clearInterval(this.carouselInterval);
-    }
-    if (this.sub) {
-      this.sub.unsubscribe();
     }
   }
 
@@ -104,19 +88,18 @@ export class NewLoginComponent implements OnInit, OnDestroy, AfterViewInit {
     this.router.navigate(['/new/dashboard']);
   }
 
-  handleGoogleSignIn(idToken: string): void {
+  handleSocialSignIn(credential: SocialLoginPayload): void {
     this.loading = true;
     this.error = '';
     this.auth.socialLogin({
-      provider: 'google',
-      idToken,
+      ...credential,
       accountType: 'client',
       role: 'client'
     }).subscribe({
       next: () => this.finalizeAuthNavigation(),
       error: (err) => {
         this.loading = false;
-        this.error = err?.error?.message || 'Error al autenticar con Google.';
+        this.error = err?.error?.message || 'No se pudo iniciar sesion con el proveedor.';
       }
     });
   }
@@ -154,54 +137,4 @@ export class NewLoginComponent implements OnInit, OnDestroy, AfterViewInit {
     this.currentTestimonialIndex = index;
   }
 
-  showSocialModal = false;
-  socialProvider = '';
-  socialForm = { email: '', name: '' };
-
-  socialLogin(provider: string): void {
-    if (provider === 'Google') {
-      if (!this.googleAuth.isConfigured()) {
-        this.error = 'Inicio con Google pendiente de configuración. Se requiere configurar GOOGLE_CLIENT_ID en environment.';
-        return;
-      }
-      this.googleAuth.prompt();
-      return;
-    }
-    this.socialProvider = provider;
-    this.socialForm = {
-      email: `demo.${provider.toLowerCase()}@invitaciones.mx`,
-      name: `Usuario ${provider}`
-    };
-    this.showSocialModal = true;
-  }
-
-  closeSocialModal(): void {
-    this.showSocialModal = false;
-  }
-
-  confirmSocialLogin(): void {
-    if (!this.socialForm.email) return;
-    const email = this.socialForm.email.trim();
-    const name = this.socialForm.name.trim() || email;
-    const provider = this.socialProvider;
-    this.showSocialModal = false;
-    this.loading = true;
-    this.error = '';
-    this.auth.socialLogin({
-      provider: provider.toLowerCase() as any,
-      profile: {
-        email,
-        name,
-        providerUserId: `${provider.toLowerCase()}:${email}`
-      },
-      accountType: 'client',
-      role: 'client'
-    }).subscribe({
-      next: () => this.finalizeAuthNavigation(),
-      error: (error) => {
-        this.error = error.error?.message || `No se pudo iniciar con ${provider}.`;
-        this.loading = false;
-      }
-    });
-  }
 }

@@ -217,6 +217,10 @@ export class ApiService {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/social`, payload);
   }
 
+  getSocialProviders(): Observable<{ googleClientId: string; facebookAppId: string; facebookGraphVersion: string }> {
+    return this.http.get<{ googleClientId: string; facebookAppId: string; facebookGraphVersion: string }>(`${this.apiUrl}/auth/social/providers`);
+  }
+
   me(): Observable<{ user: User }> {
     return this.http.get<{ user: User }>(`${this.apiUrl}/auth/me`);
   }

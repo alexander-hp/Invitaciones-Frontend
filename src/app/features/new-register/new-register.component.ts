@@ -1,24 +1,20 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
-import { GoogleAuthService } from '../../core/google-auth.service';
 import { LandingDraftService } from '../../core/landing-draft.service';
-import { AccountType, UserRole } from '../../core/models';
+import { AccountType, UserRole, SocialLoginPayload } from '../../core/models';
 
 @Component({
   selector: 'app-new-register',
   templateUrl: './new-register.component.html',
   styleUrls: ['./new-register.component.css']
 })
-export class NewRegisterComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild('googleBtnContainer') googleBtnContainer?: ElementRef<HTMLDivElement>;
-  private sub?: Subscription;
+export class NewRegisterComponent implements OnInit, OnDestroy {
 
   form = {
-    name: 'Demo Organizador',
-    email: 'demo@invitaciones.mx',
-    password: 'Password123',
+    name: '',
+    email: '',
+    password: '',
     accountType: 'organizer' as AccountType,
     role: 'organizer' as UserRole
   };
@@ -63,7 +59,6 @@ export class NewRegisterComponent implements OnInit, OnDestroy, AfterViewInit {
     private auth: AuthService,
     private router: Router,
     private route: ActivatedRoute,
-    private googleAuth: GoogleAuthService,
     private landingDraft: LandingDraftService
   ) {}
 
@@ -87,23 +82,11 @@ export class NewRegisterComponent implements OnInit, OnDestroy, AfterViewInit {
       this.nextTestimonial();
     }, 5000);
 
-    this.sub = this.googleAuth.credential$.subscribe((idToken) => {
-      this.handleGoogleSignIn(idToken);
-    });
-  }
-
-  ngAfterViewInit(): void {
-    if (this.googleBtnContainer?.nativeElement) {
-      this.googleAuth.renderHiddenButton(this.googleBtnContainer.nativeElement);
-    }
   }
 
   ngOnDestroy(): void {
     if (this.carouselInterval) {
       clearInterval(this.carouselInterval);
-    }
-    if (this.sub) {
-      this.sub.unsubscribe();
     }
   }
 
@@ -127,7 +110,7 @@ export class NewRegisterComponent implements OnInit, OnDestroy, AfterViewInit {
     this.router.navigate(['/new/dashboard']);
   }
 
-  handleGoogleSignIn(idToken: string): void {
+  handleSocialSignIn(credential: SocialLoginPayload): void {
     this.loading = true;
     this.error = '';
     const selected = this.accountTypes.find((item) => item.value === this.form.accountType);
@@ -135,15 +118,14 @@ export class NewRegisterComponent implements OnInit, OnDestroy, AfterViewInit {
     const accountType = this.form.accountType || 'client';
 
     this.auth.socialLogin({
-      provider: 'google',
-      idToken,
+      ...credential,
       accountType,
       role: role as Exclude<UserRole, 'admin'>
     }).subscribe({
       next: () => this.finalizeAuthNavigation(),
       error: (err) => {
         this.loading = false;
-        this.error = err?.error?.message || 'Error al autenticar con Google.';
+        this.error = err?.error?.message || 'No se pudo iniciar sesion con el proveedor.';
       }
     });
   }
@@ -183,58 +165,4 @@ export class NewRegisterComponent implements OnInit, OnDestroy, AfterViewInit {
     this.form.role = role;
   }
 
-  showSocialModal = false;
-  socialProvider = '';
-  socialForm = { email: '', name: '' };
-
-  socialLogin(provider: string): void {
-    if (provider === 'Google') {
-      if (!this.googleAuth.isConfigured()) {
-        this.error = 'Registro con Google pendiente de configuración. Se requiere configurar GOOGLE_CLIENT_ID en environment.';
-        return;
-      }
-      this.googleAuth.prompt();
-      return;
-    }
-    this.socialProvider = provider;
-    this.socialForm = {
-      email: `demo.${provider.toLowerCase()}@invitaciones.mx`,
-      name: `Usuario ${provider}`
-    };
-    this.showSocialModal = true;
-  }
-
-  closeSocialModal(): void {
-    this.showSocialModal = false;
-  }
-
-  confirmSocialLogin(): void {
-    if (!this.socialForm.email) return;
-    const email = this.socialForm.email.trim();
-    const name = this.socialForm.name.trim() || email;
-    const provider = this.socialProvider;
-    const selected = this.accountTypes.find((item) => item.value === this.form.accountType);
-    const role = selected?.role || 'client';
-    const accountType = this.form.accountType || 'client';
-
-    this.showSocialModal = false;
-    this.loading = true;
-    this.error = '';
-    this.auth.socialLogin({
-      provider: provider.toLowerCase() as any,
-      profile: {
-        email,
-        name,
-        providerUserId: `${provider.toLowerCase()}:${email}`
-      },
-      accountType,
-      role: role as Exclude<UserRole, 'admin'>
-    }).subscribe({
-      next: () => this.finalizeAuthNavigation(),
-      error: (error) => {
-        this.error = error.error?.message || `No se pudo registrar con ${provider}.`;
-        this.loading = false;
-      }
-    });
-  }
 }

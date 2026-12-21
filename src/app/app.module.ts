@@ -24,6 +24,7 @@ import { NewInvitationEditorComponent } from './features/new-invitation-editor/n
 import { LoginComponent } from './features/login/login.component';
 import { NewLoginComponent } from './features/new-login/new-login.component';
 import { NewRegisterComponent } from './features/new-register/new-register.component';
+import { SocialSignInComponent } from './core/social-sign-in.component';
 import { NewDashboardComponent } from './features/new-dashboard/new-dashboard.component';
 import { NewEventsComponent } from './features/new-events/new-events.component';
 import { NewEventDetailComponent } from './features/new-event-detail/new-event-detail.component';
@@ -167,6 +168,7 @@ import { environment } from '../environments/environment';
     LoginComponent,
     NewLoginComponent,
     NewRegisterComponent,
+    SocialSignInComponent,
     NewDashboardComponent,
     NewEventsComponent,
     NewEventDetailComponent,
