@@ -536,7 +536,7 @@
             style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:16px;">
             <div>
               <label class="nw-label" style="font-weight:600; margin-bottom:6px; display:block;">Email</label>
-              <input class="nw-input" type="email" [(ngModel)]="memberForm.email" placeholder="persona@dominio.com"
+              <input class="nw-input" type="email" [(ngModel)]="memberForm.email" (ngModelChange)="memberForm.emailConsent = false" placeholder="persona@dominio.com"
                 style="height:40px; padding:8px 12px; font-size:13px;">
             </div>
             <div>
@@ -572,6 +572,10 @@
             </div>
           </div>
 
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-bottom:16px; color:var(--nw-text); font-size:13px;">
+            <input type="checkbox" [(ngModel)]="memberForm.emailConsent">
+            El colaborador autorizo recibir el correo de invitacion al equipo.
+          </label>
           <div style="display:flex; justify-content:flex-end;">
             <button class="nw-btn nw-btn-primary nw-btn-sm" (click)="createMember()">
               Invitar al Equipo

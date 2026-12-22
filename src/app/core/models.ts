@@ -164,6 +164,7 @@ export interface EventMemberModel {
 
 export interface EventMemberPayload {
   email: string;
+  emailConsent?: boolean;
   name?: string;
   role: EventMemberRole;
   permissions?: EventPermission[];
@@ -1049,6 +1050,8 @@ export interface GuestModel {
   event: string;
   name: string;
   email?: string;
+  emailConsentAddress?: string;
+  emailConsentAt?: string;
   phone?: string;
   group?: string;
   roles?: string[];
@@ -1135,6 +1138,7 @@ export interface GuestPayload {
   event: string;
   name: string;
   email?: string;
+  emailConsent?: boolean;
   phone?: string;
   group?: string;
   roles?: string[];

@@ -631,8 +631,12 @@
                 <label class="nw-label" style="margin: 0;">
                   <span>Correo electrónico <span style="color: var(--nw-danger, #b75959); font-weight: bold;">* (o
                       teléfono)</span></span>
-                  <input class="nw-input" type="email" [(ngModel)]="guestForm.email" placeholder="invitado@ejemplo.com"
+                  <input class="nw-input" type="email" [(ngModel)]="guestForm.email" (ngModelChange)="guestForm.emailConsent = false" placeholder="invitado@ejemplo.com"
                     (keyup.enter)="saveGuest(false)" style="height: 42px; margin-top: 2px;">
+                </label>
+                <label *ngIf="guestForm.email" style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13px;line-height:1.5;color:var(--nw-text-2);">
+                  <input type="checkbox" [(ngModel)]="guestForm.emailConsent" style="margin-top:3px;accent-color:var(--nw-accent);">
+                  <span>El invitado autorizó recibir invitaciones y recordatorios de este evento por correo.</span>
                 </label>
               </div>
 

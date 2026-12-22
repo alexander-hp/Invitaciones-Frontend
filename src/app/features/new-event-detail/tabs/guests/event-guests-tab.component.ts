@@ -154,6 +154,7 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
   guestForm = {
     name: '',
     email: '',
+    emailConsent: false,
     phone: '',
     phoneCountryCode: '+52',
     phoneLocal: '',
@@ -509,6 +510,7 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
       this.guestForm = {
         name: guest.name || '',
         email: guest.email || '',
+        emailConsent: !!guest.emailConsentAt && guest.emailConsentAddress === guest.email,
         phone: guest.phone || '',
         phoneCountryCode: parsedPhone.countryCode,
         phoneLocal: parsedPhone.localNumber,
@@ -546,7 +548,7 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
     } else {
       this.editingGuest = undefined;
       this.guestForm = {
-        name: '', email: '', phone: '', phoneCountryCode: '+52', phoneLocal: '', group: '', groupSelect: '', rolesText: '', roleSelect: '', tagsText: '',
+        name: '', email: '', emailConsent: false, phone: '', phoneCountryCode: '+52', phoneLocal: '', group: '', groupSelect: '', rolesText: '', roleSelect: '', tagsText: '',
         relationshipLabel: '', relationshipSelect: '', visibilityGroup: '', visibilitySelect: '', tableName: '', seatLabel: '', allowedCompanions: 0,
         accessPin: this.generateRandomGuestPin(),
         checkedIn: false
@@ -612,6 +614,7 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
       event: this.eventId,
       name: nameClean,
       email: emailClean || undefined,
+      emailConsent: !!emailClean && this.guestForm.emailConsent,
       phone: fullPhone || undefined,
       group: this.guestForm.group || undefined,
       roles: this.splitCsv(this.guestForm.rolesText),
@@ -668,6 +671,7 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
 
             this.guestForm.name = '';
             this.guestForm.email = '';
+            this.guestForm.emailConsent = false;
             this.guestForm.phoneLocal = '';
             this.companionNames = '';
             this.companionList = [];

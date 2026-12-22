@@ -58,6 +58,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   memberForm = {
     email: '',
+    emailConsent: false,
     name: '',
     role: 'staff' as EventMemberRole,
     permissions: [] as EventPermission[]
@@ -701,6 +702,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     if (!this.memberForm.email.trim()) return;
     this.apiService.createEventMember(id, {
       email: this.memberForm.email.trim(),
+      emailConsent: this.memberForm.emailConsent,
       name: this.memberForm.name.trim() || undefined,
       role: this.memberForm.role,
       permissions: this.memberForm.permissions
@@ -708,6 +710,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       next: res => {
         this.eventMembers.push(res.member);
         this.memberForm.email = '';
+        this.memberForm.emailConsent = false;
         this.memberForm.name = '';
         if (res.inviteEmailSent) {
           this.showSuccess('Miembro invitado y correo enviado correctamente');
