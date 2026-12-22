@@ -155,14 +155,17 @@ export class BackgroundTasksService {
       next: (res) => {
         const sent = res.sent || 0;
         const failed = res.failed || 0;
-        const statusText = `Finalizado: ${sent} emails enviados exitosamente.`;
-        this.completeTask(taskId, sent, failed, statusText, false);
+        const skipped = res.skipped || 0;
+        const reason = res.results?.find(result => result.status === 'skipped')?.error;
+        const statusText = `Finalizado: ${sent} enviados, ${failed} fallidos, ${skipped} omitidos.${reason ? ` ${reason}` : ''}`;
+        this.completeTask(taskId, sent, failed + skipped, statusText, false);
         this.taskCompletedSubject.next({
           eventId: params.eventId,
           kind: 'email',
           successCount: sent,
-          errorCount: failed,
-          message: `Se enviaron ${sent} emails con éxito.${failed > 0 ? ` (${failed} fallidos)` : ''}`
+          errorCount: failed + skipped,
+          message: statusText,
+          results: res.results
         });
       },
       error: (err) => {

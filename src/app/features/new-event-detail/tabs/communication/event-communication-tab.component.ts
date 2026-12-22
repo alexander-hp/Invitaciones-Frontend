@@ -230,13 +230,14 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   get maxEmailsQuota(): number {
+    if (typeof this.eventMetrics?.emailQuotaLimit === 'number') return this.eventMetrics.emailQuotaLimit;
     const id = this.event?._id || this.event?.id;
     const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, id);
     return this.planPermissions.getNumericLimit(resolved, 'emails', 25) || 25;
   }
 
   get usedEmailsCount(): number {
-    return Number(this.eventMetrics?.emailSent || 0);
+    return Number(this.eventMetrics?.emailQuotaUsed ?? this.eventMetrics?.emailSent ?? 0);
   }
 
   get maxAutomationQuota(): number {
@@ -1219,6 +1220,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   sendRealEmail(g: GuestModel): void {
+    if (this.emailSending) return;
     if (this.usedEmailsCount >= this.maxEmailsQuota) {
       this.openUpgradeFor('emails', 'Correos incluidos');
       return;

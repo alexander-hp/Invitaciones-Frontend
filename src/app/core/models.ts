@@ -66,6 +66,8 @@ export interface DashboardMetrics {
   pending: number;
   companions: number;
   emailSent?: number;
+  emailQuotaUsed?: number;
+  emailQuotaLimit?: number;
   whatsappSent?: number;
   opened?: number;
   failed?: number;
