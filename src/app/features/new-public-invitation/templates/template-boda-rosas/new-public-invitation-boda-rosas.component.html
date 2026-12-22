@@ -20,7 +20,7 @@
         <div class="rosas-intro-meta">
           <span class="rosas-tag">Invitación Exclusiva</span>
           <h1 class="rosas-intro-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda Soñada' }}</h1>
-          <p class="rosas-intro-date">{{ event?.date ? (event?.date | date:'fullDate':'':'es') : 'El amor es nuestra mayor aventura' }}</p>
+          <p class="rosas-intro-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'El amor es nuestra mayor aventura' }}</p>
           <button type="button" class="rosas-btn rosas-btn-rose" (click)="startVideoIntro()">
             <span>Abrir Invitación</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -115,7 +115,7 @@
         </div>
 
         <div class="rosas-date-badge">
-          <span class="date-text">{{ event?.date ? (event?.date | date:'fullDate':'':'es') : 'Fecha de Nuestra Boda' }}</span>
+          <span class="date-text">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Fecha de Nuestra Boda' }}</span>
         </div>
 
         <!-- CUENTA REGRESIVA FLORAL -->

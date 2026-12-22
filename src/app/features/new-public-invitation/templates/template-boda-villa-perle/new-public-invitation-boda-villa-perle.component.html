@@ -18,7 +18,7 @@
         <div class="perle-intro-header">
           <span class="perle-intro-subtitle">Save The Date</span>
           <h1 class="perle-intro-names">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
-          <p class="perle-intro-date">{{ event?.date ? (event?.date | date:'longDate':'':'es') : 'Una fecha inolvidable' }}</p>
+          <p class="perle-intro-date">{{ event?.date ? (event?.date | eventDate:'longDate':'':'es') : 'Una fecha inolvidable' }}</p>
           <button type="button" class="perle-btn perle-btn-gold" (click)="startVideoIntro()">
             <span>Abrir Invitación</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -119,7 +119,7 @@
         <!-- Marco Oval de Perlas con Fecha -->
         <div class="perle-date-badge">
           <img src="assets/boda-villa-perle/pearl-divider.png" alt="Perlas" class="perle-divider-img">
-          <span class="hero-date-text">{{ event?.date ? (event?.date | date:'fullDate':'':'es') : 'Próximamente' }}</span>
+          <span class="hero-date-text">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Próximamente' }}</span>
           <img src="assets/boda-villa-perle/pearl-divider.png" alt="Perlas" class="perle-divider-img flip">
         </div>
 

@@ -1,3 +1,4 @@
+import { calendarDateRange, formatEventDay } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   DedicationModel,
@@ -249,13 +250,12 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
 
   getCalendarUrl(): string {
     if (!this.event?.date) return '';
-    const d = new Date(this.event.date);
-    const start = d.toISOString().replace(/-|:|\.\d\d\d/g, '');
-    const end = new Date(d.getTime() + 4 * 3600000).toISOString().replace(/-|:|\.\d\d\d/g, '');
+    const dates = calendarDateRange(this.event.date, this.event.time);
+    if (!dates) return '';
     const title = encodeURIComponent(this.invitation?.content?.headline || this.event.title || 'Boda / Evento');
     const details = encodeURIComponent(this.invitation?.content?.subheadline || 'Invitación Digital');
     const location = encodeURIComponent(this.event.venue?.address || this.event.venue?.name || '');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
   }
 
   shareWhatsApp(): void {
@@ -322,10 +322,7 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
   }
 
   formatDate(dateStr?: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
-    return date.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    return formatEventDay(dateStr, 'es-ES');
   }
 
   getItineraryIconKey(title?: string): string {

@@ -105,6 +105,8 @@ export function createPassLayer(
   style: VisualInvitationLayerStyle,
   extras: Partial<VisualInvitationLayer> = {}
 ): VisualInvitationLayer {
+  width = Math.max(1, Math.min(100, width));
+  height = Math.max(1, Math.min(100, height));
   return {
     id: uid('layer'),
     type,

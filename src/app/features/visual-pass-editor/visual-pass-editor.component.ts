@@ -1992,6 +1992,14 @@ export class VisualPassEditorComponent implements OnInit, OnDestroy {
       sheet.pluginSettings['sheetHeight'] = sh;
       sheet.pluginSettings['sheetPreset'] = sp;
       for (const layer of sheet.layers || []) {
+        layer.width = Math.max(1, Math.min(100, Number(layer.width) || 1));
+        layer.height = Math.max(1, Math.min(100, Number(layer.height) || 1));
+        for (const layout of Object.values(layer.layouts || {})) {
+          if (layout) {
+            layout.width = Math.max(1, Math.min(100, Number(layout.width) || 1));
+            layout.height = Math.max(1, Math.min(100, Number(layout.height) || 1));
+          }
+        }
         layer.rotation = layer.rotation ?? 0;
         layer.zIndex = layer.zIndex ?? 1;
         layer.locked = Boolean(layer.locked);

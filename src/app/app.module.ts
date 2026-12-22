@@ -9,6 +9,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { EventDatePipe } from './core/event-date.pipe';
 import { AuthTokenInterceptor } from './core/auth-token.interceptor';
 import { AnalyticsHttpInterceptor } from './core/analytics-http.interceptor';
 import { AnalyticsErrorHandler } from './core/analytics-error.handler';
@@ -127,6 +128,7 @@ import { environment } from '../environments/environment';
 
 @NgModule({
   declarations: [
+    EventDatePipe,
     AppComponent,
     ConfirmDialogComponent,
     BackgroundTasksTrayComponent,

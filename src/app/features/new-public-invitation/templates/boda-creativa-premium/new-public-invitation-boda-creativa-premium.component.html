@@ -27,7 +27,7 @@
           <h1 class="bcp-env-title">{{ invitation.content.headline || event?.title || 'Nuestra Boda Real' }}</h1>
 
           <div *ngIf="event?.date" class="bcp-env-date">
-            <span>{{ event?.date | date:'fullDate' }}</span>
+            <span>{{ event?.date | eventDate:'fullDate' }}</span>
           </div>
 
           <p class="bcp-env-p">
@@ -101,7 +101,7 @@
 
         <div *ngIf="event?.date" class="bcp-date-tag">
           <div class="line"></div>
-          <span>{{ event?.date | date:'fullDate' }}</span>
+          <span>{{ event?.date | eventDate:'fullDate' }}</span>
           <div class="line"></div>
         </div>
 

@@ -113,9 +113,9 @@
       <div class="md-hero-date-badge" *ngIf="event?.date">
         <div class="md-date-line"></div>
         <div class="md-date-col">
-          <span class="md-date-label">{{ event?.date | date:'MMMM' }}</span>
-          <span class="md-date-day">{{ event?.date | date:'dd' }}</span>
-          <span class="md-date-label">{{ event?.date | date:'yyyy' }}</span>
+          <span class="md-date-label">{{ event?.date | eventDate:'MMMM' }}</span>
+          <span class="md-date-day">{{ event?.date | eventDate:'dd' }}</span>
+          <span class="md-date-label">{{ event?.date | eventDate:'yyyy' }}</span>
         </div>
         <div class="md-date-line"></div>
       </div>
@@ -166,7 +166,7 @@
     <div class="md-countdown-inner" data-aos="fade-up">
       <h2 class="md-section-title">Cuenta Regresiva</h2>
       <p class="md-section-subtitle" *ngIf="event?.date">
-        Para el {{ event?.date | date:'dd \'de\' MMMM \'de\' yyyy' }}
+        Para el {{ event?.date | eventDate:'dd \'de\' MMMM \'de\' yyyy' }}
       </p>
 
       <div class="md-timer-grid">
@@ -574,7 +574,7 @@
         {{ headlineCouple.partner2 }}
       </h2>
       <p class="md-footer-date" *ngIf="event?.date">
-        {{ event?.date | date:'dd \'de\' MMMM \'de\' yyyy' }}
+        {{ event?.date | eventDate:'dd \'de\' MMMM \'de\' yyyy' }}
       </p>
 
       <div style="margin-top: 32px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">

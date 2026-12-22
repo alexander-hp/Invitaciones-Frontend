@@ -47,7 +47,7 @@
           <h1 class="bdf-env-title">{{ invitation.content.headline || event?.title || 'Nuestra Celebración de Boda' }}</h1>
 
           <div *ngIf="event?.date" class="bdf-env-date">
-            <span>{{ event?.date | date:'fullDate' }}</span>
+            <span>{{ event?.date | eventDate:'fullDate' }}</span>
           </div>
 
           <p class="bdf-env-desc">
@@ -99,7 +99,7 @@
 
           <div *ngIf="event?.date" class="bdf-hero-date-row">
             <span class="line"></span>
-            <span class="date-text">{{ event?.date | date:'fullDate' }}</span>
+            <span class="date-text">{{ event?.date | eventDate:'fullDate' }}</span>
             <span class="line"></span>
           </div>
 

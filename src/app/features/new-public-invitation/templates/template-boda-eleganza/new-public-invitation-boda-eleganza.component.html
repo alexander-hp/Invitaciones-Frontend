@@ -15,7 +15,7 @@
         <div class="eleganza-intro-meta">
           <span class="eleganza-tag">Invito Ufficiale</span>
           <h1 class="eleganza-intro-title">{{ invitation?.content?.headline || event?.title || 'Il Nostro Matrimonio' }}</h1>
-          <p class="eleganza-intro-date">{{ event?.date ? (event?.date | date:'fullDate':'':'es') : 'Una historia eterna' }}</p>
+          <p class="eleganza-intro-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Una historia eterna' }}</p>
           <button type="button" class="eleganza-btn eleganza-btn-terra" (click)="startVideoIntro()">
             <span>Entrar / Benvenuti</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -107,7 +107,7 @@
         <!-- Marco Ovalado Clásico con Fecha -->
         <div class="eleganza-oval-date-frame">
           <img src="assets/boda-eleganza/hero-frame-oval.png" alt="Marco" class="oval-date-img">
-          <span class="oval-date-text">{{ event?.date ? (event?.date | date:'longDate':'':'es') : 'Fecha de la Boda' }}</span>
+          <span class="oval-date-text">{{ event?.date ? (event?.date | eventDate:'longDate':'':'es') : 'Fecha de la Boda' }}</span>
         </div>
 
         <!-- CUENTA REGRESIVA -->

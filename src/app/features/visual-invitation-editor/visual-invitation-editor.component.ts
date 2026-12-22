@@ -12342,6 +12342,18 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         }
       }
     }
+    // Pass sheets are persisted with the invitation, even when its canvas is active.
+    for (const pass of [this.passDesign, this.invitation?.content?.passDesignDraft, this.invitation?.content?.passDesign]) {
+      for (const sheet of pass?.sections || []) {
+        for (const layer of sheet.layers || []) {
+          this.normalizeStoredLayout(layer);
+          for (const device of devices) {
+            const layout = layer.layouts?.[device];
+            if (layout) this.normalizeStoredLayout(layout);
+          }
+        }
+      }
+    }
     this.reconcileOverflowingLayers();
   }
 

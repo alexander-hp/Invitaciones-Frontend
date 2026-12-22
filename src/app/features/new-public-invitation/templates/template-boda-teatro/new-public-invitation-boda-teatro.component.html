@@ -10,7 +10,7 @@
         <div class="teatro-marquee-badge">
           <span class="marquee-sub">Gran Función de Gala</span>
           <h1 class="marquee-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
-          <p class="marquee-date">{{ event?.date ? (event?.date | date:'fullDate':'':'es') : 'Una noche estelar' }}</p>
+          <p class="marquee-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Una noche estelar' }}</p>
           <button type="button" class="teatro-btn teatro-btn-gold" (click)="startVideoIntro()">
             <span>Abrir el Telón</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -107,7 +107,7 @@
         </div>
 
         <div class="teatro-date-marquee">
-          <span class="date-big">{{ event?.date ? (event?.date | date:'fullDate':'':'es') : 'Fecha de la Función' }}</span>
+          <span class="date-big">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Fecha de la Función' }}</span>
         </div>
 
         <!-- CUENTA REGRESIVA ESCÉNICA -->

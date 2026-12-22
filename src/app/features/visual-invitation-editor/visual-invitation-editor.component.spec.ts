@@ -106,6 +106,22 @@ describe('VisualInvitationEditorComponent persistence', () => {
     expect(component.autosaveState).toBe('Cambios pendientes');
   });
 
+  it('normalizes legacy pass geometry on invitation draft save, including device overrides', () => {
+    component.passDesign = { ...component.design, sections: [{ ...component.design.sections[0], layers: [{
+      id: 'rule', type: 'shape', x: 10, y: 7, width: 80, height: 0.3,
+      layouts: { mobile: { x: 10, y: 7, width: 80, height: 0.3 }, desktop: { x: 10, y: 7, width: 0.8, height: 0.5 } }
+    }] }] };
+    component.save();
+    const content = api.updateInvitation.calls.mostRecent().args[1].content;
+    for (const pass of [content.passDesign, content.passDesignDraft]) {
+      const layer = pass.sections[0].layers[0];
+      expect(layer.height).toBe(1);
+      expect(layer.layouts.mobile.height).toBe(1);
+      expect(layer.layouts.desktop.width).toBe(1);
+      expect(layer.layouts.desktop.height).toBe(1);
+    }
+  });
+
   it('marks the exact submitted design saved when no new edit occurred', () => {
     component.design.sections[0].title = 'Guardado';
     component.save();

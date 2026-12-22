@@ -1,3 +1,4 @@
+import { calendarDateRange } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   DedicationModel,
@@ -198,13 +199,11 @@ export class NewPublicInvitationClassicVerticalComponent implements OnInit {
 
   get calendarUrl(): string {
     if (!this.event?.date) return '';
-    const start = new Date(this.event.date);
-    if (Number.isNaN(start.getTime())) return '';
-    const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-    const format = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const dates = calendarDateRange(this.event.date, this.event.time, 4);
+    if (!dates) return '';
     const details = this.publicInvitationUrl ? `Confirma asistencia: ${this.publicInvitationUrl}` : '';
     const location = [this.event.venue?.name, this.event.venue?.address].filter(Boolean).join(' - ');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(this.event.title)}&dates=${format(start)}/${format(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(this.event.title)}&dates=${dates}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
   }
 
   get isFinalAttendance(): boolean {

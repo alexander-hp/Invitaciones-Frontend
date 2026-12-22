@@ -1,3 +1,4 @@
+import { calendarDateRange } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
 import * as AOS from 'aos';
 import * as confettiNamespace from 'canvas-confetti';
@@ -285,14 +286,12 @@ export class NewPublicInvitationBodaNavyBlueComponent implements OnInit, OnChang
 
   addToGoogleCalendar(): void {
     if (!this.event?.date) return;
-    const d = new Date(this.event.date);
-    const startStr = d.toISOString().replace(/-|:|\.\d+/g, '');
-    const end = new Date(d.getTime() + 5 * 60 * 60 * 1000);
-    const endStr = end.toISOString().replace(/-|:|\.\d+/g, '');
+    const dates = calendarDateRange(this.event.date, this.event.time, 5);
+    if (!dates) return;
     const title = encodeURIComponent(this.event.title || 'Nuestra Boda');
     const details = encodeURIComponent(this.invitation?.content?.message || 'Acompáñanos a celebrar nuestro gran día.');
     const loc = encodeURIComponent(this.displayLocations[0]?.address || this.event?.venue?.address || '');
-    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${endStr}&details=${details}&location=${loc}`;
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${loc}`;
     window.open(url, '_blank');
   }
 

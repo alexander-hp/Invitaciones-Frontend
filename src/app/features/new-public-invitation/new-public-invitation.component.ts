@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import { ApiService } from '../../core/api.service';
+import { calendarDateRange, formatEventDay } from '../../core/event-date';
 import { LandingDraftService } from '../../core/landing-draft.service';
 import { TemplateTextOverlayService } from '../../core/template-text-overlay.service';
 import { generateInteractiveRuntimeScript } from '../../core/universal-invitation-runtime';
@@ -2518,7 +2519,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       qrCodeUrl: isVip ? (this.guestQrUrl || '') : '',
       headline: this.invitation.content.headline || 'Invitación Digital',
       subheadline: this.invitation.content.subheadline || (isVip ? 'Pase de Entrada VIP' : 'Pase de Invitado'),
-      eventDateFormatted: this.event?.date ? new Date(this.event.date).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : undefined,
+      eventDateFormatted: this.event?.date ? formatEventDay(this.event.date, 'es-ES') : undefined,
       locationAddress: this.invitation.content.locations?.[0]?.address || this.invitation.content.locations?.[0]?.name,
       dressCode: isVip ? this.invitation.content.dressCode : undefined,
       brandLogoUrl: isVip ? (this.invitation.content.passLogoUrl || this.invitation.content.brandLogoUrl) : undefined,
@@ -3133,14 +3134,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   get eventDateFormatted(): string {
-    if (!this.event?.date) return '';
-    try {
-      const d = new Date(this.event.date);
-      if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    } catch {
-      return '';
-    }
+    return formatEventDay(this.event?.date, 'es-ES');
   }
 
   get publicQrUrl(): string {
@@ -3153,13 +3147,11 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   get calendarUrl(): string {
     if (!this.event?.date) return '';
-    const start = new Date(this.event.date);
-    if (Number.isNaN(start.getTime())) return '';
-    const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-    const format = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const dates = calendarDateRange(this.event.date, this.event.time);
+    if (!dates) return '';
     const details = this.publicInvitationUrl ? `Confirma asistencia: ${this.publicInvitationUrl}` : '';
     const location = [this.event.venue?.name, this.event.venue?.address].filter(Boolean).join(' - ');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(this.event.title)}&dates=${format(start)}/${format(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(this.event.title)}&dates=${dates}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
   }
 
   get displayLocations(): InvitationLocation[] {

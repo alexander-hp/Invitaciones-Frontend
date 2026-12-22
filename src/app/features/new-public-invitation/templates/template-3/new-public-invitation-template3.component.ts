@@ -1,3 +1,4 @@
+import { calendarDateRange, formatEventDay } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   DedicationModel,
@@ -110,15 +111,7 @@ export class NewPublicInvitationTemplate3Component implements OnInit {
   }
 
   formatDate(dateStr?: string | Date): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return String(dateStr);
-    return date.toLocaleDateString('es-ES', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    return formatEventDay(dateStr, 'es-ES');
   }
 
   getDirectionsUrl(loc: InvitationLocation): string {
@@ -135,14 +128,13 @@ export class NewPublicInvitationTemplate3Component implements OnInit {
 
   getCalendarUrl(): string {
     if (!this.event?.date) return '#';
-    const start = new Date(this.event.date);
-    const end = new Date(start.getTime() + 5 * 60 * 60 * 1000);
-    const format = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const dates = calendarDateRange(this.event.date, this.event.time, 5);
+    if (!dates) return '';
     const details = this.invitation?.content?.message || 'Invitación a nuestro evento';
     const location = (this.invitation?.content?.locations && this.invitation.content.locations[0])
       ? `${this.invitation.content.locations[0].name || ''}, ${this.invitation.content.locations[0].address || ''}`
       : '';
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(this.event.title || 'Evento Especial')}&dates=${format(start)}/${format(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(this.event.title || 'Evento Especial')}&dates=${dates}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
   }
 
   onVerifyAccess(): void {
