@@ -7,6 +7,22 @@ describe('Visual design exchange', () => {
     expect(createVisualDesignExchange(design)).toEqual({ format: 'kyndrasoft-visual-design', version: 1, design });
   });
 
+  it('does not export temporary private media permissions or mutate the editor design', () => {
+    const media = 'https://velisse.kyndrasoft.com/api/assets/file/assets/0123456789abcdef01234567/photo.png';
+    const external = 'https://example.org/photo.png?ticket=unrelated';
+    const design = { version: 2, active: true, mode: 'easy' as const, sections: [{
+      id: 'hero', type: 'hero' as const, title: 'Portada', enabled: true, layout: 'canvas' as const, height: 500,
+      background: { imageUrl: media + '?ticket=temporary' },
+      layers: [{ id: 'image', type: 'image' as const, url: media + '?ticket=temporary', x: 0, y: 0, width: 50, height: 50 },
+        { id: 'external', type: 'image' as const, url: external, x: 0, y: 50, width: 50, height: 50 }]
+    }] };
+    const exported = JSON.stringify(createVisualDesignExchange(design));
+    expect(exported).not.toContain('temporary');
+    expect(exported).toContain(media);
+    expect(exported).toContain(external);
+    expect(design.sections[0].layers[0].url).toContain('?ticket=temporary');
+  });
+
   it('generates instructions with valid JSON and without guest data', () => {
     const prompt = createVisualDesignAiPrompt('cumpleanos');
     expect(prompt).toContain('cumpleanos');

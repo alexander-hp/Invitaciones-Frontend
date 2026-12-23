@@ -7,7 +7,25 @@ export interface VisualDesignExchangeFile {
 }
 
 export function createVisualDesignExchange(design: VisualInvitationDesign): VisualDesignExchangeFile {
-  return { format: 'kyndrasoft-visual-design', version: 1, design };
+  return { format: 'kyndrasoft-visual-design', version: 1, design: withoutMediaTickets(design) as VisualInvitationDesign };
+}
+
+function withoutMediaTickets(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return value.replace(/https:\/\/[^\s"'<>`(),;]+/gi, candidate => {
+      try {
+        const url = new URL(candidate);
+        if (!/^\/api\/assets\/file\/(?:assets|covers|gallery|music|album|whatsapp-media)\/[a-f0-9]{24}\/(?:[a-f0-9]{24}\/)?[\w.-]+$/.test(url.pathname) || !url.searchParams.has('ticket')) return candidate;
+        url.searchParams.delete('ticket');
+        return url.href;
+      } catch { return candidate; }
+    });
+  }
+  if (Array.isArray(value)) return value.map(withoutMediaTickets);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withoutMediaTickets(item)]));
+  }
+  return value;
 }
 
 export function createVisualDesignAiPrompt(eventType?: string): string {
