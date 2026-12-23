@@ -8,7 +8,16 @@
     "!/**/*__*/**",
     "!/api",
     "!/api/**",
-    "!/media/**"
+    "!/media",
+    "!/media/**",
+    "!/privacidad",
+    "!/privacidad/**",
+    "!/eliminacion-de-datos",
+    "!/eliminacion-de-datos/**",
+    "!/robots.txt",
+    "!/webhook",
+    "!/health",
+    "!/ready"
   ],
   "assetGroups": [
     {
