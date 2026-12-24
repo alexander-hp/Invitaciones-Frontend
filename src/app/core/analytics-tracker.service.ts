@@ -228,7 +228,20 @@ export interface ActionableRoadmapInsight {
   affectedRoute: string;
 }
 
+export interface LandingCell {
+  zone: string;
+  width: 'mobile' | 'tablet' | 'desktop';
+  col: number;
+  row: number;
+  count: number;
+}
+
 export interface AdminAnalyticsSnapshot {
+  landingHeatmap?: {
+    cells: LandingCell[];
+    visits: { views: number; sessions: number }[];
+    depth: { _id: number; count: number }[];
+  };
   generatedAt: string;
   sourceMode: AnalyticsDataSourceMode;
   range: AnalyticsDateRange;
@@ -328,6 +341,8 @@ export class AnalyticsTrackerService {
 
   initialize(): void {
     if (this.initialized || typeof window === 'undefined') return;
+    // The admin preview must never produce traffic, even when admin tracking is on.
+    if (window.parent !== window && new URLSearchParams(window.location.search).get('heatPreview') === '1') return;
     this.initialized = true;
 
     this.syncPublicConfig();
@@ -361,54 +376,62 @@ export class AnalyticsTrackerService {
   }
 
   private bindRouterTelemetry(): void {
-    this.currentRouteRaw = this.router.url || '/';
-    const initialMeta = this.resolveRouteMeta(this.currentRouteRaw);
-    this.currentRouteNormalized = initialMeta.normalized;
-    this.currentRouteLabel = initialMeta.label;
-    this.currentModuleGroup = initialMeta.group;
-    this.currentSectionTab = this.extractTabFromUrl(this.currentRouteRaw);
-    this.lastVisibilityResumeAt = Date.now();
-    this.maxScrollPct = this.computeScrollPercent();
-
-    setTimeout(() => {
-      this.enqueueEvent('pageview', {
-        route: this.currentRouteNormalized,
-        rawPath: this.sanitizeRawPath(this.currentRouteRaw),
-        routeLabel: this.currentRouteLabel,
-        moduleGroup: this.currentModuleGroup,
-        sectionTab: this.currentSectionTab
-      });
-    }, 200);
+    // Before the first successful navigation the router URL is a placeholder.
+    if (this.router.navigated && !this.router.getCurrentNavigation()) this.recordView(this.router.url || '/', 0);
 
     this.router.events.subscribe((ev) => {
       if (ev instanceof NavigationStart) {
         this.navStartTimestamp = typeof performance !== 'undefined' ? performance.now() : Date.now();
-        this.flushPageLeaveAndFormCheck('route_change');
+        if (this.hasPageView) this.flushPageLeaveAndFormCheck('route_change');
       } else if (ev instanceof NavigationEnd) {
         const url = ev.urlAfterRedirects || ev.url || '/';
-        const meta = this.resolveRouteMeta(url);
         const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
         const loadMs = this.navStartTimestamp > 0 ? Math.max(1, Math.round(nowPerf - this.navStartTimestamp)) : 0;
 
-        this.currentRouteRaw = url;
-        this.currentRouteNormalized = meta.normalized;
-        this.currentRouteLabel = meta.label;
-        this.currentModuleGroup = meta.group;
-        this.currentSectionTab = this.extractTabFromUrl(url);
-        this.activeVisibleMs = 0;
-        this.lastVisibilityResumeAt = Date.now();
-        this.maxScrollPct = this.computeScrollPercent();
-        this.lastBreadcrumb = `Navegó a ${meta.label} (${meta.normalized})`;
-
-        this.enqueueEvent('pageview', {
-          route: meta.normalized,
-          rawPath: this.sanitizeRawPath(url),
-          routeLabel: meta.label,
-          moduleGroup: meta.group,
-          sectionTab: this.currentSectionTab,
-          routeLoadMs: loadMs
-        });
+        this.recordView(url, loadMs);
       }
+    });
+  }
+
+  private hasPageView = false;
+  private landingClicks = 0;
+
+  private recordView(url: string, loadMs: number): void {
+    const meta = this.resolveRouteMeta(url);
+    this.hasPageView = true;
+    this.landingClicks = 0;
+    this.currentRouteRaw = url;
+    this.currentRouteNormalized = meta.normalized;
+    this.currentRouteLabel = meta.label;
+    this.currentModuleGroup = meta.group;
+    this.currentSectionTab = this.extractTabFromUrl(url);
+    this.activeVisibleMs = 0;
+    this.lastVisibilityResumeAt = Date.now();
+    // A not-yet-rendered SPA shell is one viewport high and would report 100%.
+    this.maxScrollPct = 0;
+    this.lastBreadcrumb = 'Navegó a ' + meta.label + ' (' + meta.normalized + ')';
+    this.enqueueEvent('pageview', {
+      route: meta.normalized, rawPath: this.sanitizeRawPath(url), routeLabel: meta.label,
+      moduleGroup: meta.group, sectionTab: this.currentSectionTab, routeLoadMs: loadMs
+    });
+  }
+
+  private captureLandingClick(event: MouseEvent, target: Element): void {
+    if (this.auth.isAuthenticated) return;
+    if (this.currentRouteNormalized !== '/' || !this.hasPageView || !event.isTrusted || !event.detail ||
+        this.landingClicks >= 60 || navigator.doNotTrack === '1' ||
+        target.closest('input, select, textarea, form, [contenteditable], [role="dialog"], .vl-modal-backdrop, .vl-mobile-menu')) return;
+    const block = target.closest<HTMLElement>('.vl-landing [data-landing-zone]');
+    if (!block || !['/', '/new/landing', '/landing', '/inicio'].includes(this.sanitizeRawPath(this.currentRouteRaw))) return;
+    const rect = block.getBoundingClientRect();
+    if (!rect.width || !rect.height || event.clientX < rect.left || event.clientX >= rect.right ||
+        event.clientY < rect.top || event.clientY >= rect.bottom) return;
+    const width = window.innerWidth <= 600 ? 'mobile' : window.innerWidth <= 1024 ? 'tablet' : 'desktop';
+    this.landingClicks++;
+    this.enqueueEvent('landing_click', {
+      route: '/', rawPath: '/', zone: block.dataset['landingZone'], width,
+      col: Math.floor((event.clientX - rect.left) * 24 / rect.width),
+      row: Math.floor((event.clientY - rect.top) * 32 / rect.height)
     });
   }
 
@@ -435,14 +458,16 @@ export class AnalyticsTrackerService {
     }
     this.activeFormDraft = null;
 
-    if (this.currentRouteNormalized !== '/new/admin/analytics') {
+    if (this.hasPageView && this.currentRouteNormalized !== '/new/admin/analytics') {
       this.enqueueEvent('pageleave', {
         route: this.currentRouteNormalized,
+        rawPath: this.sanitizeRawPath(this.currentRouteRaw),
         routeLabel: this.currentRouteLabel,
         moduleGroup: this.currentModuleGroup,
         sectionTab: this.currentSectionTab,
         dwellSeconds,
-        maxScrollPct: this.maxScrollPct,
+        maxScrollPct: Math.max(this.maxScrollPct, this.computeScrollPercent()),
+        ...(this.currentRouteNormalized === '/' ? { pageSection: 'landing-v1' } : {}),
         exitReason: reason
       });
     }
@@ -527,6 +552,10 @@ export class AnalyticsTrackerService {
       (event: MouseEvent) => {
         const rawTarget = event.target as HTMLElement | null;
         if (!rawTarget) return;
+        if (this.currentRouteNormalized === '/') {
+          this.captureLandingClick(event, rawTarget);
+          return; // Never attach DOM labels, selectors or breadcrumbs to heat cells.
+        }
         if (this.currentRouteNormalized === '/new/admin/analytics' && !rawTarget.closest('[data-analytics-probe="true"]')) {
           return;
         }
@@ -821,7 +850,10 @@ export class AnalyticsTrackerService {
       return;
     }
 
-    const eventDoc = {
+    // A heat cell travels without the usual browser, visitor and session metadata.
+    const eventDoc = eventName === 'landing_click' ? {
+      event: eventName, deviceType: this.detectDeviceType(), ...fields
+    } : {
       event: eventName,
       timestamp: new Date().toISOString(),
       sessionId: this.getOrCreateSessionId(),

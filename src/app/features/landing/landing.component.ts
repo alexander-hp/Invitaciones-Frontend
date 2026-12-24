@@ -295,7 +295,15 @@ export class LandingComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
+  readonly heatPreview = typeof window !== 'undefined' && window.parent !== window &&
+    new URLSearchParams(window.location.search).get('heatPreview') === '1';
+
+  get signedIn(): boolean {
+    return !this.heatPreview && this.auth.isAuthenticated;
+  }
+
   ngOnInit(): void {
+    if (this.heatPreview) return;
     this.draftState = this.landingDraft.getDraft();
     this.startMockupTutorialLoop();
   }
@@ -368,7 +376,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   get hasSavedDraft(): boolean {
-    return this.landingDraft.hasDraft() && Boolean(this.landingDraft.getDraft()?.hasUserEdits);
+    return !this.heatPreview && this.landingDraft.hasDraft() && Boolean(this.landingDraft.getDraft()?.hasUserEdits);
   }
 
   get savedDraftSummary(): string {

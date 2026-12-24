@@ -196,6 +196,12 @@
         <span class="tab-counter" *ngIf="snapshot?.insights?.length">{{ snapshot!.insights.length }}</span>
       </button>
 
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'heatmap'" (click)="setTab('heatmap')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
+        </svg>
+        Mapa de calor
+      </button>
       <button type="button" class="nw-tab" [class.active]="activeTab === 'funnels'" (click)="setTab('funnels')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
@@ -246,6 +252,10 @@
 
     <p *ngIf="loading" class="nw-alert info">Consultando agregaciones en MongoDB...</p>
 
+    <div class="nw-alert" role="alert" *ngIf="!loading && !snapshot && sourceMode === 'backend_db'">
+      No hay datos disponibles. No se muestran cifras de ejemplo.
+      <button type="button" class="nw-btn nw-btn-ghost" (click)="refreshSnapshot()">Reintentar</button>
+    </div>
     <ng-container *ngIf="!loading && snapshot as data">
       <!-- Banner cuando BD está recién reseteada / vacía -->
       <div class="analytics-mode-banner" *ngIf="isDatabaseEmptyInPeriod">
@@ -278,6 +288,66 @@
       <!-- =========================================================
            PESTAÑA 1: RESUMEN EJECUTIVO & ROADMAP AUTOMÁTICO
            ========================================================= -->
+      <section *ngIf="activeTab === 'heatmap'" class="analytics-section">
+        <h2>Actividad en la portada</h2>
+        <p *ngIf="sourceMode === 'demo_preview'" class="nw-alert info">El mapa solo muestra datos reales. Cambia a Datos Reales para consultarlo.</p>
+        <p *ngIf="sourceMode === 'backend_db' && !data.landingHeatmap" class="nw-alert info">
+          La API todavía no ofrece el informe de portada.
+        </p>
+        <ng-container *ngIf="sourceMode === 'backend_db' && data.landingHeatmap as report">
+          <div class="hm-totals">
+            <div>Vistas de portada<strong>{{ visitTotal.views | number }}</strong></div>
+            <div>Sesiones con visita<strong>{{ visitTotal.sessions | number }}</strong></div>
+            <div>Clics en este ancho<strong>{{ clickTotal | number }}</strong></div>
+          </div>
+          <div class="hm-columns">
+            <aside class="hm-side">
+              <h3>Alcance de la página</h3>
+              <p>Sesiones con salida registrada, según su máximo desplazamiento.</p>
+              <div class="hm-depth" *ngFor="let level of reach">
+                <span>Hasta el {{ level.pct }} %</span>
+                <strong>{{ level.share === null ? 'Sin datos' : level.share + ' %' }}</strong>
+                <progress [value]="level.share || 0" max="100" [attr.aria-label]="'Sesiones que llegaron al ' + level.pct + '%'"></progress>
+              </div>
+              <h3>Clics por sección</h3>
+              <div class="hm-zones">
+                <button *ngFor="let zone of zones" type="button" (click)="chooseZone(zone.key)"
+                        [attr.aria-pressed]="mapZone === zone.key">
+                  {{ zone.name }} <strong>{{ zone.clicks | number }}</strong>
+                </button>
+              </div>
+            </aside>
+            <div class="hm-chart">
+              <div class="hm-controls">
+                <div role="group" aria-label="Ancho de la portada">
+                  <button type="button" [attr.aria-pressed]="mapWidth === 'mobile'" (click)="chooseWidth('mobile')">Celular</button>
+                  <button type="button" [attr.aria-pressed]="mapWidth === 'tablet'" (click)="chooseWidth('tablet')">Tablet</button>
+                  <button type="button" [attr.aria-pressed]="mapWidth === 'desktop'" (click)="chooseWidth('desktop')">Escritorio</button>
+                </div>
+                <label>Opacidad <input type="range" min="0" max="100" [(ngModel)]="mapOpacity"></label>
+              </div>
+              <p>Los filtros superiores aplican a las visitas. El mapa compara clics de visitantes sin sesión iniciada por ancho y sección. La intensidad es relativa a la sección elegida.</p>
+              <div class="hm-key">Menos clics <i></i> Más clics</div>
+              <p *ngIf="mapError" role="alert">No se pudo cargar la portada actual. Consulta los totales por sección.</p>
+              <p *ngIf="!mapError && !mapCells.length" role="status">Sin clics para esta sección y ancho. Las vistas anteriores no incluyen posiciones.</p>
+              <div class="hm-crop" [style.height.px]="mapReady ? mapHeightPx : 180">
+                <iframe #heatWindow src="/new/landing?heatPreview=1" title="Vista de referencia de la portada pública"
+                        tabindex="-1" aria-hidden="true" (load)="loadMap()" [style.width.px]="mapSizes[mapWidth]"
+                        [style.height.px]="frameHeight"
+                        [style.transform]="'translate(' + frameX + 'px,' + frameY + 'px) scale(' + frameScale + ')'"
+                        [style.visibility]="mapReady ? 'visible' : 'hidden'"></iframe>
+                <div class="hm-overlay" *ngIf="mapReady" [style.width.px]="mapWidthPx" [style.opacity]="mapOpacity / 100">
+                  <span *ngFor="let c of mapCells" [style.left.%]="c.x" [style.top.%]="c.y"
+                    [class.hm-medium]="c.intensity > 0.35" [class.hm-high]="c.intensity > 0.72"
+                    [style.opacity]="0.4 + c.intensity * 0.6" [title]="c.count + ' clics'"></span>
+                </div>
+              </div>
+              <p>Posiciones aproximadas sobre la versión actual de la portada. No se graban sesiones. El desplazamiento mide hasta dónde se llegó, no la mirada.</p>
+            </div>
+          </div>
+        </ng-container>
+      </section>
+
       <section *ngIf="activeTab === 'overview'" class="analytics-section">
         <div class="nw-metrics analytics-kpi-grid">
           <div class="nw-metric accent">

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { LandingCell } from '../../core/analytics-tracker.service';
 import { ConfirmDialogService } from '../../core/confirm-dialog.service';
 import {
   ActionableRoadmapInsight,
@@ -15,14 +16,129 @@ import {
   UxFrictionIncident
 } from '../../core/analytics-tracker.service';
 
-export type AdminAnalyticsTab = 'overview' | 'funnels' | 'features' | 'ux' | 'qa' | 'live' | 'settings';
+export type AdminAnalyticsTab = 'heatmap' | 'overview' | 'funnels' | 'features' | 'ux' | 'qa' | 'live' | 'settings';
 
 @Component({
   selector: 'app-new-admin-analytics',
   templateUrl: './new-admin-analytics.component.html',
   styleUrls: ['./new-admin-analytics.component.css']
 })
-export class NewAdminAnalyticsComponent implements OnInit {
+export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
+  readonly landingZones = [
+    ['nav', 'Navegación'], ['hero', 'Portada'], ['benefits', 'Beneficios'],
+    ['templates', 'Plantillas'], ['editor', 'Editor visual'], ['steps', 'Cómo funciona'],
+    ['plans', 'Precios'], ['faq', 'Preguntas'], ['footer', 'Pie de página']
+  ];
+  readonly mapSizes = { mobile: 390, tablet: 820, desktop: 1366 };
+  mapWidth: LandingCell['width'] = 'desktop';
+  mapZone = 'hero';
+  mapOpacity = 85;
+  mapError = false;
+  mapReady = false;
+  mapWidthPx = 0;
+  mapHeightPx = 0;
+  frameHeight = 900;
+  frameX = 0;
+  frameY = 0;
+  frameScale = 1;
+  private resize?: ResizeObserver;
+  private requestId = 0;
+  private frame?: HTMLIFrameElement;
+  private pane?: HTMLElement;
+  private get report() {
+    return this.snapshot?.landingHeatmap;
+  }
+
+  get reach() {
+    const buckets = this.report?.depth || [];
+    const total = buckets.reduce((sum, b) => sum + b.count, 0);
+    return [25, 50, 75, 90].map(pct => {
+      const count = buckets.reduce((sum, b) => sum + (b._id >= pct ? b.count : 0), 0);
+      return { pct, count, share: total ? Math.round(count * 100 / total) : null };
+    });
+  }
+
+  get heatCells() {
+    return (this.report?.cells || []).filter(c => c.width === this.mapWidth);
+  }
+
+  get zones() {
+    return this.landingZones.map(([key, name]) => ({
+      key, name, clicks: this.heatCells.reduce((n, c) => n + (c.zone === key ? c.count : 0), 0)
+    }));
+  }
+
+  get mapCells() {
+    const selected = this.heatCells.filter(c => c.zone === this.mapZone);
+    const peak = Math.max(1, ...selected.map(c => c.count));
+    return selected.map(c => ({
+      ...c, intensity: Math.sqrt(c.count / peak),
+      x: (c.col + 0.5) / 24 * 100, y: (c.row + 0.5) / 32 * 100
+    }));
+  }
+
+  get clickTotal(): number {
+    return this.heatCells.reduce((n, c) => n + c.count, 0);
+  }
+
+  get visitTotal() {
+    return this.report?.visits[0] || { views: 0, sessions: 0 };
+  }
+
+  chooseZone(key: string): void {
+    this.mapZone = key;
+    this.measureMap();
+  }
+
+  chooseWidth(width: LandingCell['width']): void {
+    this.mapWidth = width;
+    this.measureMap();
+  }
+
+  @ViewChild('heatWindow') set heatWindow(ref: ElementRef<HTMLIFrameElement> | undefined) {
+    this.resize?.disconnect();
+    this.frame = ref?.nativeElement;
+    this.pane = this.frame?.parentElement || undefined;
+    this.mapReady = false;
+    this.mapError = false;
+  }
+
+  loadMap(): void {
+    this.resize?.disconnect();
+    try {
+      const doc = this.frame?.contentDocument;
+      if (!doc || !this.pane) throw Error();
+      this.resize = new ResizeObserver(() => this.measureMap());
+      this.resize.observe(this.pane);
+      doc.querySelectorAll('img').forEach(img => img.loading = 'eager');
+      doc.querySelectorAll('[data-landing-zone]').forEach(el => this.resize!.observe(el));
+      this.measureMap();
+    } catch {
+      this.mapError = true;
+    }
+  }
+
+  private measureMap(): void {
+    if (!this.frame || !this.pane) return;
+    const section = this.frame.contentDocument?.querySelector<HTMLElement>('[data-landing-zone="' + this.mapZone + '"]');
+    if (!section) { this.mapError = true; return; }
+    const box = section.getBoundingClientRect();
+    if (!box.width || !box.height || !this.pane.clientWidth) return;
+    this.frameScale = Math.min(1, this.pane.clientWidth / box.width);
+    this.mapWidthPx = box.width * this.frameScale;
+    // Extend the reference viewport before cropping sections below the fold.
+    this.frameHeight = Math.max(900, Math.ceil(box.bottom + 2));
+    this.mapHeightPx = box.height * this.frameScale;
+    this.frameX = -box.left * this.frameScale;
+    this.frameY = -box.top * this.frameScale;
+    this.mapReady = true;
+    this.mapError = false;
+  }
+
+  ngOnDestroy(): void {
+    this.requestId++;
+    this.resize?.disconnect();
+  }
   sidebarOpen = false;
   activeTab: AdminAnalyticsTab = 'overview';
   selectedRange: AnalyticsDateRange = '7d';
@@ -108,6 +224,8 @@ export class NewAdminAnalyticsComponent implements OnInit {
   }
 
   async refreshSnapshot(): Promise<void> {
+    const request = ++this.requestId;
+    this.snapshot = null;
     this.loading = true;
     this.toastError = '';
     try {
@@ -122,18 +240,19 @@ export class NewAdminAnalyticsComponent implements OnInit {
         role: this.roleFilter,
         includeDiagnostics: this.includeDiagnostics
       });
+      if (request !== this.requestId) return;
       this.snapshot = dbSnap;
+      if (this.deviceFilter === 'Web Desktop') this.mapWidth = 'desktop';
+      if (this.deviceFilter === 'Web Móvil' || this.deviceFilter === 'Android App') this.mapWidth = 'mobile';
       if (dbSnap.config) {
         this.configForm = { ...dbSnap.config };
       }
     } catch (err: any) {
-      this.toastError =
-        err?.error?.message ||
-        'No se pudo conectar al endpoint /api/analytics/admin/dashboard. Verifica que el Backend esté ejecutándose.';
-      this.snapshot = this.analytics.buildReferenceDemoSnapshot(this.selectedRange, this.configForm);
-      this.sourceMode = 'demo_preview';
+      if (request !== this.requestId) return;
+      this.toastError = err?.error?.message || 'No pudimos consultar la analítica real.';
+      this.snapshot = null;
     } finally {
-      this.loading = false;
+      if (request === this.requestId) this.loading = false;
     }
   }
 
