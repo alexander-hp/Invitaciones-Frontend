@@ -2652,7 +2652,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (rawContent.storyTitle !== undefined) {
+    // A legacy story can supply a missing subtitle, but never replace an edited one.
+    if (rawContent.subheadline == null && rawContent.storyTitle !== undefined) {
       rawContent.subheadline = rawContent.storyTitle;
     }
     if (rawContent.storyBody !== undefined) {

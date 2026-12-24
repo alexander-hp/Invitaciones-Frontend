@@ -10,7 +10,7 @@ const mime = { '.js':'application/javascript', '.css':'text/css', '.html':'text/
 const id = 'a'.repeat(24);
 const event = { _id:'b'.repeat(24), title:'QA offline', type:'otro', date:'2028-12-20', time:'12:30', externalContent:{} };
 const draft = { _id:id, slug:'qa-editor', owner:'ownerQA', event, updatedAt:'2026-06-01T12:45:44.031Z',
-  status:'draft', accessMode:'open', content:{headline:'QA offline', subheadline:'Texto del servidor', template:'template-cumpleanos', message:'Hola',storyBody:'Hola',digitalEnvelope:{account:'12345678901234567899'},customCss:'.x'.repeat(7300)},rsvpSettings:{} };
+  status:'draft', accessMode:'open', content:{headline:'QA offline', subheadline:'Texto del servidor',storyTitle:'Título independiente', template:'template-cumpleanos', message:'Hola',storyBody:'Hola',digitalEnvelope:{account:'12345678901234567899'},customCss:'.x'.repeat(7300)},rsvpSettings:{} };
 const revisions = [], chunks = [];
 let status = 403, holdNext = false, releaseSave;
 const server = http.createServer((req,res) => {
@@ -149,6 +149,14 @@ async function run() {
     assert.equal(draft.content.headline,'Más nuevo');
     console.log('PASS subsequent edits survive slower save acknowledgement');
     assert.deepEqual(await backup(),[]);
+    const subtitle = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('main input')).find(el=>el.value==='Texto del servidor'));
+    await edit(subtitle,'Subtítulo independiente');
+    await page.waitForFunction(()=>document.querySelector('.inv-editor-autosave.is-saved') && !Object.keys(localStorage).some(k=>k.startsWith('velisse:editor:v1:')));
+    assert.equal(draft.content.subheadline,'Subtítulo independiente');
+    await page.reload();
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('main input')).some(el=>el.value==='Subtítulo independiente'));
+    assert.equal(draft.content.storyTitle,'Título independiente');
+    console.log('PASS independent hero subtitle and story title across reload');
   } finally { await browser.close();server.close(); }
 }
 run().catch(e=>{console.error(e.message.slice(0,560));server.close();process.exitCode=1;});
