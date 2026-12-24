@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ConfirmDialogService } from '../../core/confirm-dialog.service';
@@ -71,7 +72,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   autoSaveStatus: 'idle' | 'pending' | 'saving' | 'saved' | 'paused' | 'error' = 'idle';
   autoSaveBlockedReason = '';
   private autoSaveTimer?: ReturnType<typeof setTimeout>;
-  private autoSaveInFlight = false;
+  autoSaveInFlight = false;
   private autoSaveQueued = false;
   private lastAutoSavedPayload = '';
   private lastAutoSavedEventSettings = '';
@@ -764,6 +765,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyedEditor = true;
+    this.flushLocalDraft();
     const shouldFlushPendingChanges = Boolean(this.autoSaveTimer) && !this.saving && !this.publishing && !this.assetUploading && !this.autoSaveInFlight;
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = undefined;
@@ -773,10 +776,15 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   get autoSaveStatusText(): string {
+    if (this.recovery) return 'Copia local pendiente de revisión';
+    if (this.autoSaveStatus === 'paused' && this.autoSaveBlockedReason) return this.autoSaveBlockedReason;
+    if (this.draftCached && ['pending', 'paused', 'error'].includes(this.autoSaveStatus)) {
+      return 'Guardado en este dispositivo · Sin sincronizar';
+    }
     switch (this.autoSaveStatus) {
       case 'pending': return 'Cambios pendientes';
       case 'saving': return 'Guardando automáticamente...';
-      case 'saved': return 'Guardado automáticamente';
+      case 'saved': return 'Sincronizado con Velisse';
       case 'paused': return this.autoSaveBlockedReason || 'Autoguardado en pausa';
       case 'error': return 'No se pudo autoguardar';
       default: return 'Autoguardado activo';
@@ -784,7 +792,14 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   scheduleAutoSave(delay = 900): void {
-    if (!this.invitation || this.loading || this.publishing) return;
+    if (!this.invitation || this.loading || this.recovery || this.destroyedEditor) return;
+    if (!this.editorReady) {
+      this.autoSaveQueued = true;
+      return;
+    }
+    if (this.localTimer) clearTimeout(this.localTimer);
+    this.localTimer = setTimeout(() => this.flushLocalDraft(), Math.min(220, delay));
+    if (this.recoveryBlocked || this.publishing) return;
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     if (this.autoSaveInFlight) {
       this.autoSaveQueued = true;
@@ -854,18 +869,20 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         }
 
         if (eventId) {
+          this.awaitingEvent = true;
           this.api.getEvent(eventId).subscribe({
             next: ({ event }) => {
-              this.event = event;
-              if (this.invitation?.content?.sectionSettings && event.externalContent?.songRequestSettings?.enabled !== undefined) {
+              if (!this.autoSaveQueued) this.event = event;
+              if (!this.autoSaveQueued && this.invitation?.content?.sectionSettings && event.externalContent?.songRequestSettings?.enabled !== undefined) {
                 if (this.invitation.content.sectionSettings.songRequests === undefined) {
                   this.invitation.content.sectionSettings.songRequests = Boolean(event.externalContent.songRequestSettings.enabled);
                 }
               }
               this.ensureContentCollections();
-              this.captureAutoSaveBaseline();
+              this.awaitingEvent = false;
+              this.loadDraft();
             },
-            error: () => { }
+            error: () => { this.awaitingEvent = false; this.loadDraft(); }
           });
         }
 
@@ -884,6 +901,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
           this.activeTab = this.hasCompletedInitialSetup() ? 'plans' : 'content';
         }
         this.loading = false;
+        this.loadDraft();
         setTimeout(() => {
           this.scrollToEditor();
         }, 120);
@@ -954,6 +972,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (slug) {
       localStorage.setItem(`inv_tpl_${slug}`, key);
     }
+    this.scheduleAutoSave();
     if (key && /^[0-9a-fA-F]{24}$/.test(key)) {
       this.invitation.template = key;
     } else {
@@ -995,6 +1014,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       };
     }
     this.invitation.content.subheadline = template.name;
+    this.scheduleAutoSave();
     this.message = `Plantilla seleccionada: ${template.name}`;
     this.clearMessageAfterDelay();
   }
@@ -1091,94 +1111,259 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.autoSaveBlockedReason = '';
   }
 
+  private draft?: LocalDraft;
+  editorReady = false;
+  private awaitingEvent = false;
+  private initialEventRevision?: string;
+  private destroyedEditor = false;
+  private draftCached = false;
+  recoveryBlocked = false;
+  private localTimer?: ReturnType<typeof setTimeout>;
+  recovery?: DraftSnapshot;
+  recoveryConflict = false;
+  localWarning = '';
+
+  private snapshot(): DraftSnapshot {
+    return {
+      revision: this.invitation?.updatedAt || '',
+      payload: JSON.parse(JSON.stringify(this.invitationUpdatePayload())),
+      event: {
+        revision: this.initialEventRevision,
+        date: this.event?.date || '', time: this.event?.time || '',
+        settings: this.getCleanSongRequestSettings()
+      }
+    };
+  }
+
+  private loadDraft(): void {
+    if (!this.invitation || this.editorReady || this.destroyedEditor || this.loading || this.awaitingEvent) return;
+    this.editorReady = true;
+    this.initialEventRevision = this.event?.updatedAt;
+    if (!this.autoSaveQueued) this.captureAutoSaveBaseline();
+    else {
+      this.autoSaveQueued = false;
+      this.scheduleAutoSave(150);
+    }
+    const owner = this.invitation.owner;
+    if (typeof owner !== 'string' || !owner || !this.invitation.updatedAt) {
+      this.localWarning = 'No hay respaldo local disponible. Mantén abierta esta pestaña hasta guardar.';
+      return;
+    }
+    try {
+      this.draft = new LocalDraft(owner, this.getInvitationId(this.invitation));
+      const cached = this.draft.read(this.lastAutoSavedPayload);
+      if (!cached) return;
+      if (!this.hasChanges(cached)) {
+        this.draft.clear();
+        return;
+      }
+      this.recovery = cached;
+      this.recoveryConflict = cached.revision !== this.invitation.updatedAt ||
+        (cached.event.revision !== this.initialEventRevision && this.eventChanged(cached));
+      this.autoSaveStatus = 'paused';
+      this.autoSaveBlockedReason = 'Copia local pendiente de revisión';
+    } catch {
+      this.localWarning = 'No se pudo leer la copia local. No cierres la pestaña si falla el guardado.';
+    }
+  }
+
+  restoreDraft(): void {
+    const copy = this.recovery;
+    if (!copy || !this.invitation || this.recoveryConflict) return;
+    const data = copy.payload;
+    const { slug, accessMode, rsvpSettings, content, template } = data;
+    Object.assign(this.invitation, { slug, accessMode, rsvpSettings, content, template });
+    this.hasSelectedDesign = Boolean(content.template || template || content.visualDesign?.active);
+    if (this.event && copy.event.revision === this.initialEventRevision) {
+      this.event.date = copy.event.date;
+      this.event.time = copy.event.time;
+      this.event.externalContent = { ...this.event.externalContent, songRequestSettings: copy.event.settings };
+    }
+    this.ensureContentCollections();
+    this.ensureRsvpSettings();
+    this.syncEditorTextFields();
+    this.recovery = undefined;
+    this.flushLocalDraft();
+    this.scheduleAutoSave(150);
+  }
+
+  discardCopy(): void {
+    this.confirmDialogService.confirm({
+      title: '¿Descartar la copia de este dispositivo?',
+      message: 'Se conservará la versión del servidor y se quitarán los cambios locales sin sincronizar.',
+      confirmText: 'Descartar copia', cancelText: 'Volver', type: 'danger'
+    }).then(confirmed => {
+      if (!confirmed) return;
+      this.draft?.clear();
+      this.recovery = undefined;
+      this.autoSaveStatus = 'idle';
+      this.scheduleAutoSave(200);
+    });
+  }
+
+  downloadCopy(): void {
+    const copy = this.recovery || this.snapshot();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'velisse-borrador-' + this.getInvitationId(this.invitation) + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  private hasChanges(copy: DraftSnapshot): boolean {
+    return JSON.stringify(copy.payload) !== this.lastAutoSavedPayload || this.eventChanged(copy);
+  }
+
+  private eventChanged(copy: DraftSnapshot): boolean {
+    return copy.event.date !== this.lastAutoSavedEventDate || copy.event.time !== this.lastAutoSavedEventTime ||
+      JSON.stringify(copy.event.settings) !== this.lastAutoSavedEventSettings;
+  }
+
+  private backup(copy: DraftSnapshot): void {
+    if (!this.editorReady || this.recovery || !this.draft || !this.lastAutoSavedPayload) return;
+    if (!this.hasChanges(copy) && !this.autoSaveInFlight && !this.recoveryBlocked) {
+      this.draft.clear();
+      this.draftCached = false;
+      this.localWarning = '';
+      return;
+    }
+    this.draftCached = this.draft.write(copy, this.lastAutoSavedPayload);
+    this.localWarning = this.draftCached ? '' :
+      'No se pudo respaldar en este navegador. Descarga una copia antes de salir.';
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange(): void {
+    if (document.hidden) this.flushLocalDraft();
+  }
+
+  @HostListener('window:pagehide')
+  flushLocalDraft(): void {
+    if (this.localTimer) clearTimeout(this.localTimer);
+    this.localTimer = undefined;
+    if (this.editorReady && this.invitation && !this.loading) this.backup(this.snapshot());
+  }
+
   private runAutoSave(): void {
     this.autoSaveTimer = undefined;
-    if (!this.invitation || this.loading) return;
+    if (!this.invitation || this.loading || !this.editorReady || this.recovery || this.recoveryBlocked) return;
     if (this.saving || this.publishing || this.assetUploading) {
-      this.scheduleAutoSave(700);
+      if (!this.destroyedEditor) this.scheduleAutoSave(700);
       return;
     }
     if (this.autoSaveInFlight) {
       this.autoSaveQueued = true;
       return;
     }
-
-    const validationError = this.getRsvpDeadlineValidationError() || this.getDigitalEnvelopeValidationError();
-    if (validationError) {
+    this.flushLocalDraft();
+    const reason = this.getRsvpDeadlineValidationError() || this.getDigitalEnvelopeValidationError();
+    if (reason) {
       this.autoSaveStatus = 'paused';
-      this.autoSaveBlockedReason = `Completa el dato marcado: ${validationError}`;
+      this.autoSaveBlockedReason = 'Completa el dato marcado: ' + reason;
       return;
     }
+    this.syncDraft('auto');
+  }
 
-    const payload = this.invitationUpdatePayload();
-    const serialized = JSON.stringify(payload);
-    const eventSettings = this.getCleanSongRequestSettings();
-    const serializedEventSettings = JSON.stringify(eventSettings);
-    const eventDateChanged = (this.event?.date || '') !== this.lastAutoSavedEventDate;
-    const eventTimeChanged = (this.event?.time || '') !== this.lastAutoSavedEventTime;
-    const eventSettingsChanged = serializedEventSettings !== this.lastAutoSavedEventSettings;
-
-    if (serialized === this.lastAutoSavedPayload && !eventSettingsChanged && !eventDateChanged && !eventTimeChanged) {
+  private syncDraft(mode: 'auto' | 'manual' | 'publish' | 'asset'): void {
+    if (!this.invitation || this.recovery || this.recoveryBlocked || !this.editorReady) {
+      if (mode === 'asset') this.assetUploading = false;
+      return;
+    }
+    if (this.autoSaveInFlight) {
+      this.autoSaveQueued = true;
+      if (mode === 'asset') this.assetUploading = false;
+      if (mode !== 'auto') this.message = 'Guardando los cambios anteriores. Espera a que termine la sincronización.';
+      return;
+    }
+    if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
+    this.autoSaveTimer = undefined;
+    const snapshot = this.snapshot();
+    this.backup(snapshot);
+    if (mode === 'auto' && !this.hasChanges(snapshot)) {
       this.autoSaveStatus = 'saved';
       return;
     }
-
+    const serialized = JSON.stringify(snapshot.payload);
+    const settings = JSON.stringify(snapshot.event.settings);
+    const eventId = this.getEventId();
+    const eventDelta: any = {};
+    if (snapshot.event.date !== this.lastAutoSavedEventDate) eventDelta.date = snapshot.event.date;
+    if (snapshot.event.time !== this.lastAutoSavedEventTime) eventDelta.time = snapshot.event.time;
+    if (settings !== this.lastAutoSavedEventSettings) eventDelta.songRequestSettings = snapshot.event.settings;
+    if (Object.keys(eventDelta).length && this.initialEventRevision) eventDelta.revision = this.initialEventRevision;
     this.autoSaveInFlight = true;
     this.autoSaveStatus = 'saving';
-    this.api.updateInvitation(this.getInvitationId(this.invitation), payload).subscribe({
-      next: () => {
-        const eventId = this.getEventId();
-        if (eventId && this.event && (eventSettingsChanged || eventDateChanged || eventTimeChanged)) {
-          const rawExternalContent: ExternalContent = {
-            ...(this.event.externalContent || {}),
-            songRequestSettings: eventSettings
-          };
-          const eventUpdatePayload: Partial<EventPayload> = {
-            externalContent: this.sanitizePayload(rawExternalContent),
-            date: this.event.date,
-            time: this.event.time
-          };
-          this.api.updateEvent(eventId, eventUpdatePayload).subscribe({
-            next: ({ event }) => {
-              this.event = event;
-              this.finishAutoSave(serialized, serializedEventSettings);
-            },
-            error: () => this.failAutoSave()
-          });
-          return;
-        }
-        this.finishAutoSave(serialized, serializedEventSettings);
+    this.saving = mode === 'manual';
+    this.publishing = mode === 'publish';
+    this.error = '';
+    const fail = (err: any) => {
+      this.autoSaveInFlight = this.saving = this.publishing = false;
+      if (mode === 'asset') this.assetUploading = false;
+      this.autoSaveStatus = 'error';
+      this.backup(this.snapshot());
+      this.recoveryBlocked = err.status === 409 && err.error?.code !== 'DRAFT_INCOMPLETE';
+      this.error = this.getFriendlyErrorMessage(err) + (this.draftCached
+        ? ' Tus cambios siguen en este navegador.' : ' Mantén abierta esta pestaña y descarga una copia.');
+      if (this.autoSaveQueued && !this.recoveryBlocked && !this.destroyedEditor) {
+        this.autoSaveQueued = false;
+        this.scheduleAutoSave(1200);
+      }
+    };
+    const finish = () => {
+      this.lastAutoSavedEventSettings = settings;
+      this.lastAutoSavedEventDate = snapshot.event.date;
+      this.lastAutoSavedEventTime = snapshot.event.time;
+      const newer = this.hasChanges(this.snapshot());
+      this.autoSaveInFlight = this.saving = false;
+      if (mode === 'asset') this.assetUploading = false;
+      this.autoSaveQueued = false;
+      if (newer) {
+        this.publishing = false;
+        this.backup(this.snapshot());
+        if (!this.destroyedEditor) this.scheduleAutoSave(150);
+        if (mode === 'publish') this.error = 'Hay cambios nuevos. Espera a que se guarden y vuelve a publicar.';
+        return;
+      }
+      this.draft?.clear();
+      this.draftCached = false;
+      this.localWarning = '';
+      this.autoSaveStatus = 'saved';
+      if (mode === 'publish') {
+        this.publishSavedDraft(this.getInvitationId(this.invitation));
+      } else if (mode === 'manual' || mode === 'asset') {
+        this.message = mode === 'asset' ? 'Archivo guardado en Velisse.' : 'Cambios guardados en Velisse.';
+        this.clearMessageAfterDelay();
+      }
+    };
+    this.api.saveEditorDraft(this.invitation, this.lastAutoSavedPayload, snapshot.payload).subscribe({
+      next: ({ invitation }) => {
+        // A delayed reply must not overwrite fields typed while the request was in flight.
+        if (!this.invitation) return;
+        this.invitation.updatedAt = invitation.updatedAt;
+        this.lastAutoSavedPayload = serialized;
+        this.publicUrl = window.location.origin + '/new/i/' + invitation.slug;
+        if (!eventId || !Object.keys(eventDelta).length) { finish(); return; }
+        this.backup(this.snapshot());
+        this.api.updateEditorSchedule(eventId, eventDelta).subscribe({
+          next: ({ event }) => {
+            this.initialEventRevision = event.updatedAt;
+            if (this.event) this.event.updatedAt = event.updatedAt;
+            finish();
+          },
+          error: fail
+        });
       },
-      error: () => this.failAutoSave()
+      error: fail
     });
-  }
-
-  private finishAutoSave(serialized: string, serializedEventSettings: string): void {
-    this.lastAutoSavedPayload = serialized;
-    this.lastAutoSavedEventSettings = serializedEventSettings;
-    this.lastAutoSavedEventDate = this.event?.date || '';
-    this.lastAutoSavedEventTime = this.event?.time || '';
-    this.autoSaveInFlight = false;
-    this.autoSaveStatus = 'saved';
-    if (this.autoSaveQueued) {
-      this.autoSaveQueued = false;
-      this.scheduleAutoSave(150);
-    }
-  }
-
-  private failAutoSave(): void {
-    this.autoSaveInFlight = false;
-    this.autoSaveStatus = 'error';
-    if (this.autoSaveQueued) {
-      this.autoSaveQueued = false;
-      this.scheduleAutoSave(1200);
-    }
   }
 
   save(): void {
     if (!this.invitation) return;
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = undefined;
+    this.flushLocalDraft();
     const deadlineError = this.getRsvpDeadlineValidationError();
     if (deadlineError) {
       this.activeTab = 'rsvp';
@@ -1193,98 +1378,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.error = `❌ ${envelopeError}`;
       return;
     }
-    this.saving = true;
     this.message = '';
-    this.error = '';
-
-    const invId = this.getInvitationId(this.invitation);
-    const slug = this.invitation.slug;
-    const activeTemplateKey = this.selectedTemplateKey();
-    if (invId && activeTemplateKey) {
-      localStorage.setItem(`inv_tpl_${invId}`, activeTemplateKey);
-    }
-    if (slug && activeTemplateKey) {
-      localStorage.setItem(`inv_tpl_${slug}`, activeTemplateKey);
-    }
-
-    const rootTemplate = (this.invitation.template && /^[0-9a-fA-F]{24}$/.test(this.invitation.template)) ? this.invitation.template : undefined;
-
-    this.api.updateInvitation(invId, {
-      slug: this.invitation.slug,
-      accessMode: this.invitation.accessMode,
-      rsvpSettings: this.sanitizePayload(this.getRsvpSettingsPayload()),
-      template: rootTemplate,
-      content: this.sanitizePayload(this.getContentPayload())
-    }).subscribe({
-      next: ({ invitation }) => {
-        this.invitation = invitation;
-        if (rootTemplate) this.invitation.template = rootTemplate;
-        if (!this.invitation.content) this.invitation.content = {};
-        if (activeTemplateKey) {
-          this.invitation.content.template = activeTemplateKey;
-          this.hasSelectedDesign = true;
-        }
-        if (!this.invitation.content.palette) this.invitation.content.palette = { primary: '#1f2a44', secondary: '#f7f2ea', accent: '#b67b4b' };
-        if (!this.invitation.accessMode) this.invitation.accessMode = 'open';
-        if (!this.invitation.accessMode) this.invitation.accessMode = 'open';
-        this.ensureContentCollections();
-        this.ensureRsvpSettings();
-        this.syncEditorTextFields();
-        this.captureAutoSaveBaseline();
-        this.publicUrl = `${window.location.origin}/new/i/${invitation.slug}`;
-
-        const eventId = this.getEventId();
-        if (eventId && this.event) {
-          const cleanDj = this.getCleanSongRequestSettings();
-          if (!this.event.externalContent) this.event.externalContent = {};
-          this.event.externalContent.songRequestSettings = cleanDj;
-          if (this.invitation?.content) {
-            this.invitation.content.songRequestSettings = { ...cleanDj };
-          }
-
-          const rawExternalContent: ExternalContent = {
-            ...(this.event.externalContent || {}),
-            songRequestSettings: cleanDj
-          };
-
-          const eventPayload: Partial<EventPayload> = {
-            externalContent: this.sanitizePayload(rawExternalContent),
-            date: this.event.date,
-            time: this.event.time
-          };
-
-          this.api.updateEvent(eventId, eventPayload).subscribe({
-            next: ({ event }) => {
-              this.event = event;
-              this.lastAutoSavedEventDate = event.date || '';
-              this.lastAutoSavedEventTime = event.time || '';
-              this.message = '✅ Cambios guardados correctamente.';
-              this.saving = false;
-              this.clearMessageAfterDelay();
-            },
-            error: () => {
-              this.message = '✅ Cambios guardados en la invitación.';
-              this.saving = false;
-              this.clearMessageAfterDelay();
-            }
-          });
-        } else {
-          this.message = '✅ Cambios guardados correctamente.';
-          this.saving = false;
-          this.clearMessageAfterDelay();
-        }
-      },
-      error: (error) => {
-        const friendly = this.getFriendlyErrorMessage(error);
-        if (friendly.includes('ya está ocupada')) {
-          this.error = friendly;
-        } else {
-          const statusCode = error.status ? ` (HTTP ${error.status})` : '';
-          this.error = `❌ Error al guardar${statusCode}: ${friendly}`;
-        }
-        this.saving = false;
-      }
-    });
+    this.syncDraft('manual');
   }
 
   syncSongRequestActive(active: boolean): void {
@@ -1304,6 +1399,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   publish(): void {
     if (!this.invitation) return;
+    this.flushLocalDraft();
+    if (this.publishing || this.saving || this.autoSaveInFlight) return;
     if (!this.hasSelectedDesign) {
       this.goToDesignChoice('Antes de publicar, elige cómo quieres diseñar tu invitación. Puedes cambiar de método después sin perder los datos del evento.');
       return;
@@ -1322,85 +1419,43 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.error = `❌ ${envelopeError}`;
       return;
     }
-    const invitationId = this.getInvitationId(this.invitation);
-    this.publishing = true;
     this.message = '';
-    this.error = '';
+    this.syncDraft('publish');
+  }
 
-    const rootTemplate = (this.invitation.template && /^[0-9a-fA-F]{24}$/.test(this.invitation.template)) ? this.invitation.template : undefined;
-
-    this.api.updateInvitation(invitationId, {
-      slug: this.invitation.slug,
-      accessMode: this.invitation.accessMode,
-      rsvpSettings: this.sanitizePayload(this.getRsvpSettingsPayload()),
-      template: rootTemplate,
-      content: this.sanitizePayload(this.getContentPayload())
-    }).subscribe({
-      next: () => {
-        const eventId = this.getEventId();
-        if (eventId && this.event) {
-          const cleanDj = this.getCleanSongRequestSettings();
-          if (!this.event.externalContent) this.event.externalContent = {};
-          this.event.externalContent.songRequestSettings = cleanDj;
-          if (this.invitation?.content) {
-            this.invitation.content.songRequestSettings = { ...cleanDj };
-          }
-
-          const rawExternalContent: ExternalContent = {
-            ...(this.event.externalContent || {}),
-            songRequestSettings: cleanDj
-          };
-
-          const eventPayload: Partial<EventPayload> = {
-            externalContent: this.sanitizePayload(rawExternalContent),
-            date: this.event.date,
-            time: this.event.time
-          };
-
-          this.api.updateEvent(eventId, eventPayload).subscribe({
-            next: ({ event }) => {
-              this.event = event;
-              this.lastAutoSavedEventDate = event.date || '';
-              this.lastAutoSavedEventTime = event.time || '';
-            },
-            error: () => { }
-          });
+  private publishSavedDraft(invitationId: string): void {
+    const submitted = this.snapshot();
+    this.api.publishInvitation(invitationId).subscribe({
+      next: (res) => {
+        const { invitation, publicUrl, message, warning } = res as any;
+        if (this.invitation && JSON.stringify(submitted) !== JSON.stringify(this.snapshot())) {
+          this.invitation.updatedAt = invitation.updatedAt;
+          this.invitation.status = invitation.status;
+          this.publishing = false;
+          this.backup(this.snapshot());
+          this.message = 'Versión anterior publicada. Guardando tus cambios nuevos en el borrador.';
+          this.scheduleAutoSave(150);
+          return;
         }
-
-        this.api.publishInvitation(invitationId).subscribe({
-          next: (res) => {
-            const { invitation, publicUrl, message, warning } = res as any;
-            this.invitation = invitation;
-            if (this.invitation) {
-              if (!this.invitation.content.palette) this.invitation.content.palette = { primary: '#1f2a44', secondary: '#f7f2ea', accent: '#b67b4b' };
-              if (!this.invitation.accessMode) this.invitation.accessMode = 'open';
-              this.ensureContentCollections();
-              this.ensureRsvpSettings();
-              this.syncEditorTextFields();
-              this.captureAutoSaveBaseline();
-            }
-            this.publicUrl = publicUrl ? publicUrl.replace('/i/', '/new/i/') : `${window.location.origin}/new/i/${invitation.slug}`;
-            let successMsg = '🎉 ¡Invitación guardada y publicada exitosamente!';
-            if (message && message.includes('SMTP')) {
-              successMsg += ' (Nota: no se envió correo por SMTP no configurado)';
-            } else if (warning) {
-              successMsg += ` (${warning})`;
-            }
-            this.message = successMsg;
-            this.publishing = false;
-            this.clearMessageAfterDelay();
-          },
-          error: (error) => {
-            const friendly = this.getFriendlyErrorMessage(error);
-            if (friendly.includes('ya está ocupada')) {
-              this.error = friendly;
-            } else {
-              const statusCode = error.status ? ` (HTTP ${error.status})` : '';
-              this.error = `❌ Error al publicar la invitación${statusCode}: ${friendly}`;
-            }
-            this.publishing = false;
-          }
-        });
+        this.invitation = invitation;
+        if (this.invitation) {
+          if (!this.invitation.content.palette) this.invitation.content.palette = { primary: '#1f2a44', secondary: '#f7f2ea', accent: '#b67b4b' };
+          if (!this.invitation.accessMode) this.invitation.accessMode = 'open';
+          this.ensureContentCollections();
+          this.ensureRsvpSettings();
+          this.syncEditorTextFields();
+          this.captureAutoSaveBaseline();
+        }
+        this.publicUrl = publicUrl ? publicUrl.replace('/i/', '/new/i/') : `${window.location.origin}/new/i/${invitation.slug}`;
+        let successMsg = '🎉 ¡Invitación guardada y publicada exitosamente!';
+        if (message && message.includes('SMTP')) {
+          successMsg += ' (Nota: no se envió correo por SMTP no configurado)';
+        } else if (warning) {
+          successMsg += ` (${warning})`;
+        }
+        this.message = successMsg;
+        this.publishing = false;
+        this.clearMessageAfterDelay();
       },
       error: (error) => {
         const friendly = this.getFriendlyErrorMessage(error);
@@ -1408,7 +1463,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
           this.error = friendly;
         } else {
           const statusCode = error.status ? ` (HTTP ${error.status})` : '';
-          this.error = `❌ Error al guardar antes de publicar${statusCode}: ${friendly}`;
+          this.error = `❌ Error al publicar la invitación${statusCode}: ${friendly}`;
         }
         this.publishing = false;
       }
@@ -2162,6 +2217,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   private getFriendlyErrorMessage(err: any): string {
+    if (err?.status === 409) return 'Otra sesión modificó la invitación. Descarga tu copia antes de revisar la otra versión.';
+    if (err?.status === 403) return 'Velisse no pudo sincronizar los cambios. Revisa tu acceso o el tamaño del diseño.';
     const raw = err.error?.message || err.message || (typeof err === 'string' ? err : '');
     const strError = JSON.stringify(err || {});
 
@@ -2202,36 +2259,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   private persistUploadedAsset(): void {
-    if (!this.invitation) return;
-    const rootTemplate = (this.invitation.template && /^[0-9a-fA-F]{24}$/.test(this.invitation.template)) ? this.invitation.template : undefined;
-
-    this.api.updateInvitation(this.getInvitationId(this.invitation), {
-      slug: this.invitation.slug,
-      accessMode: this.invitation.accessMode,
-      rsvpSettings: this.sanitizePayload(this.getRsvpSettingsPayload()),
-      template: rootTemplate,
-      content: this.sanitizePayload(this.getContentPayload())
-    }).subscribe({
-      next: ({ invitation }) => {
-        this.invitation = invitation;
-        if (rootTemplate) this.invitation.template = rootTemplate;
-        if (!this.invitation.content) this.invitation.content = {};
-        if (!this.invitation.content.palette) this.invitation.content.palette = { primary: '#1f2a44', secondary: '#f7f2ea', accent: '#b67b4b' };
-        if (!this.invitation.accessMode) this.invitation.accessMode = 'open';
-        this.ensureContentCollections();
-        this.ensureRsvpSettings();
-        this.syncEditorTextFields();
-        this.captureAutoSaveBaseline();
-        this.publicUrl = `${window.location.origin}/new/i/${invitation.slug}`;
-        this.assetMessage = 'Asset subido y guardado.';
-        this.assetUploading = false;
-        this.clearMessageAfterDelay();
-      },
-      error: (error) => {
-        this.error = this.getFriendlyErrorMessage(error);
-        this.assetUploading = false;
-      }
-    });
+    this.syncDraft('asset');
   }
 
   private formatDateForDateTimeLocalInput(dateVal: any): string {

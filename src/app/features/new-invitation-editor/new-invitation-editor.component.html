@@ -63,6 +63,17 @@
       <app-event-header [event]="event" [backUrl]="'/new/events/' + getEventId()"
         [backLabel]="event?.title || 'Detalle del Evento'"></app-event-header>
 
+      <section *ngIf="recovery || localWarning || autoSaveStatus === 'error'" role="status"
+        class="nw-draft-alert" style="padding:12px 16px;border-left:4px solid #aa650e;background:#fff8e9;color:#452e17;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <span style="flex:1 1 230px">
+          {{ recovery ? (recoveryConflict ? 'Hay una copia sin sincronizar y una versión más reciente en Velisse. Descarga la copia para comparar.' : 'Hay cambios sin sincronizar en este navegador. ¿Quieres recuperarlos?') :
+             localWarning || (recoveryBlocked ? 'Otra sesión guardó cambios. Descarga esta copia antes de actualizar.' : autoSaveStatusText) }}
+        </span>
+        <button type="button" *ngIf="recovery && !recoveryConflict" class="nw-btn nw-btn-primary nw-btn-sm" (click)="restoreDraft()">Recuperar cambios</button>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="downloadCopy()">Descargar copia</button>
+        <button type="button" *ngIf="recovery" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="discardCopy()">Descartar copia</button>
+        <button type="button" *ngIf="!recovery && !recoveryBlocked && autoSaveStatus === 'error'" class="nw-btn nw-btn-primary nw-btn-sm" (click)="save()" [disabled]="saving || publishing">Reintentar</button>
+      </section>
       <div class="inv-editor-toolbar">
         <div class="inv-editor-toolbar-main" data-tour="inv-editor-toolbar">
           <div class="inv-editor-heading">
@@ -79,11 +90,11 @@
               <span class="inv-editor-autosave-dot"></span>
               {{ autoSaveStatusText }}
             </span>
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="save()" [disabled]="saving">
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="save()" [disabled]="!editorReady || !!recovery || recoveryBlocked || saving || publishing">
               {{ saving ? 'Guardando...' : 'Guardar cambios' }}
             </button>
             <button type="button" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="publish()" [disabled]="publishing || saving">
+              (click)="publish()" [disabled]="!editorReady || !!recovery || recoveryBlocked || publishing || saving || autoSaveInFlight">
               {{ publishing ? 'Publicando...' : (invitation.status === 'published' ? 'Publicar cambios' : 'Publicar') }}
             </button>
             <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="viewPreview()"

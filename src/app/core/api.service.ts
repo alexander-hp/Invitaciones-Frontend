@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { changesSince, sendDraft } from './invitation-draft';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, from, of, throwError } from 'rxjs';
 import { map, catchError, switchMap, tap } from 'rxjs/operators';
@@ -738,6 +739,20 @@ export class ApiService {
   createInvitation(payload: InvitationPayload): Observable<{ invitation: InvitationModel; publicUrl: string }> {
     const cleanPayload = this.sanitizeInvitationPayload(payload);
     return this.http.post<{ invitation: InvitationModel; publicUrl: string }>(`${this.apiUrl}/invitations`, cleanPayload);
+  }
+
+  saveEditorDraft(invitation: InvitationModel, base: string, payload: Partial<InvitationPayload>): Observable<{ invitation: InvitationModel }> {
+    const id = invitation._id || invitation.id;
+    if (!id || !invitation.updatedAt) return throwError(() => new Error('Falta la versión de la invitación.'));
+    const next = JSON.parse(JSON.stringify(this.sanitizeInvitationPayload(payload)));
+    const previous = this.sanitizeInvitationPayload(JSON.parse(base));
+    const delta = changesSince(previous, next, invitation.updatedAt);
+    if (!delta) return of({ invitation });
+    return sendDraft(this.http, `${this.apiUrl}/invitations/${id}/draft`, delta);
+  }
+
+  updateEditorSchedule(id: string, payload: Partial<EventPayload>): Observable<{ event: EventModel }> {
+    return this.http.patch<{ event: EventModel }>(`${this.apiUrl}/events/${id}/invitation-schedule`, payload);
   }
 
   updateInvitation(id: string, payload: Partial<InvitationPayload>): Observable<{ invitation: InvitationModel }> {
