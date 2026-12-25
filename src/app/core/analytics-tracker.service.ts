@@ -70,15 +70,15 @@ export interface AnalyticsOverviewKpis {
   activeUsers: number;
   totalSessions: number;
   totalPageviews: number;
-  avgDwellSeconds: number;
-  globalConversionRate: number;
+  avgDwellSeconds: number | null;
+  globalConversionRate: number | null;
   uxFrictionCount: number;
   rageClicksCount: number;
   deadClicksCount: number;
   abandonedFormsCount: number;
   qaErrorsCount: number;
-  apiErrorRate: number;
-  avgApiLatencyMs: number;
+  apiErrorRate: number | null;
+  avgApiLatencyMs: number | null;
 }
 
 export interface DailyTrendPoint {
@@ -100,7 +100,7 @@ export interface FunnelStepMetric {
   conversionFromPrev: number;
   dropOffRate: number;
   dropOffUsers: number;
-  avgTimeSec: number;
+  avgTimeSec: number | null;
 }
 
 export interface FunnelDefinitionReport {
@@ -118,8 +118,8 @@ export interface SectionUsageMetric {
   moduleGroup: 'Captación' | 'Gestión Evento' | 'Diseño Invitación' | 'Experiencia Invitado' | 'Operación Staff' | 'Cuenta / Admin';
   views: number;
   uniqueUsers: number;
-  avgDwellSec: number;
-  avgScrollPct: number;
+  avgDwellSec: number | null;
+  avgScrollPct: number | null;
   avgLoadMs?: number;
   exits?: number;
   exitRatePct: number;
@@ -169,14 +169,14 @@ export interface FormAbandonmentMetric {
   submitted?: number;
   abandonRatePct: number;
   lastTouchedField: string;
-  avgTimeBeforeExitSec: number;
+  avgTimeBeforeExitSec: number | null;
 }
 
 export interface DeviceExperienceMetric {
   device: string;
   sessions: number;
   sharePct: number;
-  avgLoadMs: number;
+  avgLoadMs: number | null;
   frictionRatePct: number;
   errorRatePct: number;
   conversionPct: number;
@@ -211,7 +211,7 @@ export interface ApiEndpointHealthMetric {
   method: string;
   calls: number;
   avgLatencyMs: number;
-  p95LatencyMs: number;
+  maxLatencyMs: number;
   failures: number;
   errorRatePct: number;
 }
@@ -237,6 +237,8 @@ export interface LandingCell {
 }
 
 export interface AdminAnalyticsSnapshot {
+  includeDiagnostics?: boolean;
+  apiTotalCalls?: number;
   landingHeatmap?: {
     cells: LandingCell[];
     visits: { views: number; sessions: number }[];
@@ -934,9 +936,7 @@ export class AnalyticsTrackerService {
     if (options.role && options.role !== 'ALL') {
       params = params.set('role', options.role);
     }
-    if (options.includeDiagnostics !== undefined) {
-      params = params.set('includeDiagnostics', String(options.includeDiagnostics));
-    }
+    params = params.set('includeDiagnostics', String(options.includeDiagnostics === true));
 
     return firstValueFrom(
       this.http.get<AdminAnalyticsSnapshot>(`${environment.apiUrl}/analytics/admin/dashboard`, { params })
@@ -1117,8 +1117,8 @@ export class AnalyticsTrackerService {
         { id: 'q2', kind: 'slow_endpoint', title: 'GET /api/visual-design-templates/catalog (2140 ms)', routeOrEndpoint: '/new/invitations/:id/visual-editor', pageLabel: 'Editor Visual 3 en 1', pageSection: 'Galería de Plantillas', occurrences: scale(18), affectedUsers: scale(15), statusOrCode: '2140ms', browserDevice: 'Chrome · Web Móvil', lastBreadcrumb: 'Apertura de catálogo comunitario', lastSeen: new Date().toISOString(), severity: 'media' }
       ],
       apiHealth: [
-        { method: 'GET', endpoint: '/api/public/invitations/:slug', calls: scale(5980), avgLatencyMs: 142, p95LatencyMs: 310, failures: scale(6), errorRatePct: 0.1 },
-        { method: 'GET', endpoint: '/api/visual-design-templates/catalog', calls: scale(940), avgLatencyMs: 680, p95LatencyMs: 2140, failures: scale(4), errorRatePct: 0.4 }
+        { method: 'GET', endpoint: '/api/public/invitations/:slug', calls: scale(5980), avgLatencyMs: 142, maxLatencyMs: 310, failures: scale(6), errorRatePct: 0.1 },
+        { method: 'GET', endpoint: '/api/visual-design-templates/catalog', calls: scale(940), avgLatencyMs: 680, maxLatencyMs: 2140, failures: scale(4), errorRatePct: 0.4 }
       ],
       insights: [
         { id: 'i1', area: 'UX / Diseño', priority: 'P0 Urgente', title: 'Clics repetidos en "Exportar / Guardar Vista Previa" (Editor Visual)', pageLabel: 'Editor Visual 3 en 1 (Lienzo)', pageSection: 'Barra superior · Exportación', evidence: `${scale(21)} rage-clicks detectados en Editor Visual (76% móvil).`, suggestedAction: 'Mostrar estado de progreso instantáneo y deshabilitar doble toque mientras renderiza.', affectedRoute: '/new/invitations/:id/visual-editor' },

@@ -10,6 +10,7 @@ const mime = { '.js':'application/javascript', '.css':'text/css', '.html':'text/
 const events = [];
 let fail = false;
 let loads = 0;
+const probeFilters = [];
 const server = http.createServer((req,res) => {
   const u = new URL(req.url,'http://localhost');
   const api = (s, status = 200) => {
@@ -29,10 +30,12 @@ const server = http.createServer((req,res) => {
   }
   if (u.pathname === '/api/analytics/admin/dashboard') {
     loads++;
+    probeFilters.push(u.searchParams.get('includeDiagnostics'));
     if (fail) return api({message:'Offline QA'},503);
     return api({generatedAt:new Date().toISOString(),sourceMode:'backend_db',range:'7d',
-      config:{captureEnabled:true}, storageStats:{totalStoredEvents:120},
-      kpis:{totalPageviews:12,activeUsers:3,totalSessions:6}, dailyTrend:[],funnels:[],sections:[],exitRoutes:[],
+      includeDiagnostics:u.searchParams.get('includeDiagnostics')==='true',apiTotalCalls:0,
+      config:{captureEnabled:true,captureApiHealthSample:true}, storageStats:{totalStoredEvents:120},
+      kpis:{totalPageviews:12,activeUsers:3,totalSessions:6,avgApiLatencyMs:null,avgDwellSeconds:null,apiErrorRate:null,globalConversionRate:null}, dailyTrend:[],funnels:[],sections:[],exitRoutes:[],
       subTabsUsage:[],features:[],uxIncidents:[],formAbandonments:[],devices:[],rolesBreakdown:[],qaIssues:[],
       apiHealth:[],insights:[],recentLiveEvents:[],
       landingHeatmap:{visits:[{views:12,sessions:6}], depth:[{_id:25,count:3},{_id:90,count:1}],
@@ -85,6 +88,17 @@ async function run() {
     await page.goto(admin,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('.analytics-tabs');
     await page.waitForSelector('.analytics-section');
+    assert.equal(probeFilters.at(-1),'false');
+    const selector='.inline-diag-check input';
+    assert.equal(await page.$eval(selector,el=>el.checked),false);
+    assert(await page.evaluate(()=>document.body.innerText.includes('Sin datos') && !document.body.innerText.includes('Óptima')));
+    await page.click(selector);
+    await page.waitForSelector('.analytics-mode-banner strong');
+    assert.equal(probeFilters.at(-1),'true');
+    await page.click('.analytics-mode-banner button');
+    await page.waitForSelector('.analytics-section');
+    assert.equal(probeFilters.at(-1),'false');
+    console.log('PASS QA opt-in with banner, no invented duration or latency');
     await page.click('.analytics-tabs button:nth-child(2)');
     await page.waitForSelector('.hm-overlay span',{visible:true});
     for (const position of [1,2,3]) {

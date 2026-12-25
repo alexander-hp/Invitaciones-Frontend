@@ -146,7 +146,7 @@ export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
 
   deviceFilter = 'ALL';
   roleFilter = 'ALL';
-  includeDiagnostics = true;
+  includeDiagnostics = false;
 
   loading = true;
   savingConfig = false;
@@ -241,6 +241,7 @@ export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
         includeDiagnostics: this.includeDiagnostics
       });
       if (request !== this.requestId) return;
+      if (dbSnap.sourceMode !== 'backend_db') throw new Error('Fuente inesperada');
       this.snapshot = dbSnap;
       if (this.deviceFilter === 'Web Desktop') this.mapWidth = 'desktop';
       if (this.deviceFilter === 'Web Móvil' || this.deviceFilter === 'Android App') this.mapWidth = 'mobile';
@@ -327,7 +328,7 @@ export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
     try {
       await this.analytics.sendDiagnosticProbe(kind);
       this.sourceMode = 'backend_db';
-      this.includeDiagnostics = true;
+      // Running a probe must not silently mix it into customer metrics.
       await this.refreshSnapshot();
       const msgMap = {
         ux_rage: 'Sonda Rage Click guardada en MongoDB correctamente.',
@@ -392,6 +393,7 @@ export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
   exportRoadmapReportCsv(): void {
     if (!this.snapshot) return;
     const rows: string[][] = [
+      ['Fuente', this.sourceMode === 'demo_preview' ? 'Ejemplo ficticio' : this.includeDiagnostics ? 'BD con pruebas' : 'BD sin pruebas identificadas', this.selectedRange, this.deviceFilter, this.roleFilter],
       ['Categoria', 'Prioridad / Estado', 'Ruta / Elemento', 'Evidencia / Metricas', 'Accion Recomendada']
     ];
 
@@ -403,7 +405,7 @@ export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
         'Seccion',
         sec.adoptionStatus,
         `${sec.label} (${sec.route})`,
-        `Vistas: ${sec.views} | Usuarios: ${sec.uniqueUsers} | Estancia: ${sec.avgDwellSec}s | Fuga: ${sec.exitRatePct}%`,
+        `Vistas: ${sec.views} | Usuarios: ${sec.uniqueUsers} | Estancia: ${this.formatDuration(sec.avgDwellSec)} | Fuga: ${sec.exitRatePct}%`,
         sec.adoptionStatus === 'Alta Fuga' ? 'Revisar friccion UX y carga' : 'Monitorear'
       ]);
     }
@@ -418,18 +420,19 @@ export class NewAdminAnalyticsComponent implements OnInit, OnDestroy {
       '\uFEFF' +
       rows.map((r) => r.map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`).join(',')).join('\n');
 
-    this.downloadBlob(csvContent, `velisse-analitica-sprint-${this.selectedRange}.csv`, 'text/csv;charset=utf-8;');
+    this.downloadBlob(csvContent, `velisse-analitica-${this.sourceMode === 'demo_preview' ? 'ejemplo' : this.includeDiagnostics ? 'con-pruebas' : 'sin-pruebas'}-sprint-${this.selectedRange}.csv`, 'text/csv;charset=utf-8;');
     this.showToast('Reporte CSV descargado.');
   }
 
   exportSnapshotJson(): void {
     if (!this.snapshot) return;
     const json = JSON.stringify(this.snapshot, null, 2);
-    this.downloadBlob(json, `velisse-analitica-${this.selectedRange}.json`, 'application/json');
+    this.downloadBlob(json, `velisse-analitica-${this.sourceMode === 'demo_preview' ? 'ejemplo' : this.includeDiagnostics ? 'con-pruebas' : 'sin-pruebas'}-${this.selectedRange}.json`, 'application/json');
     this.showToast('Snapshot JSON exportado.');
   }
 
-  formatDuration(seconds: number): string {
+  formatDuration(seconds: number | null): string {
+    if (seconds == null) return 'Sin datos';
     if (!seconds || seconds <= 0) return '0s';
     if (seconds < 60) return `${Math.round(seconds)}s`;
     const mins = Math.floor(seconds / 60);

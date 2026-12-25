@@ -916,3 +916,17 @@
   .hm-totals div { font-size:12px; }
   .hm-controls button { padding:6px; }
 }
+
+.analytics-scope {
+  margin: 0 0 14px;
+  color: var(--nw-muted, #545750);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.analytics-mode-banner { flex-wrap: wrap; }
+.hm-chart, .hm-side { min-width: 0; }
+.hm-zones button:focus-visible, .hm-controls button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

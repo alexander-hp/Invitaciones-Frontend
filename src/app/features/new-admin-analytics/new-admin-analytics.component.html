@@ -89,14 +89,14 @@
               <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
               <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
             </svg>
-            <span>Datos Reales (MongoDB)</span>
+            <span>Datos registrados</span>
           </button>
           <button
             type="button"
             class="source-chip"
             [class.active]="sourceMode === 'demo_preview'"
             (click)="setSourceMode('demo_preview')"
-            title="Explora un ejemplo con alto tráfico sin tocar tu base de datos">
+            title="Ejemplo ficticio, separado del tráfico registrado">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="20" x2="18" y2="10"></line>
               <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -173,7 +173,7 @@
 
         <label class="inline-diag-check">
           <input type="checkbox" [(ngModel)]="includeDiagnostics" (change)="onGlobalSegmentChange()" />
-          <span>Incluir sondas de prueba QA</span>
+          <span>Incluir pruebas identificadas</span>
         </label>
       </div>
 
@@ -253,11 +253,19 @@
     <p *ngIf="loading" class="nw-alert info">Consultando agregaciones en MongoDB...</p>
 
     <div class="nw-alert" role="alert" *ngIf="!loading && !snapshot && sourceMode === 'backend_db'">
-      No hay datos disponibles. No se muestran cifras de ejemplo.
+      No se pudo consultar el panel. No se muestran cifras de ejemplo.
       <button type="button" class="nw-btn nw-btn-ghost" (click)="refreshSnapshot()">Reintentar</button>
     </div>
     <ng-container *ngIf="!loading && snapshot as data">
+      <p class="analytics-scope" *ngIf="sourceMode === 'backend_db' && !includeDiagnostics">
+        Sin sondas ni enlaces de prueba identificados. Las pruebas manuales sin marcar pueden contar como visitas.
+      </p>
       <!-- Banner cuando BD está recién reseteada / vacía -->
+      <div class="analytics-mode-banner" *ngIf="sourceMode === 'backend_db' && includeDiagnostics" role="status">
+        <strong>Incluye pruebas</strong>
+        <span>Las métricas y exportaciones incluyen sondas de diagnóstico y enlaces de QA.</span>
+        <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="includeDiagnostics = false; onGlobalSegmentChange()">Excluir pruebas</button>
+      </div>
       <div class="analytics-mode-banner" *ngIf="isDatabaseEmptyInPeriod">
         <div>
           <strong>Base de datos lista y limpia (0 eventos en este filtro):</strong>
@@ -277,11 +285,11 @@
       <!-- Banner cuando está en modo muestra -->
       <div class="analytics-mode-banner" *ngIf="sourceMode === 'demo_preview'">
         <div>
-          <strong>Vista Muestra de Referencia (No modifica tu BD):</strong>
-          Así lucen los embudos, abandonos y alertas con tráfico acumulado. Pulsa <strong>Datos Reales (MongoDB)</strong> en cualquier momento para volver a tu base de datos real.
+          <strong>Ejemplo ficticio. Estas cifras no son de Velisse.</strong>
+          Así lucen los embudos, abandonos y alertas con tráfico acumulado. Pulsa <strong>Datos registrados</strong> en cualquier momento para volver a tu base de datos real.
         </div>
         <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="setSourceMode('backend_db')">
-          Volver a Datos Reales (MongoDB)
+          Volver a Datos registrados
         </button>
       </div>
 
@@ -290,7 +298,7 @@
            ========================================================= -->
       <section *ngIf="activeTab === 'heatmap'" class="analytics-section">
         <h2>Actividad en la portada</h2>
-        <p *ngIf="sourceMode === 'demo_preview'" class="nw-alert info">El mapa solo muestra datos reales. Cambia a Datos Reales para consultarlo.</p>
+        <p *ngIf="sourceMode === 'demo_preview'" class="nw-alert info">El mapa solo muestra datos reales. Cambia a Datos registrados para consultarlo.</p>
         <p *ngIf="sourceMode === 'backend_db' && !data.landingHeatmap" class="nw-alert info">
           La API todavía no ofrece el informe de portada.
         </p>
@@ -298,14 +306,14 @@
           <div class="hm-totals">
             <div>Vistas de portada<strong>{{ visitTotal.views | number }}</strong></div>
             <div>Sesiones con visita<strong>{{ visitTotal.sessions | number }}</strong></div>
-            <div>Clics en este ancho<strong>{{ clickTotal | number }}</strong></div>
+            <div>Clics sin sesión iniciada<strong>{{ clickTotal | number }}</strong></div>
           </div>
           <div class="hm-columns">
             <aside class="hm-side">
               <h3>Alcance de la página</h3>
-              <p>Sesiones con salida registrada, según su máximo desplazamiento.</p>
+              <p>Porcentaje de sesiones con salida registrada que alcanzaron cada punto de la portada.</p>
               <div class="hm-depth" *ngFor="let level of reach">
-                <span>Hasta el {{ level.pct }} %</span>
+                <span>Llegaron al {{ level.pct }} %</span>
                 <strong>{{ level.share === null ? 'Sin datos' : level.share + ' %' }}</strong>
                 <progress [value]="level.share || 0" max="100" [attr.aria-label]="'Sesiones que llegaron al ' + level.pct + '%'"></progress>
               </div>
@@ -326,7 +334,7 @@
                 </div>
                 <label>Opacidad <input type="range" min="0" max="100" [(ngModel)]="mapOpacity"></label>
               </div>
-              <p>Los filtros superiores aplican a las visitas. El mapa compara clics de visitantes sin sesión iniciada por ancho y sección. La intensidad es relativa a la sección elegida.</p>
+              <p>Los filtros superiores aplican a las visitas. El mapa compara clics de visitantes sin sesión iniciada por ancho y sección. Las visitas previas no incluyen posiciones de clic. La intensidad es relativa a la sección elegida.</p>
               <div class="hm-key">Menos clics <i></i> Más clics</div>
               <p *ngIf="mapError" role="alert">No se pudo cargar la portada actual. Consulta los totales por sección.</p>
               <p *ngIf="!mapError && !mapCells.length" role="status">Sin clics para esta sección y ancho. Las vistas anteriores no incluyen posiciones.</p>
@@ -351,7 +359,7 @@
       <section *ngIf="activeTab === 'overview'" class="analytics-section">
         <div class="nw-metrics analytics-kpi-grid">
           <div class="nw-metric accent">
-            <span class="metric-label">Usuarios Únicos</span>
+            <span class="metric-label">Identificadores únicos</span>
             <span class="metric-value">{{ data.kpis.activeUsers | number }}</span>
             <span class="kpi-subtext">{{ data.kpis.totalSessions | number }} sesiones registradas</span>
           </div>
@@ -364,7 +372,7 @@
 
           <div class="nw-metric success">
             <span class="metric-label">Conversión Embudo</span>
-            <span class="metric-value">{{ data.kpis.globalConversionRate }}%</span>
+            <span class="metric-value">{{ data.kpis.globalConversionRate == null ? 'Sin base' : data.kpis.globalConversionRate + '%' }}</span>
             <span class="kpi-subtext">De entrada a editor de invitación</span>
           </div>
 
@@ -375,15 +383,15 @@
           </div>
 
           <div class="nw-metric danger">
-            <span class="metric-label">Errores QA / HTTP</span>
+            <span class="metric-label">Errores de código y HTTP</span>
             <span class="metric-value">{{ data.kpis.qaErrorsCount | number }}</span>
-            <span class="kpi-subtext">Tasa fallo API: {{ data.kpis.apiErrorRate }}%</span>
+            <span class="kpi-subtext">Fallos en llamadas registradas: {{ data.kpis.apiErrorRate == null ? 'Sin datos' : data.kpis.apiErrorRate + '%' }}</span>
           </div>
 
           <div class="nw-metric info">
             <span class="metric-label">Latencia Media API</span>
-            <span class="metric-value">{{ data.kpis.avgApiLatencyMs }}<small style="font-size: 16px; font-weight: 600;"> ms</small></span>
-            <span class="kpi-subtext">{{ data.kpis.avgApiLatencyMs < 350 ? 'Óptima' : 'Revisar endpoints lentos' }}</span>
+            <span class="metric-value">{{ data.kpis.avgApiLatencyMs == null ? 'Sin datos' : data.kpis.avgApiLatencyMs + ' ms' }}</span>
+            <span class="kpi-subtext">{{ data.apiTotalCalls == null ? 'Promedio de la muestra' : (data.apiTotalCalls | number) + ' llamadas registradas' }}</span>
           </div>
         </div>
 
@@ -442,7 +450,7 @@
                 <div class="mini-funnel-top">
                   <strong>{{ fn.title }}</strong>
                   <span class="nw-pill" [ngClass]="fn.totalCompletionRate >= 50 ? 'success' : 'warning'">
-                    {{ fn.totalCompletionRate }}% completado
+                    {{ fn.steps[0]?.users ? fn.totalCompletionRate + '% completado' : 'Sin entradas' }}
                   </span>
                 </div>
                 <div class="nw-progress" style="margin: 8px 0;">
@@ -519,7 +527,7 @@
             <div class="source-nav-content">
               <div class="source-nav-title-row">
                 <span class="source-nav-title">{{ f.title }}</span>
-                <span class="nw-pill accent">{{ f.totalCompletionRate }}% global</span>
+                <span class="nw-pill accent">{{ f.steps[0]?.users ? f.totalCompletionRate + '% global' : 'Sin entradas' }}</span>
               </div>
               <span class="source-nav-desc">{{ f.subtitle }}</span>
             </div>
@@ -530,7 +538,7 @@
           <div class="nw-card-header">
             <div>
               <h3>{{ funnel.title }}</h3>
-              <p class="card-subtitle">Progresión calculada por usuarios únicos en MongoDB</p>
+              <p class="card-subtitle">Cada paso cuenta solo los identificadores presentes en todos los anteriores. No se comprueba el orden temporal.</p>
             </div>
             <span class="nw-pill danger" *ngIf="funnel.biggestDropStep">{{ funnel.biggestDropStep }}</span>
           </div>
@@ -551,15 +559,15 @@
                     class="funnel-bar-fill"
                     [class.high-drop]="step.dropOffRate >= 25"
                     [style.width.%]="step.conversionFromStart">
-                    <span>{{ step.users | number }} usuarios ({{ step.conversionFromStart }}%)</span>
+                    <span>{{ step.users | number }} identificadores ({{ step.conversionFromStart }}%)</span>
                   </div>
                 </div>
                 <div class="funnel-step-stats">
-                  <span>Estancia media: <strong>{{ formatDuration(step.avgTimeSec) }}</strong></span>
+                  <span><ng-container *ngIf="step.avgTimeSec != null">Estancia media: <strong>{{ formatDuration(step.avgTimeSec) }}</strong></ng-container></span>
                   <span *ngIf="step.stepNumber > 1" [class.drop-alert]="step.dropOffRate >= 20">
                     Se pierden aquí: <strong>{{ step.dropOffUsers | number }} ({{ step.dropOffRate }}%)</strong>
                   </span>
-                  <span *ngIf="step.stepNumber === 1" class="step-entry-tag">Base inicial (100%)</span>
+                  <span *ngIf="step.stepNumber === 1" class="step-entry-tag">{{ step.users ? 'Base inicial (100%)' : 'Sin entradas' }}</span>
                 </div>
               </div>
             </div>
@@ -714,7 +722,7 @@
                   <td>
                     <div class="inline-meter">
                       <div class="inline-meter-bar"><span [style.width.%]="sec.avgScrollPct"></span></div>
-                      <small>{{ sec.avgScrollPct }}%</small>
+                      <small>{{ sec.avgScrollPct == null ? 'Sin datos' : sec.avgScrollPct + '%' }}</small>
                     </div>
                   </td>
                   <td>
@@ -911,7 +919,7 @@
                 </div>
                 <div class="device-metrics-list">
                   <div><span>Sesiones:</span> <strong>{{ dev.sessions | number }}</strong></div>
-                  <div><span>Carga media:</span> <strong>{{ dev.avgLoadMs }} ms</strong></div>
+                  <div><span>Carga media:</span> <strong>{{ dev.avgLoadMs == null ? 'Sin datos' : dev.avgLoadMs + ' ms' }}</strong></div>
                   <div><span>Fricción táctil:</span> <strong [style.color]="dev.frictionRatePct > 3 ? 'var(--nw-danger)' : 'inherit'">{{ dev.frictionRatePct }}%</strong></div>
                   <div><span>Error QA:</span> <strong>{{ dev.errorRatePct }}%</strong></div>
                   <div><span>Conversión:</span> <strong style="color: var(--nw-success);">{{ dev.conversionPct }}%</strong></div>
@@ -1068,12 +1076,14 @@
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="var(--nw-accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
-                <span>Salud y Latencia por Endpoint API</span>
+                <span>Salud y latencia por ruta de la API</span>
               </h3>
               <p class="card-subtitle">Medición automática real desde los clientes hacia tu servidor Express</p>
             </div>
           </div>
 
+          <p class="analytics-scope">Cada reintento cuenta como otra llamada. El porcentaje de fallos usa las llamadas registradas en el navegador, no el total del servidor.</p>
+          <p class="nw-alert info" *ngIf="sourceMode === 'backend_db' && !data.config.captureApiHealthSample">La captura de llamadas exitosas está desactivada. La tasa de fallos puede estar sobreestimada.</p>
           <div class="nw-table-wrap" *ngIf="data.apiHealth.length; else emptyApiHealth">
             <table class="nw-table">
               <thead>
@@ -1082,7 +1092,7 @@
                   <th>Endpoint</th>
                   <th>Llamadas</th>
                   <th>Promedio</th>
-                  <th>Máximo / p95</th>
+                  <th>Máximo</th>
                   <th>Fallos</th>
                   <th>% Error</th>
                 </tr>
@@ -1094,8 +1104,8 @@
                   <td>{{ ep.calls | number }}</td>
                   <td>{{ ep.avgLatencyMs }} ms</td>
                   <td>
-                    <strong [style.color]="ep.p95LatencyMs >= configForm.slowApiThresholdMs ? 'var(--nw-warning)' : 'inherit'">
-                      {{ ep.p95LatencyMs }} ms
+                    <strong [style.color]="ep.maxLatencyMs != null && ep.maxLatencyMs >= configForm.slowApiThresholdMs ? 'var(--nw-warning)' : 'inherit'">
+                      {{ ep.maxLatencyMs == null ? 'Sin datos' : ep.maxLatencyMs + ' ms' }}
                     </strong>
                   </td>
                   <td>{{ ep.failures }}</td>
