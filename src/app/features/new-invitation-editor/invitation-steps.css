@@ -1,0 +1,53 @@
+:host .inv-editor-toolbar{position:static;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:0 0 15px;background:none;border:0;box-shadow:none;margin:0 0 6px}
+:host .inv-editor-toolbar-main{grid-column:1/-1;padding:0;border:0;gap:10px;flex-wrap:wrap}
+:host .inv-editor-save-actions{flex-wrap:wrap;gap:7px}
+#invitationSteps,.data-next,.section-trail{display:flex;align-items:center;justify-content:space-between;gap:10px;scroll-margin-top:90px}
+#invitationSteps{width:min(100%,540px);margin:4px auto 0}
+#invitationSteps button,.editor-more button,.editor-more a,.section-trail button,.editor-more summary{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#675e57;text-decoration:none;min-height:42px;display:flex;align-items:center;gap:7px;padding:5px}
+#invitationSteps i{flex:1;height:1px;background:#decec2}
+#invitationSteps span{border-radius:50%;width:25px;height:25px;display:grid;place-items:center;border:1px solid #ded2c7;font-size:13px}
+#invitationSteps button[aria-current]{color:#883e43}
+#invitationSteps button[aria-current] span{background:#903e47;color:#fff;border-color:#903e47}
+.editor-more{position:relative;z-index:12}
+.editor-more summary:after{content:'⋯';font-weight:bold}
+.editor-more div{display:grid;position:absolute;right:0;top:100%;background:#fff;border:1px solid #e6d9cd;padding:8px 14px;box-shadow:0 12px 32px #36251c19;width:230px}
+.editor-more button:hover,.editor-more a:hover{color:#84353b;text-decoration:underline}
+.section-trail,.data-next{margin:14px auto;flex-wrap:wrap}
+#sectionsGridHeader{scroll-margin-top:88px}
+:host .nw-editor-bottom-nav{display:none}
+@media(max-width:740px){
+ :host .inv-editor-toolbar{display:block;margin:0;padding-bottom:5px}
+ :host .inv-editor-toolbar-main{display:block}
+ :host .inv-editor-heading{display:none}
+ :host .inv-editor-save-actions{display:flex;justify-content:flex-start;margin-block:5px}
+ :host .inv-editor-save-actions button{padding:6px 9px;font-size:12px;flex:1 0 auto}
+ :host .inv-editor-autosave{flex-basis:100%;font-size:12px}
+ #invitationSteps{gap:4px}
+ #invitationSteps button{font-size:13px;gap:4px;padding:0}
+ #invitationSteps span{width:21px;height:21px;font-size:12px}
+ .editor-more{width:max-content;margin-left:auto}
+ .editor-more summary{min-height:32px;font-size:12px;padding:0}
+ .section-trail{gap:4px}
+ .section-trail button{max-width:100%}
+}
+:host .inv-editor-section-grid{padding:12px 16px;background:#fff}
+:host .inv-editor-section-grid .nw-cat-grid-header>div:first-child{display:flex;justify-content:space-between;align-items:center;flex:1;gap:14px}
+.close-sections{border:none;background:transparent;color:#843e42;font:600 14px Arial;cursor:pointer;padding:10px}
+:host .inv-editor-section-grid .nw-category-cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 24px}
+:host .inv-editor-section-grid .nw-section-card{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:14px;min-height:68px;border:0;border-radius:0;border-bottom:1px solid #eee3dd;box-shadow:none;padding:9px 3px;position:relative}
+:host .inv-editor-section-grid .nw-section-card:hover{background:#fcf8f6;transform:none}
+:host .inv-editor-section-grid .nw-sec-card-top,:host .inv-editor-section-grid .nw-sec-card-footer{display:contents}
+:host .inv-editor-section-grid .nw-sec-card-top>div:not(.nw-sec-icon-box){position:absolute;right:0;top:50%;transform:translateY(-50%)}
+:host .inv-editor-section-grid .nw-sec-icon-box{grid-column:1;grid-row:1;width:32px;height:32px;border-radius:6px}
+:host .inv-editor-section-grid .nw-sec-card-body{grid-column:2;grid-row:1;min-width:0;padding:0 68px 0 0;margin:0}
+:host .inv-editor-section-grid .nw-sec-status-text,:host .inv-editor-section-grid .nw-sec-action-link{display:none}
+:host .inv-editor-section-grid .nw-sec-card-desc{font-size:12px;line-height:1.4;margin:3px 0 0}
+:host .inv-editor-section-grid .nw-sec-card-title{font-weight:600;font-size:14px}
+:host .inv-editor-section-grid .nw-sec-card-top .nw-pill:not(.warning){display:none}
+:host .inv-editor-section-grid .nw-section-card:has(.nw-pill.warning) .nw-sec-card-body{padding-right:120px}
+@media(max-width:600px){
+ :host .inv-editor-section-grid .nw-category-cards-grid{grid-template-columns:minmax(0,1fr)}
+ :host .inv-editor-section-grid{padding:8px}
+ :host .inv-editor-section-grid .nw-sec-card-top .nw-pill.warning{position:absolute;right:0;bottom:-13px;font-size:9px!important}
+ :host .inv-editor-section-grid .nw-section-card:has(.nw-pill.warning) .nw-sec-card-body{padding-right:73px}
+}

@@ -10,56 +10,24 @@
   </div>
 </div>
 
-<section id="designMethodChooser" class="inv-design-methods" [class.has-design]="hasSelectedDesign">
-  <header class="inv-design-methods-header">
-    <div>
-      <span class="inv-design-eyebrow">Diseño de la invitación</span>
-      <h2>{{ hasSelectedDesign ? 'Puedes cambiar el diseño cuando quieras' : '¿Cómo quieres crear tu invitación?' }}</h2>
-      <p>Los datos, invitados y secciones que ya capturaste se conservan. Cambiar de método solo actualiza la presentación.</p>
-    </div>
-    <span class="inv-design-status" [class.ready]="hasSelectedDesign">
-      {{ hasSelectedDesign ? 'Diseño seleccionado' : 'Elección pendiente' }}
-    </span>
-  </header>
-
-  <div class="inv-design-method-grid">
-    <button type="button" class="inv-design-method" (click)="focusTemplateCatalog()">
-      <span class="inv-design-method-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect>
-        </svg>
-      </span>
-      <span><strong>Usar una plantilla</strong><small>Elige un diseño listo y personaliza textos, colores y fotos.</small></span>
-      <span class="inv-design-method-action">Explorar plantillas</span>
+<section id="designMethodChooser" class="inv-design-methods" [class.is-choosing]="!showCatalog" [class.in-catalog]="showCatalog" [class.has-design]="hasSelectedDesign">
+  <ng-container *ngIf="!showCatalog">
+  <div class="design-intro">
+    <h2>¿Cómo quieres empezar?</h2>
+    <button type="button" (click)="showPanel('plan')">Mi plan</button>
+  </div>
+  <div class="design-choices">
+    <button type="button" class="method" (click)="focusTemplateCatalog()" [attr.aria-pressed]="showCatalog">
+      <img src="assets/template-previews/boda-jardin-imperial.jpg" alt="">
+      <span><b>Plantillas</b><small>Elige y personaliza</small></span>
     </button>
-
-    <button type="button" class="inv-design-method" [attr.aria-expanded]="showVisualOptions" (click)="showVisualOptions = !showVisualOptions">
-      <span class="inv-design-method-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
-        </svg>
-      </span>
-      <span><strong>Diseñar visualmente</strong><small>Arrastra textos, imágenes, videos y funciones sobre el lienzo.</small></span>
-      <span class="inv-design-method-action">Ver opciones</span>
+    <button type="button" class="method" (click)="showVisualOptions=!showVisualOptions" [attr.aria-expanded]="showVisualOptions">
+      <img src="assets/template-previews/boda-desktop-first.jpg" alt="">
+      <span><b>Editor visual</b><small>Biblioteca o lienzo en blanco</small></span>
     </button>
-
-    <button type="button" class="inv-design-method" (click)="onCreateWithAiClick()">
-      <span class="inv-design-method-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="m12 3-1.4 3.6L7 8l3.6 1.4L12 13l1.4-3.6L17 8l-3.6-1.4Z"></path>
-          <path d="m5 14-.8 2.2L2 17l2.2.8L5 20l.8-2.2L8 17l-2.2-.8Z"></path>
-          <path d="m19 13-1 2.5-2.5 1 2.5 1 1 2.5 1-2.5 2.5-1-2.5-1Z"></path>
-        </svg>
-      </span>
-      <span>
-        <strong>Crear con IA
-          <span *ngIf="maxAiGenerations === 0" class="nw-pill warning" style="font-size:10px; margin-left:4px;">Signature+</span>
-          <span *ngIf="maxAiGenerations > 0" class="nw-pill accent" style="font-size:10px; margin-left:4px;">{{ remainingAiGenerations }}/{{ maxAiGenerations }} disp.</span>
-        </strong>
-        <small>Describe el estilo y genera una propuesta editable para este evento.</small>
-      </span>
-      <span class="inv-design-method-action">{{ canUseAiGenerations() ? 'Comenzar con IA' : (maxAiGenerations > 0 ? 'Ampliar cupo IA' : 'Desbloquear con Signature') }}</span>
+    <button type="button" class="method" (click)="onCreateWithAiClick()">
+      <img src="assets/template-previews/boda-teatro.jpg" alt="">
+      <span><b>Crear con IA</b><small>{{canUseAiGenerations() ? remainingAiGenerations + ' disponibles' : 'Consultar acceso'}}</small></span>
     </button>
   </div>
 
@@ -68,27 +36,25 @@
     <button type="button" (click)="newCanvas.emit()"><b>Empezar desde cero</b><small>Preparar un lienzo en blanco</small></button>
     <button type="button" (click)="openVisualEditor.emit()"><b>Abrir editor visual</b><small>Retomar tu trabajo</small></button>
   </div>
-  <p class="inv-design-change-help"><strong>Para cambiar después:</strong> vuelve a “Plantillas y plan” desde la barra superior, revisa una vista previa y elige otro método.</p>
+  <button type="button" class="continue-design" *ngIf="hasSelectedDesign" (click)="openSection.emit('content')">Continuar a datos →</button>
+  </ng-container>
 </section>
 
 <!-- PLANTILLAS Y FORMATO DE DISEÑO -->
-<div class="catalog-layout">
+<div class="catalog-layout" *ngIf="showCatalog">
 <section id="templateCatalog" class="inv-template-section">
-  <div class="inv-template-heading">
-    <div>
-      <h2>Plantillas <span class="inv-template-count">{{ totalTemplatesCount }}</span></h2>
-      <p>En uso: <strong>{{ appliedName }}</strong></p>
-    </div>
-    <div class="inv-template-heading-actions">
-      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showPanel('preview')">Vista previa actual</button>
-      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showPanel('plan')">Ver plan</button>
-    </div>
+  <div class="catalog-top">
+    <button type="button" class="back-design" (click)="showPanel('plan')">Mi plan</button>
+    <button type="button" class="back-design" (click)="showMethods()">‹ Cambiar método</button>
+    <button type="button" class="continue-design" *ngIf="hasSelectedDesign && (!exploring || (!exploring.subId && isBuiltinActive(exploring.key)))" (click)="openSection.emit('content')">Continuar a datos →</button>
+    <button type="button" class="back-design" *ngIf="exploring && hasSelectedDesign && (exploring.subId || !isBuiltinActive(exploring.key))" (click)="closeInspection()">Ver diseño actual</button>
+
   </div>
 
   <div class="inv-template-controls">
     <label class="inv-template-search">
-      <span>Buscar plantilla</span>
-      <input type="search" [(ngModel)]="templateSearch" placeholder="Nombre, estilo o tipo de evento" autocomplete="off">
+      <span class="visually-hidden">Buscar plantilla</span>
+      <input type="search" [(ngModel)]="templateSearch" placeholder="Buscar plantilla…" aria-label="Buscar plantilla" autocomplete="off">
     </label>
     <div class="inv-template-filters" role="group" aria-label="Filtrar plantillas">
       <button type="button" [class.active]="activeFilterTab === 'all'" [attr.aria-pressed]="activeFilterTab === 'all'"
@@ -98,13 +64,7 @@
       <button type="button" [class.active]="activeFilterTab === 'custom'" [attr.aria-pressed]="activeFilterTab === 'custom'"
         (click)="activeFilterTab = 'custom'">Mis versiones ({{ customSubmissions.length }})</button>
     </div>
-    <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm inv-template-ai" (click)="onCreateWithAiClick()">
-      {{ canUseAiGenerations() ? ('Crear con IA (' + remainingAiGenerations + '/' + maxAiGenerations + ')') : (maxAiGenerations > 0 ? '🔒 Cupo IA agotado' : '🔒 Crear con IA (Signature)') }}
-    </button>
   </div>
-
-  <p class="inv-template-selection-note">Al usar otra plantilla, el diseño actual se reemplaza y se guarda. Usa «Vista previa» para revisarla primero.</p>
-
   <div *ngIf="templateSearch && ((activeFilterTab === 'builtin' && !filteredBuiltinTemplates.length) || (activeFilterTab === 'custom' && !filteredCustomSubmissions.length) || (activeFilterTab === 'all' && !filteredBuiltinTemplates.length && !filteredCustomSubmissions.length))"
     class="inv-template-no-results">No encontramos plantillas con ese término. Prueba otro nombre o estilo.</div>
 
@@ -124,84 +84,20 @@
             <img [src]="'assets/template-previews/' + tpl.id + '.jpg'" [alt]="'Diseño de ' + tpl.name"
               width="768" height="1100" loading="lazy" decoding="async">
           </button>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <div
-              style="width: 40px; height: 40px; border-radius: 10px; background: var(--nw-surface-2, #f5f1ea); border: 1px solid var(--nw-border, #eadecc); display: flex; align-items: center; justify-content: center; color: var(--nw-accent, #c09c78);">
-              <svg *ngIf="tpl.iconKey === 'envelope'" viewBox="0 0 24 24" width="20" height="20" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <svg *ngIf="tpl.iconKey === 'classic'" viewBox="0 0 24 24" width="20" height="20" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-              </svg>
-              <svg *ngIf="tpl.iconKey === 'modern'" viewBox="0 0 24 24" width="20" height="20" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
-              </svg>
-            </div>
 
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <span *ngIf="isBuiltinActive(tpl.id)" class="nw-pill success" style="font-size: 11px; font-weight: 700;">
-                En uso
-              </span>
-              <span class="nw-pill"
-                style="font-size: 11px; background: var(--nw-surface-2, #f5f1ea); color: var(--nw-text-2, #6e6157);">
-                {{ tpl.badge }}
-              </span>
-            </div>
-          </div>
 
           <h4 style="margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--nw-text, #2e2621);">
-            {{ tpl.name }}
+            {{ tpl.name.split(' · ')[0].split(':')[0] }}
           </h4>
-          <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--nw-text-2, #6e6157); line-height: 1.45;">
-            {{ tpl.description }}
-          </p>
+          <details class="inv-template-features" *ngIf="exploring?.key===tpl.id && !exploring?.subId">
+            <summary>Ver detalles</summary>
+            <p>{{tpl.description}}</p>
+            <ul><li *ngFor="let feat of tpl.features">{{feat}}</li></ul>
 
-          <details class="inv-template-features">
-            <summary>Características ({{ tpl.features.length }})</summary>
-            <ul><li *ngFor="let feat of tpl.features">{{ feat }}</li></ul>
           </details>
         </div>
-
-        <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--nw-border, #eadecc); padding-top: 12px;">
-          <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="setBuiltinTemplate(tpl.id)"
-            [disabled]="isBuiltinActive(tpl.id)"
-            style="width: 100%; height: 36px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center;">
-            {{ isBuiltinActive(tpl.id) ? 'Plantilla en uso' : 'Usar esta plantilla' }}
-          </button>
-
-          <div style="display: flex; gap: 6px; align-items: center;">
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="editCleanBuiltin(tpl.id)"
-              title="Editar textos de esta plantilla"
-              style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 34px; font-size: 12px; padding: 0 8px;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-              <span>Editar textos</span>
-            </button>
-
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm inv-template-preview" (click)="previewBuiltinTemplate(tpl.id,coverButton)"
-              title="Abrir vista previa sin cambiar la plantilla en uso"
-              style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 34px; font-size: 12px; padding: 0 8px;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <span>Explorar diseño</span>
-            </button>
-          </div>
+        <div class="card-edit" *ngIf="(exploring?.key===tpl.id && !exploring?.subId) || (!exploring && isBuiltinActive(tpl.id))">
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="editCleanBuiltin(tpl.id)">Editar textos</button>
         </div>
 
       </div>
@@ -311,6 +207,9 @@
     </ng-container>
 
   </div>
+  <div class="test-actions" *ngIf="expanded && hasSelectedDesign && !exploring">
+    <button type="button" class="continue-design" (click)="openSection.emit('content')">Continuar a datos →</button>
+  </div>
 
   <!-- ESTADO VACÍO CUANDO NO HAY VERSIONES PERSONALIZADAS Y SE FILTRA POR ELLAS -->
   <div *ngIf="activeFilterTab === 'custom' && customSubmissions.length === 0 && !loadingSubmissions && !templateSearch" class="nw-empty"
@@ -349,51 +248,19 @@
 </section>
 
 <!-- VISTA PREVIA RÁPIDA EN VIVO (DINÁMICA POR PLANTILLA SELECCIONADA) -->
-<div id="templateLivePreview" (keydown.escape)="expanded=false" [class.full-preview]="expanded" class="nw-card inv-template-anchor" style="margin-bottom: 24px;" *ngIf="invitation">
-  <div class="nw-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-      <h3
-        style="margin: 0; font-size: 18px; font-weight: 700; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span>{{ exploring ? 'Explorando' : 'Vista previa' }}</span>
-          <span class="nw-pill accent" style="font-size: 11.5px;">
-          ✨ {{ activeTemplateDisplayName }}
-        </span>
-      </h3>
+<div id="templateLivePreview" (keydown.escape)="expanded=false" [class.full-preview]="expanded" [class.no-selection]="!livePreviewUrl" class="nw-card inv-template-anchor" style="margin-bottom: 24px;" *ngIf="invitation">
+  <header class="live-tools">
+    <strong>{{ activeTemplateDisplayName.split(' · ')[0].split(':')[0] }}</strong>
+    <div>
+      <button type="button" title="Celular" aria-label="Celular" [attr.aria-pressed]="previewViewport==='mobile'" (click)="previewViewport='mobile'"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+      <button type="button" title="Escritorio" aria-label="Escritorio" [attr.aria-pressed]="previewViewport==='desktop'" (click)="previewViewport='desktop'"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg></button>
+      <button type="button" title="Recargar" aria-label="Recargar" (click)="refreshPreview()"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button>
+      <button type="button" title="Abrir aparte" aria-label="Abrir aparte" (click)="openLivePreviewWindow()"><svg viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 10 14M10 5H4v15h15v-6"/></svg></button>
+      <button id="previewSize" type="button" [attr.aria-expanded]="expanded" (click)="expanded=!expanded">{{expanded?'Volver':'Ampliar'}}</button>
     </div>
-
-    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-      <button id="previewSize" type="button" [attr.aria-expanded]="expanded" class="nw-btn nw-btn-sm nw-btn-ghost" *ngIf="livePreviewUrl" (click)="expanded = !expanded">{{ expanded ? 'Volver al catálogo' : 'Ampliar' }}</button>
-      <!-- Switch Viewport Mobile / Desktop -->
-      <div style="display: flex; background: var(--nw-surface-2, #f5f1ea); border-radius: 8px; padding: 2px; border: 1px solid var(--nw-border, #eadecc);">
-        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="previewViewport === 'mobile'"
-          [class.nw-btn-ghost]="previewViewport !== 'mobile'" (click)="previewViewport = 'mobile'"
-          style="height: 30px; padding: 0 10px; font-size: 12px; font-weight: 600;">
-          📱 Celular
-        </button>
-        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="previewViewport === 'desktop'"
-          [class.nw-btn-ghost]="previewViewport !== 'desktop'" (click)="previewViewport = 'desktop'"
-          style="height: 30px; padding: 0 10px; font-size: 12px; font-weight: 600;">
-          💻 Pantalla Completa
-        </button>
-      </div>
-
-      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="refreshPreview()" title="Recargar vista previa"
-        style="height: 34px; padding: 0 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-        <span>🔄 Recargar</span>
-      </button>
-
-      <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openLivePreviewWindow()" title="Abrir en ventana nueva"
-        style="height: 34px; padding: 0 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-        <span>↗ Abrir en ventana</span>
-      </button>
-    </div>
-  </div>
-  <div class="test-actions" *ngIf="exploring">
+  </header>
+  <div class="test-actions" *ngIf="exploring && (exploring.subId || !isBuiltinActive(exploring.key))">
+    <span>Vista previa</span>
     <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="closeInspection()">Cancelar</button>
     <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="useInspected()">Usar este diseño</button>
   </div>
@@ -430,20 +297,10 @@
   </div>
 </div>
 </div>
-<section class="shortcut-links">
-  <h3>Personaliza tu invitación</h3>
-  <div class="visual-options">
-    <button type="button" (click)="openSection.emit('content')"><b>Datos y mensajes</b><small>Autorrellena y ajusta los textos</small></button>
-    <button type="button" (click)="openSection.emit('itinerary')"><b>Itinerario</b><small>Programa varios momentos y lugares</small></button>
-    <button type="button" (click)="openSection.emit('backgroundMusic')"><b>Música</b><small>General o por sección · Inicio y fin</small></button>
-    <button type="button" (click)="openSection.emit('giftRegistry')"><b>Mesa de regalos</b><small>Liverpool, Amazon y cuatro opciones más</small></button>
-    <button type="button" (click)="openSection.emit('locations')"><b>Ubicaciones</b><small>Mapas, rutas y accesos</small></button>
-    <button type="button" (click)="openSection.emit('rsvp')"><b>Confirmaciones</b><small>Preguntas y acompañantes</small></button>
-  </div>
-</section>
+
 
 <!-- PLAN Y LICENCIA DEL EVENTO (COLAPSABLE, INICIA COLAPSADO ABAJO DE VISTA PREVIA) -->
-<div id="invitationPlan" class="nw-card inv-template-anchor" style="margin-bottom: 24px;">
+<div *ngIf="!planCollapsed" id="invitationPlan" class="nw-card inv-template-anchor" style="margin-bottom: 24px;">
   <div class="nw-card-header" (click)="togglePlanCollapsed()"
     style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;">
     <div style="display: flex; align-items: center; gap: 10px;">

@@ -2,12 +2,14 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '../dist/piloto');
-const port = Number(process.env.DEMO_PORT || 4288);
+const root = path.resolve(__dirname, '../dist/revision-local');
+const port = Number(process.env.DEMO_PORT || 4291);
 const eventId = '111111111111111111111111', id = '222222222222222222222222';
 let revision = Date.now();
 const nextRevision = () => new Date(++revision).toISOString();
-const draftPath = '/invitations/'+id+'/draft';
+const events = new Map();
+const invitations = new Map();
+const newId = () => require("node:crypto").randomBytes(12).toString("hex");
 const parts = new Map();
 const event = {updatedAt:nextRevision(),_id:eventId,id:eventId,title:'Sofía y Mateo',type:'boda',date:'2027-10-16T23:00:00.000Z',time:'17:00',venue:'Hacienda San Gabriel',location:'Querétaro, México',plan:'experience',status:'active',externalContent:{}};
 const invitation = {updatedAt:nextRevision(),_id:id,id,event,slug:'sofia-mateo-local',status:'draft',accessMode:'open',content:{
@@ -19,28 +21,79 @@ const invitation = {updatedAt:nextRevision(),_id:id,id,event,slug:'sofia-mateo-l
 }};
 const user={id:'333333333333333333333333',_id:'333333333333333333333333',role:'user',name:'Diseño local',email:'demo@example.test',plan:'experience',verified:true};
 const planDefinition={key:'experience',name:'Prueba local',limits:{ai_generations:3,guests:100}};
+event.status='draft';
+event.access={owner:true};
+event.mode='invitation';
+event.owner=invitation.owner=user.id;
+events.set(eventId,event);
+invitations.set(id,invitation);
 function reply(url,method,body){
+ if(url==='/events' && method==='POST'){
+   const title=String(body.title||'').trim();
+   if(!title || !Number.isFinite(Date.parse(body.date)))return null;
+   const key=newId();
+   const created={...body,title,access:{owner:true},id:key,_id:key,owner:user.id,status:'draft',updatedAt:nextRevision(),
+     venue:body.venue || {},externalContent:{},agenda:[],plan:planDefinition.key};
+   events.set(key,created);
+   return {event:created};
+ }
+ if(url==='/invitations' && method==='POST'){
+   const parent=events.get(body.event);
+   if(!parent)return null;
+   const key=newId();
+   const created={_id:key,id:key,owner:user.id,event:parent,slug:'local-'+key,status:'draft',accessMode:'open',
+     updatedAt:nextRevision(),content:{headline:parent.title,...body.content},rsvpSettings:body.rsvpSettings||{}};
+   invitations.set(key,created);
+   return {invitation:created,publicUrl:'/new/i/'+created.slug};
+ }
+ const [,resource,key]=url.split('/');
+ const event=resource==='events' ? events.get(key) : undefined;
+ const invitation=resource==='invitations' ? invitations.get(key) : undefined;
+ const draftPath='/invitations/'+key+'/draft';
  if(url==='/auth/me')return {user};
- if(url==='/invitations')return {invitations:[invitation]};
- if(url==='/invitations/preview/'+invitation.slug||url==='/invitations/public/'+invitation.slug||url==='/invitations/'+id)return {invitation};
- if(url==='/events/'+eventId)return {event};
- if(url==='/events')return {events:[event]};
+ if(url==='/invitations')return {invitations:[...invitations.values()]};
+ if(url==='/events')return {events:[...events.values()]};
+ if(url==='/dashboard' || url.startsWith('/dashboard/event/'))return {metrics:{events:events.size,guests:0,confirmed:0,declined:0,pending:0}};
+ if(url==='/invitations/'+key && method==='PATCH' && invitation){
+   if(body.content)invitation.content={...invitation.content,...body.content};
+   for(const field of ['slug','template','rsvpSettings']){
+     if(Object.hasOwn(body,field))invitation[field]=body[field];
+   }
+   invitation.updatedAt=nextRevision();
+   return {invitation};
+ }
+ if(url.startsWith('/invitations/preview/') || url.startsWith('/invitations/public/')){
+   const found=[...invitations.values()].find(item=>item.slug===url.split('/')[3]);
+   return found ? {invitation:found} : null;
+ }
+ if(resource==='invitations' && !invitation)return null;
+ if(url==='/invitations/'+key && method==='GET')return {invitation};
+ if(url==='/events/'+key){
+   if(!event)return null;
+   if(method==='PATCH'||method==='PUT'){
+     for(const field of ['externalContent','guestPortalSettings','venue','title','date','time','hosts','agenda']){
+       if(Object.hasOwn(body,field))event[field]=body[field];
+     }
+     event.updatedAt=nextRevision();
+   }else if(method!=='GET')return null;
+   return {event};
+ }
  if(url==='/payments/status')return {planDefinition,eventPlanDefinition:planDefinition,payments:[]};
  if(url==='/templates/ai/preview-prompt')return {success:true,isPreview:true,promptPreview:{systemInstruction:'Prueba sin conexión a Gemini. Parámetros que enviaría el editor:',userPrompt:JSON.stringify(body,null,2)}};
  if(url===draftPath+'/parts' && method==='PUT'){
    const {upload,revision,count,index,data}=body;
    if(revision!==invitation.updatedAt || !upload || !Number.isInteger(count) || count<1 || count>400 ||
       !Number.isInteger(index) || index<0 || index>=count || typeof data!=='string')return null;
-   if(index===0)parts.set(upload,new Array(count).fill(null));
+   if(index===0)parts.set(upload,Object.assign(new Array(count).fill(null),{invitationId:key}));
    const chunks=parts.get(upload);
-   if(!chunks || chunks.length!==count)return null;
+   if(!chunks || chunks.invitationId!==key || chunks.length!==count)return null;
    chunks[index]=data;
    return {success:true};
  }
  if(url===draftPath+'/complete' && method==='POST'){
    const chunks=parts.get(body.upload);
-   parts.delete(body.upload);
-   if(body.revision!==invitation.updatedAt || !chunks || chunks.length!==body.count || chunks.includes(null))return null;
+   if(chunks?.invitationId===key)parts.delete(body.upload);
+   if(body.revision!==invitation.updatedAt || !chunks || chunks.invitationId!==key || chunks.length!==body.count || chunks.includes(null))return null;
    const raw=chunks.join('');
    if(Buffer.byteLength(raw)!==body.bytes)return null;
    return reply(draftPath,'PATCH',JSON.parse(raw));
@@ -56,11 +109,11 @@ function reply(url,method,body){
        if(key.startsWith(section+'.'))delete invitation[section][key.slice(section.length+1)];
      }
    }
-   parts.clear();
+   for(const [upload,chunks] of parts)if(chunks.invitationId===key)parts.delete(upload);
    invitation.updatedAt=nextRevision();
    return {invitation};
  }
- if(url==='/events/'+eventId+'/invitation-schedule'&&method==='PATCH'){
+ if(event && url==='/events/'+key+'/invitation-schedule'&&method==='PATCH'){
    if(body.revision!==event.updatedAt)return null;
    for(const k of ['date','time','songRequestSettings'])if(Object.hasOwn(body,k))event[k]=body[k];
    event.updatedAt=nextRevision();
@@ -83,7 +136,8 @@ http.createServer(async(req,res)=>{
     res.writeHead(data?200:409,{'Content-Type':'application/json'});
     res.end(JSON.stringify(data||{message:'Prueba local sin pagos, generación ni publicación.'}));return
   }
-  if(route==='/'||route==='/editor'){res.writeHead(302,{Location:'/new/invitations/'+id+'/editor?tab=plans'});res.end();return}
+  if(route==='/editor'){res.writeHead(302,{Location:'/new/invitations/'+id+'/editor?tab=plans'});res.end();return}
+  if(route==='/'){res.writeHead(302,{Location:'/new/events'});res.end();return}
   if(route==='/index.html'||route.startsWith('/new/')&&!fs.existsSync(path.join(root,route))){
     const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
      .replace(/<script[^>]*src="https:[^>]*><\/script>/g,'')

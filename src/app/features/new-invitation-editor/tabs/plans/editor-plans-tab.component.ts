@@ -9,7 +9,7 @@ import { VELISSE_COMMERCIAL_PROPOSAL, VelisseAddon } from '../../../../core/veli
 @Component({
   selector: 'app-editor-plans-tab',
   templateUrl: './editor-plans-tab.component.html',
-  styleUrls: ['./design-flow.css']
+  styleUrls: ['./design-flow.css', './catalog.css']
 })
 export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   @Input() invitation!: InvitationModel;
@@ -31,6 +31,19 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   @Output() openLibrary = new EventEmitter<void>();
   @Output() newCanvas = new EventEmitter<void>();
   showVisualOptions = false;
+  showCatalog = false;
+  get coverKey(): string {
+    if (!this.builtinTemplates.length) return '';
+    return this.builtinTemplates.find(t => t.id === this.currentTemplateKey)?.id || this.builtinTemplates[0].id;
+  }
+
+  showMethods(): void {
+    this.showVisualOptions = false;
+    this.expanded = false;
+    this.showCatalog = false;
+    this.exploring = undefined; this.refreshPreview();
+    setTimeout(() => document.getElementById('designMethodChooser')?.scrollIntoView({block:'start'}));
+  }
   exploring?: {key:string; name:string; subId?:string};
   expanded = false;
 
@@ -78,6 +91,13 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   closeInspection(): void {
+    if (!this.hasSelectedDesign) {
+      this.expanded = false;
+      this.returnFocus?.focus({preventScroll:true});
+      this.exploring = {key:this.coverKey,name:this.getBuiltinName(this.coverKey)};
+      this.refreshPreview();
+      return;
+    }
     this.expanded = false;
     this.returnFocus?.focus({preventScroll:true});
     this.exploring = undefined;
@@ -288,6 +308,8 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   private lastLoadedEntityKey = '';
 
   ngOnInit(): void {
+    this.showCatalog = this.hasSelectedDesign && !!this.invitation?.slug;
+
     const currentKey = `${this.invitation?.id || this.invitation?._id || this.invitation?.slug || ''}_${this.event?.id || this.event?._id || ''}`;
     this.lastLoadedEntityKey = currentKey;
     this.loadCustomSubmissions();
@@ -603,6 +625,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
 
   togglePlanCollapsed(): void {
     this.planCollapsed = !this.planCollapsed;
+    if (this.planCollapsed) document.getElementById('invitationSteps')?.scrollIntoView({block:'start'});
   }
 
   showPanel(panel: 'preview' | 'plan'): void {
@@ -612,6 +635,10 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     if (panel === 'plan') this.planCollapsed = false;
+    if (panel === 'preview') {
+      this.showCatalog = true;
+      if (window.matchMedia('(max-width: 1050px)').matches) this.expanded = true;
+    }
     setTimeout(() => {
       document.getElementById(panel === 'plan' ? 'invitationPlan' : 'templateLivePreview')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -709,6 +736,13 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   previewBuiltinTemplate(key: string, source?: HTMLElement): void {
+    if (this.isBuiltinActive(key) && this.hasSelectedDesign) {
+      this.expanded=false; this.exploring=undefined; this.refreshPreview();
+      this.returnFocus=source;
+      this.moveCover(source);
+      if (window.matchMedia('(max-width: 1050px)').matches) this.expanded = true;
+      return;
+    }
     this.inspect(key, this.getBuiltinName(key),undefined,source);
   }
 
@@ -719,6 +753,12 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
 
 
   focusTemplateCatalog(): void {
+    this.showVisualOptions = false;
+    this.showCatalog = true;
+    if (!this.hasSelectedDesign && !this.exploring) {
+      this.exploring = {key:this.coverKey,name:this.getBuiltinName(this.coverKey)};
+      this.refreshPreview();
+    }
     this.activeFilterTab = 'all';
     setTimeout(() => {
       document.getElementById('templateCatalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -269,20 +269,24 @@
         <div class="events-create-header">
           <div>
             <h2 id="create-event-title">Nuevo evento</h2>
-            <p>Empieza con lo esencial. Podrás completar el resto después.</p>
+
           </div>
           <button type="button" class="events-icon-button" aria-label="Cerrar" (click)="closeCreateModal()">×</button>
         </div>
-        <p *ngIf="createError" class="nw-alert error" style="margin-bottom: 14px;">{{ createError }}</p>
+        <p role="alert" *ngIf="createError" class="nw-alert error" style="margin-bottom: 14px;">{{ createError }}</p>
         <div class="nw-form-grid">
           <label class="nw-label nw-form-wide">
             Nombre del evento *
-            <input class="nw-input" [(ngModel)]="newEvent.title" placeholder="Ej: Boda Ana & Carlos">
+            <input maxlength="120" class="nw-input" [(ngModel)]="newEvent.title" placeholder="Ej: Boda Ana & Carlos">
           </label>
           <div class="events-mode-selector nw-form-wide">
-            <span class="events-mode-label">¿Cómo usarás este evento?</span>
-            <div class="events-mode-grid">
-              <div class="events-mode-card" [class.is-active]="newEvent.mode === 'invitation'" (click)="newEvent.mode = 'invitation'">
+            <button type="button" class="event-type-toggle" [attr.aria-expanded]="creationModeExpanded"
+              (click)="creationModeExpanded=!creationModeExpanded">
+              <strong>{{newEvent.mode === 'invitation'?'Invitación digital':newEvent.mode === 'external_dashboard'?'Dashboard externo':'Álbum independiente'}}</strong>
+              <span>{{creationModeExpanded?'Cerrar':'Cambiar'}} <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="events-mode-grid" *ngIf="creationModeExpanded">
+              <button type="button" class="events-mode-card" [class.is-active]="newEvent.mode === 'invitation'" (click)="newEvent.mode = 'invitation'; creationModeExpanded=false">
                 <div class="events-mode-icon-box">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
@@ -296,9 +300,9 @@
                   </div>
                   <small>Diseña tu invitación interactiva y organiza a tus invitados con confirmaciones en tiempo real.</small>
                 </div>
-              </div>
+              </button>
 
-              <div class="events-mode-card" [class.is-active]="newEvent.mode === 'external_dashboard'" (click)="newEvent.mode = 'external_dashboard'">
+              <button type="button" class="events-mode-card" [class.is-active]="newEvent.mode === 'external_dashboard'" (click)="newEvent.mode = 'external_dashboard'; creationModeExpanded=false">
                 <div class="events-mode-icon-box">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -313,9 +317,9 @@
                   </div>
                   <small>Conecta tu página existente y gestiona accesos, check-in QR y mesas desde Velisse.</small>
                 </div>
-              </div>
+              </button>
 
-              <div class="events-mode-card" [class.is-active]="newEvent.mode === 'standalone_album'" (click)="newEvent.mode = 'standalone_album'">
+              <button type="button" class="events-mode-card" [class.is-active]="newEvent.mode === 'standalone_album'" (click)="newEvent.mode = 'standalone_album'; creationModeExpanded=false">
                 <div class="events-mode-icon-box">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
@@ -329,7 +333,7 @@
                   </div>
                   <small>Solo álbum colectivo con QR, moderación Tinder, pantalla en vivo y libro de recuerdos ($99 o $199).</small>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 

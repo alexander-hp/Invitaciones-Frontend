@@ -11,7 +11,8 @@ import { applyPaletteToVisualDesign, InvitationPaletteColors, paletteFromVisualD
 
 @Component({
   selector: 'app-new-invitation-editor',
-  templateUrl: './new-invitation-editor.component.html'
+  templateUrl: './new-invitation-editor.component.html',
+  styleUrls: ['./invitation-steps.css']
 })
 export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   @ViewChild(EditorPlansTabComponent) plansTab?: EditorPlansTabComponent;
@@ -189,6 +190,22 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   activeSectionsCollapsed = false;
   inactiveSectionsCollapsed = true;
   sectionsNavigatorCollapsed = true;
+  get designStep(): number {
+    if (!this.sectionsNavigatorCollapsed) return 3;
+    if (this.activeTab === 'plans') return 1;
+    return this.activeTab === 'content' ? 2 : 3;
+  }
+
+  openPlanDetails(): void {
+    if (this.activeTab !== 'plans') this.setActiveTab('plans');
+    setTimeout(() => this.plansTab?.showPanel('plan'));
+  }
+
+  openSectionMenu(): void {
+    if (!this.sectionsNavigatorCollapsed) return;
+    this.sectionsNavigatorCollapsed = false;
+    setTimeout(() => document.getElementById('sectionsGridHeader')?.scrollIntoView({block:'start'}));
+  }
 
   toggleSectionsNavigator(): void {
     this.sectionsNavigatorCollapsed = !this.sectionsNavigatorCollapsed;
@@ -203,6 +220,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   setActiveTab(tab: string, scrollToEditor = false): void {
+    if (tab==='plans' && this.activeTab==='plans') this.plansTab?.showMethods();
     if (this.invitation && tab !== this.activeTab) {
       this.scheduleAutoSave(0);
     }
@@ -224,6 +242,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   goToDesignChoice(message = 'Elige una plantilla, crea el diseño visual o genera una propuesta con IA antes de publicar.'): void {
+    this.plansTab?.showMethods();
     this.activeTab = 'plans';
     this.sectionsNavigatorCollapsed = true;
     this.error = '';
@@ -233,15 +252,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     }, 80);
   }
 
-  private hasCompletedInitialSetup(): boolean {
-    if (!this.invitation) return false;
-    if (this.invitation.status === 'published') return true;
-    return Boolean(
-      String(this.invitation.slug || '').trim() &&
-      String(this.invitation.content?.headline || '').trim() &&
-      String(this.invitation.content?.subheadline || '').trim()
-    );
-  }
+
 
   private invitationHasPersistedDesign(invitation: InvitationModel): boolean {
     const content = invitation.content || {};
@@ -271,7 +282,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   scrollToEditor(): void {
     setTimeout(() => {
-      const el = document.getElementById(this.activeTab === 'plans' ? 'designMethodChooser' : 'activeSectionEditor');
+      const el = document.getElementById('invitationSteps');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -896,9 +907,9 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         this.loadGuestsForEvent();
         const queryTab = this.route.snapshot.queryParamMap.get('tab');
         if (queryTab) {
-          this.activeTab = queryTab;
+          this.activeTab = queryTab === 'content' && !this.hasSelectedDesign ? 'plans' : queryTab;
         } else {
-          this.activeTab = this.hasCompletedInitialSetup() || !this.hasSelectedDesign ? 'plans' : 'content';
+          this.activeTab = 'plans';
         }
         this.loading = false;
         this.loadDraft();

@@ -51,6 +51,7 @@ export class NewEventsComponent implements OnInit {
     externalSiteLabel: ''
   };
   creating = false;
+  creationModeExpanded = false;
   createError = '';
   accountPlan?: PlanDefinition;
 
@@ -209,6 +210,7 @@ export class NewEventsComponent implements OnInit {
   }
 
   openCreateModal(): void {
+    this.creationModeExpanded = false;
     this.newEvent.usePlannerSlot = Boolean(this.plannerLimits && !this.isPlannerQuotaReached);
     this.createError = '';
     this.showCreateModal = true;
@@ -352,6 +354,7 @@ export class NewEventsComponent implements OnInit {
   }
 
   createEvent(): void {
+    if (this.creating) return;
     if (!this.newEvent.title.trim() || !this.newEvent.date) { this.createError = 'Escribe un nombre y selecciona la fecha del evento.'; return; }
     this.creating = true;
     this.createError = '';
@@ -376,8 +379,13 @@ export class NewEventsComponent implements OnInit {
       payload.externalSiteLabel = this.newEvent.externalSiteLabel || undefined;
     }
 
-    const finishEventCreation = (event: EventModel) => {
-      const createdId = event._id || event.id || '';
+    const finishEventCreation = (event?: EventModel) => {
+      const createdId = event?._id || event?.id || '';
+      if (!createdId) {
+        this.creating = false;
+        this.createError = 'No recibimos el identificador del evento. Revisa la lista antes de volver a intentar.';
+        return;
+      }
       if (this.newEvent.mode === 'standalone_album' && createdId && this.planPermissions) {
         if (typeof window !== 'undefined' && window.localStorage) {
           localStorage.setItem(`velisse_event_mode_${createdId}`, 'standalone_album');
@@ -413,11 +421,11 @@ export class NewEventsComponent implements OnInit {
     };
 
     this.api.createEvent(payload).subscribe({
-      next: ({ event }) => finishEventCreation(event),
+      next: response => finishEventCreation(response?.event),
       error: (err) => {
         if (this.newEvent.mode === 'standalone_album') {
           this.api.createEvent({ ...payload, mode: 'invitation' }).subscribe({
-            next: ({ event }) => finishEventCreation(event),
+            next: response => finishEventCreation(response?.event),
             error: (err2) => {
               this.createError = err2.error?.message || 'No se pudo crear el álbum independiente';
               this.creating = false;

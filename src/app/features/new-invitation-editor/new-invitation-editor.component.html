@@ -74,7 +74,7 @@
         <button type="button" *ngIf="recovery" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="discardCopy()">Descartar copia</button>
         <button type="button" *ngIf="!recovery && !recoveryBlocked && autoSaveStatus === 'error'" class="nw-btn nw-btn-primary nw-btn-sm" (click)="save()" [disabled]="saving || publishing">Reintentar</button>
       </section>
-      <div class="inv-editor-toolbar">
+      <div class="inv-editor-toolbar" (keydown.escape)="moreMenu.open=false">
         <div class="inv-editor-toolbar-main" data-tour="inv-editor-toolbar">
           <div class="inv-editor-heading">
             <strong>Editar invitación</strong>
@@ -107,18 +107,23 @@
             </button>
           </div>
         </div>
-        <nav class="inv-editor-navigation" data-tour="inv-editor-nav" aria-label="Herramientas de la invitación">
-          <button type="button" class="inv-editor-nav-button" [class.active]="activeTab !== 'plans' && activeTab !== 'all'"
-            (click)="setActiveTab('content', true)">Datos y textos</button>
-          <button type="button" class="inv-editor-nav-button" [class.active]="activeTab === 'plans'"
-            (click)="setActiveTab('plans', true)">Diseño y plan <span *ngIf="!hasSelectedDesign">Pendiente</span></button>
-          <button type="button" class="inv-editor-nav-button" [attr.aria-expanded]="!sectionsNavigatorCollapsed"
-            [class.active]="!sectionsNavigatorCollapsed" (click)="toggleSectionsNavigator()">Secciones <span>{{ activeConfigurableSections.length + 3 }}</span></button>
-          <button type="button" class="inv-editor-nav-button" [class.active]="activeTab === 'all'"
-            (click)="setActiveTab('all', true)">Ver todo</button>
-          <a class="inv-editor-nav-button" [routerLink]="['/new/invitations', invitation._id || invitation.id, 'visual-editor']">Editor visual ↗</a>
-          <a class="inv-editor-nav-button" [routerLink]="['/new/invitations', invitation._id || invitation.id, 'sections']">Configurar secciones ↗</a>
+        <nav id="invitationSteps" data-tour="inv-editor-nav" aria-label="Pasos de la invitación">
+          <button type="button" [attr.aria-current]="designStep===1?'step':null" (click)="setActiveTab('plans',true)"><span>1</span>Diseño</button>
+          <i></i>
+          <button type="button" [attr.aria-current]="designStep===2?'step':null" (click)="setActiveTab('content',true)"><span>2</span>Datos</button>
+          <i></i>
+          <button type="button" [attr.aria-current]="designStep===3 || !sectionsNavigatorCollapsed?'step':null"
+            [attr.aria-expanded]="!sectionsNavigatorCollapsed" (click)="sectionsNavigatorCollapsed ? openSectionMenu() : toggleSectionsNavigator()"><span>3</span>Secciones</button>
         </nav>
+        <details #moreMenu class="editor-more">
+          <summary>Más opciones</summary>
+          <div (click)="moreMenu.open=false">
+            <button type="button" (click)="setActiveTab('all',true)">Ver todo</button>
+            <a [routerLink]="['/new/invitations', invitation._id || invitation.id, 'visual-editor']">Editor visual</a>
+            <a [routerLink]="['/new/invitations', invitation._id || invitation.id, 'sections']">Configurar secciones</a>
+            <button type="button" (click)="openPlanDetails()">Plan del evento</button>
+          </div>
+        </details>
       </div>
 
       <!-- Sub-Menú de Secciones Organizado en Grid -->
@@ -133,18 +138,12 @@
                 <rect x="14" y="14" width="7" height="7" rx="1"></rect>
                 <rect x="3" y="14" width="7" height="7" rx="1"></rect>
               </svg>
-              Secciones de la Invitación
+              Secciones
             </h3>
-            <p class="nw-cat-subtitle">Haz clic en cualquier tarjeta para editar sus campos, o usa el interruptor para
-              activarla/desactivarla.</p>
+            <button type="button" class="close-sections" (click)="toggleSectionsNavigator()">Cerrar</button>
           </div>
 
-          <div class="nw-cat-header-stats">
-            <span class="nw-pill success" style="font-size: 12px; padding: 4px 12px; font-weight: 700;">
-              <span class="nw-dot green" style="margin-right: 4px;"></span>
-              {{ activeConfigurableSections.length + 3 }} / 16 Activas
-            </span>
-          </div>
+
         </div>
 
         <div class="nw-categories-list" style="margin-top: 16px;">
@@ -552,69 +551,11 @@
       </div>
 
       <!-- Stepper / Barra de Navegación Paso a Paso entre Secciones -->
-      <div id="activeSectionEditor" class="nw-editor-stepper-wrapper" *ngIf="activeTab !== 'all' && currentSectionIndex >= 0">
-        <div class="nw-editor-stepper-bar">
-          <!-- Botón Anterior -->
-          <button type="button" class="nw-stepper-nav-btn prev"
-            [disabled]="!previousSection"
-            (click)="goToPreviousSection()"
-            [title]="previousSection ? 'Ir a: ' + previousSection.title : 'Primera sección'">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            <div class="nw-stepper-btn-text">
-              <span class="nw-stepper-btn-sub">Anterior</span>
-              <span class="nw-stepper-btn-title" *ngIf="previousSection">{{ previousSection.shortTitle || previousSection.title }}</span>
-              <span class="nw-stepper-btn-title" *ngIf="!previousSection">Inicio</span>
-            </div>
-          </button>
-
-          <!-- Indicador Central y Menú Rápido -->
-          <div class="nw-stepper-center">
-            <div class="nw-stepper-pill-row">
-              <span class="nw-stepper-step-badge">
-                Paso {{ currentSectionIndex + 1 }} de {{ navigableSections.length }}
-              </span>
-              <span class="nw-stepper-curr-title">
-                {{ currentSectionInfo?.title || 'Editando Sección' }}
-              </span>
-              <!-- Selector rápido para saltar de sección -->
-              <select class="nw-stepper-jump-select" [ngModel]="activeTab" (ngModelChange)="setActiveTab($event, true)" title="Saltar directamente a otra sección">
-                <option *ngFor="let s of navigableSections; let i = index" [value]="s.key">
-                  {{ i + 1 }}. {{ s.title }}
-                </option>
-              </select>
-            </div>
-
-            <!-- Barra de progreso visual -->
-            <div class="nw-stepper-progress-track" [title]="progressPercentage + '% completado'">
-              <div class="nw-stepper-progress-fill" [style.width.%]="progressPercentage"></div>
-            </div>
-
-            <!-- Acceso para volver arriba a la cuadrícula de tarjetas -->
-            <button type="button" class="nw-stepper-jump-btn" (click)="scrollToCardsGrid()" title="Ver todas las secciones">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="18 15 12 9 6 15"></polyline>
-              </svg>
-              <span>Elegir sección</span>
-            </button>
-          </div>
-
-          <!-- Botón Siguiente -->
-          <button type="button" class="nw-stepper-nav-btn next"
-            (click)="nextSection ? goToNextSection() : setActiveTab('content', true)"
-            [title]="nextSection ? 'Ir a: ' + nextSection.title : 'Volver al primer paso'">
-            <div class="nw-stepper-btn-text align-right">
-              <span class="nw-stepper-btn-sub">{{ nextSection ? 'Siguiente' : 'Recorrido completo' }}</span>
-              <span class="nw-stepper-btn-title">{{ nextSection ? (nextSection.shortTitle || nextSection.title) : 'Volver al inicio' }}</span>
-            </div>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
+      <div id="activeSectionEditor" *ngIf="sectionsNavigatorCollapsed && !['plans','content','all'].includes(activeTab)" class="section-trail">
+        <button type="button" (click)="openSectionMenu()">‹ Secciones</button>
+        <strong>{{currentSectionInfo?.shortTitle || currentSectionInfo?.title}}</strong>
+        <button type="button" *ngIf="nextSection && nextSection.key !== 'plans'" (click)="goToNextSection()">{{nextSection.shortTitle}} ›</button>
       </div>
-
       <!-- Banner Informativo en Modo "Ver todo" -->
       <div id="activeSectionEditor" class="nw-editor-all-banner" *ngIf="activeTab === 'all'">
         <div style="display:flex; align-items:center; gap:8px;">
@@ -630,7 +571,7 @@
       </div>
 
       <!-- CARDS DE CONTENIDO -->
-      <div data-tour="inv-editor-workspace">
+      <div [hidden]="!sectionsNavigatorCollapsed" data-tour="inv-editor-workspace">
 
       <!-- 1. Contenido Principal (Mandatorio) -->
       <app-editor-content-tab *ngIf="activeTab === 'content' || activeTab === 'all'" [invitation]="invitation"
@@ -643,6 +584,10 @@
         (uploadBrandAsset)="uploadBrandAsset($event.target, $event.files)"
         (removeBrandAsset)="removeBrandAsset($event)">
       </app-editor-content-tab>
+      <div class="data-next" *ngIf="sectionsNavigatorCollapsed && activeTab==='content'">
+        <button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('plans',true)">Volver a diseño</button>
+        <button type="button" class="nw-btn nw-btn-primary" (click)="openSectionMenu()">Elegir secciones →</button>
+      </div>
 
       <!-- 2. Estilo y Paleta (Mandatorio) -->
       <app-editor-style-tab *ngIf="activeTab === 'style' || activeTab === 'all'" [invitation]="invitation"
@@ -1317,33 +1262,7 @@
       </app-editor-plans-tab>
 
       <!-- Barra Inferior de Navegación entre Secciones -->
-      <div class="nw-editor-bottom-nav" *ngIf="activeTab !== 'all' && currentSectionIndex >= 0">
-        <div class="nw-bottom-nav-inner">
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-prev"
-            [disabled]="!previousSection"
-            (click)="goToPreviousSection()">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            <span>{{ previousSection ? 'Anterior: ' + (previousSection.shortTitle || previousSection.title) : 'Sección Anterior' }}</span>
-          </button>
 
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-top" (click)="scrollToCardsGrid()">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="18 15 12 9 6 15"></polyline>
-            </svg>
-            <span>Elegir sección</span>
-          </button>
-
-          <button type="button" class="nw-btn nw-btn-primary nw-btn-next"
-            (click)="nextSection ? goToNextSection() : setActiveTab('content', true)">
-            <span>{{ nextSection ? 'Siguiente: ' + (nextSection.shortTitle || nextSection.title) : 'Volver al inicio' }}</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
 
       </div>
     </ng-container>

@@ -86,6 +86,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   rsvpsCount = 0;
   pendingAlbumAssets = 0;
 
+  personalizeSections = false;
   showCreateWizardModal = false;
   wizardSections: Record<string, boolean> = {
     guestAlbum: false,
@@ -847,6 +848,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   openCreateInvitationWizard(): void {
+    this.personalizeSections = false;
     this.resetWizardSectionsToDefault();
     this.showCreateWizardModal = true;
   }
@@ -941,6 +943,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   confirmCreateInvitation(): void {
+    if (this.saving) return;
     if (!this.event) return;
     const evId = (this.event._id || this.event.id)!;
     this.saving = true;
