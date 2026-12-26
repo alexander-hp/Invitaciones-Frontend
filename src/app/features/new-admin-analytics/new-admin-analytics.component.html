@@ -183,70 +183,70 @@
       </div>
     </div>
 
-    <!-- Navegación de 7 Pestañas Especializadas (Iconos SVG) -->
-    <nav class="nw-tabs analytics-tabs" aria-label="Secciones de analítica">
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
+    <!-- Navegación de 8 Pestañas Especializadas (Iconos SVG) -->
+    <nav class="analytics-tabs" aria-label="Secciones de analítica">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'overview'" [attr.aria-current]="activeTab === 'overview' ? 'page' : null" (click)="setTab('overview')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7"></rect>
           <rect x="14" y="3" width="7" height="7"></rect>
           <rect x="14" y="14" width="7" height="7"></rect>
           <rect x="3" y="14" width="7" height="7"></rect>
         </svg>
-        <span>Resumen &amp; Roadmap</span>
+        <span>Resumen</span>
         <span class="tab-counter" *ngIf="snapshot?.insights?.length">{{ snapshot!.insights.length }}</span>
       </button>
 
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'heatmap'" (click)="setTab('heatmap')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'heatmap'" [attr.aria-current]="activeTab === 'heatmap' ? 'page' : null" (click)="setTab('heatmap')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
         </svg>
-        Mapa de calor
+        <span>Mapa de calor</span>
       </button>
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'funnels'" (click)="setTab('funnels')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'funnels'" [attr.aria-current]="activeTab === 'funnels' ? 'page' : null" (click)="setTab('funnels')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
         </svg>
-        <span>¿Dónde se pierden? (Embudos)</span>
+        <span>Embudos</span>
       </button>
 
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'features'" (click)="setTab('features')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'features'" [attr.aria-current]="activeTab === 'features' ? 'page' : null" (click)="setTab('features')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
         </svg>
-        <span>Secciones, Pestañas &amp; Uso</span>
+        <span>Secciones y uso</span>
       </button>
 
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'ux'" (click)="setTab('ux')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'ux'" [attr.aria-current]="activeTab === 'ux' ? 'page' : null" (click)="setTab('ux')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path>
           <path d="m13 13 6 6"></path>
         </svg>
-        <span>Diseño &amp; Fricción UX</span>
+        <span>Fricción UX</span>
         <span class="tab-counter warn" *ngIf="snapshot?.kpis?.uxFrictionCount">{{ snapshot!.kpis.uxFrictionCount }}</span>
       </button>
 
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'qa'" (click)="setTab('qa')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'qa'" [attr.aria-current]="activeTab === 'qa' ? 'page' : null" (click)="setTab('qa')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
         </svg>
-        <span>QA, Errores &amp; API</span>
+        <span>Errores y API</span>
         <span class="tab-counter danger" *ngIf="snapshot?.kpis?.qaErrorsCount">{{ snapshot!.kpis.qaErrorsCount }}</span>
       </button>
 
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'live'" (click)="setTab('live')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'live'" [attr.aria-current]="activeTab === 'live' ? 'page' : null" (click)="setTab('live')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
-        <span>Eventos Recientes BD</span>
+        <span>Eventos recientes</span>
         <span class="tab-counter">{{ snapshot?.recentLiveEvents?.length || 0 }}</span>
       </button>
 
-      <button type="button" class="nw-tab" [class.active]="activeTab === 'settings'" (click)="setTab('settings')">
+      <button type="button" class="nw-tab" [class.active]="activeTab === 'settings'" [attr.aria-current]="activeTab === 'settings' ? 'page' : null" (click)="setTab('settings')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        <span>Motor BD &amp; Reseteo</span>
+        <span>Configuración</span>
       </button>
     </nav>
 
@@ -554,13 +554,12 @@
               </div>
 
               <div class="funnel-bar-track-wrap">
-                <div class="funnel-bar-track">
+                <div class="funnel-count"><span>{{ step.users | number }} identificadores ({{ step.conversionFromStart }}%)</span></div>
+                <div class="funnel-bar-track" aria-hidden="true">
                   <div
                     class="funnel-bar-fill"
                     [class.high-drop]="step.dropOffRate >= 25"
-                    [style.width.%]="step.conversionFromStart">
-                    <span>{{ step.users | number }} identificadores ({{ step.conversionFromStart }}%)</span>
-                  </div>
+                    [style.width.%]="step.conversionFromStart"></div>
                 </div>
                 <div class="funnel-step-stats">
                   <span><ng-container *ngIf="step.avgTimeSec != null">Estancia media: <strong>{{ formatDuration(step.avgTimeSec) }}</strong></ng-container></span>
@@ -595,21 +594,21 @@
               <table class="nw-table">
                 <thead>
                   <tr>
-                    <th>Página / Ruta</th>
-                    <th>Cierres</th>
-                    <th>% Fuga</th>
-                    <th>Estancia Previa</th>
+                    <th scope="col">Página / Ruta</th>
+                    <th scope="col">Cierres</th>
+                    <th scope="col">% Fuga</th>
+                    <th scope="col">Estancia Previa</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let ex of data.exitRoutes">
-                    <td>
+                    <td data-label="Página / Ruta">
                       <div style="font-weight: 700;">{{ ex.label }}</div>
                       <code class="route-code">{{ ex.route }}</code>
                     </td>
-                    <td><strong>{{ ex.exits || 0 }}</strong></td>
-                    <td><span class="nw-pill" [ngClass]="ex.exitRatePct >= 35 ? 'danger' : 'warning'">{{ ex.exitRatePct }}%</span></td>
-                    <td>{{ formatDuration(ex.avgDwellSec) }}</td>
+                    <td data-label="Cierres"><strong>{{ ex.exits || 0 }}</strong></td>
+                    <td data-label="% Fuga"><span class="nw-pill" [ngClass]="ex.exitRatePct >= 35 ? 'danger' : 'warning'">{{ ex.exitRatePct }}%</span></td>
+                    <td data-label="Estancia Previa">{{ formatDuration(ex.avgDwellSec) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -640,25 +639,25 @@
               <table class="nw-table">
                 <thead>
                   <tr>
-                    <th>Formulario y Página</th>
-                    <th>% Abandono</th>
-                    <th>Último Campo Tocado</th>
-                    <th>Tiempo</th>
+                    <th scope="col">Formulario y Página</th>
+                    <th scope="col">% Abandono</th>
+                    <th scope="col">Último Campo Tocado</th>
+                    <th scope="col">Tiempo</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let fa of data.formAbandonments">
-                    <td>
+                    <td data-label="Formulario y Página">
                       <div style="font-weight: 700;">{{ fa.formName }}</div>
                       <code class="route-code">{{ fa.route }}</code>
                     </td>
-                    <td>
+                    <td data-label="% Abandono">
                       <span class="nw-pill" [ngClass]="fa.abandonRatePct >= 25 ? 'danger' : 'warning'">
                         {{ fa.abandonRatePct }}% ({{ fa.abandoned }}/{{ fa.starts }})
                       </span>
                     </td>
-                    <td><strong>{{ fa.lastTouchedField }}</strong></td>
-                    <td>{{ formatDuration(fa.avgTimeBeforeExitSec) }}</td>
+                    <td data-label="Último Campo Tocado"><strong>{{ fa.lastTouchedField }}</strong></td>
+                    <td data-label="Tiempo">{{ formatDuration(fa.avgTimeBeforeExitSec) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -699,38 +698,38 @@
             <table class="nw-table">
               <thead>
                 <tr>
-                  <th>Página / Ruta</th>
-                  <th>Módulo</th>
-                  <th>Vistas</th>
-                  <th>Usuarios</th>
-                  <th>Estancia Activa</th>
-                  <th>Scroll Medio</th>
-                  <th>% Salida</th>
-                  <th>Estado</th>
+                  <th scope="col">Página / Ruta</th>
+                  <th scope="col">Módulo</th>
+                  <th scope="col">Vistas</th>
+                  <th scope="col">Usuarios</th>
+                  <th scope="col">Estancia Activa</th>
+                  <th scope="col">Scroll Medio</th>
+                  <th scope="col">% Salida</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let sec of filteredSections">
-                  <td>
+                  <td data-label="Página / Ruta">
                     <div style="font-weight: 700;">{{ sec.label }}</div>
                     <code class="route-code">{{ sec.route }}</code>
                   </td>
-                  <td>{{ sec.moduleGroup }}</td>
-                  <td><strong>{{ sec.views | number }}</strong></td>
-                  <td>{{ sec.uniqueUsers | number }}</td>
-                  <td>{{ formatDuration(sec.avgDwellSec) }}</td>
-                  <td>
+                  <td data-label="Módulo">{{ sec.moduleGroup }}</td>
+                  <td data-label="Vistas"><strong>{{ sec.views | number }}</strong></td>
+                  <td data-label="Usuarios">{{ sec.uniqueUsers | number }}</td>
+                  <td data-label="Estancia Activa">{{ formatDuration(sec.avgDwellSec) }}</td>
+                  <td data-label="Scroll Medio">
                     <div class="inline-meter">
                       <div class="inline-meter-bar"><span [style.width.%]="sec.avgScrollPct"></span></div>
                       <small>{{ sec.avgScrollPct == null ? 'Sin datos' : sec.avgScrollPct + '%' }}</small>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="% Salida">
                     <span [style.color]="sec.exitRatePct >= 38 ? 'var(--nw-danger)' : 'var(--nw-text)'" style="font-weight: 700;">
                       {{ sec.exitRatePct }}%
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Estado">
                     <span class="nw-pill" [ngClass]="adoptionBadgeClass(sec.adoptionStatus)">{{ sec.adoptionStatus }}</span>
                   </td>
                 </tr>
@@ -761,21 +760,21 @@
               <table class="nw-table">
                 <thead>
                   <tr>
-                    <th>Pestaña Interna</th>
-                    <th>Página Contenedora</th>
-                    <th>Aperturas</th>
-                    <th>Usuarios</th>
+                    <th scope="col">Pestaña Interna</th>
+                    <th scope="col">Página Contenedora</th>
+                    <th scope="col">Aperturas</th>
+                    <th scope="col">Usuarios</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let st of data.subTabsUsage">
-                    <td><span class="nw-pill accent">{{ st.tabName }}</span></td>
-                    <td>
+                    <td data-label="Pestaña Interna"><span class="nw-pill accent">{{ st.tabName }}</span></td>
+                    <td data-label="Página Contenedora">
                       <div style="font-size: 13px; font-weight: 600;">{{ st.routeLabel }}</div>
                       <code class="route-code">{{ st.route }}</code>
                     </td>
-                    <td><strong>{{ st.opens | number }}</strong></td>
-                    <td>{{ st.uniqueUsers | number }}</td>
+                    <td data-label="Aperturas"><strong>{{ st.opens | number }}</strong></td>
+                    <td data-label="Usuarios">{{ st.uniqueUsers | number }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -857,37 +856,37 @@
             <table class="nw-table">
               <thead>
                 <tr>
-                  <th>Tipo</th>
-                  <th>Página y Sección Interna</th>
-                  <th>Elemento / Selector</th>
-                  <th>Frecuencia</th>
-                  <th>Dispositivos</th>
-                  <th>Diagnóstico Sugerido</th>
-                  <th>Último</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Página y Sección Interna</th>
+                  <th scope="col">Elemento / Selector</th>
+                  <th scope="col">Frecuencia</th>
+                  <th scope="col">Dispositivos</th>
+                  <th scope="col">Diagnóstico Sugerido</th>
+                  <th scope="col">Último</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let ux of filteredUxIncidents">
-                  <td>
+                  <td data-label="Tipo">
                     <span class="nw-pill" [ngClass]="ux.severity === 'alta' ? 'danger' : ux.severity === 'media' ? 'warning' : 'info'">
                       {{ formatUxTypeLabel(ux.type) }}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Página y Sección Interna">
                     <div style="font-weight: 700;">{{ ux.routeLabel }}</div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px;">
                       <code class="route-code">{{ ux.route }}</code>
                       <span class="page-section-chip" *ngIf="ux.pageSection">{{ ux.pageSection }}</span>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Elemento / Selector">
                     <div style="font-weight: 700;">{{ ux.targetLabel }}</div>
                     <code class="route-code">{{ ux.selector }}</code>
                   </td>
-                  <td><strong>{{ ux.occurrences }}x</strong> ({{ ux.affectedUsers }} usrs)</td>
-                  <td>{{ ux.deviceSplit }}</td>
-                  <td style="max-width: 300px; font-size: 13px; color: var(--nw-text-2);">{{ ux.diagnosis }}</td>
-                  <td style="white-space: nowrap; font-size: 12.5px;">{{ formatRelativeDate(ux.lastSeen) }}</td>
+                  <td data-label="Frecuencia"><strong>{{ ux.occurrences }}x</strong> ({{ ux.affectedUsers }} usrs)</td>
+                  <td data-label="Dispositivos">{{ ux.deviceSplit }}</td>
+                  <td data-label="Diagnóstico Sugerido" style="max-width: 300px; font-size: 13px; color: var(--nw-text-2);">{{ ux.diagnosis }}</td>
+                  <td data-label="Último" style="font-size: 12.5px;">{{ formatRelativeDate(ux.lastSeen) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -947,18 +946,18 @@
               <table class="nw-table">
                 <thead>
                   <tr>
-                    <th>Tipo de Usuario</th>
-                    <th>Usuarios</th>
-                    <th>Sesiones</th>
-                    <th>Eventos</th>
+                    <th scope="col">Tipo de Usuario</th>
+                    <th scope="col">Usuarios</th>
+                    <th scope="col">Sesiones</th>
+                    <th scope="col">Eventos</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let r of data.rolesBreakdown">
-                    <td><strong>{{ formatRoleLabel(r.role) }}</strong></td>
-                    <td>{{ r.users | number }}</td>
-                    <td>{{ r.sessions | number }}</td>
-                    <td>{{ r.events | number }}</td>
+                    <td data-label="Tipo de Usuario"><strong>{{ formatRoleLabel(r.role) }}</strong></td>
+                    <td data-label="Usuarios">{{ r.users | number }}</td>
+                    <td data-label="Sesiones">{{ r.sessions | number }}</td>
+                    <td data-label="Eventos">{{ r.events | number }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -1029,37 +1028,37 @@
             <table class="nw-table">
               <thead>
                 <tr>
-                  <th>Tipo</th>
-                  <th>Detalle del Error</th>
-                  <th>Página / Ruta</th>
-                  <th>Frecuencia</th>
-                  <th>Entorno</th>
-                  <th>Acción Previa (Breadcrumb)</th>
-                  <th>Último</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Detalle del Error</th>
+                  <th scope="col">Página / Ruta</th>
+                  <th scope="col">Frecuencia</th>
+                  <th scope="col">Entorno</th>
+                  <th scope="col">Acción Previa (Breadcrumb)</th>
+                  <th scope="col">Último</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let bug of filteredQaIssues">
-                  <td>
+                  <td data-label="Tipo">
                     <span class="nw-pill" [ngClass]="bug.severity === 'critica' ? 'danger' : bug.severity === 'alta' ? 'warning' : 'info'">
                       {{ formatQaKindLabel(bug.kind) }}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Detalle del Error">
                     <strong>{{ bug.title }}</strong>
                     <div *ngIf="bug.stackTop" style="font-size: 11.5px; color: var(--nw-text-3); margin-top: 2px;">{{ bug.stackTop }}</div>
                   </td>
-                  <td>
+                  <td data-label="Página / Ruta">
                     <div style="font-weight: 700;" *ngIf="bug.pageLabel">{{ bug.pageLabel }}</div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
                       <code class="route-code">{{ bug.routeOrEndpoint }}</code>
                       <span class="page-section-chip" *ngIf="bug.pageSection">{{ bug.pageSection }}</span>
                     </div>
                   </td>
-                  <td><strong>{{ bug.occurrences }}x</strong> ({{ bug.affectedUsers }} usrs)</td>
-                  <td>{{ bug.browserDevice }}</td>
-                  <td style="font-size: 13px; color: var(--nw-text-2);">{{ bug.lastBreadcrumb }}</td>
-                  <td style="white-space: nowrap; font-size: 12.5px;">{{ formatRelativeDate(bug.lastSeen) }}</td>
+                  <td data-label="Frecuencia"><strong>{{ bug.occurrences }}x</strong> ({{ bug.affectedUsers }} usrs)</td>
+                  <td data-label="Entorno">{{ bug.browserDevice }}</td>
+                  <td data-label="Acción Previa (Breadcrumb)" style="font-size: 13px; color: var(--nw-text-2);">{{ bug.lastBreadcrumb }}</td>
+                  <td data-label="Último" style="font-size: 12.5px;">{{ formatRelativeDate(bug.lastSeen) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -1088,28 +1087,28 @@
             <table class="nw-table">
               <thead>
                 <tr>
-                  <th>Método</th>
-                  <th>Endpoint</th>
-                  <th>Llamadas</th>
-                  <th>Promedio</th>
-                  <th>Máximo</th>
-                  <th>Fallos</th>
-                  <th>% Error</th>
+                  <th scope="col">Método</th>
+                  <th scope="col">Endpoint</th>
+                  <th scope="col">Llamadas</th>
+                  <th scope="col">Promedio</th>
+                  <th scope="col">Máximo</th>
+                  <th scope="col">Fallos</th>
+                  <th scope="col">% Error</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let ep of data.apiHealth">
-                  <td><span class="nw-pill info">{{ ep.method }}</span></td>
-                  <td><code class="route-code">{{ ep.endpoint }}</code></td>
-                  <td>{{ ep.calls | number }}</td>
-                  <td>{{ ep.avgLatencyMs }} ms</td>
-                  <td>
+                  <td data-label="Método"><span class="nw-pill info">{{ ep.method }}</span></td>
+                  <td data-label="Endpoint"><code class="route-code">{{ ep.endpoint }}</code></td>
+                  <td data-label="Llamadas">{{ ep.calls | number }}</td>
+                  <td data-label="Promedio">{{ ep.avgLatencyMs }} ms</td>
+                  <td data-label="Máximo">
                     <strong [style.color]="ep.maxLatencyMs != null && ep.maxLatencyMs >= configForm.slowApiThresholdMs ? 'var(--nw-warning)' : 'inherit'">
                       {{ ep.maxLatencyMs == null ? 'Sin datos' : ep.maxLatencyMs + ' ms' }}
                     </strong>
                   </td>
-                  <td>{{ ep.failures }}</td>
-                  <td>
+                  <td data-label="Fallos">{{ ep.failures }}</td>
+                  <td data-label="% Error">
                     <span class="nw-pill" [ngClass]="ep.errorRatePct >= 2 ? 'danger' : 'success'">
                       {{ ep.errorRatePct }}%
                     </span>
@@ -1161,28 +1160,28 @@
             <table class="nw-table">
               <thead>
                 <tr>
-                  <th>Fecha / Hora</th>
-                  <th>Evento</th>
-                  <th>Página y Sección</th>
-                  <th>Rol / Dispositivo</th>
-                  <th>Detalles Registrados</th>
+                  <th scope="col">Fecha / Hora</th>
+                  <th scope="col">Evento</th>
+                  <th scope="col">Página y Sección</th>
+                  <th scope="col">Rol / Dispositivo</th>
+                  <th scope="col">Detalles Registrados</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let ev of filteredLiveEvents">
-                  <td style="white-space: nowrap; font-size: 12.5px;">{{ ev.occurredAt | date:'dd/MM HH:mm:ss' }}</td>
-                  <td>
+                  <td data-label="Fecha / Hora" style="font-size: 12.5px;">{{ ev.occurredAt | date:'dd/MM HH:mm:ss' }}</td>
+                  <td data-label="Evento">
                     <span class="nw-pill" [ngClass]="formatEventBadgeClass(ev.event)">{{ ev.event }}</span>
                   </td>
-                  <td>
+                  <td data-label="Página y Sección">
                     <div style="font-weight: 700;">{{ ev.routeLabel }}</div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
                       <code class="route-code">{{ ev.route }}</code>
                       <span class="page-section-chip" *ngIf="ev.pageSection">{{ ev.pageSection }}</span>
                     </div>
                   </td>
-                  <td style="font-size: 12.5px;">{{ ev.userRole }} · {{ ev.deviceType }} ({{ ev.browser }})</td>
-                  <td style="font-size: 12.5px; color: var(--nw-text-2); max-width: 400px;">
+                  <td data-label="Rol / Dispositivo" style="font-size: 12.5px;">{{ ev.userRole }} · {{ ev.deviceType }} ({{ ev.browser }})</td>
+                  <td data-label="Detalles Registrados" style="font-size: 12.5px; color: var(--nw-text-2); max-width: 400px;">
                     <span *ngIf="ev.sectionTab">Pestaña: <strong>{{ ev.sectionTab }}</strong> · </span>
                     <span *ngIf="ev.targetLabel">Elemento: <strong>{{ ev.targetLabel }}</strong> · </span>
                     <span *ngIf="ev.dwellSeconds">Estancia: <strong>{{ ev.dwellSeconds }}s</strong> (Scroll {{ ev.maxScrollPct || 0 }}%) · </span>
