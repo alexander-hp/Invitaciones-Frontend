@@ -5,8 +5,12 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../dist/piloto');
 const port = Number(process.env.DEMO_PORT || 4288);
 const eventId = '111111111111111111111111', id = '222222222222222222222222';
-const event = {_id:eventId,id:eventId,title:'Sofía y Mateo',type:'boda',date:'2027-10-16T23:00:00.000Z',time:'17:00',venue:'Hacienda San Gabriel',location:'Querétaro, México',plan:'experience',status:'active',externalContent:{}};
-const invitation = {_id:id,id,event,slug:'sofia-mateo-local',status:'draft',accessMode:'open',content:{
+let revision = Date.now();
+const nextRevision = () => new Date(++revision).toISOString();
+const draftPath = '/invitations/'+id+'/draft';
+const parts = new Map();
+const event = {updatedAt:nextRevision(),_id:eventId,id:eventId,title:'Sofía y Mateo',type:'boda',date:'2027-10-16T23:00:00.000Z',time:'17:00',venue:'Hacienda San Gabriel',location:'Querétaro, México',plan:'experience',status:'active',externalContent:{}};
+const invitation = {updatedAt:nextRevision(),_id:id,id,event,slug:'sofia-mateo-local',status:'draft',accessMode:'open',content:{
  template:'boda-jardin-imperial',headline:event.title,subheadline:'Hay días que queremos recordar siempre. Nos encantaría compartir este contigo.',
  coverImageUrl:'/assets/template-previews/boda-jardin-imperial.jpg',locations:[{name:event.venue,title:'Ceremonia y recepción',address:event.location}],
  itinerary:[{time:'17:00',title:'Ceremonia'},{time:'18:30',title:'Brindis en el jardín'},{time:'20:00',title:'Cena'}],
@@ -23,15 +27,43 @@ function reply(url,method,body){
  if(url==='/events')return {events:[event]};
  if(url==='/payments/status')return {planDefinition,eventPlanDefinition:planDefinition,payments:[]};
  if(url==='/templates/ai/preview-prompt')return {success:true,isPreview:true,promptPreview:{systemInstruction:'Prueba sin conexión a Gemini. Parámetros que enviaría el editor:',userPrompt:JSON.stringify(body,null,2)}};
- if(url==='/invitations/'+id+'/draft'&&['PATCH','PUT'].includes(method)){
-   const data=body.delta||body.changes||body;
-   if(data.content)Object.assign(invitation.content,data.content);
-   for(const [key,val] of Object.entries(data))if(key.startsWith('content.')&&!key.slice(8).includes('.'))invitation.content[key.slice(8)]=val;
-   invitation.updatedAt=new Date().toISOString();
+ if(url===draftPath+'/parts' && method==='PUT'){
+   const {upload,revision,count,index,data}=body;
+   if(revision!==invitation.updatedAt || !upload || !Number.isInteger(count) || count<1 || count>400 ||
+      !Number.isInteger(index) || index<0 || index>=count || typeof data!=='string')return null;
+   if(index===0)parts.set(upload,new Array(count).fill(null));
+   const chunks=parts.get(upload);
+   if(!chunks || chunks.length!==count)return null;
+   chunks[index]=data;
+   return {success:true};
+ }
+ if(url===draftPath+'/complete' && method==='POST'){
+   const chunks=parts.get(body.upload);
+   parts.delete(body.upload);
+   if(body.revision!==invitation.updatedAt || !chunks || chunks.length!==body.count || chunks.includes(null))return null;
+   const raw=chunks.join('');
+   if(Buffer.byteLength(raw)!==body.bytes)return null;
+   return reply(draftPath,'PATCH',JSON.parse(raw));
+ }
+ if(url===draftPath && method==='PATCH'){
+   if(body.revision!==invitation.updatedAt)return null;
+   for(const key of ['accessMode','slug','template']){
+     if(Object.hasOwn(body.fields||{},key))invitation[key]=body.fields[key];
+   }
+   for(const section of ['content','rsvpSettings']){
+     invitation[section]={...invitation[section],...body[section]};
+     for(const key of body.clear||[]){
+       if(key.startsWith(section+'.'))delete invitation[section][key.slice(section.length+1)];
+     }
+   }
+   parts.clear();
+   invitation.updatedAt=nextRevision();
    return {invitation};
  }
  if(url==='/events/'+eventId+'/invitation-schedule'&&method==='PATCH'){
-   for(const k of ['date','time','venue','location'])if(body[k])event[k]=body[k];
+   if(body.revision!==event.updatedAt)return null;
+   for(const k of ['date','time','songRequestSettings'])if(Object.hasOwn(body,k))event[k]=body[k];
+   event.updatedAt=nextRevision();
    return {event};
  }
  if(method!=='GET')return null;
