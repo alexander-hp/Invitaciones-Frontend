@@ -218,9 +218,9 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     }
   }
 
-  openVisualEditor(): void {
+  openVisualEditor(mode?: 'library'|'blank'): void {
     if (!this.invitation) return;
-    this.router.navigate(['/new/invitations', this.getInvitationId(this.invitation), 'visual-editor']);
+    this.router.navigate(['/new/invitations', this.getInvitationId(this.invitation), 'visual-editor'], { queryParams: mode ? {mode} : {} });
   }
 
   goToDesignChoice(message = 'Elige una plantilla, crea el diseño visual o genera una propuesta con IA antes de publicar.'): void {
@@ -271,7 +271,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   scrollToEditor(): void {
     setTimeout(() => {
-      const el = document.getElementById('activeSectionEditor');
+      const el = document.getElementById(this.activeTab === 'plans' ? 'designMethodChooser' : 'activeSectionEditor');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -898,7 +898,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         if (queryTab) {
           this.activeTab = queryTab;
         } else {
-          this.activeTab = this.hasCompletedInitialSetup() ? 'plans' : 'content';
+          this.activeTab = this.hasCompletedInitialSetup() || !this.hasSelectedDesign ? 'plans' : 'content';
         }
         this.loading = false;
         this.loadDraft();

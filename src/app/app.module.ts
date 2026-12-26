@@ -107,6 +107,7 @@ import { EditorLocationsTabComponent } from './features/new-invitation-editor/ta
 import { EditorRsvpRulesTabComponent } from './features/new-invitation-editor/tabs/rsvp-rules/editor-rsvp-rules-tab.component';
 import { EditorGiftsTabComponent } from './features/new-invitation-editor/tabs/gifts/editor-gifts-tab.component';
 import { EditorDedicationsTabComponent } from './features/new-invitation-editor/tabs/dedications/editor-dedications-tab.component';
+import { AudioClockModule } from './audio-clock.component';
 import { EditorAssetsTabComponent } from './features/new-invitation-editor/tabs/assets/editor-assets-tab.component';
 import { EditorPlansTabComponent } from './features/new-invitation-editor/tabs/plans/editor-plans-tab.component';
 import { AiTemplateWizardModalComponent } from './features/new-invitation-editor/modals/ai-template-wizard-modal/ai-template-wizard-modal.component';
@@ -156,6 +157,7 @@ import { environment } from '../environments/environment';
     EditorRsvpRulesTabComponent,
     EditorGiftsTabComponent,
     EditorDedicationsTabComponent,
+
     EditorAssetsTabComponent,
     EditorPlansTabComponent,
     AiTemplateWizardModalComponent,
@@ -235,7 +237,7 @@ import { environment } from '../environments/environment';
     NewExternalEmbedComponent,
     NewExternalPortalComponent
   ],
-  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule, VisualInvitationRendererModule, PlanUpgradeSharedModule, ServiceWorkerModule.register('ngsw-worker.js', {
+  imports: [AudioClockModule, BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule, VisualInvitationRendererModule, PlanUpgradeSharedModule, ServiceWorkerModule.register('ngsw-worker.js', {
   enabled: environment.production,
   // Register the ServiceWorker as soon as the application is stable
   // or after 30 seconds (whichever comes first).

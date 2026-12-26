@@ -672,16 +672,10 @@
               <option *ngFor="let target of promotionTargets" [value]="target.value">{{ target.label }}</option>
             </select>
           </label>
-          <label class="nw-label" style="margin:0;">
-            Inicia en (segundos)
-            <input class="nw-input" type="number" min="0" max="86400" step="1" [(ngModel)]="promotionForm.startSeconds"
-              [name]="'promotionStart' + (song._id || song.id)">
-          </label>
-          <label class="nw-label" style="margin:0;">
-            Termina en (opcional)
-            <input class="nw-input" type="number" min="0" max="86400" step="1" [(ngModel)]="promotionForm.endSeconds"
-              [name]="'promotionEnd' + (song._id || song.id)" placeholder="Canción completa">
-          </label>
+      <app-audio-clock label="Inicio" [value]="promotionForm.startSeconds ?? 0" [end]="promotionForm.endSeconds"
+        (valueChange)="promotionForm.startSeconds = $event ?? 0"></app-audio-clock>
+      <app-audio-clock label="Fin (opcional)" [optional]="true" [value]="promotionForm.endSeconds" [start]="promotionForm.startSeconds"
+        (valueChange)="promotionForm.endSeconds = $event"></app-audio-clock>
           <label class="nw-label" style="margin:0; grid-column:span 2;">
             Volumen: {{ ((promotionForm.volume ?? 0.7) * 100) | number:'1.0-0' }}%
             <input type="range" min="0" max="1" step="0.05" [(ngModel)]="promotionForm.volume"

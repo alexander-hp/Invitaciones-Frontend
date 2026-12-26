@@ -88,9 +88,50 @@
     <!-- ========================================================= -->
     <!-- PASO 1, 2, 3, 4: CONFIGURADOR DE PREFERENCIAS -->
     <!-- ========================================================= -->
-    <div *ngIf="step !== 'generating' && step !== 'preview'" class="ai-wizard-body">
+    <div class="ai-wizard-body" *ngIf="step === 'discover'">
+      <div class="discovery-flow">
+        <div class="ai-prompt-header"><span>Tu estilo · {{ scene + 1 }} de 3</span>
+          <button type="button" class="nw-btn nw-btn-ghost" (click)="step = 'style'">Elegir a mano</button>
+        </div>
+        <ng-container *ngIf="scene === 0">
+          <h3>¿Qué te gustaría que sintieran al abrirla?</h3>
+          <div class="inspiration-grid">
+            <button type="button" *ngFor="let title of ['Un paseo entre flores','Una noche de gala','Una carta íntima','Una revista de autor','Una fiesta de color','Una película']; let i=index"
+              (click)="chooseScene(i)">
+              <img [src]="'assets/template-previews/'+images[i]+'.jpg'" alt=""><b>{{ title }}</b>
+            </button>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="scene === 1">
+          <h3>¿Qué detalle cuenta mejor tu historia?</h3>
+          <label>Un recuerdo, un color o una idea tuya <small>· Opcional</small>
+            <input class="nw-input" maxlength="200" [(ngModel)]="memory" placeholder="Ej. Nos conocimos en una librería de Coyoacán">
+          </label>
+          <div class="inspiration-grid details">
+            <button type="button" *ngFor="let item of moments" (click)="chooseMoment(item[0])">
+              <b>{{ item[0] }}</b><small>{{ item[1] }}</small>
+            </button>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="scene === 2">
+          <h3>{{ detail === 'Una canción' ? '¿Cómo damos entrada a tu canción?' : '¿Cómo desplegamos tu invitación?' }}</h3>
+          <div class="opening-choices">
+            <button type="button" *ngFor="let option of starts;let i=index" (click)="entrance=option;suggest()">
+              <img [src]="'assets/template-previews/'+['classic-vertical','maison-dore','boda-cards-lateral'][i]+'.jpg'" alt="">
+              <b>{{option}}</b>
+            </button>
+          </div>
+        </ng-container>
+        <div class="ai-prompt-header">
+          <button type="button" class="nw-btn nw-btn-ghost" *ngIf="scene" (click)="scene=scene-1">Atrás</button>
+          <button type="button" class="nw-btn nw-btn-primary" (click)="suggest()">Sorpréndeme con una propuesta</button>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="step !== 'discover' && step !== 'inspect-prompt' && step !== 'generating' && step !== 'preview'" class="ai-wizard-body">
       
       <!-- Stepper Nav Tabs -->
+      <button class="nw-btn nw-btn-ghost" type="button" (click)="step='discover';scene=0">← Volver a mi inspiración</button>
       <div class="ai-step-tabs">
         <button type="button" class="ai-step-tab" [class.active]="step === 'style'" (click)="step = 'style'">
           <span class="step-num">1</span>
@@ -131,6 +172,10 @@
             <h5 style="margin:0 0 4px; font-size:15px; font-weight:800; color:var(--nw-text);">{{ s.name }}</h5>
             <p style="margin:0; font-size:12.5px; color:var(--nw-text-2); line-height:1.4;">{{ s.description }}</p>
           </div>
+        </div>
+        <div class="ai-prompt-header">
+          <button type="button" class="nw-btn nw-btn-ghost" (click)="step='discover';scene=1">Cambiar detalle</button>
+          <button type="button" class="nw-btn nw-btn-ghost" (click)="step='discover';scene=2">Cambiar entrada</button>
         </div>
 
         <!-- Instrucciones Libres -->
@@ -206,19 +251,21 @@
           <span class="nw-pill accent" style="font-weight:700;">{{ selectedSectionsCount }} activas</span>
         </div>
 
-        <div class="sections-grid">
-          <div *ngFor="let sec of sectionsList" class="section-card"
-            [class.selected]="selectedSections[sec.key]"
-            (click)="toggleSection(sec.key)">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <input type="checkbox" [checked]="selectedSections[sec.key]" (click)="$event.stopPropagation()" (change)="toggleSection(sec.key)" style="accent-color:var(--nw-accent); width:17px; height:17px; cursor:pointer;">
-              <div>
-                <h6 style="margin:0; font-size:13.5px; font-weight:700; color:var(--nw-text);">{{ sec.label }}</h6>
-                <p style="margin:2px 0 0; font-size:11.5px; color:var(--nw-text-3);">{{ sec.description }}</p>
-              </div>
-            </div>
-            <span *ngIf="sec.recommended" class="nw-pill" style="font-size:10px; padding:1px 6px;">Recomendado</span>
+        <div class="ai-summary">
+          <img [src]="'assets/template-previews/'+images[sceneStyles.indexOf(selectedPresetIndex)]+'.jpg'" alt="">
+          <div><small>{{ event?.title }}</small><h3>{{ selectedPresetName }}</h3>
+            <p>{{ detail }}{{ memory ? ' · '+memory : '' }}</p><p>{{ entrance }}</p>
+            <span *ngFor="let c of [customPalette.primary,customPalette.secondary,customPalette.accent]" [style.background]="c"></span>
           </div>
+        </div>
+        <label>¿Algo que prefieras evitar? <input class="nw-input" [(ngModel)]="avoid" maxlength="150" placeholder="Ej. Sin dorado ni frases cursis"></label>
+        <div class="module-samples">
+          <button type="button" *ngFor="let sec of sectionsList" [attr.aria-pressed]="selectedSections[sec.key]"
+            (click)="toggleSection(sec.key)">
+            <img [src]="'assets/template-previews/'+moduleImages[sec.key]+'.jpg'" alt="">
+            <span><b>{{sec.label}}</b><small>{{sec.description}}</small></span>
+            <i>{{selectedSections[sec.key] ? '✓' : '+'}}</i>
+          </button>
         </div>
       </div>
 
@@ -439,7 +486,7 @@
     <!-- ========================================================= -->
     <!-- FOOTER Y BOTONES DE ACCIÓN -->
     <!-- ========================================================= -->
-    <div class="ai-wizard-footer">
+    <div class="ai-wizard-footer" *ngIf="step !== 'discover'">
       <div style="display:flex; align-items:center; gap:8px;">
         <button *ngIf="step !== 'preview' && step !== 'generating'" class="nw-btn nw-btn-ghost" type="button" (click)="close.emit()">
           Cancelar

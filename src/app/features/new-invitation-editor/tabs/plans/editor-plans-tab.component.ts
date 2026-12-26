@@ -8,7 +8,8 @@ import { VELISSE_COMMERCIAL_PROPOSAL, VelisseAddon } from '../../../../core/veli
 
 @Component({
   selector: 'app-editor-plans-tab',
-  templateUrl: './editor-plans-tab.component.html'
+  templateUrl: './editor-plans-tab.component.html',
+  styleUrls: ['./design-flow.css']
 })
 export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   @Input() invitation!: InvitationModel;
@@ -26,6 +27,72 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   @Output() saveChanges = new EventEmitter<void>();
   @Output() openAiWizard = new EventEmitter<void>();
   @Output() openVisualEditor = new EventEmitter<void>();
+  @Output() openSection = new EventEmitter<string>();
+  @Output() openLibrary = new EventEmitter<void>();
+  @Output() newCanvas = new EventEmitter<void>();
+  showVisualOptions = false;
+  exploring?: {key:string; name:string; subId?:string};
+  expanded = false;
+
+  frames: {src: SafeResourceUrl; title: string; visible: boolean}[] = [];
+  private frameTimer?: ReturnType<typeof setTimeout>;
+  private coverFlight?: Animation;
+  private returnFocus?: HTMLElement;
+
+  private moveCover(source?: HTMLElement): void {
+    this.coverFlight?.cancel();
+    if (!source || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const image = source.closest('.inv-template-card')?.querySelector('img');
+    if (!image || !image.complete || !image.naturalWidth || !image.animate) return;
+    const rect = image.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > window.innerHeight) return;
+    requestAnimationFrame(() => {
+      const target = document.querySelector('#templateLivePreview .preview-stage')?.getBoundingClientRect();
+      if (!target?.width || target.top >= window.innerHeight || target.bottom <= 0 || !image.isConnected) return;
+      const copy = image.cloneNode(false) as HTMLImageElement;
+      copy.alt = '';
+      Object.assign(copy.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',
+        objectFit:'cover',objectPosition:'top',pointerEvents:'none',borderRadius:'8px',transformOrigin:'top left',zIndex:'2001'});
+      document.body.appendChild(copy);
+      const scale = Math.min(target.width / rect.width, target.height / rect.height);
+      const dx = target.left - rect.left + (target.width - rect.width * scale) / 2;
+      const translate = `translate(${dx}px, ${target.top - rect.top}px) scale(${scale})`;
+      const flight = copy.animate([{transform:'none',opacity:.96},{transform:translate,offset:.81,opacity:.84},{transform:translate,opacity:0}],
+        {duration:620,easing:'cubic-bezier(.22,.8,.28,1)'});
+      this.coverFlight=flight;
+      flight.onfinish=flight.oncancel=()=>{copy.remove();if (this.coverFlight===flight) this.coverFlight=undefined};
+    });
+  }
+
+  private inspect(key:string, name:string, subId?:string, source?:HTMLElement): void {
+    this.returnFocus=source;
+    const preview = document.getElementById('templateLivePreview');
+    if (preview && window.matchMedia('(min-width: 1051px)').matches && preview.getBoundingClientRect().top > 140) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      preview.scrollIntoView({block:'start',behavior: reduced ? 'auto' : 'smooth'});
+    }
+    this.moveCover(source);
+    this.exploring = {key,name,subId};
+    this.refreshPreview();
+    if (window.matchMedia && window.matchMedia('(max-width: 1050px)').matches) { this.expanded = true; setTimeout(()=>document.getElementById('previewSize')?.focus()); }
+  }
+
+  closeInspection(): void {
+    this.expanded = false;
+    this.returnFocus?.focus({preventScroll:true});
+    this.exploring = undefined;
+    this.refreshPreview();
+  }
+
+  useInspected(): void {
+    const candidate = this.exploring;
+    if (!candidate) return;
+    if (!candidate.subId) this.setBuiltinTemplate(candidate.key);
+    else {
+      const sub = this.customSubmissions.find(item => (item.id || item._id) === candidate.subId);
+      if (sub) this.setCustomSubmission(sub);
+    }
+  }
   @Output() openTextEditor = new EventEmitter<{ templateKey: string; submission?: CustomTemplateSubmission; clean?: boolean } | string>();
 
   // Custom submissions / Edited routine cards
@@ -237,6 +304,8 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.frameTimer);
+    this.coverFlight?.cancel();
     if (this.messageTimeout) clearTimeout(this.messageTimeout);
     if (this.errorTimeout) clearTimeout(this.errorTimeout);
   }
@@ -449,6 +518,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
       localStorage.removeItem(`inv_active_sub_${invId}`);
     }
 
+    this.exploring = undefined; this.expanded = false;
     this.selectTemplateKey.emit(key);
     this.saveChanges.emit();
     const isPub = this.invitation?.status === 'published';
@@ -524,6 +594,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
       localStorage.setItem(`inv_tpl_${invId}`, targetTpl);
     }
 
+    this.exploring = undefined; this.expanded = false;
     this.selectTemplateKey.emit(targetTpl);
     this.saveChanges.emit();
     this.showSuccess(`Versión personalizada "${sub.name}" seleccionada.`);
@@ -535,7 +606,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   showPanel(panel: 'preview' | 'plan'): void {
-    if (panel === 'preview' && !this.hasSelectedDesign) {
+    if (panel === 'preview' && (!this.hasSelectedDesign && !this.exploring)) {
       document.getElementById('designMethodChooser')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       this.showError('Primero elige una forma de diseñar tu invitación.');
       return;
@@ -547,7 +618,9 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     }, 0);
   }
 
-  get activeTemplateDisplayName(): string {
+  get activeTemplateDisplayName(): string { return this.exploring?.name || this.appliedName; }
+  get appliedName(): string {
+
     if (!this.hasSelectedDesign) return 'Sin diseño seleccionado';
     const activeSubId = this.activeCustomSubmissionId;
     if (activeSubId) {
@@ -562,14 +635,15 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   private lastPreviewUrlString = '';
 
   updateLivePreviewUrl(forceRefresh = false): void {
-    if (!this.invitation?.slug || !this.hasSelectedDesign) {
+    if (!this.invitation?.slug || (!this.hasSelectedDesign && !this.exploring)) {
       this.livePreviewUrl = null;
+      this.frames=[]; clearTimeout(this.frameTimer);
       this.lastPreviewUrlString = '';
       return;
     }
     const slug = this.invitation.slug;
-    const currentKey = this.currentTemplateKey;
-    const activeSubId = this.activeCustomSubmissionId;
+    const currentKey = this.exploring?.key ?? this.currentTemplateKey;
+    const activeSubId = this.exploring ? this.exploring.subId : this.activeCustomSubmissionId;
 
     if (forceRefresh) {
       this.previewRefreshKey = Date.now();
@@ -587,6 +661,8 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     if (rawUrl !== this.lastPreviewUrlString) {
       this.lastPreviewUrlString = rawUrl;
       this.livePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
+      clearTimeout(this.frameTimer);
+      this.frames = [...this.frames.filter(f=>f.visible).slice(-1),{src:this.livePreviewUrl!,title:this.activeTemplateDisplayName,visible:false}];
     }
   }
 
@@ -595,17 +671,22 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     this.updateLivePreviewUrl(true);
   }
 
-  onIframeLoad(): void {
+  onIframeLoad(frame?: {visible: boolean}): void {
+    if (frame && (this.frames[this.frames.length-1] !== frame || frame.visible)) return;
     this.iframeLoading = false;
+    if (!frame) return;
+    this.frames.forEach(item=>item.visible=item===frame);
+    clearTimeout(this.frameTimer);
+    this.frameTimer=setTimeout(()=>{this.frames=this.frames.filter(item=>item.visible);},550);
   }
 
   openLivePreviewWindow(): void {
-    if (!this.invitation?.slug || !this.hasSelectedDesign) {
+    if (!this.invitation?.slug || (!this.hasSelectedDesign && !this.exploring)) {
       this.showPanel('preview');
       return;
     }
-    const currentKey = this.currentTemplateKey;
-    const activeSubId = this.activeCustomSubmissionId;
+    const currentKey = this.exploring?.key ?? this.currentTemplateKey;
+    const activeSubId = this.exploring ? this.exploring.subId : this.activeCustomSubmissionId;
     const invitationId = this.invitation._id || this.invitation.id || '';
     let url = `/new/i/${this.invitation.slug}?tpl=${encodeURIComponent(currentKey)}&preview=true&previewId=${encodeURIComponent(invitationId)}`;
     if (activeSubId) {
@@ -627,21 +708,15 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     return sub.editedTexts ? Object.keys(sub.editedTexts).length : 0;
   }
 
-  previewBuiltinTemplate(key: string): void {
-    if (this.invitation?.slug) {
-      const invitationId = this.invitation._id || this.invitation.id || '';
-      window.open(`/new/i/${this.invitation.slug}?tpl=${key}&preview=true&previewId=${encodeURIComponent(invitationId)}&clean=1`, '_blank');
-    }
+  previewBuiltinTemplate(key: string, source?: HTMLElement): void {
+    this.inspect(key, this.getBuiltinName(key),undefined,source);
   }
 
   previewCustomSubmission(sub: CustomTemplateSubmission): void {
-    if (this.invitation?.slug) {
-      const subId = sub.id || sub._id;
-      const tpl = sub.sourceTemplateKey || 'custom-html';
-      const invitationId = this.invitation._id || this.invitation.id || '';
-      window.open(`/new/i/${this.invitation.slug}?tpl=${tpl}&preview=true&previewId=${encodeURIComponent(invitationId)}&subId=${subId}`, '_blank');
-    }
+    const id = sub.id || sub._id;
+    if (id) this.inspect(sub.sourceTemplateKey || 'custom-html', sub.name, id);
   }
+
 
   focusTemplateCatalog(): void {
     this.activeFilterTab = 'all';

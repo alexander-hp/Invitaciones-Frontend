@@ -24,7 +24,7 @@ export interface SectionOption {
 @Component({
   selector: 'app-ai-template-wizard-modal',
   templateUrl: './ai-template-wizard-modal.component.html',
-  styleUrls: ['./ai-template-wizard-modal.component.css']
+  styleUrls: ['./ai-template-wizard-modal.component.guided.css', './ai-template-wizard-modal.component.css']
 })
 export class AiTemplateWizardModalComponent implements OnInit {
   @Input() event?: EventModel;
@@ -32,7 +32,57 @@ export class AiTemplateWizardModalComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
   @Output() templateApplied = new EventEmitter<{ htmlCode: string; cssCode: string; name: string }>();
 
-  step: 'style' | 'palette' | 'sections' | 'inspect-prompt' | 'generating' | 'preview' = 'style';
+  step: 'discover' | 'style' | 'palette' | 'sections' | 'inspect-prompt' | 'generating' | 'preview' = 'discover';
+  scene = 0;
+  memory = '';
+  avoid = '';
+  entrance = '';
+  detail = '';
+  readonly moments = [
+    ['Una foto', 'Una portada grande y una historia en imágenes', 'gallery', 'hero-editorial-couple.jpg'],
+    ['Un lugar', 'Una ilustración del lugar que se convierte en mapa', 'locations', 'gallery-floral-tablescape.jpg'],
+    ['Una canción', 'Un botón para escuchar sin interrumpir la lectura', 'music', 'story-romance-moment.jpg'],
+    ['Una anécdota', 'Un recuerdo que da sentido a la celebración', 'story', 'story-romance-moment.jpg']
+  ];
+  readonly starts = ['Directa, sin pasos extra','Sobre con sello y apertura al tocar','Por capítulos al deslizar'];
+  readonly images = ['boda-jardin-imperial','boda-navy-blue','boda-rosas','boda-girasoles','boda-creativa-premium','boda-teatro'];
+  readonly sceneStyles = [3,5,2,1,4,0];
+  readonly moduleImages: Record<string,string> = {
+    hero:'boda-jardin-imperial', story:'boda-rosas', itinerary:'boda-desktop-first', locations:'boda-girasoles',
+    rsvp:'classic-vertical', giftRegistry:'maison-dore', gallery:'boda-cards-lateral',
+    dedications:'boda-teatro', music:'boda-creativa-premium', dressCode:'boda-navy-blue'
+  };
+
+  chooseScene(i: number): void {
+    this.selectStyle(this.stylePresets[this.sceneStyles[i]]);
+    this.scene=1;
+  }
+
+  chooseMoment(title: string): void {
+    this.detail=title;
+    this.scene=2;
+  }
+
+  suggest(): void {
+    if (!this.entrance) this.entrance=this.detail==='Una anécdota'?this.starts[2]:this.starts[0];
+    const feature=this.moments.find(item=>item[0]===this.detail)?.[2];
+    this.sectionsList.forEach(s=>{
+      this.selectedSections[s.key]=s.key==='hero'||s.key==='rsvp'||s.key===feature||
+        (s.key==='itinerary' && (!!this.invitation?.content?.itinerary?.length||this.entrance===this.starts[2]))||
+        (s.key==='locations' && !!this.invitation?.content?.locations?.length)||
+        (s.key==='giftRegistry' && !!this.invitation?.content?.giftSettings?.showRegistry);
+    });
+    this.step='sections';
+  }
+
+  get instructions(): string {
+    const module=this.moments.find(item=>item[0]===this.detail);
+    return [this.customPrompt.trim(),this.memory.trim()?'Detalle personal: '+this.memory.trim():'',
+      module&&this.selectedSections[module[2]]?'Protagonista: '+module[0]+'. '+module[1]+'.':'',
+      this.entrance?'Entrada: '+this.entrance+'. Permite omitirla y respeta el movimiento reducido.':'',
+      this.avoid.trim()?'Evitar: '+this.avoid.trim():'',
+      'Prioriza la lectura en celular. Usa solo los módulos elegidos, sin inventar enlaces, horarios ni archivos.'].filter(Boolean).join('\n');
+  }
 
   stylePresets: StylePreset[] = [
     {
@@ -122,6 +172,8 @@ export class AiTemplateWizardModalComponent implements OnInit {
   };
 
   customPrompt = '';
+  get selectedPresetIndex(): number { return Math.max(0,this.stylePresets.findIndex(s=>s.id===this.selectedStyleId)); }
+  get selectedPresetName(): string { return this.stylePresets[this.selectedPresetIndex].name; }
   inspectingPrompt = false;
   compiledPromptData: { systemInstruction: string; userPrompt: string } | null = null;
 
@@ -136,7 +188,7 @@ export class AiTemplateWizardModalComponent implements OnInit {
       palette: this.customPalette,
       vibe: this.selectedVibe,
       sections: this.getSelectedSectionsLabels(),
-      customPrompt: this.customPrompt.trim()
+      customPrompt: this.instructions
     };
 
     this.api.previewAiTemplatePrompt(payload).subscribe({
@@ -327,6 +379,8 @@ export class AiTemplateWizardModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const type=String(this.event?.type || '');
+    this.selectStyle(this.stylePresets[type==='xv'||type==='cumpleanos'?4:type==='graduacion'?1:3]);
     if (this.invitation?.content?.palette) {
       if (this.invitation.content.palette.primary) this.customPalette.primary = this.invitation.content.palette.primary;
       if (this.invitation.content.palette.secondary) this.customPalette.secondary = this.invitation.content.palette.secondary;
@@ -369,7 +423,7 @@ export class AiTemplateWizardModalComponent implements OnInit {
       palette: this.customPalette,
       vibe: this.selectedVibe,
       sections: this.getSelectedSectionsLabels(),
-      customPrompt: this.customPrompt.trim()
+      customPrompt: this.instructions
     };
 
     setTimeout(() => {

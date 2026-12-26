@@ -1,0 +1,67 @@
+// Adaptador exclusivo para la compilación de desarrollo. Nunca se incorpora a src/.
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '../dist/piloto');
+const port = Number(process.env.DEMO_PORT || 4288);
+const eventId = '111111111111111111111111', id = '222222222222222222222222';
+const event = {_id:eventId,id:eventId,title:'Sofía y Mateo',type:'boda',date:'2027-10-16T23:00:00.000Z',time:'17:00',venue:'Hacienda San Gabriel',location:'Querétaro, México',plan:'experience',status:'active',externalContent:{}};
+const invitation = {_id:id,id,event,slug:'sofia-mateo-local',status:'draft',accessMode:'open',content:{
+ template:'boda-jardin-imperial',headline:event.title,subheadline:'Hay días que queremos recordar siempre. Nos encantaría compartir este contigo.',
+ coverImageUrl:'/assets/template-previews/boda-jardin-imperial.jpg',locations:[{name:event.venue,title:'Ceremonia y recepción',address:event.location}],
+ itinerary:[{time:'17:00',title:'Ceremonia'},{time:'18:30',title:'Brindis en el jardín'},{time:'20:00',title:'Cena'}],
+ sectionSettings:{itinerary:true,locations:true,giftRegistry:true,backgroundMusic:true,rsvp:true},
+ giftSettings:{enabled:true,showRegistry:true},giftRegistry:[],musicSettings:{startSeconds:65,endSeconds:135,volume:.7}
+}};
+const user={id:'333333333333333333333333',_id:'333333333333333333333333',role:'user',name:'Diseño local',email:'demo@example.test',plan:'experience',verified:true};
+const planDefinition={key:'experience',name:'Prueba local',limits:{ai_generations:3,guests:100}};
+function reply(url,method,body){
+ if(url==='/auth/me')return {user};
+ if(url==='/invitations')return {invitations:[invitation]};
+ if(url==='/invitations/preview/'+invitation.slug||url==='/invitations/public/'+invitation.slug||url==='/invitations/'+id)return {invitation};
+ if(url==='/events/'+eventId)return {event};
+ if(url==='/events')return {events:[event]};
+ if(url==='/payments/status')return {planDefinition,eventPlanDefinition:planDefinition,payments:[]};
+ if(url==='/templates/ai/preview-prompt')return {success:true,isPreview:true,promptPreview:{systemInstruction:'Prueba sin conexión a Gemini. Parámetros que enviaría el editor:',userPrompt:JSON.stringify(body,null,2)}};
+ if(url==='/invitations/'+id+'/draft'&&['PATCH','PUT'].includes(method)){
+   const data=body.delta||body.changes||body;
+   if(data.content)Object.assign(invitation.content,data.content);
+   for(const [key,val] of Object.entries(data))if(key.startsWith('content.')&&!key.slice(8).includes('.'))invitation.content[key.slice(8)]=val;
+   invitation.updatedAt=new Date().toISOString();
+   return {invitation};
+ }
+ if(url==='/events/'+eventId+'/invitation-schedule'&&method==='PATCH'){
+   for(const k of ['date','time','venue','location'])if(body[k])event[k]=body[k];
+   return {event};
+ }
+ if(method!=='GET')return null;
+ return {guests:[],templates:[],submissions:[],payments:[],plans:[],notifications:[],items:[],data:[],assets:[],albums:[],revisions:[],sections:[],folders:[],users:[],limits:{},events:[]}
+}
+const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp'};
+http.createServer(async(req,res)=>{
+ try {
+  if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){res.writeHead(403);res.end();return}
+  const url=new URL(req.url,'http://localhost');
+  const route=decodeURIComponent(url.pathname);
+  res.setHeader('Cache-Control','no-store');
+  if(route.startsWith('/api/')){
+    if(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host){res.writeHead(403);res.end();return}
+    let body='';for await(const chunk of req){body+=chunk;if(body.length>2500000)throw Error()}
+    const data=reply(route.slice(4),req.method,body?JSON.parse(body):{});
+    res.writeHead(data?200:409,{'Content-Type':'application/json'});
+    res.end(JSON.stringify(data||{message:'Prueba local sin pagos, generación ni publicación.'}));return
+  }
+  if(route==='/'||route==='/editor'){res.writeHead(302,{Location:'/new/invitations/'+id+'/editor?tab=plans'});res.end();return}
+  if(route==='/index.html'||route.startsWith('/new/')&&!fs.existsSync(path.join(root,route))){
+    const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
+     .replace(/<script[^>]*src="https:[^>]*><\/script>/g,'')
+     .replace('<head>','<head><script>localStorage.setItem("invitaciones_token","solo-prueba-local");localStorage.setItem("velisse_api_url",location.origin+"/api");</script>')
+     .replace('</body>',route.startsWith('/new/i/') ? '</body>' : '<div style="position:fixed;bottom:0;left:0;background:#30231f;color:white;font:11px Arial;padding:4px 9px;z-index:110">DEMO LOCAL · Sin publicación</div></body>');
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"connect-src 'self' data: blob:; frame-src 'self' blob: data:; form-action 'self'; object-src 'none'"});res.end(html);return
+  }
+  const file=path.resolve(root,'.'+route);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return}
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});
+  fs.createReadStream(file).pipe(res)
+ }catch{res.writeHead(400);res.end()}
+}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'/editor'));

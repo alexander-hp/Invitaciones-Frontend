@@ -34,14 +34,14 @@
       <span class="inv-design-method-action">Explorar plantillas</span>
     </button>
 
-    <button type="button" class="inv-design-method" (click)="openVisualEditor.emit()">
+    <button type="button" class="inv-design-method" [attr.aria-expanded]="showVisualOptions" (click)="showVisualOptions = !showVisualOptions">
       <span class="inv-design-method-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
         </svg>
       </span>
       <span><strong>Diseñar visualmente</strong><small>Arrastra textos, imágenes, videos y funciones sobre el lienzo.</small></span>
-      <span class="inv-design-method-action">Abrir editor visual</span>
+      <span class="inv-design-method-action">Ver opciones</span>
     </button>
 
     <button type="button" class="inv-design-method" (click)="onCreateWithAiClick()">
@@ -63,15 +63,21 @@
     </button>
   </div>
 
+  <div class="visual-options" *ngIf="showVisualOptions">
+    <button type="button" (click)="openLibrary.emit()"><b>Biblioteca del editor</b><small>Diseños integrados, compartidos y personales</small></button>
+    <button type="button" (click)="newCanvas.emit()"><b>Empezar desde cero</b><small>Preparar un lienzo en blanco</small></button>
+    <button type="button" (click)="openVisualEditor.emit()"><b>Abrir editor visual</b><small>Retomar tu trabajo</small></button>
+  </div>
   <p class="inv-design-change-help"><strong>Para cambiar después:</strong> vuelve a “Plantillas y plan” desde la barra superior, revisa una vista previa y elige otro método.</p>
 </section>
 
 <!-- PLANTILLAS Y FORMATO DE DISEÑO -->
+<div class="catalog-layout">
 <section id="templateCatalog" class="inv-template-section">
   <div class="inv-template-heading">
     <div>
       <h2>Plantillas <span class="inv-template-count">{{ totalTemplatesCount }}</span></h2>
-      <p>En uso: <strong>{{ activeTemplateDisplayName }}</strong></p>
+      <p>En uso: <strong>{{ appliedName }}</strong></p>
     </div>
     <div class="inv-template-heading-actions">
       <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showPanel('preview')">Vista previa actual</button>
@@ -107,13 +113,13 @@
 
     <!-- 1. TARJETAS DE PLANTILLAS BASE (CLEAN ORIGINALS) -->
     <ng-container *ngIf="activeFilterTab === 'all' || activeFilterTab === 'builtin'">
-      <div *ngFor="let tpl of filteredBuiltinTemplates" class="nw-card-item inv-template-card"
+      <div *ngFor="let tpl of filteredBuiltinTemplates" class="nw-card-item inv-template-card" [class.is-inspected]="exploring?.key === tpl.id && !exploring?.subId"
         [style.border]="isBuiltinActive(tpl.id) ? '2px solid var(--nw-accent, #c09c78)' : '1px solid var(--nw-border, #eadecc)'"
         [style.box-shadow]="isBuiltinActive(tpl.id) ? '0 4px 16px rgba(192, 156, 120, 0.2)' : 'var(--nw-shadow-sm, 0 2px 6px rgba(0,0,0,0.04))'"
         style="background: var(--nw-surface, #ffffff); border-radius: var(--nw-radius-sm, 12px); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; overflow: hidden; box-sizing: border-box;">
 
         <div>
-          <button type="button" class="inv-template-thumbnail" (click)="previewBuiltinTemplate(tpl.id)"
+          <button type="button" class="inv-template-thumbnail" #coverButton (click)="previewBuiltinTemplate(tpl.id,coverButton)"
             [attr.aria-label]="'Vista previa de ' + tpl.name" title="Ver esta plantilla sin aplicarla">
             <img [src]="'assets/template-previews/' + tpl.id + '.jpg'" [alt]="'Diseño de ' + tpl.name"
               width="768" height="1100" loading="lazy" decoding="async">
@@ -185,7 +191,7 @@
               <span>Editar textos</span>
             </button>
 
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm inv-template-preview" (click)="previewBuiltinTemplate(tpl.id)"
+            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm inv-template-preview" (click)="previewBuiltinTemplate(tpl.id,coverButton)"
               title="Abrir vista previa sin cambiar la plantilla en uso"
               style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 34px; font-size: 12px; padding: 0 8px;">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
@@ -193,7 +199,7 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
-              <span>Vista previa</span>
+              <span>Explorar diseño</span>
             </button>
           </div>
         </div>
@@ -203,7 +209,7 @@
 
     <!-- 2. TARJETAS DE VERSIONES / RUTINAS EDITADAS E IA (INDIVIDUALES) -->
     <ng-container *ngIf="activeFilterTab === 'all' || activeFilterTab === 'custom'">
-      <div *ngFor="let sub of filteredCustomSubmissions" class="nw-card-item inv-template-card"
+      <div *ngFor="let sub of filteredCustomSubmissions" class="nw-card-item inv-template-card" [class.is-inspected]="exploring && exploring.subId === (sub.id || sub._id)"
         [style.border]="isCustomSubmissionActive(sub) ? '2px solid var(--nw-accent, #c09c78)' : '1px solid var(--nw-border, #eadecc)'"
         [style.box-shadow]="isCustomSubmissionActive(sub) ? '0 4px 16px rgba(121, 40, 202, 0.25)' : 'var(--nw-shadow-sm, 0 2px 6px rgba(0,0,0,0.04))'"
         style="background: linear-gradient(180deg, rgba(121, 40, 202, 0.04) 0%, var(--nw-surface, #ffffff) 100%); border-radius: var(--nw-radius-sm, 12px); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; overflow: hidden; box-sizing: border-box;">
@@ -290,7 +296,7 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
-              <span>Vista previa</span>
+              <span>Explorar diseño</span>
             </button>
 
             <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="deleteCustomSubmission(sub, $event)"
@@ -343,7 +349,7 @@
 </section>
 
 <!-- VISTA PREVIA RÁPIDA EN VIVO (DINÁMICA POR PLANTILLA SELECCIONADA) -->
-<div id="templateLivePreview" class="nw-card inv-template-anchor" style="margin-bottom: 24px;" *ngIf="invitation">
+<div id="templateLivePreview" (keydown.escape)="expanded=false" [class.full-preview]="expanded" class="nw-card inv-template-anchor" style="margin-bottom: 24px;" *ngIf="invitation">
   <div class="nw-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
     <div style="display: flex; align-items: center; gap: 10px;">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
@@ -353,14 +359,15 @@
       </svg>
       <h3
         style="margin: 0; font-size: 18px; font-weight: 700; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <span>Vista Previa Rápida en Vivo</span>
-        <span class="nw-pill accent" style="font-size: 11.5px; font-weight: 700;">
+          <span>{{ exploring ? 'Explorando' : 'Vista previa' }}</span>
+          <span class="nw-pill accent" style="font-size: 11.5px;">
           ✨ {{ activeTemplateDisplayName }}
         </span>
       </h3>
     </div>
 
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <button id="previewSize" type="button" [attr.aria-expanded]="expanded" class="nw-btn nw-btn-sm nw-btn-ghost" *ngIf="livePreviewUrl" (click)="expanded = !expanded">{{ expanded ? 'Volver al catálogo' : 'Ampliar' }}</button>
       <!-- Switch Viewport Mobile / Desktop -->
       <div style="display: flex; background: var(--nw-surface-2, #f5f1ea); border-radius: 8px; padding: 2px; border: 1px solid var(--nw-border, #eadecc);">
         <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="previewViewport === 'mobile'"
@@ -386,6 +393,10 @@
       </button>
     </div>
   </div>
+  <div class="test-actions" *ngIf="exploring">
+    <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="closeInspection()">Cancelar</button>
+    <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="useInspected()">Usar este diseño</button>
+  </div>
 
   <div class="nw-card-body" style="padding: 20px 16px; display: flex; justify-content: center; background: var(--nw-surface-2, #f5f1ea); border-radius: 0 0 12px 12px;">
     <!-- Render Iframe with active template URL -->
@@ -396,15 +407,17 @@
       <div [style.border-radius]="previewViewport === 'mobile' ? '28px' : '12px'"
         [style.border]="previewViewport === 'mobile' ? '8px solid #2e2621' : '1px solid var(--nw-border, #eadecc)'"
         [style.box-shadow]="previewViewport === 'mobile' ? '0 12px 36px rgba(0,0,0,0.18)' : 'var(--nw-shadow-sm, 0 2px 6px rgba(0,0,0,0.04))'"
-        style="background: #ffffff; overflow: hidden; height: 680px; position: relative;">
+        class="preview-stage" [attr.aria-busy]="iframeLoading" style="background: #ffffff; overflow: hidden; height: clamp(390px, 58dvh, 750px); position: relative;">
         
         <!-- Frame Notch for Mobile View -->
         <div *ngIf="previewViewport === 'mobile'"
           style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 18px; background: #2e2621; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 10;"></div>
 
-        <iframe [src]="livePreviewUrl" (load)="onIframeLoad()"
-          style="width: 100%; height: 100%; border: none; display: block;"
-          allow="camera; clipboard-write; encrypted-media" allowfullscreen></iframe>
+        <iframe *ngFor="let frame of frames" class="design-frame" [class.in-view]="frame.visible"
+          [attr.aria-hidden]="!frame.visible" [attr.tabindex]="frame.visible ? 0 : -1"
+          [title]="frame.title" [src]="frame.src" (load)="onIframeLoad(frame)"
+          allow="clipboard-write; encrypted-media" allowfullscreen></iframe>
+        <span *ngIf="iframeLoading" class="loading-design" role="status">Preparando vista previa…</span>
       </div>
     </div>
     <ng-template #noDesignPreview>
@@ -416,6 +429,18 @@
     </ng-template>
   </div>
 </div>
+</div>
+<section class="shortcut-links">
+  <h3>Personaliza tu invitación</h3>
+  <div class="visual-options">
+    <button type="button" (click)="openSection.emit('content')"><b>Datos y mensajes</b><small>Autorrellena y ajusta los textos</small></button>
+    <button type="button" (click)="openSection.emit('itinerary')"><b>Itinerario</b><small>Programa varios momentos y lugares</small></button>
+    <button type="button" (click)="openSection.emit('backgroundMusic')"><b>Música</b><small>General o por sección · Inicio y fin</small></button>
+    <button type="button" (click)="openSection.emit('giftRegistry')"><b>Mesa de regalos</b><small>Liverpool, Amazon y cuatro opciones más</small></button>
+    <button type="button" (click)="openSection.emit('locations')"><b>Ubicaciones</b><small>Mapas, rutas y accesos</small></button>
+    <button type="button" (click)="openSection.emit('rsvp')"><b>Confirmaciones</b><small>Preguntas y acompañantes</small></button>
+  </div>
+</section>
 
 <!-- PLAN Y LICENCIA DEL EVENTO (COLAPSABLE, INICIA COLAPSADO ABAJO DE VISTA PREVIA) -->
 <div id="invitationPlan" class="nw-card inv-template-anchor" style="margin-bottom: 24px;">

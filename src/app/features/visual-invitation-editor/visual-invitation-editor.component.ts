@@ -1260,7 +1260,14 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
           this.passDesign = buildDefaultPassDesign(this.invitation, this.event, (p) => this.uid(p), () => this.inferTheme());
         }
         const queryMode = this.route.snapshot.queryParamMap.get('mode');
-        if (queryMode === 'pass') {
+        if (queryMode === 'library') {
+          setTimeout(() => this.openDesignLibrary(), 0);
+        } else if (queryMode === 'blank') {
+          void this.router.navigate([], {relativeTo: this.route, queryParams: {mode: null}, queryParamsHandling: 'merge', replaceUrl: true});
+          setTimeout(() => {
+            if (!storedDesign?.sections?.length || window.confirm('¿Reemplazar el diseño visual actual con un lienzo en blanco?')) this.startBlankDesign();
+          }, 0);
+        } else if (queryMode === 'pass') {
           setTimeout(() => this.selectPassCategory(), 0);
         } else if (queryMode === 'access') {
           setTimeout(() => this.selectAccessCategory(), 0);

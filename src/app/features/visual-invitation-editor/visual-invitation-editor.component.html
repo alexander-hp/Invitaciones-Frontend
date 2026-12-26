@@ -3627,13 +3627,10 @@
                   (ngModelChange)="audioStyle.audioVolume=$event" type="range" min="0" max="1" step="0.05"><span>{{
                   ((audioStyle.audioVolume ?? 0.8) * 100) | number:'1.0-0' }}%</span></label>
               <div *ngIf="mediaProviderLabel(layer.url) !== 'Spotify detectado'" class="two-columns">
-                <label>Iniciar en<input [ngModel]="audioStyle.audioStartSeconds ?? 0"
-                    (ngModelChange)="audioStyle.audioStartSeconds=$event" type="number" min="0"
-                    step="1"><span>segundos</span></label>
-                <label>Finalizar en<input [ngModel]="audioStyle.audioEndSeconds ?? ''"
-                    (ngModelChange)="audioStyle.audioEndSeconds=$event === '' ? undefined : $event" type="number"
-                    [min]="(audioStyle.audioStartSeconds || 0) + 1" step="1"
-                    placeholder="Hasta el final"><span>opcional</span></label>
+      <app-audio-clock label="Inicio" [value]="audioStyle.audioStartSeconds ?? 0" [end]="audioStyle.audioEndSeconds"
+        (valueChange)="audioStyle.audioStartSeconds = $event ?? 0"></app-audio-clock>
+      <app-audio-clock label="Fin (opcional)" [optional]="true" [value]="audioStyle.audioEndSeconds" [start]="audioStyle.audioStartSeconds"
+        (valueChange)="audioStyle.audioEndSeconds = $event"></app-audio-clock>
               </div>
               <ng-container *ngIf="canUseCustomAudio(layer) && (audioStyle.audioPresentation || 'button') === 'button'">
                 <label class="toggle"><input [checked]="(audioStyle.audioPosition || 'fixed') === 'fixed'"
