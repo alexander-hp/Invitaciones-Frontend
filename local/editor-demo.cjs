@@ -2,8 +2,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '../dist/revision-local');
-const port = Number(process.env.DEMO_PORT || 4291);
+const root = path.resolve(__dirname, '../dist/evento-local');
+const port = Number(process.env.DEMO_PORT || 4294);
 const eventId = '111111111111111111111111', id = '222222222222222222222222';
 let revision = Date.now();
 const nextRevision = () => new Date(++revision).toISOString();
@@ -11,16 +11,16 @@ const events = new Map();
 const invitations = new Map();
 const newId = () => require("node:crypto").randomBytes(12).toString("hex");
 const parts = new Map();
-const event = {updatedAt:nextRevision(),_id:eventId,id:eventId,title:'Sofía y Mateo',type:'boda',date:'2027-10-16T23:00:00.000Z',time:'17:00',venue:'Hacienda San Gabriel',location:'Querétaro, México',plan:'experience',status:'active',externalContent:{}};
+const event = {updatedAt:nextRevision(),_id:eventId,id:eventId,title:'Sofía y Mateo',type:'boda',date:'2027-10-16T23:00:00.000Z',time:'17:00',venue:{name:'Hacienda San Gabriel'},location:'Querétaro, México',plan:'free',status:'active',externalContent:{}};
 const invitation = {updatedAt:nextRevision(),_id:id,id,event,slug:'sofia-mateo-local',status:'draft',accessMode:'open',content:{
  template:'boda-jardin-imperial',headline:event.title,subheadline:'Hay días que queremos recordar siempre. Nos encantaría compartir este contigo.',
- coverImageUrl:'/assets/template-previews/boda-jardin-imperial.jpg',locations:[{name:event.venue,title:'Ceremonia y recepción',address:event.location}],
+ coverImageUrl:'/assets/templates/chateau-dor/hero-editorial-couple.jpg',locations:[{name:event.venue.name,title:'Ceremonia y recepción',address:event.location}],
  itinerary:[{time:'17:00',title:'Ceremonia'},{time:'18:30',title:'Brindis en el jardín'},{time:'20:00',title:'Cena'}],
  sectionSettings:{itinerary:true,locations:true,giftRegistry:true,backgroundMusic:true,rsvp:true},
  giftSettings:{enabled:true,showRegistry:true},giftRegistry:[],musicSettings:{startSeconds:65,endSeconds:135,volume:.7}
 }};
 const user={id:'333333333333333333333333',_id:'333333333333333333333333',role:'user',name:'Diseño local',email:'demo@example.test',plan:'experience',verified:true};
-const planDefinition={key:'experience',name:'Prueba local',limits:{ai_generations:3,guests:100}};
+const planDefinition={key:'free',name:'Gratis',limits:{guests:25}};
 event.status='draft';
 event.access={owner:true};
 event.mode='invitation';
@@ -78,7 +78,13 @@ function reply(url,method,body){
    }else if(method!=='GET')return null;
    return {event};
  }
- if(url==='/payments/status')return {planDefinition,eventPlanDefinition:planDefinition,payments:[]};
+ if(url==='/payments/status'){
+   const pending=body.demoEventId===eventId;
+   const sample=events.get(eventId);
+   return {planDefinition,eventPlanDefinition:planDefinition,plan:'free',eventPlan:'free',eventPlanActive:false,
+     payments:pending?[{event:eventId,package:'essential',amount:9900,currency:'MXN',status:'pending',createdAt:sample.updatedAt}]:[]};
+ }
+ if(url==='/payments/plans')return {plans:[],checkoutItems:[]};
  if(url==='/templates/ai/preview-prompt')return {success:true,isPreview:true,promptPreview:{systemInstruction:'Prueba sin conexión a Gemini. Parámetros que enviaría el editor:',userPrompt:JSON.stringify(body,null,2)}};
  if(url===draftPath+'/parts' && method==='PUT'){
    const {upload,revision,count,index,data}=body;
@@ -132,7 +138,9 @@ http.createServer(async(req,res)=>{
   if(route.startsWith('/api/')){
     if(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host){res.writeHead(403);res.end();return}
     let body='';for await(const chunk of req){body+=chunk;if(body.length>2500000)throw Error()}
-    const data=reply(route.slice(4),req.method,body?JSON.parse(body):{});
+    const payload=body?JSON.parse(body):{};
+    if(route==='/api/payments/status')payload.demoEventId=url.searchParams.get('eventId');
+    const data=reply(route.slice(4),req.method,payload);
     res.writeHead(data?200:409,{'Content-Type':'application/json'});
     res.end(JSON.stringify(data||{message:'Prueba local sin pagos, generación ni publicación.'}));return
   }

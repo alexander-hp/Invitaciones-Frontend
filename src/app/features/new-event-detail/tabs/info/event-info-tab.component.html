@@ -6,15 +6,58 @@
       <span>✨ {{ message }}</span>
       <button type="button" class="nw-toast-close" (click)="message=''">✕</button>
     </div>
-
     <!-- Mensaje de Error -->
     <div *ngIf="error" class="nw-toast error">
       <span>⚠️ {{ error }}</span>
       <button type="button" class="nw-toast-close" (click)="error=''">✕</button>
     </div>
   </div>
+  <ng-container *ngIf="overview; else settings">
+    <div class="event-home">
+      <div class="event-hero-row">
+        <article class="event-identity">
+          <div class="event-photo" [class.sample]="!coverImageUrl || coverFailed">
+            <img [src]="displayCover" (error)="coverFailed=true" alt="" fetchpriority="high">
+            <button type="button" *ngIf="isOwner()" (click)="showSection.emit('cover')">
+              <lucide-icon name="camera" [size]="16"></lucide-icon> {{coverImageUrl && !coverFailed?'Portada':'Añadir portada'}}
+            </button>
+          </div>
+          <div class="identity-text">
+            <div class="overline">{{eventTypeLabel(event)}}</div>
+            <h1>{{event.title}}</h1>
+            <p><lucide-icon name="calendar-days" [size]="17"></lucide-icon>{{formatShortDate(event.date) || 'Fecha por definir'}}{{event.time?' · '+eventTimeDisplay:''}}</p>
+            <p><lucide-icon name="map-pin" [size]="17"></lucide-icon>{{locationTitle}}</p>
+            <button type="button" class="ink-action" (click)="showSection.emit('details')">
+              <lucide-icon [name]="canEdit()?'clipboard':'eye'" [size]="16"></lucide-icon>{{canEdit()?'Editar datos':'Ver datos'}}
+            </button>
+          </div>
+        </article>
+        <aside class="design-lead" data-tour="info-preparation">
+          <ng-container *ngIf="canDesign; else otherAction">
+            <div class="design-copy">
+              <div class="overline">Invitación</div>
+              <h2>{{invitationsReady ? (isPublic?'Publicada':mainDesign?'En diseño':'Crea tu invitación') : 'Tu invitación'}}</h2>
+              <button *ngIf="invitations.length>1" class="ink-action" type="button" (click)="showSection.emit('invitations')">
+                Elegir versión ({{invitations.length}}) <lucide-icon name="chevron-down" [size]="16"></lucide-icon>
+              </button>
+              <small *ngIf="mainDesign && invitations.length===1">1 de 3 versiones</small>
+            </div>
+            <button class="paper-preview" type="button" (click)="showSection.emit('invitations')" aria-label="Ver invitaciones">
+              <img *ngIf="designCover && !invitationThumbFailed; else paper" [src]="designCover" (error)="invitationThumbFailed=true" alt="">
+              <ng-template #paper><lucide-icon name="mail" [size]="30"></lucide-icon><em>{{event.title}}</em></ng-template>
+            </button>
+            <button class="hero-action" type="button" [disabled]="!invitationsReady && !invitationsFailed" (click)="performNext()">
+              {{ nextAction }}<lucide-icon class="go-icon" name="arrow-left" [size]="17"></lucide-icon>
+            </button>
+          </ng-container>
+          <ng-template #otherAction>
+            <div class="design-copy"><div class="overline">Organización</div><h2>{{event.mode==='external_dashboard'?'Panel externo':'Tu evento'}}</h2></div>
+            <button class="hero-action" type="button" (click)="performNext()">{{nextAction}} <lucide-icon class="go-icon" name="arrow-left" [size]="17"></lucide-icon></button>
+          </ng-template>
+        </aside>
+      </div>
 
-  <div class="nw-metrics" data-tour="info-metrics" *ngIf="totalSeats || confirmedCount || pendingCount || declinedCount || checkedInCount">
+  <div class="nw-metrics" data-tour="info-metrics" *ngIf="canViewMetrics && (totalSeats || confirmedCount || pendingCount || declinedCount || checkedInCount)">
     <div class="nw-metric success"><span class="metric-label">Confirmados</span><span class="metric-value">{{
         confirmedCount }}</span></div>
     <div class="nw-metric warning"><span class="metric-label">Pendientes</span><span class="metric-value">{{
@@ -23,12 +66,56 @@
         declinedCount }}</span></div>
     <div class="nw-metric info"><span class="metric-label">Check-in</span><span class="metric-value">{{ checkedInCount
         }}</span></div>
+
     <div class="nw-metric"><span class="metric-label">Lugares totales</span><span class="metric-value">{{ totalSeats
         }}</span></div>
   </div>
+      <div class="action-groups" data-tour="event-tabs">
+        <section *ngFor="let group of visibleGroups">
+          <h2>{{group.name}}</h2>
+          <div class="action-grid">
+            <button *ngFor="let item of group.items" type="button" (click)="openAction.emit(item.key)">
+              <lucide-icon [name]="icons[item.key]" [size]="21"></lucide-icon>
+              <span><b>{{item.label}}</b><small>{{item.key==='guests'?guestCount+' en lista':item.key==='team' ? activeMembersCount+' miembros':item.key==='external' ? activeLinksCount+' activos':summaries[item.key]}}</small></span>
+              <lucide-icon class="go-icon" name="arrow-left" [size]="16"></lucide-icon>
+            </button>
+          </div>
+        </section>
+        <section class="design-links" *ngIf="canDesign">
+          <h2>Diseño</h2>
+          <div class="action-grid">
+            <button type="button" (click)="showSection.emit('invitations')">
+              <lucide-icon name="layers" [size]="20"></lucide-icon>
+              <span><b>Invitaciones</b><small>{{designStatus}}</small></span>
+              <lucide-icon class="go-icon" name="arrow-left" [size]="16"></lucide-icon>
+            </button>
+            <button type="button" (click)="showSection.emit('cover')">
+              <lucide-icon name="image" [size]="20"></lucide-icon>
+              <span><b>Portada</b><small>{{coverImageUrl ? 'Cambiar foto' : 'Elegir imagen'}}</small></span>
+              <lucide-icon class="go-icon" name="arrow-left" [size]="16"></lucide-icon>
+            </button>
+          </div>
+        </section>
+
+        <section *ngIf="canViewPlan" class="plan-hub" [class.urgent]="needsPaymentReview">
+          <h2>Plan y pagos</h2>
+          <button type="button" class="plan-entry" (click)="showSection.emit('plans')" [class.review]="needsPaymentReview">
+            <lucide-icon name="ticket" [size]="23"></lucide-icon>
+            <span><b>{{planName}}</b><small>{{paymentSummary}}{{demoPayments?' · Demo':''}}{{eventPlanExpiresAt && paymentState==='ready'?' · Vigencia: '+formatShortDate(eventPlanExpiresAt):''}}</small></span>
+            <span class="pay-link">{{needsPaymentReview?'Revisar pago':'Ver plan y pagos'}} <lucide-icon class="go-icon" name="arrow-left" [size]="16"></lucide-icon></span>
+          </button>
+        </section>
+      </div>
+    </div>
+
+  </ng-container>
+  <ng-template #settings>
+    <button type="button" class="summary-back" (click)="backToSummary.emit()"><lucide-icon name="arrow-left" [size]="16"></lucide-icon> Resumen del evento</button>
+
+
 
   <!-- 1. Invitaciones -->
-  <div *ngIf="isOwner() && event.mode !== 'external_dashboard'" data-event-section="invitations" class="nw-card nw-invitations-card" [class.is-collapsed]="collapsedCards['invitations']"
+  <div *ngIf="focusSection==='invitations' && isOwner() && event.mode !== 'external_dashboard'" data-event-section="invitations" class="nw-card nw-invitations-card" [class.is-collapsed]="collapsedCards['invitations']"
     style="margin-top:20px;">
     <div class="nw-card-header"
       style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom: 16px; cursor:pointer;"
@@ -54,7 +141,7 @@
         </button>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('invitations')">
-        {{ collapsedCards['invitations'] ? '▼ Expandir' : '▲ Colapsar' }}
+        Volver al resumen
       </button>
     </div>
 
@@ -64,8 +151,11 @@
         <span>Usa “Crear invitación” para empezar el diseño.</span>
       </div>
       <div style="display:grid; gap:10px;" *ngIf="invitations.length > 0">
-        <div *ngFor="let inv of invitations" class="nw-invitation-item-card">
-          <div class="nw-invitation-meta">
+        <div *ngFor="let inv of invitations; let pos = index" class="nw-invitation-item-card">
+          <div class="edition-info">
+              <img *ngIf="coverFor(inv) as artwork" [src]="artwork" (error)="thumb.hidden=true" #thumb alt="" loading="lazy">
+              <div class="nw-invitation-meta">
+                <small>Versión {{pos+1}}</small>
             <div class="nw-invitation-title-row">
               <strong class="nw-invitation-title">{{ inv.content?.headline || inv.slug }}</strong>
               <span class="nw-pill"
@@ -75,6 +165,7 @@
             </div>
             <div *ngIf="inv.status === 'published'" class="nw-invitation-slug">/new/i/{{ inv.slug }}</div>
           </div>
+            </div>
           <div class="nw-invitation-item-actions">
             <!-- Copiar Link -->
             <button *ngIf="inv.status === 'published'" type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="copyInvitationLink(inv.slug)">
@@ -118,7 +209,7 @@
   </div>
 
   <!-- 2. Detalles del evento -->
-  <div class="nw-card" data-event-section="details" [class.is-collapsed]="collapsedCards['details']" style="margin-top:16px;" *ngIf="event">
+  <div class="nw-card" data-event-section="details" [class.is-collapsed]="collapsedCards['details']" style="margin-top:16px;" *ngIf="focusSection==='details' && event">
     <div class="nw-card-header"
       style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer;"
       (click)="toggleCard('details')">
@@ -136,7 +227,7 @@
         </button>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('details')">
-        {{ collapsedCards['details'] ? '▼ Expandir' : '▲ Colapsar' }}
+        Volver al resumen
       </button>
     </div>
 
@@ -342,7 +433,7 @@
   </div>
 
   <!-- 3. SECCIÓN: FOTO PRINCIPAL / PORTADA DEL EVENTO -->
-  <div *ngIf="isOwner()" data-event-section="cover" class="nw-card" [class.is-collapsed]="collapsedCards['cover']" style="margin-top:16px; padding: 20px 20px 24px;">
+  <div *ngIf="focusSection==='cover' && isOwner()" data-event-section="cover" class="nw-card" [class.is-collapsed]="collapsedCards['cover']" style="margin-top:16px; padding: 20px 20px 24px;">
     <div
       style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
       <div>
@@ -359,7 +450,7 @@
         <p style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2);">{{ coverImageUrl ? 'Imagen cargada' : 'Sin imagen' }}</p>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="toggleCard('cover')">
-        {{ collapsedCards['cover'] ? '▼ Expandir' : '▲ Colapsar' }}
+        Volver al resumen
       </button>
     </div>
 
@@ -379,7 +470,7 @@
   </div>
 
   <!-- Contexto de accesos, visible solo al configurar el equipo -->
-  <div *ngIf="isOwner() && !collapsedCards['team']"
+  <div *ngIf="focusSection==='team' && isOwner() && !collapsedCards['team']"
     style="margin-top: 24px; margin-bottom: 16px; padding: 20px; background: var(--nw-surface-2); border: 1px solid var(--nw-border); border-radius: var(--nw-radius); display: flex; flex-direction: column; gap: 14px;">
     <div style="display: flex; align-items: center; gap: 10px;">
       <span style="color: var(--nw-accent); display: inline-flex; align-items: center;">
@@ -452,7 +543,7 @@
   </div>
 
   <!-- Equipo Interno -->
-  <div *ngIf="isOwner()" data-event-section="team" class="nw-card" [class.is-collapsed]="collapsedCards['team']"
+  <div *ngIf="focusSection==='team' && isOwner()" data-event-section="team" class="nw-card" [class.is-collapsed]="collapsedCards['team']"
     style="margin-top:20px; border-top: 4px solid var(--nw-accent); padding: 24px;">
     <div class="nw-card-header"
       style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom: 12px; cursor:pointer;"
@@ -480,7 +571,7 @@
         <span class="nw-pill success" style="font-weight:700;">{{ activeMembersCount }}/{{ maxCollaboratorsLimit }} miembros</span>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('team')">
-        {{ collapsedCards['team'] ? '▼ Expandir' : '▲ Colapsar' }}
+        Volver al resumen
       </button>
     </div>
 
@@ -733,7 +824,7 @@
   </div>
 
   <!-- Accesos Externos -->
-  <div *ngIf="isOwner()" data-event-section="external" class="nw-card" [class.is-collapsed]="collapsedCards['external']"
+  <div *ngIf="focusSection==='external' && isOwner()" data-event-section="external" class="nw-card" [class.is-collapsed]="collapsedCards['external']"
     style="margin-top:20px; border-top: 4px solid var(--nw-accent-2); padding: 24px;">
     <div class="nw-card-header"
       style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; cursor:pointer; flex-wrap: wrap; gap: 10px;"
@@ -759,7 +850,7 @@
         <span class="nw-pill info" style="font-weight:700;">{{ activeLinksCount }}/{{ maxExternalAccessLimit }} activos</span>
       </div>
       <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('external')">
-        {{ collapsedCards['external'] ? '▼ Expandir' : '▲ Colapsar' }}
+        Volver al resumen
       </button>
     </div>
 
@@ -1003,10 +1094,10 @@
 
 
   <!-- Planes y Pagos -->
-  <div class="nw-card" data-event-section="plans" [class.is-collapsed]="collapsedCards['plans']" style="margin-top:16px;">
+  <div *ngIf="focusSection==='plans' && canViewPlan" class="nw-card" data-event-section="plans" [class.is-collapsed]="collapsedCards['plans']" style="margin-top:16px;">
     <div class="nw-card-header"
-      style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer;"
-      (click)="toggleCard('plans')">
+      style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"
+      aria-label="Plan y pagos">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; min-width:0;">
         <h3>Planes y Pagos</h3>
         <span class="nw-pill accent" *ngIf="currentPlan">{{ currentPlan.name }}</span>
@@ -1020,12 +1111,28 @@
           </svg>
         </span>
       </div>
-      <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('plans')">
-        {{ collapsedCards['plans'] ? '▼ Expandir' : '▲ Colapsar' }}
-      </button>
+
     </div>
 
     <div *ngIf="!collapsedCards['plans']" style="padding: 16px 20px 24px;">
+      <section class="payment-ledger">
+        <small *ngIf="demoPayments">Simulación local · Sin cargos reales</small>
+        <div><h3>Movimientos del evento</h3>
+          <button type="button" (click)="reloadPayments()" [disabled]="paymentState==='loading'"><lucide-icon name="redo-2" [size]="16"></lucide-icon> Actualizar estado</button>
+        </div>
+        <p *ngIf="paymentState==='loading'" role="status">Consultando pagos…</p>
+        <p *ngIf="paymentState==='unavailable'" role="alert">No se pudo consultar el estado. Actualiza antes de intentar otro pago.</p>
+        <ng-container *ngIf="paymentState==='ready'">
+          <p *ngIf="needsPaymentReview" role="status">{{ latestTransaction?.status==='pending' ? 'El pago aún no está confirmado. Si ya pagaste, actualiza el estado antes de intentar otro cobro.' : 'El último pago no se completó. Revisa el estado antes de elegir otro plan.' }}</p>
+          <p *ngIf="!eventTransactions.length">No hay pagos registrados para este evento.</p>
+          <div class="payment-item" *ngFor="let payment of eventTransactions">
+            <span><strong>{{paymentLabel(payment.package)}}</strong><small>{{formatShortDate(payment.paidAt || payment.createdAt)}}</small></span>
+            <b>{{paymentLabels[payment.status] || 'En revisión'}}</b>
+            <strong *ngIf="payment.amount!=null">{{(payment.amount || 0) / 100 | number:'1.2-2'}} {{payment.currency || 'MXN'}}</strong>
+          </div>
+        </ng-container>
+      </section>
+      <ng-container *ngIf="paymentState==='ready'">
       <!-- Resumen del Plan Actual -->
       <div style="background: var(--nw-accent-glow); border: 1.5px solid var(--nw-accent); border-radius: var(--nw-radius); padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px;">
         <div style="display: flex; align-items: center; gap: 14px;">
@@ -1060,7 +1167,8 @@
         </div>
       </div>
 
-      <!-- Tarjetas de Planes por Evento y Suscripciones Planner -->
+      <details class="commercial-details" *ngIf="isOwner() && (canUpgradeToPlan('essential') || canUpgradeToPlan('signature') || canUpgradeToPlan('experience') || canUpgradeToPlan('planner_pro_monthly'))">
+        <summary>Ver precios por plan</summary>
       <div *ngIf="isOwner() && (canUpgradeToPlan('essential') || canUpgradeToPlan('signature') || canUpgradeToPlan('experience') || canUpgradeToPlan('planner_pro_monthly'))">
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
           <!-- Essential -->
@@ -1135,8 +1243,11 @@
           </div>
         </div>
       </div>
+      </details>
 
       <!-- Complementos individuales y servicios por separado para este evento -->
+      <details class="commercial-details" *ngIf="isOwner()">
+        <summary>Complementos y servicios</summary>
       <div *ngIf="isOwner()" style="margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--nw-border);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
@@ -1178,9 +1289,11 @@
           </button>
         </div>
       </div>
+      </details>
+      </ng-container>
     </div>
   </div>
-
+  </ng-template>
   <!-- Modal Lightbox de Foto Principal -->
   <div class="nw-modal-backdrop" *ngIf="previewCoverModal" (click)="previewCoverModal = false">
     <div class="nw-modal" (click)="$event.stopPropagation()"

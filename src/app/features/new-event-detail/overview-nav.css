@@ -1,0 +1,7 @@
+.overview-bar,.overview-bar div,.overview-bar button,.overview-bar a{display:flex;align-items:center;gap:10px}
+.overview-bar{justify-content:space-between;margin-bottom:18px}
+.overview-bar button,.overview-bar a{background:none;border:0;color:#503f39;font:600 14px Arial;cursor:pointer;min-height:40px;padding:6px;text-decoration:none}
+.overview-bar button{border:1px solid var(--nw-border);border-radius:7px;padding:8px 13px;background:var(--nw-surface)}
+.overview-bar button:hover,.overview-bar a:hover{color:#934550}
+.overview-bar lucide-icon{display:flex}
+@media(max-width:580px){.overview-bar{padding-inline-start:45px;gap:4px}.overview-bar button,.overview-bar a{gap:5px;font-size:13px;padding:6px}.overview-bar div{gap:5px}}

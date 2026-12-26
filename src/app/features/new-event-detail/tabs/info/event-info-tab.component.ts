@@ -7,19 +7,171 @@ import { PlanPermissionsService } from '../../../../core/plan-permissions.servic
 import { VELISSE_COMMERCIAL_PROPOSAL, VelisseAddon } from '../../../../core/velisse-plans.config';
 import { normalizeMediaUrl } from '../../../../core/utils/media-url';
 import {
-  EventModel, DashboardMetrics, InvitationModel, PlanDefinition, PaymentPackage,
+  PaymentModel, EventModel, DashboardMetrics, InvitationModel, PlanDefinition, PaymentPackage,
   EventMemberModel, EventPermission, EventMemberRole, EventAccessLinkModel, EventAccessRole,
   ExternalAccessSections, EventType, EventMode
 } from '../../../../core/models';
 
 @Component({
   selector: 'app-event-info-tab',
-  templateUrl: './event-info-tab.component.html'
+  templateUrl: './event-info-tab.component.html',
+  styleUrls: ['./overview.css']
 })
 export class EventInfoTabComponent implements OnInit, OnChanges {
   @Input() event!: EventModel;
   @Input() metrics: Partial<DashboardMetrics> = {};
   @Input() focusSection = '';
+  @Input() navigation: { key:string; label:string }[] = [];
+  @Output() openAction = new EventEmitter<string>();
+  @Output() showSection = new EventEmitter<string>();
+  @Output() editDesign = new EventEmitter<string>();
+  performNext(): void {
+    if (this.canDesign) {
+      if (this.invitationsFailed) { this.loadTabData(); return; }
+      if (!this.invitationsReady) return;
+      const inv = this.mainDesign;
+      if (!inv) { this.createInvitation(); return; }
+      if (!this.isPublic) {
+        const id=inv._id || inv.id;
+        if (id) this.editDesign.emit(id);
+        else this.showSection.emit('invitations');
+        return;
+      }
+      if (!this.canManageList || this.guestCount) { this.showSection.emit('invitations'); return; }
+    }
+    if (this.canManageList) this.openAction.emit(this.guestCount?'guests':'new-guest');
+    else this.showSection.emit('details');
+  }
+  @Input() guestCount=0;
+  get canViewMetrics(): boolean {
+    return this.isOwner() || !!this.event?.access?.permissions?.includes('view_metrics');
+  }
+  get displayCover(): string {
+    if (this.coverFailed || !this.coverImageUrl) return 'assets/templates/chateau-dor/hero-editorial-couple.jpg';
+    return this.coverImageUrl;
+  }
+  get nextAction(): string {
+    if (this.canDesign && !this.invitationsReady) return this.invitationsFailed ? 'Reintentar' : 'Consultando…';
+    if (this.canDesign && !this.mainDesign) return 'Crear invitación';
+    if (this.canDesign && !this.isPublic) return 'Continuar diseño';
+    if (this.canManageList && !this.guestCount) return 'Agregar invitados';
+    if (this.canDesign && this.isPublic) return 'Ver invitación';
+    return this.canManageList ? 'Ver invitados' : 'Ver datos del evento';
+  }
+  get designStatus():string {
+    if (this.invitationsFailed) return 'No disponible';
+    if (!this.invitationsReady) return 'Consultando…';
+    return this.isPublic ? 'Publicada' : this.mainDesign ? 'Borrador' : 'Sin crear';
+  }
+  get designCover(): string { return this.coverFor(this.mainDesign); }
+  coverFor(inv?: InvitationModel): string {
+    const key = inv?.content?.template;
+    return typeof key==='string' && /^[a-z0-9-]+$/i.test(key) ? 'assets/template-previews/'+key+'.jpg' : '';
+  }
+  invitationThumbFailed=false;
+  get focusedTitle():string {
+    return ({plans:'Plan y pagos',details:'Datos del evento',cover:'Portada',team:'Equipo',external:'Accesos externos',invitations:'Invitaciones'} as Record<string,string>)[this.focusSection] || '';
+  }
+  @Output() backToSummary = new EventEmitter<void>();
+  readonly icons: Record<string,string> = {
+    guests:'users', rsvps:'clipboard', tables:'utensils', communication:'send',
+    album:'images', 'guest-portal':'qr-code', dj:'music', dedications:'heart',
+    team:'user-round', external:'key-round'
+  };
+  readonly summaries: Record<string,string> = {
+    guests:'Lista y pases', rsvps:'Respuestas', tables:'Distribución', communication:'Envíos y recordatorios',
+    album:'Fotos y videos', 'guest-portal':'Enlace y QR', dj:'Peticiones', dedications:'Mensajes',
+    team:'Colaboradores', external:'Enlaces temporales'
+  };
+  readonly groups = [
+    {name:'Organización',keys:['guests','rsvps','tables','communication']},
+    {name:'Experiencia',keys:['album','guest-portal','dj','dedications']},
+    {name:'Accesos',keys:['team','external']}
+  ];
+  get visibleGroups() {
+    return this.groups.map(g=>({name:g.name,items:this.navigation.filter(n=>g.keys.includes(n.key))}))
+      .filter(g=>g.items.length);
+  }
+  get canViewPlan(): boolean {
+    return this.isOwner() || !!this.event?.access?.permissions?.includes('view_payments');
+  }
+  get overview(): boolean {
+    return !this.focusSection || (this.focusSection==='plans' && !this.canViewPlan);
+  }
+  get canDesign(): boolean { return this.isOwner() && this.event?.mode!=='external_dashboard'; }
+  get mainDesign(): InvitationModel | undefined {
+    return this.invitations.find(inv=>inv.status==='published') || this.invitations[0];
+  }
+  get isPublic(): boolean { return this.mainDesign?.status==='published'; }
+  get venueSummary(): string {
+    const venue = this.event?.venue;
+    return typeof venue==='string' ? venue : venue?.name || venue?.address || '';
+  }
+  get canManageList(): boolean { return this.navigation.some(n=>n.key==='guests'); }
+
+  get locationTitle():string { return this.venueSummary || 'Lugar por definir'; }
+  get eventTransactions(): PaymentModel[] {
+    return this.payments.filter(p => {
+      const parent=this.paymentEventId(p.event);
+      return !!parent && parent===this.eventIdValue;
+    }).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  }
+  get latestTransaction(): PaymentModel | undefined { return this.eventTransactions[0]; }
+  readonly paymentLabels: Record<string,string> = {
+    pending:'Pago pendiente', failed:'Pago no completado', paid:'Pago confirmado', refunded:'Reembolso'
+  };
+  paymentState: 'loading'|'ready'|'unavailable' = 'loading';
+  get planName(): string {
+    if (this.paymentState==='loading') return 'Consultando…';
+    if (this.paymentState==='unavailable') return 'Estado no disponible';
+    return this.currentPlan?.name || 'Sin plan asignado';
+  }
+  private paymentEventId(value: PaymentModel['event'] | {_id?:string;id?:string}):string | undefined {
+    return typeof value==='string'?value:value?._id || value?.id;
+  }
+  get paymentSummary(): string {
+    if (this.paymentState!=='ready') return '';
+    const status=this.latestTransaction?.status;
+    if (status && this.paymentLabels[status]) return this.paymentLabels[status];
+    if (this.event?.plannerCovered) return 'Incluido por tu organizador';
+    if (this.eventPlanActive) return 'Plan activo';
+    if (this.eventPlanExpiresAt && Date.parse(this.eventPlanExpiresAt)<Date.now()) return 'Plan vencido';
+    if (this.currentPlan?.key==='free') return 'Sin costo';
+    return this.subscriptionActive ? 'Suscripción activa' : 'Sin pagos registrados';
+  }
+  get needsPaymentReview(): boolean {
+    return this.paymentState==='ready' && ['pending','failed'].includes(this.latestTransaction?.status || '');
+  }
+  paymentLabel(code: string): string {
+    return this.plans.find(p=>p.key===code)?.name || ({essential:'Essential',signature:'Signature',experience:'Experience'} as Record<string,string>)[code] || code || 'Plan del evento';
+  }
+  private paymentRequest = 0;
+  get demoPayments():boolean {return window.location.hostname==='127.0.0.1' && window.location.port==='4294';}
+  reloadPayments(): void {
+    if (!this.canViewPlan) return;
+    const id=this.eventIdValue;
+    const request=++this.paymentRequest;
+    this.paymentState='loading';
+    this.apiService.getPaymentStatus(id).subscribe({
+      next: res => {
+        if (request!==this.paymentRequest || this.eventIdValue!==id) return;
+        this.currentPlan=this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition,id);
+        this.eventPlanActive=!!res.eventPlanActive;
+        this.eventPlanExpiresAt=res.eventPlanExpiresAt || '';
+        this.subscriptionActive=!!res.subscriptionActive;
+        this.payments=Array.isArray(res.payments) ? res.payments : [];
+        this.paymentState='ready';
+      },
+      error: () => {
+        if (request!==this.paymentRequest || this.eventIdValue!==id) return;
+        this.paymentState='unavailable';
+        this.currentPlan=this.planPermissions.resolvePlanDefinition(this.event?.plan || 'free',id);
+      }
+    });
+  }
+  invitationsReady = false;
+  invitationsFailed = false;
+  coverFailed=false;
   @Output() eventUpdated = new EventEmitter<void>();
   @Output() openInvitationWizard = new EventEmitter<void>();
 
@@ -29,7 +181,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   eventPermissions: EventPermission[] = [];
 
   plans: PlanDefinition[] = [];
-  payments: any[] = [];
+  payments: PaymentModel[] = [];
   currentPlan?: PlanDefinition;
   eventPlanActive = false;
   eventPlanExpiresAt = '';
@@ -126,6 +278,10 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   }
 
   toggleCard(cardKey: string): void {
+    if (this.focusSection === cardKey) {
+      this.backToSummary.emit();
+      return;
+    }
     this.collapsedCards[cardKey] = !this.collapsedCards[cardKey];
   }
 
@@ -186,6 +342,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['focusSection'] && Object.prototype.hasOwnProperty.call(this.collapsedCards, this.focusSection)) {
+      if (this.focusSection==='plans' && this.eventIdValue && !changes['focusSection'].firstChange) this.reloadPayments();
       this.collapsedCards[this.focusSection] = false;
     }
     if (changes['event'] && !changes['event'].firstChange && (this.event?._id || this.event?.id)) {
@@ -195,12 +352,20 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   loadTabData(): void {
     const id = (this.event._id || this.event.id)!;
+    this.coverFailed=false;
+    this.invitationThumbFailed=false;
+    this.invitations=[];
+    this.invitationsReady=false;
+
+    this.invitationsFailed=false;
+    this.payments=[];
     this.loadingData = true;
 
     this.coverImageUrl = normalizeMediaUrl(this.event?.externalContent?.coverImageUrl || '');
 
     if (this.isOwner()) this.apiService.listInvitations().subscribe({
       next: res => {
+        this.invitationsReady=true;
         this.invitations = (res.invitations || []).filter(i => {
           const invEvId = typeof i.event === 'string' ? i.event : (i.event?._id || i.event?.id);
           return invEvId === id;
@@ -212,7 +377,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
           this.coverImageUrl = '';
         }
       },
-      error: () => {}
+      error: () => { this.invitationsFailed=true; }
     });
 
     if (this.isOwner()) this.apiService.listEventMembers(id).subscribe({
@@ -232,19 +397,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       error: () => {}
     });
 
-    this.apiService.getPaymentStatus(id).subscribe({
-      next: res => {
-        this.currentPlan = this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition);
-        this.eventPlanActive = res.eventPlanActive || false;
-        this.eventPlanExpiresAt = res.eventPlanExpiresAt || '';
-        this.subscriptionActive = res.subscriptionActive || false;
-        this.payments = res.payments || [];
-      },
-      error: () => {
-        this.currentPlan = this.planPermissions.resolvePlanDefinition('free');
-      }
-    });
-
+    this.reloadPayments();
     this.apiService.listPlans().subscribe({
       next: res => { this.plans = res.plans?.length ? res.plans : this.planPermissions.getEventCommercialPlans(); },
       error: () => { this.plans = this.planPermissions.getEventCommercialPlans(); }
@@ -617,8 +770,8 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   hasPendingPayment(planCode: string): boolean {
     const id = (this.event._id || this.event.id)!;
     return this.payments.some(p => {
-      if ((p.package || p.planKey) !== planCode || p.status !== 'pending') return false;
-      const paymentEvent = typeof p.event === 'string' ? p.event : (p.event?._id || p.event?.id);
+      if ((p.package || (p as PaymentModel & {planKey?: string}).planKey) !== planCode || p.status !== 'pending') return false;
+      const paymentEvent = this.paymentEventId(p.event);
       return paymentEvent === id || (String(planCode).startsWith('planner_') && !paymentEvent);
     });
   }

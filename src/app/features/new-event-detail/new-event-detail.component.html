@@ -177,7 +177,7 @@
 
       <!-- Reusable Event Header Widget & Navigation Tabs (Hidden when in Historial de cambios or Guía de usuario) -->
       <ng-container *ngIf="activeTab !== 'logs' && activeTab !== 'guide'">
-        <app-event-header data-tour="event-header" [event]="event" [subtitle]="currentSubtitle" (summaryClick)="returnToOverview()">
+        <app-event-header *ngIf="activeTab !== 'info' || selectedSection" data-tour="event-header" [event]="event" [subtitle]="currentSubtitle" (summaryClick)="returnToOverview()">
           <div class="event-header-actions-group">
             <button #journeyGuideButton *ngIf="guideSteps.length" type="button" class="event-header-btn guide-btn" (click)="openJourneyGuide()" aria-label="Abrir guía paso a paso" title="Abrir guía paso a paso">
               <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -200,7 +200,7 @@
         </app-event-header>
 
         <!-- Navigation Tabs -->
-        <div class="nw-tabs event-detail-tabs" data-tour="event-tabs">
+        <div *ngIf="activeTab !== 'info' || selectedSection" class="nw-tabs event-detail-tabs" data-tour="event-tabs">
           <button *ngIf="canOpenTab('info')" class="nw-tab" [class.active]="activeTab === 'info'" (click)="selectTab('info')">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
@@ -298,27 +298,16 @@
 
         
 
-      <section *ngIf="activeTab === 'info' && preparationSteps.length" data-tour="info-preparation" class="event-preparation" aria-label="Preparación del evento">
-        <div class="event-preparation-heading">
-          <h2>Preparación del evento</h2>
-          <span *ngIf="nextPreparationKey">Siguiente paso sugerido</span>
-        </div>
-        <div class="event-preparation-steps">
-          <button type="button" *ngFor="let step of preparationSteps; let index = index; trackBy: trackPreparationStep"
-            class="event-preparation-step" [class.is-next]="step.key === nextPreparationKey"
-            (click)="openPreparationStep(step)">
-            <span class="event-preparation-number">{{ index + 1 }}</span>
-            <span class="event-preparation-copy">
-              <strong>{{ step.label }}</strong>
-              <small>{{ step.status }}</small>
-            </span>
-            <span class="event-preparation-arrow" aria-hidden="true">→</span>
-          </button>
+      <section class="overview-bar" *ngIf="activeTab==='info' && !selectedSection" data-tour="event-header">
+        <a routerLink="/new/events"><lucide-icon name="arrow-left" [size]="18"></lucide-icon> Eventos</a>
+        <div class="event-header-actions-group">
+          <button type="button" *ngIf="guideSteps.length" (click)="openJourneyGuide()"><lucide-icon name="circle-help" [size]="17"></lucide-icon> Guía</button>
+          <button type="button" (click)="openQuickSearch()"><lucide-icon name="search" [size]="17"></lucide-icon> Buscar</button>
         </div>
       </section>
 
       <!-- Tab Content Components -->
-      <app-event-info-tab *ngIf="activeTab === 'info'" [event]="event" [metrics]="eventMetrics" [focusSection]="selectedSection" (eventUpdated)="onEventUpdated()" (openInvitationWizard)="openCreateInvitationWizard()"></app-event-info-tab>
+      <app-event-info-tab (editDesign)="openDesignEditor($event)" [guestCount]="guests.length" (showSection)="selectTab('info',$event,false)" [navigation]="overviewActions" (openAction)="navigateOverview($event)" (backToSummary)="selectTab('info')" *ngIf="activeTab === 'info'" [event]="event" [metrics]="eventMetrics" [focusSection]="selectedSection" (eventUpdated)="onEventUpdated()" (openInvitationWizard)="openCreateInvitationWizard()"></app-event-info-tab>
 
       <app-event-guests-tab *ngIf="activeTab === 'guests'" [eventId]="eventId" [currentPlan]="currentPlan" [tables]="tables" [invitation]="invitation" [focusSection]="selectedSection" (guestsUpdated)="onGuestsUpdated()"></app-event-guests-tab>
 

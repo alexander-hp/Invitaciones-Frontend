@@ -50,7 +50,8 @@ interface EventGuideStep {
 
 @Component({
   selector: 'app-new-event-detail',
-  templateUrl: './new-event-detail.component.html'
+  templateUrl: './new-event-detail.component.html',
+  styleUrls: ['./overview-nav.css']
 })
 export class NewEventDetailComponent implements OnInit, OnDestroy {
   sidebarOpen = false;
@@ -195,6 +196,10 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
       album: ['album-review', 'album-access', 'album-filters'],
       communication: ['whatsapp-send', 'email-send']
     };
+    if (tab === 'info' && this.event) {
+      if (section === 'plans' && !this.can('view_payments')) return false;
+      if (['cover','invitations','team','external'].includes(section) && !this.isOwner()) return false;
+    }
     return !!section && (sections[tab] || []).includes(section);
   }
 
@@ -216,6 +221,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
         this.event = { ...res.event, access: res.access || res.event.access };
         this.loading = false;
         if (!this.canOpenTab(this.activeTab)) this.selectTab(this.defaultTabForEvent);
+        if (this.selectedSection && !this.isSectionForTab(this.activeTab,this.selectedSection)) this.selectedSection='';
         this.syncTutorialContext();
         this.loadMetricsAndCounts();
         if (this.selectedSection) this.scrollToSelectedSection(this.selectedSection);
@@ -711,6 +717,22 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     if (tab === 'integration') return false;
     if (tab === 'logs') return true;
     return false;
+  }
+
+  get overviewActions(): {key:string;label:string}[] {
+    const keys = ['guests','rsvps','tables','communication','album','guest-portal','dj','dedications','team','external'];
+    const links = this.quickLinks;
+    return keys.map(key => links.find(link => link.key === key))
+      .filter((link): link is EventQuickLink => !!link);
+  }
+
+  openDesignEditor(id: string): void {
+    if (this.isOwner()) this.router.navigate(['/new/invitations',id,'editor']);
+  }
+
+  navigateOverview(key: string): void {
+    const link = this.quickLinks.find(item => item.key===key);
+    if (link) this.openQuickLink(link);
   }
 
   get preparationSteps(): PreparationStep[] {
