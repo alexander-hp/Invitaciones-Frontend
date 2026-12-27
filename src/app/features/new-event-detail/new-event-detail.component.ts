@@ -109,7 +109,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   get tabShortcuts(): EventQuickLink[] {
-    if (!this.planResolved || !this.event || ['info','guests','communication'].includes(this.activeTab)
+    if (!this.planResolved || !this.event || ['info','guests','communication','rsvps'].includes(this.activeTab)
       || this.isTabLockedByPlan(this.activeTab)) return [];
     return this.quickLinks.filter(link => link.tab===this.activeTab && !!this.actionIcons[link.key]);
   }

@@ -1,0 +1,226 @@
+.people {
+  --wine: #843e48;
+  --line: #e8ddd7;
+  --ink: #322927;
+  --muted: #70635e;
+  color: var(--ink);
+
+  font-size: 14px;
+  line-height: 1.45;
+  container: people / inline-size;
+  min-width: 0;
+}
+.people :is(button, input, select) {
+  font: inherit;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.people button, .person-search, .people-tools select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: white;
+  min-height: 42px;
+  padding: 8px 14px;
+}
+.people button, .people-summary, .people-actions, .row-tools, .person-search, .identity, .pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.people button {
+  justify-content: center;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s, border-color .16s;
+}
+.people button:disabled { opacity: .55; cursor: not-allowed }
+.people button:hover:not(:disabled) { background: #fbf4f2; border-color: #cdafa9 }
+.people button.primary, .pages button[aria-current] {
+  color: white;
+  background: var(--wine);
+  border-color: var(--wine);
+}
+.people button.primary:hover:not(:disabled), .pages button[aria-current]:hover:not(:disabled) { background: #6b303a }
+.people :is(button, select, summary):focus-visible, .person-search:focus-within { outline: 2px solid var(--wine); outline-offset: 2px }
+.people lucide-icon { flex: none; display: inline-flex }
+.people-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.people-summary { color: var(--muted) }
+.people-summary lucide-icon, .people button.quiet { color: var(--wine) }
+.people-summary strong { color: var(--ink); font-size: 16px }
+.files { position: relative }
+.files-menu {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(244px, 85vw);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 10px 24px #41221f18;
+}
+.files-menu button { width: 100%; justify-content: flex-start; border: none; text-align: left }
+.files-menu button:nth-child(4) { border-top: 1px solid var(--line) }
+.people-pane { background: white; border: 1px solid var(--line); border-radius: 8px }
+.totals { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; padding: 14px 16px 0 }
+.confirmed { --tone: #256849; --tint: #eef7f1 }
+.declined { --tone: #a23a4b; --tint: #fff1f3 }
+.pending { --tone: #93590a; --tint: #fff6e6 }
+.all { --tone: var(--wine); --tint: #f9efef }
+.totals button { color: var(--tone); justify-content: space-between; gap: 4px; padding: 10px 15px; font-size: 14px }
+.totals button[aria-pressed=true] { border-color: var(--tone); background: var(--tint) }
+.totals strong { font-size: 22px; line-height: 1.25; font-variant-numeric: tabular-nums }
+.totals span, .attendance { display: inline-flex; align-items: center; gap: 7px }
+.totals span::before, .attendance::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none;
+}
+.all span::before { display: none }
+.people-tools { display: flex; align-items: center; gap: 10px; padding: 16px }
+.person-search { flex: 1; min-width: 0; color: var(--muted) }
+.person-search input {
+  flex: 1; width: 100%; padding: 0; border: none; color: var(--ink); background: transparent;
+  outline: none; box-shadow: none;
+}
+.people-tools select { width: 210px; cursor: pointer; text-overflow: ellipsis }
+.people button.quiet { background: transparent; border: none; padding: 6px 9px; gap: 5px; font-size: 13px }
+.roster, .replies {
+  display: grid;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.roster { grid-template-columns: minmax(0,2fr) 124px minmax(0,1.3fr) 62px minmax(86px,.75fr) 164px }
+.replies { grid-template-columns: minmax(0,1.6fr) 124px 122px minmax(0,1.5fr) 100px 94px }
+.head-row { padding-block: 11px; color: var(--muted); background: #faf7f5; font-weight: 600; font-size: 13px }
+.head-row span:last-child { text-align: right }
+.person:last-child { border-radius: 0 0 8px 8px }
+.person.open { background: #fffcfb }
+.person small, .muted { font-size: 13px; color: var(--muted) }
+.person small { display: block; margin-top: 2px }
+.person .arrived { color: #256849 }
+.identity { gap: 12px; min-width: 0 }
+.identity strong { font-size: 15px }
+.monogram {
+  display: grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 50%; background: #f8edeb; color: var(--wine); flex: none;
+  font: bold 18px Georgia, serif;
+}
+.attendance {
+  font-size: 13px; font-weight: 600; padding: 5px 10px;
+  border-radius: 20px; width: fit-content; background: #fff6e6; color: #89550d;
+}
+.attendance.yes { background: #eaf5ee; color: #236347 }
+.attendance.no { background: #fcecef; color: #9e3546 }
+.person code { font: 600 14px monospace; color: var(--ink) }
+.row-tools { gap: 0; justify-self: end }
+.row-tools [aria-expanded=true] lucide-icon, button.row-tools[aria-expanded=true] lucide-icon { transform: rotate(180deg) }
+.roster .row-tools button:last-child { color: var(--muted) }
+.person-details {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr));
+  gap: 14px;
+  padding: 14px;
+  background: #f8f4f0;
+  border-radius: 6px;
+  white-space: pre-line;
+}
+.person-details small { font-weight: 600; margin: 0 0 3px }
+.note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.open .note { display: block; white-space: pre-line }
+.empty-state, .pages { padding: 24px 12px; text-align: center; border-top: 1px solid var(--line) }
+.empty-state { display: grid; justify-items: center; gap: 6px }
+.empty-state button.quiet { display: inline-flex }
+.pages { justify-content: center; gap: 4px; flex-wrap: wrap; padding: 12px }
+.pages button { padding: 4px; min-width: 36px }
+.access-info { margin-top: 14px; color: var(--muted); font-size: 13px }
+.access-info summary { padding: 10px 0; cursor: pointer }
+.mobile { display: none }
+.forward { transform: rotate(180deg) }
+.people .roster .row-tools button:nth-child(2) { font-weight: 600 }
+.people .person-search input { height: 24px; font-weight: 400 }
+.people .people-actions .primary { font-weight: 600 }
+.people .identity > div { min-width: 0 }
+.people .people-pane .people-list { padding: 0 !important }
+.guest-dialog .companions-title { flex-wrap: wrap; min-width: 0 }
+.guest-dialog .companions-title span { overflow-wrap: anywhere }
+.guest-dialog .dialog-scroll { overscroll-behavior: contain }
+.guest-dialog .dialog-actions .nw-btn-primary:not(:disabled) { background: #843e48 !important; color: white !important; border-color: #843e48 !important }
+.guest-dialog .dialog-actions .nw-btn-primary:hover:not(:disabled) { background: #6b303a !important }
+.people .person-details { margin-top: 4px }
+.people .people-actions .files-menu button { padding: 10px; text-align: left }
+.people .attendance { max-width: 100%; box-sizing: border-box }
+.people .person .row-tools button, .people button.row-tools { min-height: 42px }
+.people .row-tools button:last-child:hover { color: #9e3546 }
+
+
+@container people (max-width: 900px) {
+  .people .head-row, .people article.person .identity .desktop, .people article.person .desktop { display: none }
+  .people .person .mobile { display: inline }
+  .people .person { gap: 8px; padding: 16px; grid-template-columns: minmax(0,1fr) auto }
+  .people .identity { gap: 8px }
+  .people .monogram { width: 32px; height: 32px; font-size: 16px }
+  .people .assignment, .people .passes, .people .companions, .people .person .date { font-size: 13px; color: var(--muted) }
+  .people article.person .assignment small { display: inline }
+  .people .assignment small::before { content: ' · ' }
+  .people .attendance, .people .passes, .people .date { justify-self: end }
+  .people .note, .people .person .row-tools { grid-column: 1/-1 }
+  .people .note { grid-row: 3 }
+  .people .person .row-tools { justify-self: stretch; border-top: 1px solid #f2ebe6; padding-top: 4px; margin-bottom: -8px }
+  .people .roster .row-tools button:first-child { margin-right: auto }
+  .people .replies button.row-tools { justify-content: space-between }
+  .people .row-tools button { min-width: 44px }
+  .people .totals button { padding: 10px; font-size: 13px }
+  .people .totals strong { font-size: 19px }
+}
+@container people (max-width: 680px) {
+  .people .people-header { gap: 10px }
+  .people .people-header > button { width: 100% }
+  .people .people-actions { display: grid; width: 100%; grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  .people .people-actions button { width: 100%; padding: 8px 4px; gap: 4px; font-size: 13px }
+  .people .files-menu { left: 0; right: auto }
+  .people .files-menu button { padding: 10px }
+  .people .totals { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 6px; padding: 10px 10px 0 }
+  .people .totals button { padding: 10px 8px; gap: 2px }
+  .people .totals span { gap: 4px }
+  .people .people-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 10px; gap: 8px }
+  .people .people-tools .person-search, .people .people-tools select:last-child { grid-column: 1/-1 }
+  .people .person-search input { font-size: 16px }
+  .people .people-tools select { width: 100%; max-width: 100% }
+  .people .person { padding: 14px 12px }
+  .people .person-details { grid-template-columns: 1fr }
+  .people .attendance { font-size: 12px; padding-inline: 8px }
+}
+@media (max-width: 680px) {
+  .guest-dialog .dialog-top, .guest-dialog .dialog-actions, .guest-dialog .dialog-scroll { padding: 12px !important }
+  .guest-dialog .dialog-actions > div { width: 100%; display: grid !important; gap: 6px !important }
+  .guest-dialog .dialog-actions button { width: 100%; justify-content: center; padding: 4px !important }
+  .guest-dialog .dialog-scroll :is(input,select,button) { min-width: 0; max-width: 100%; box-sizing: border-box }
+}
+@container people (max-width: 380px) {
+  .people .people-actions button > lucide-icon:first-child { display: none }
+  .people .people-tools { grid-template-columns: minmax(0,1fr) }
+  .people .people-tools button.quiet { background: #fbf4f2 }
+  .people .people-tools select, .people .people-tools input { font-size: 14px }
+  .people .person-search { padding-inline: 8px }
+  .people .people-tools .person-search input { width: 0; min-width: 0; font-size: 14px }
+  .people .people-tools select { grid-column: 1/-1 }
+  .people .people-tools button.quiet { grid-column: 1/-1; justify-self: stretch }
+  .people .totals button { padding-inline: 6px }
+  .people .person .identity strong { font-size: 14px }
+  .people .totals span::before { display: none }
+  .people .totals button { font-size: 12px }
+  .people .totals strong { font-size: 16px }
+  .people .people-summary, .people .people-summary strong { font-size: 13px }
+}

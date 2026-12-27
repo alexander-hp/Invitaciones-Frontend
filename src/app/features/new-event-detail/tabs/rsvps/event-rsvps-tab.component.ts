@@ -4,12 +4,14 @@ import { RsvpModel } from '../../../../core/models';
 
 @Component({
   selector: 'app-event-rsvps-tab',
-  templateUrl: './event-rsvps-tab.component.html'
+  templateUrl: './event-rsvps-tab.component.html',
+  styleUrls: ['../people.css']
 })
 export class EventRsvpsTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
 
   rsvps: RsvpModel[] = [];
+  expandedRsvp?: RsvpModel;
   rsvpsLoading = false;
   exportingRsvps = false;
   
@@ -136,7 +138,7 @@ export class EventRsvpsTabComponent implements OnInit, OnChanges {
     return this.rsvps.filter(r => {
       // Search Query
       if (this.searchQuery.trim()) {
-        const q = this.searchQuery.toLowerCase();
+        const q = this.searchQuery.trim().toLowerCase();
         const matchesName = (r.name || '').toLowerCase().includes(q);
         const matchesEmail = (r.email || '').toLowerCase().includes(q);
         const matchesPhone = (r.phone || r.phoneE164 || '').toLowerCase().includes(q);
@@ -190,9 +192,9 @@ export class EventRsvpsTabComponent implements OnInit, OnChanges {
   }
 
   statusLabel(resp?: string): string {
-    if (resp === 'confirmed' || resp === 'attending') return 'Confirmado ✅';
-    if (resp === 'declined') return 'Rechazado ❌';
-    return 'Pendiente ⏳';
+    if (resp === 'confirmed' || resp === 'attending') return 'Confirmado';
+    if (resp === 'declined') return 'Rechazado';
+    return 'Pendiente';
   }
 
   getCustomAnswersList(r: RsvpModel): Array<{ label: string; value: string }> {

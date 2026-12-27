@@ -9,7 +9,8 @@ import {
 
 @Component({
   selector: 'app-event-guests-tab',
-  templateUrl: './event-guests-tab.component.html'
+  templateUrl: './event-guests-tab.component.html',
+  styleUrls: ['../people.css']
 })
 export class EventGuestsTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
@@ -48,6 +49,17 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
 
   guestSearch = '';
   guestStatusFilter = '';
+  expandedGuest?: GuestModel;
+
+  get attendanceCounts() {
+    const counts = { confirmed: 0, pending: 0, declined: 0 };
+    for (const guest of this.guests) {
+      if (guest.status === 'confirmed') counts.confirmed++;
+      else if (guest.status === 'declined') counts.declined++;
+      else counts.pending++;
+    }
+    return counts;
+  }
   guestCommunicationFilter = '';
   guestGroupFilter = '';
 
@@ -243,7 +255,8 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
 
   get filteredGuests(): GuestModel[] {
     return this.guests.filter(g => {
-      if (this.guestStatusFilter && g.status !== this.guestStatusFilter) return false;
+      const status = g.status === 'confirmed' || g.status === 'declined' ? g.status : 'pending';
+      if (this.guestStatusFilter && status !== this.guestStatusFilter) return false;
       if (this.guestGroupFilter && g.group !== this.guestGroupFilter) return false;
       if (this.guestCommunicationFilter) {
         const commStatus = g.communicationStatus || 'pending';
@@ -255,7 +268,7 @@ export class EventGuestsTabComponent implements OnInit, OnChanges {
         const emailMatch = g.email?.toLowerCase().includes(q) || false;
         const phoneMatch = g.phone?.includes(q) || false;
         const groupMatch = g.group?.toLowerCase().includes(q) || false;
-        return nameMatch || emailMatch || phoneMatch || groupMatch;
+        return nameMatch || emailMatch || phoneMatch || groupMatch || g.tableName?.toLowerCase().includes(q);
       }
       return true;
     });

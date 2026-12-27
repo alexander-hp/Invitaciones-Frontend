@@ -28,126 +28,30 @@
   </div>
 </div>
 
-<section class="nw-card" (click)="showImpExpMenu = false">
-  <!-- Encabezado de la Sección -->
-  <div data-tour="guests-header"
-    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
-    <div>
-      <h2
-        style="margin: 0; font-size: 22px; font-weight: 700; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display); display: flex; align-items: center; gap: 10px;">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
-          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-          <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-        </svg>
-        Lista de Invitados
-        <span class="nw-badge"
-          style="background: var(--nw-surface-2, #f5f1ea); color: var(--nw-text-2, #6e6157); font-size: 13px; padding: 2px 10px; border-radius: 20px; font-weight: 600; border: 1px solid var(--nw-border, #eadecc);">
-          {{ guests.length }} / {{ maxGuestsLimit }} invitados
-        </span>
-      </h2>
-
-    </div>
-
-    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-      <!-- Desplegable Unificado Importar / Exportar -->
-      <div data-event-section="guest-import" style="position: relative;">
-        <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="toggleImpExpMenu($event)"
-          style="display: flex; align-items: center; gap: 6px; font-size: 13px; height: 38px;">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-          </svg>
-          Importar / Exportar <span style="font-size: 10px;">▼</span>
+<section class="people" (click)="showImpExpMenu = false" (keydown.escape)="showImpExpMenu = false">
+  <header data-tour="guests-header" class="people-header">
+    <span class="people-summary"><lucide-icon name="users" [size]="20"></lucide-icon>
+      <span><strong>{{ guests.length }} de {{ maxGuestsLimit }} invitados</strong> en tu plan</span>
+    </span>
+    <nav class="people-actions" aria-label="Gestionar invitados">
+      <div class="files" data-event-section="guest-import">
+        <button type="button" (click)="toggleImpExpMenu($event)" [attr.aria-expanded]="showImpExpMenu">
+          Importar / exportar<lucide-icon name="chevron-down" [size]="15"></lucide-icon>
         </button>
-
-        <div *ngIf="showImpExpMenu" (click)="$event.stopPropagation()"
-          style="position: absolute; top: calc(100% + 6px); right: 0; min-width: 240px; background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 12px); box-shadow: var(--nw-shadow-lg); z-index: 100; overflow: hidden; padding: 4px 0;">
-
-          <label
-            style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; color: var(--nw-text, #2e2621); cursor: pointer; transition: background 0.15s; margin: 0;">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Subir archivo (Excel / CSV)
-            <input type="file" accept=".xlsx, .xls, .csv" (change)="selectImportFile($event); showImpExpMenu = false;"
-              style="display:none;">
-          </label>
-
-          <div style="height: 1px; background: var(--nw-border, #eadecc); margin: 4px 0;"></div>
-
-          <button type="button" (click)="downloadExcelTemplate(); showImpExpMenu = false;"
-            style="display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 9px 14px; font-size: 13px; color: var(--nw-text, #2e2621); background: none; border: none; cursor: pointer;">
-            <span style="display: flex; align-items: center; gap: 8px;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #16a34a;">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              Descargar plantilla Excel
-            </span>
-            <span style="font-size: 10px; background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-weight: 600;">.xlsx</span>
-          </button>
-
-          <button type="button" (click)="downloadCsvTemplate(); showImpExpMenu = false;"
-            style="display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 7px 14px; font-size: 12px; color: var(--nw-text-2, #6e6157); background: none; border: none; cursor: pointer;">
-            <span style="display: flex; align-items: center; gap: 8px;">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              Descargar plantilla simple CSV
-            </span>
-            <span style="font-size: 10px; color: var(--nw-text-3, #9e9083);">.csv</span>
-          </button>
-
-          <div style="height: 1px; background: var(--nw-border, #eadecc); margin: 4px 0;"></div>
-
-          <button type="button" (click)="exportGuestsExcel(); showImpExpMenu = false;" [disabled]="exportingGuests"
-            style="display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 9px 14px; font-size: 13px; color: var(--nw-text, #2e2621); background: none; border: none; cursor: pointer; transition: background 0.15s;">
-            <span style="display: flex; align-items: center; gap: 8px;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #16a34a;">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              Exportar lista a Excel
-            </span>
-            <span style="font-size: 10px; background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-weight: 600;">.xlsx</span>
-          </button>
-
-          <button type="button" (click)="exportGuests(); showImpExpMenu = false;" [disabled]="exportingGuests"
-            style="display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 7px 14px; font-size: 12px; color: var(--nw-text-2, #6e6157); background: none; border: none; cursor: pointer; transition: background 0.15s;">
-            <span style="display: flex; align-items: center; gap: 8px;">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-text-2, #6e6157);">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              Exportar lista a CSV
-            </span>
-            <span style="font-size: 10px; color: var(--nw-text-3, #9e9083);">.csv</span>
-          </button>
+        <div class="files-menu" *ngIf="showImpExpMenu" (click)="$event.stopPropagation()">
+          <button type="button" (click)="csvInput.click(); showImpExpMenu = false" [disabled]="importing">Subir lista de Excel o CSV</button>
+          <button type="button" (click)="downloadExcelTemplate(); showImpExpMenu = false" [disabled]="downloadingTemplate">Descargar plantilla Excel</button>
+          <button type="button" (click)="downloadCsvTemplate(); showImpExpMenu = false">Descargar plantilla CSV</button>
+          <button type="button" (click)="exportGuestsExcel(); showImpExpMenu = false" [disabled]="exportingGuests">Exportar lista a Excel</button>
+          <button type="button" (click)="exportGuests(); showImpExpMenu = false" [disabled]="exportingGuests">Exportar lista a CSV</button>
         </div>
+        <input #csvInput type="file" accept=".xlsx,.xls,.csv" (change)="selectImportFile($event)" hidden>
       </div>
-
-      <button data-event-section="new-guest" class="nw-btn nw-btn-primary" (click)="openGuestForm()"
-        style="display: flex; align-items: center; gap: 6px; height: 38px;">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
-          stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Nuevo Invitado
+      <button data-event-section="new-guest" type="button" class="primary" (click)="openGuestForm()">
+        <lucide-icon name="circle-plus" [size]="18"></lucide-icon>Nuevo invitado
       </button>
-    </div>
-  </div>
-
+    </nav>
+  </header>
   <!-- Banner de límite de invitados alcanzado o funciones bloqueadas en Free -->
   <app-plan-locked-section
     *ngIf="guests.length >= maxGuestsLimit"
@@ -159,8 +63,92 @@
     description="Cambia a Essential (100), Signature (300) o Experience (1,000 invitados) para seguir registrando personas.">
   </app-plan-locked-section>
 
+  <div class="people-pane">
+    <nav aria-label="Filtrar por asistencia" class="totals" *ngIf="attendanceCounts as counts">
+      <button type="button" class="all" [attr.aria-pressed]="guestStatusFilter === ''"
+        (click)="guestStatusFilter = ''; guestPage = 1">
+        <span>Todos</span><strong>{{ guests.length }}</strong>
+      </button>
+      <button type="button" class="confirmed" [attr.aria-pressed]="guestStatusFilter === 'confirmed'"
+        (click)="guestStatusFilter = guestStatusFilter === 'confirmed' ? '' : 'confirmed'; guestPage = 1">
+        <span>Confirmados</span><strong>{{ counts.confirmed }}</strong>
+      </button>
+      <button type="button" class="pending" [attr.aria-pressed]="guestStatusFilter === 'pending'"
+        (click)="guestStatusFilter = guestStatusFilter === 'pending' ? '' : 'pending'; guestPage = 1">
+        <span>Pendientes</span><strong>{{ counts.pending }}</strong>
+      </button>
+      <button type="button" class="declined" [attr.aria-pressed]="guestStatusFilter === 'declined'"
+        (click)="guestStatusFilter = guestStatusFilter === 'declined' ? '' : 'declined'; guestPage = 1">
+        <span>Rechazados</span><strong>{{ counts.declined }}</strong>
+      </button>
+    </nav>
+    <div data-tour="guests-filters" class="people-tools">
+      <label class="person-search">
+        <lucide-icon name="search" [size]="18"></lucide-icon>
+        <input type="search" [(ngModel)]="guestSearch" (ngModelChange)="guestPage = 1"
+          aria-label="Buscar por nombre, correo, teléfono, grupo o mesa" placeholder="Buscar nombre, grupo o mesa">
+      </label>
+      <select aria-label="Grupo" [(ngModel)]="guestGroupFilter" (ngModelChange)="guestPage = 1">
+        <option value="">Todos los grupos</option>
+        <option *ngFor="let grp of guestGroups" [value]="grp">{{ grp }}</option>
+      </select>
+      <button type="button" class="quiet" *ngIf="guestSearch || guestGroupFilter || guestStatusFilter || guestCommunicationFilter" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+    <div class="people-list" data-tour="guests-list" [attr.aria-busy]="guestsLoading">
+      <div role="status" class="empty-state" *ngIf="guestsLoading">Cargando invitados…</div>
+      <div role="status" class="empty-state" *ngIf="!guestsLoading && guests.length && !filteredGuests.length">
+        No hay coincidencias con estos filtros.
+      </div>
+      <div class="empty-state" *ngIf="!guestsLoading && !guests.length">
+        <lucide-icon name="users" [size]="26"></lucide-icon>
+        <strong>Agrega a tu primer invitado</strong>
+        <button type="button" (click)="csvInput.click()" [disabled]="importing">Importar lista</button>
+        <span>Descargar plantilla:
+          <button type="button" class="quiet" [disabled]="downloadingTemplate" (click)="downloadExcelTemplate()">Excel</button>
+          <button type="button" class="quiet" (click)="downloadCsvTemplate()">CSV</button>
+        </span>
+      </div>
+      <ng-container *ngIf="!guestsLoading && filteredGuests.length">
+        <div class="roster head-row" aria-hidden="true">
+          <span>Invitado</span><span>Asistencia</span><span>Grupo y mesa</span><span>Pases</span><span>{{ isEventPinMode ? 'NIP del evento' : 'NIP' }}</span><span>Acciones</span>
+        </div>
+        <article class="roster person" *ngFor="let g of paginatedGuests; let i = index" [class.open]="expandedGuest === g">
+          <div class="identity">
+            <span class="monogram" aria-hidden="true">{{ (g.name || '?').slice(0,1) | uppercase }}</span>
+            <div><strong>{{ g.name }}</strong><small *ngIf="g.checkedIn || g.checkedInAt" class="arrived">Check-in realizado</small>
+              <small class="desktop">{{ g.phone || g.email || 'Sin contacto' }}</small>
+            </div>
+          </div>
+          <span class="attendance" [class.yes]="g.status === 'confirmed'" [class.no]="g.status === 'declined'">
+            {{ g.status === 'confirmed' ? 'Confirmado' : g.status === 'declined' ? 'Rechazado' : 'Pendiente' }}
+          </span>
+          <div class="assignment">{{ g.group || 'Sin grupo' }}<small>{{ g.tableName || 'Sin mesa' }}</small></div>
+          <div class="passes">{{ (g.allowedCompanions || 0) + 1 }} <span class="mobile">{{ g.allowedCompanions ? 'pases' : 'pase' }}</span></div>
+          <code class="desktop">{{ (isEventPinMode ? activeEventPin : g.accessPin) || '—' }}</code>
+          <div class="row-tools">
+            <button type="button" class="quiet" [attr.aria-label]="'Detalles de ' + g.name" [attr.aria-expanded]="expandedGuest === g" [attr.aria-controls]="'guest-details-' + i" (click)="expandedGuest = expandedGuest === g ? undefined : g">
+              <span class="mobile">{{ expandedGuest === g ? 'Cerrar' : 'Detalles' }}</span><lucide-icon name="chevron-down" [size]="17"></lucide-icon>
+            </button>
+            <button type="button" class="quiet" [attr.aria-label]="'Editar a ' + g.name" (click)="openGuestForm(g)">Editar</button>
+            <button type="button" class="quiet" [attr.aria-label]="'Eliminar a ' + g.name" title="Eliminar invitado" (click)="deleteGuest(g)"><lucide-icon name="trash-2" [size]="17"></lucide-icon></button>
+          </div>
+          <div class="person-details" [id]="'guest-details-' + i" *ngIf="expandedGuest === g">
+            <div><small>Teléfono</small>{{ g.phone || 'Sin teléfono' }}</div>
+            <div><small>Correo</small>{{ g.email || 'Sin correo' }}</div>
+            <div><small>{{ isEventPinMode ? 'NIP del evento' : 'NIP individual' }}</small>{{ (isEventPinMode ? activeEventPin : g.accessPin) || 'Sin asignar' }}</div>
+          </div>
+        </article>
+        <nav class="pages" aria-label="Páginas" *ngIf="totalPages > 1">
+          <button type="button" aria-label="Anterior" [disabled]="guestPage === 1" (click)="setPage(guestPage - 1)"><lucide-icon name="arrow-left" [size]="16"></lucide-icon></button>
+          <button type="button" *ngFor="let p of getPagesArray()" [attr.aria-current]="p === guestPage ? 'page' : null" (click)="setPage(p)">{{ p }}</button>
+          <button type="button" aria-label="Siguiente" [disabled]="guestPage === totalPages" (click)="setPage(guestPage + 1)"><lucide-icon name="arrow-left" class="forward" [size]="16"></lucide-icon></button>
+        </nav>
+      </ng-container>
+    </div>
+  </div>
+  <details *ngIf="!hasPlanFeature('qr_checkin')" class="access-info">
+    <summary>Acceso con QR, NIP individual y pases VIP</summary>
   <app-plan-locked-section
-    *ngIf="!hasPlanFeature('qr_checkin')"
     featureKey="qr_checkin"
     [showUpgradeBanner]="false"
     [currentPlan]="currentPlan"
@@ -170,330 +158,19 @@
     title="Check-in QR, NIP individual y Pases VIP disponibles desde Essential"
     description="Tu lista e importación/exportación Excel y CSV están activas. Cambia de plan para activar Check-in QR, NIP individual y pases VIP personalizados.">
   </app-plan-locked-section>
-
-  <!-- Barra de Filtros -->
-  <div data-tour="guests-filters"
-    style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; background: var(--nw-surface-2, #f5f1ea); padding: 10px 14px; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc); ">
-    <div style="flex: 1; min-width: 220px; position: relative;">
-      <input class="nw-input" [(ngModel)]="guestSearch" (ngModelChange)="guestPage = 1"
-        placeholder="Buscar por nombre, email, teléfono o grupo..."
-        style="height: 42px; padding: 0 14px 0 36px; width: 100%; font-size: 13px; box-sizing: border-box;">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round"
-        style="position: absolute; left: 12px; top: 13px; color: var(--nw-text-3, #9e9083);">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-    </div>
-
-    <select class="nw-select" [(ngModel)]="guestStatusFilter" (ngModelChange)="guestPage = 1"
-      style="height: 42px; padding: 0 28px 0 12px; width: 165px; font-size: 13px; flex-shrink: 0; box-sizing: border-box; vertical-align: middle;">
-      <option value="">Todos los RSVPs</option>
-      <option value="confirmed">Confirmados</option>
-      <option value="pending">Pendientes</option>
-      <option value="declined">Rechazados</option>
-    </select>
-
-    <select class="nw-select" [(ngModel)]="guestGroupFilter" (ngModelChange)="guestPage = 1"
-      style="height: 42px; padding: 0 28px 0 12px; width: 165px; font-size: 13px; flex-shrink: 0; box-sizing: border-box; vertical-align: middle;">
-      <option value="">Todos los grupos</option>
-      <option *ngFor="let grp of guestGroups" [value]="grp">{{ grp }}</option>
-    </select>
-
-    <button *ngIf="guestSearch || guestStatusFilter || guestGroupFilter" type="button"
-      class="nw-btn nw-btn-ghost nw-btn-sm" (click)="clearFilters()"
-      style="white-space: nowrap; height: 42px; font-size: 12px; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-      Limpiar
-    </button>
-  </div>
-
-  <div *ngIf="guestsLoading" class="nw-alert info nw-loading" style="margin-bottom:16px;">Cargando invitados...</div>
-
-  <!-- Estado vacío cuando no hay ningún invitado registrado -->
-  <div data-tour="guests-list" *ngIf="!guestsLoading && guests.length === 0"
-    style="padding: 40px 24px; text-align: center; background: var(--nw-surface-2, #f5f1ea); border-radius: var(--nw-radius-sm, 12px); border: 1px dashed var(--nw-border, #eadecc); margin-bottom: 20px;">
-    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
-      stroke-linecap="round" stroke-linejoin="round"
-      style="color: var(--nw-accent, #c09c78); margin-bottom: 16px; display: inline-block;">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-      <circle cx="9" cy="7" r="4"></circle>
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-    </svg>
-    <h3
-      style="margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display);">
-      Aún no tienes invitados en este evento
-    </h3>
-    <p
-      style="font-size: 14px; color: var(--nw-text-2, #6e6157); max-width: 600px; margin: 0 auto 32px; line-height: 1.5;">
-      Comienza a armar tu lista para enviar invitaciones, gestionar asistencias y organizar tus mesas. Tienes dos formas
-      fáciles de agregar invitados:
-    </p>
-
-    <div
-      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 800px; margin: 0 auto; text-align: left;">
-      <!-- Opción 1: Manual -->
-      <div
-        style="background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 12px); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-        <div>
-          <h4
-            style="margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--nw-text); display: flex; align-items: center; gap: 8px;">
-            <span
-              style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--nw-surface-2, #f5f1ea); color: var(--nw-accent); font-size: 12px; font-weight: bold;">1</span>
-            Agregar manualmente
-          </h4>
-          <p style="margin: 0 0 16px; font-size: 13px; color: var(--nw-text-2); line-height: 1.4;">
-            Ideal para agregar invitados uno por uno. Podrás especificar su nombre, teléfono, grupo y pases
-            individuales.
-          </p>
-        </div>
-        <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="openGuestForm()"
-          style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px;">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Nuevo Invitado
-        </button>
-      </div>
-
-      <!-- Opción 2: CSV Import -->
-      <div
-        style="background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 12px); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-        <div>
-          <h4
-            style="margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--nw-text); display: flex; align-items: center; gap: 8px;">
-            <span
-              style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--nw-surface-2, #f5f1ea); color: var(--nw-accent); font-size: 12px; font-weight: bold;">2</span>
-            Importar desde Excel / CSV
-          </h4>
-          <p style="margin: 0 0 12px; font-size: 13px; color: var(--nw-text-2); line-height: 1.4;">
-            Sube tu lista de invitados rápidamente. Los nombres de las columnas en la primera fila pueden estar en
-            español o inglés:
-          </p>
-          <div
-            style="font-size: 12px; color: var(--nw-text-2); background: var(--nw-surface-2, #f5f1ea); padding: 12px 14px; border-radius: var(--nw-radius-sm, 8px); margin-bottom: 16px; border: 1px solid var(--nw-border, #eadecc); line-height: 1.5; max-height: 175px; overflow-y: auto;">
-            <strong style="color: var(--nw-text); font-size: 12px; display: block; margin-bottom: 6px;">Columnas de la plantilla:</strong>
-            <ul style="margin: 0; padding-left: 16px; list-style-type: disc;">
-              <li><strong>nombre</strong> <span
-                  style="color:#b91c1c; font-size:11px; font-weight:700;">(Obligatorio)</span>: Nombre completo del invitado o familia.</li>
-              <li><strong>telefono</strong> <span style="color:#059669; font-size:11px; font-weight:600;">(Opcional)</span>: WhatsApp con código internacional (ej: <code>+525512345678</code>).</li>
-              <li><strong>correo</strong> <span style="color:#059669; font-size:11px; font-weight:600;">(Opcional)</span>: Correo electrónico del invitado.</li>
-              <li><strong>grupo</strong> <span style="color:#059669; font-size:11px; font-weight:600;">(Opcional - menú desplegable)</span>: Ej: <code>Familia Novio</code>, <code>Familia Novia</code>, <code>Amigos</code>.</li>
-              <li><strong>acompanantes</strong> <span style="color:#059669; font-size:11px; font-weight:600;">(Opcional - desplegable)</span>: Pases adicionales (<code>0</code> a <code>10</code>).</li>
-              <li><strong>mesa</strong> <span style="color:#059669; font-size:11px; font-weight:600;">(Opcional - desplegable)</span>: Mesa asignada.</li>
-            </ul>
-          </div>
-        </div>
-        <div style="display: flex; gap: 8px; flex-direction: column;">
-          <input #csvInput type="file" accept=".xlsx, .xls, .csv" (change)="selectImportFile($event)" style="display:none;">
-          <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="downloadExcelTemplate()" [disabled]="downloadingTemplate"
-            style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; font-size: 13px;">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            {{ downloadingTemplate ? 'Generando...' : 'Descargar plantilla Excel (.xlsx)' }}
-          </button>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--nw-text-3);">
-            <span>✨ Con desplegables y formato</span>
-            <button type="button" (click)="downloadCsvTemplate()"
-              style="background: none; border: none; color: var(--nw-text-2); text-decoration: underline; cursor: pointer; padding: 0; font-size: 11px;">
-              o descargar CSV
-            </button>
-          </div>
-          <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="csvInput.click()" [disabled]="importing"
-            style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; font-size: 13px; margin-top: 4px;">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            {{ importing ? 'Importando...' : 'Subir archivo completado' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tabla de Invitados (Responsive & No Overflow) -->
-  <div data-tour="guests-list" class="nw-table-responsive" *ngIf="!guestsLoading && guests.length > 0"
-    style="overflow-x: auto; max-width: 100%; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc);">
-    <div *ngIf="filteredGuests.length === 0" style="padding:40px; text-align:center; color:var(--nw-text-3)">
-      <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round"
-        style="color: var(--nw-text-3, #9e9083); margin-bottom: 8px; display: inline-block;">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-        <circle cx="9" cy="7" r="4"></circle>
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-      </svg>
-      <p style="margin:0; font-size:15px; font-weight:600; color: var(--nw-text);">No se encontraron invitados.</p>
-      <p style="font-size:13px; margin-top:4px; color: var(--nw-text-2);">Prueba ajustando los filtros o agrega tu
-        primer invitado.</p>
-    </div>
-
-    <table class="nw-table" *ngIf="filteredGuests.length > 0" style="width: 100%; min-width: 760px; margin: 0;">
-      <thead>
-        <tr>
-          <th style="padding: 12px 14px;">Nombre</th>
-          <th style="padding: 12px 14px;">Grupo</th>
-          <th style="padding: 12px 14px;">Mesa</th>
-          <th style="padding: 12px 14px;">RSVP</th>
-          <th style="padding: 12px 14px;">Pases</th>
-          <th style="padding: 12px 14px; text-align:center;">NIP</th>
-          <th style="padding: 12px 14px;">Contacto</th>
-          <th style="padding: 12px 14px; text-align:right;">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let g of paginatedGuests">
-          <td data-field="Nombre" style="white-space:nowrap; padding: 12px 14px;">
-            <strong>{{ g.name }}</strong>
-            <span *ngIf="g.checkedIn || g.checkedInAt" class="nw-pill success"
-              style="margin-left:6px; font-size:10px;">Check-in</span>
-          </td>
-          <td data-field="Grupo" style="white-space:nowrap; padding: 12px 14px;">
-            <span *ngIf="g.group" class="nw-pill">{{ g.group }}</span>
-            <span *ngIf="!g.group" style="color:var(--nw-text-3)">—</span>
-          </td>
-          <td data-field="Mesa" style="white-space:nowrap; padding: 12px 14px;">
-            <span *ngIf="g.tableName" class="nw-pill accent">{{ g.tableName }}</span>
-            <span *ngIf="!g.tableName" style="color:var(--nw-text-3)">—</span>
-          </td>
-          <td data-field="Confirmación" style="white-space:nowrap; padding: 12px 14px;">
-            <span class="nw-pill" [class.success]="g.status === 'confirmed'" [class.warning]="g.status === 'pending'"
-              [class.danger]="g.status === 'declined'">
-              {{ g.status === 'confirmed' ? 'Confirmado' : (g.status === 'declined' ? 'Rechazado' : 'Pendiente') }}
-            </span>
-          </td>
-          <td data-field="Pases" style="white-space:nowrap; padding: 12px 14px;">{{ (g.allowedCompanions || 0) + 1 }} personas</td>
-          <td data-field="NIP" style="white-space:nowrap; padding: 12px 14px; text-align:center;">
-            <ng-container *ngIf="isEventPinMode; else individualGuestPin">
-              <span title="NIP único del evento (misma clave para todos los invitados)"
-                style="font-family:monospace; font-weight:700; font-size:12px; letter-spacing:1.5px; background:rgba(197, 155, 108, 0.16); color:var(--nw-accent, #c09c78); padding:3px 7px; border-radius:6px; border:1px solid rgba(197, 155, 108, 0.45);">
-                🔑 {{ activeEventPin }}
-              </span>
-              <span style="display:block; font-size:10px; color:var(--nw-text-3); margin-top:2px;">NIP del evento</span>
-            </ng-container>
-            <ng-template #individualGuestPin>
-              <span *ngIf="g.accessPin" style="font-family:monospace; font-weight:700; font-size:12px; letter-spacing:1.5px; background:rgba(197, 155, 108, 0.12); color:var(--nw-accent, #c09c78); padding:3px 7px; border-radius:6px; border:1px solid rgba(197, 155, 108, 0.3);">
-                🔑 {{ g.accessPin }}
-              </span>
-              <span *ngIf="!g.accessPin" style="color:var(--nw-text-3); font-size:12px;">—</span>
-            </ng-template>
-          </td>
-
-          <!-- Contacto Dividido en 2 Líneas (Teléfono arriba, Email abajo) -->
-          <td data-field="Contacto" style="font-size:12.5px; color:var(--nw-text-2); padding: 10px 14px; white-space:nowrap;">
-            <div style="display:flex; flex-direction:column; gap:3px;">
-              <div *ngIf="g.phone" style="display:flex; align-items:center; gap:6px; font-weight:500;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"
-                  style="color: var(--nw-accent, #c09c78); flex-shrink: 0;">
-                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                </svg>
-                {{ g.phone }}
-              </div>
-              <div *ngIf="g.email"
-                style="display:flex; align-items:center; gap:6px; color:var(--nw-text-3); font-size:12px;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"
-                  style="color: var(--nw-text-3, #9e9083); flex-shrink: 0;">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-                {{ g.email }}
-              </div>
-              <div *ngIf="!g.phone && !g.email" style="color:var(--nw-text-3);">—</div>
-            </div>
-          </td>
-
-          <td data-field="Acciones" style="text-align:right; white-space:nowrap; padding: 12px 14px;">
-            <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openGuestForm(g)"
-              style="display: inline-flex; align-items: center; gap: 4px;">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-              Editar
-            </button>
-            <button class="nw-btn nw-btn-danger nw-btn-sm" (click)="deleteGuest(g)"
-              style="display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; height: 32px;"
-              title="Eliminar">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- 🎛️ Paginación de Invitados -->
-  <div *ngIf="filteredGuests.length > guestPageSize"
-    style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; background: var(--nw-surface-2, #f5f1ea); padding: 10px 16px; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc); flex-wrap: wrap; gap: 10px;">
-    <span style="font-size: 13px; color: var(--nw-text-2, #6e6157); font-weight: 500;">
-      Mostrando <strong>{{ (guestPage - 1) * guestPageSize + 1 }}</strong> a <strong>{{ Math.min(guestPage *
-        guestPageSize, filteredGuests.length) }}</strong> de <strong>{{ filteredGuests.length }}</strong> invitados
-    </span>
-
-    <div style="display: flex; gap: 6px; align-items: center;">
-      <!-- Botón Anterior -->
-      <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" [disabled]="guestPage === 1"
-        (click)="setPage(guestPage - 1)"
-        style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        Anterior
-      </button>
-
-      <!-- Números de Página -->
-      <button type="button" *ngFor="let p of getPagesArray()" class="nw-btn nw-btn-sm" (click)="setPage(p)"
-        [class.nw-btn-primary]="guestPage === p" [class.nw-btn-ghost]="guestPage !== p"
-        style="height: 32px; min-width: 32px; padding: 0 8px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">
-        {{ p }}
-      </button>
-
-      <!-- Botón Siguiente -->
-      <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" [disabled]="guestPage === totalPages"
-        (click)="setPage(guestPage + 1)"
-        style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;">
-        Siguiente
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
-    </div>
-  </div>
+  </details>
+</section>
 
   <!-- Modal Formulario Invitado (Rediseñado con Secciones y LADA) -->
   <div class="nw-modal-backdrop" *ngIf="showGuestForm" (click)="showGuestForm = false; showCountryDropdown = false;">
-    <div class="nw-modal" (click)="$event.stopPropagation()"
+    <div class="nw-modal guest-dialog" role="dialog" aria-modal="true" aria-labelledby="guest-form-title" (click)="$event.stopPropagation()"
       style="max-width: 680px; width: 95vw; max-height: 90vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: var(--nw-radius, 16px); background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); box-shadow: var(--nw-shadow-lg);">
 
       <!-- Modal Header -->
-      <div
+      <div class="dialog-top"
         style="padding: 18px 24px; border-bottom: 1px solid var(--nw-border, #eadecc); display: flex; justify-content: space-between; align-items: center; background: var(--nw-surface, #ffffff); flex-shrink: 0;">
         <div>
-          <h2
+          <h2 id="guest-form-title"
             style="margin: 0; font-size: 20px; font-weight: 700; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display); display: flex; align-items: center; gap: 8px;">
             <svg *ngIf="editingGuest" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
@@ -519,7 +196,7 @@
       </div>
 
       <!-- Modal Body Scrollable -->
-      <div
+      <div class="dialog-scroll"
         style="padding: 20px 24px 36px; overflow-y: auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; background: var(--nw-bg, #faf7f2);">
 
         <!-- Alerts -->
@@ -564,7 +241,7 @@
 
             <!-- Teléfono y Correo -->
             <div
-              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start;">
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; align-items: start;">
 
               <!-- Teléfono con Buscador de LADA -->
               <div>
@@ -752,7 +429,7 @@
           </button>
 
           <div *ngIf="guestFormSections.organization"
-            style="padding: 16px; border-top: 1px solid var(--nw-border, #eadecc); background: var(--nw-surface, #ffffff); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: start;">
+            style="padding: 16px; border-top: 1px solid var(--nw-border, #eadecc); background: var(--nw-surface, #ffffff); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; align-items: start;">
             <!-- Grupo -->
             <label class="nw-label" style="margin: 0;">
               Grupo / Categoría
@@ -828,7 +505,7 @@
             </div>
 
             <div
-              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: start;">
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; align-items: start;">
               <!-- Rol Visible -->
               <label class="nw-label" style="margin: 0;">
                 Rol visible
@@ -877,10 +554,10 @@
         <div
           style="background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 12px); transition: all 0.2s;">
           <button type="button" (click)="toggleGuestFormSection('companions')"
-            style="width: 100%; height: 48px; padding: 0 16px; background: var(--nw-surface, #ffffff); border: none; border-radius: var(--nw-radius-sm, 12px); display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left; outline: none;"
+            style="width: 100%; min-height: 48px; padding: 8px 12px; gap: 6px; background: var(--nw-surface, #ffffff); border: none; border-radius: var(--nw-radius-sm, 12px); display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left; outline: none;"
             [style.border-bottom-left-radius]="guestFormSections.companions ? '0px' : '12px'"
             [style.border-bottom-right-radius]="guestFormSections.companions ? '0px' : '12px'">
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="companions-title" style="display: flex; align-items: center; gap: 8px;">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent, #c09c78);">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -890,15 +567,15 @@
               </svg>
               <span
                 style="font-size: 14px; font-weight: 600; color: var(--nw-text, #2e2621); font-family: var(--nw-font-display);">
-                Acompañantes & Extras
+                Acompañantes y extras
               </span>
               <span *ngIf="guestForm.allowedCompanions > 0"
                 style="font-size: 11px; background: var(--nw-surface-2, #f5f1ea); color: var(--nw-text-2); padding: 2px 8px; border-radius: 10px; margin-left: 4px;">
-                +{{ guestForm.allowedCompanions }} acompañantes
+                +{{ guestForm.allowedCompanions }}
               </span>
             </div>
             <span style="font-size: 12px; color: var(--nw-text-2); font-weight: 600;">
-              {{ guestFormSections.companions ? '▲ Ocultar' : '▼ Mostrar' }}
+              {{ guestFormSections.companions ? 'Ocultar' : 'Mostrar' }}
             </span>
           </button>
 
@@ -991,7 +668,7 @@
       </div>
 
       <!-- Modal Footer Actions -->
-      <div
+      <div class="dialog-actions"
         style="padding: 16px 24px; background: var(--nw-surface, #ffffff); border-top: 1px solid var(--nw-border, #eadecc); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; flex-shrink: 0;">
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -1004,7 +681,7 @@
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            Guardar y agregar otro (Mismo grupo/rol)
+            Guardar y agregar otro
           </button>
 
           <button class="nw-btn nw-btn-primary" type="button" [disabled]="guestSaving" (click)="saveGuest(false)"
@@ -1026,4 +703,3 @@
   <!-- QR Scanner Modal Component -->
   <app-qr-scanner-modal [isOpen]="showScanner" (close)="closeScanner()"
     (codeScanned)="onQrScanned($event)"></app-qr-scanner-modal>
-</section>
