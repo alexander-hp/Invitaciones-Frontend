@@ -24,6 +24,35 @@ const planDefinition={key:'free',name:'Gratis',limits:{guests:25}};
 // Opt-in fixtures for the local seating tour. Keep the normal free-plan demo unchanged.
 const seatingDemo = process.env.DEMO_TABLES === '1';
 const seatingPlan = { ...planDefinition, key:'essential', name:'Essential', limits:{guests:100,tables:true} };
+const eventDemo = process.env.DEMO_EVENT === '1';
+const eventPlan = { ...seatingPlan, key:'experience', name:'Experience', limits:{
+  ...seatingPlan.limits, dedications:true, external_portal:true, collective_album:true,
+  album_photos:500, album_storage:'5 GB', albumStorageBytes:5368709120,
+  swipe_moderation:true, themed_albums:true, guest_photo_search:true
+}};
+const samples = ['hero-editorial-couple','gallery-floral-tablescape','gallery-toast-champagne','story-romance-moment'];
+const gallery = samples.map((file,index)=>({
+  _id:'64646464646464646464646'+index, uploaderName:['Ana Torres','Luis García','Mariana López','Ana Torres'][index],
+  url:'/assets/templates/chateau-dor/'+file+'.jpg',status:['pending','approved','pending','rejected'][index],
+  tags:index===1?['Recepción']:[], createdAt:'2027-10-16T18:00:00Z'
+}));
+const notes=[
+  ['Ana Torres','¡Qué alegría verlos empezar esta etapa juntos! Que nunca falten los domingos de desayuno largo y las ganas de bailar.','wish','pending'],
+  ['Luis García','Por todas las aventuras que les esperan. ¡Salud por los dos!','toast','approved'],
+  ['Mariana López','Todavía recuerdo el primer viaje a la playa. ¿Quién iba a imaginar que terminaríamos aquí?','memory','pending'],
+  ['Mateo López','Gracias por invitarnos.','dedication','hidden'],
+  ['Ana Torres','Mensaje de prueba','dedication','rejected']
+].map(([publicName,message,type,status],n)=>({_id:'67676767676767676767676'+n,publicName,message,type,status,createdAt:'2026-12-13T13:05:00Z'}));
+const demoLinks=['guest_portal','album_view','photographer','guest_portal'].map((role,n)=>({
+  _id:'60606060606060606060606'+n,label:['Recepción','Galería del evento','Equipo de fotografía','Ensayo'][n],
+  role,expiresAt:n===3?'2024-05-23T00:00:00Z':'2030-01-01T00:00:00Z',url:'/new/external-access/demo-'+n
+}));
+function demoRecord(items,resource,body,prop) {
+  const item=items.find(item=>item._id===resource);
+  if(!item)return null;
+  for(const key of ['status','tags','sections'])if(Object.hasOwn(body,key))item[key]=body[key];
+  return {[prop]:item};
+}
 event.status='draft';
 event.access={owner:true};
 event.mode='invitation';
@@ -31,6 +60,38 @@ event.owner=invitation.owner=user.id;
 events.set(eventId,event);
 invitations.set(id,invitation);
 function reply(url,method,body){
+ if(eventDemo && url.startsWith('/events/'+eventId+'/')){
+   const [,section,id]=url.slice(('/events/'+eventId).length).split('/');
+   if(method==='GET' && !id){
+     if(section==='album')return {assets:gallery,usage:{bytes:gallery.length*327680,count:gallery.length}};
+     if(section==='dedications')return {dedications:notes};
+     if(section==='access-links')return {links:demoLinks};
+     if(section==='tables')return {tables:[]};
+   }
+   if(method==='PATCH'&&id){
+     if(section==='album')return demoRecord(gallery,id,body,'asset');
+     if(section==='dedications')return demoRecord(notes,id,body,'dedication');
+     if(section==='access-links')return demoRecord(demoLinks,id,body,'link');
+   }
+   if(section==='access-links' && method==='POST'){
+     const _id=newId();
+     const link={_id,role:body.role,label:body.label,sections:body.sections,url:'/new/external-access/demo-'+_id,expiresAt:new Date(Date.now()+86400000*body.days).toISOString()};
+     demoLinks.unshift(link);
+     return {link};
+   }
+   if(section==='access-links' && method==='DELETE' && id){
+     const link=demoLinks.find(l=>l._id===id);
+     if(!link)return null;
+     link.revokedAt=nextRevision();
+     return {message:'Enlace revocado en la demo'};
+   }
+   if(section==='album' && method==='DELETE' && id){
+     const ix=gallery.findIndex(item=>item._id===id);
+     if(ix<0)return null;
+     gallery.splice(ix,1);
+     return {usage:{bytes:gallery.length*327680,count:gallery.length}};
+   }
+ }
  if(url==='/events' && method==='POST'){
    const title=String(body.title||'').trim();
    if(!title || !Number.isFinite(Date.parse(body.date)))return null;
@@ -107,6 +168,9 @@ function reply(url,method,body){
  if(url==='/payments/status'){
    const pending=body.demoEventId===eventId;
    const sample=events.get(eventId);
+   if (eventDemo && pending) {
+     return {planDefinition:eventPlan,eventPlanDefinition:eventPlan,plan:'experience',eventPlan:'experience',eventPlanActive:true,payments:[]};
+   }
    if (seatingDemo && pending) {
      return {planDefinition:seatingPlan,eventPlanDefinition:seatingPlan,plan:'essential',eventPlan:'essential',eventPlanActive:true,payments:[]};
    }

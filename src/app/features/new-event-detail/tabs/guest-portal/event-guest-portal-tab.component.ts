@@ -13,7 +13,8 @@ export type PortalSectionKey = 'album' | 'songs' | 'dedications' | 'pass';
 
 @Component({
   selector: 'app-event-guest-portal-tab',
-  templateUrl: './event-guest-portal-tab.component.html'
+  templateUrl: './event-guest-portal-tab.component.html',
+  styleUrls: ['../people.css', '../keepsakes.css', './event-guest-portal-tab.component.css']
 })
 export class EventGuestPortalTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
@@ -29,6 +30,13 @@ export class EventGuestPortalTabComponent implements OnInit, OnChanges {
   revokedLinks: EventAccessLinkModel[] = [];
   loading = false;
   creating = false;
+  showCreate = false;
+  readonly modules = [
+    { key: 'album', icon: 'images', route: 'album', action: 'Revisar fotos' },
+    { key: 'songs', icon: 'music', route: 'dj', action: 'Ver peticiones' },
+    { key: 'dedications', icon: 'message-circle', route: 'dedications', action: 'Ver mensajes' },
+    { key: 'pass', icon: 'qr-code', route: 'guests', action: 'Ver invitados' }
+  ] as const;
   savingSections = false;
   showRevoked = false;
   selectedQrLink?: EventAccessLinkModel;
@@ -192,6 +200,9 @@ export class EventGuestPortalTabComponent implements OnInit, OnChanges {
       error: (err) => {
         this.savingSections = false;
         this.portalSections = rollbackState;
+        if (!this.customizeCreateSections) {
+          this.createSections = { ...rollbackState };
+        }
         this.showError(err?.error?.message || 'No se pudo guardar la configuración de secciones.');
       }
     });
@@ -318,6 +329,8 @@ export class EventGuestPortalTabComponent implements OnInit, OnChanges {
     }).subscribe({
       next: () => {
         this.creating = false;
+        this.showCreate = false;
+        this.createSections = { ...this.portalSections };
         this.customizeCreateSections = false;
         this.showSuccess('¡Enlace externo del Portal de Invitados creado!');
         this.loadLinks();

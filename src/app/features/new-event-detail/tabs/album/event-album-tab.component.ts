@@ -8,7 +8,8 @@ export const TAG_ME_ENCANTA = 'Me encanta';
 
 @Component({
   selector: 'app-event-album-tab',
-  templateUrl: './event-album-tab.component.html'
+  templateUrl: './event-album-tab.component.html',
+  styleUrls: ['../people.css', '../keepsakes.css', './event-album-tab.component.css']
 })
 export class EventAlbumTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
@@ -44,6 +45,18 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
   currentPage = 1;
   pageSize = 12;
   pageSizeOptions = [12, 24, 48, 96];
+  readonly photoStates = [
+    { id: 'all', label: 'Todas', tone: 'all' },
+    { id: 'pending', label: 'Pendientes', tone: 'pending' },
+    { id: 'approved', label: 'Aprobadas', tone: 'confirmed' },
+    { id: 'rejected', label: 'Rechazadas', tone: 'declined' }
+  ] as const;
+
+  clearGalleryFilters(): void {
+    this.setFilterStatus('all');
+    this.selectedTagFilter = 'all';
+    this.guestSearchQuery = '';
+  }
 
   // Tags Presets
   readonly TAG_SUPER_ENCANTA = TAG_SUPER_ENCANTA;
@@ -286,6 +299,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
       next: res => {
         this.albumAssets = this.albumAssets.filter(asset => (asset._id || asset.id) !== assetId);
         this.albumUsageBytes = res.usage.bytes;
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
         this.assetToDelete = undefined;
         this.deletingAssetId = '';
         this.showSuccess('Fotografia eliminada.');
@@ -369,6 +383,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
           ...asset,
           tags: Array.isArray(asset.tags) ? asset.tags : []
         }));
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
         this.loadingAlbum = false;
       },
       error: err => {
@@ -798,6 +813,7 @@ export class EventAlbumTabComponent implements OnInit, OnChanges {
     this.apiService.updateAlbumAsset(targetEventId, aId, { status, tags: asset.tags }).subscribe({
       next: res => {
         asset.status = res.asset.status;
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
         if (res.asset.tags) asset.tags = res.asset.tags;
         this.showSuccess(`Foto marcada como ${status === 'approved' ? 'aprobada' : 'rechazada'}.`);
       },

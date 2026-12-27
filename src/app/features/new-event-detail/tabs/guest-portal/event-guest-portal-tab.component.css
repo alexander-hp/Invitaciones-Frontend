@@ -1,0 +1,115 @@
+.portal .people-header .actions {margin-left:auto}
+.portal .people-header .actions {min-width:0;max-width:100%}
+.portal .people-pane {margin-bottom:16px}
+.portal .people-pane > header,.link-record,.maker,.history {padding:16px 18px}
+.portal .people-pane > header {background:#fffcfa;border-radius:8px 8px 0 0}
+.portal .module-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr))}
+.module {border-top:1px solid var(--line);padding:18px;display:grid;gap:8px}
+.portal .module-grid {background:var(--line);gap:1px;padding-top:1px}
+.portal .module {background:white;border:0;min-width:0}
+.portal .module button.quiet {justify-self:start;padding:4px 0 4px 52px;min-height:35px}
+.module:not(.on) .emblem {color:#736d69;background:#f4f2ef}
+.power {position:relative;flex:none;display:grid;place-items:center;min-height:44px;width:46px}
+.power input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.power input:disabled {cursor:wait}
+.power span {display:block;width:42px;height:24px;padding:3px;border-radius:14px;background:#857b76;pointer-events:none}
+.power span::before {content:"";display:block;width:18px;height:18px;border-radius:50%;background:#fff}
+.power input:checked+span {background:#276c53}
+.power input:checked+span::before {transform:translateX(18px)}
+.power input:focus-visible+span {outline:2px solid var(--wine);outline-offset:3px}
+.power input:disabled+span {opacity:.55}
+.portal .signature {min-width:0}
+.portal .bar > div,.portal h3 {min-width:0;max-width:100%}
+.portal .maker {border-top:3px solid var(--wine)}
+.inputs,.options {display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:14px;margin:16px 0}
+.inputs label {display:grid;gap:5px;font-weight:600}
+.inputs input {font:inherit;font-weight:400;border-radius:7px;border:1px solid var(--line);width:100%;min-height:44px;padding:8px 12px;background:white}
+.maker .quiet {padding-left:0}
+.maker footer {padding-top:12px;margin-top:8px;border-top:1px solid var(--line)}
+.options {grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0;gap:6px}
+.link-record {display:grid;min-width:0;gap:12px;align-items:center}
+
+.portal .link-record .qr {padding:9px;min-height:56px;color:var(--wine);background:#fffafa}
+.portal .address {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--wine);font-size:13px;margin-top:4px}
+.link-record .actions {display:grid;gap:6px}
+.portal .link-record .actions > * {padding:7px;font-size:13px}
+.overrides {grid-column:1/-1;padding:12px 14px;border-radius:7px;background:#faf5f2}
+.overrides .options {margin-bottom:0}
+.history .bar {padding:10px 0}
+.portal-qr img {width:100% !important;max-width:236px;height:auto !important}
+.portal-qr > div {min-width:0;max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+.portal-qr {min-width:0;overflow-wrap:anywhere;box-sizing:border-box;grid-template-columns:minmax(0,1fr)}
+.portal .people-pane .qr lucide-icon {width:32px;height:32px}
+
+.portal .link-record :is(a,button) {min-width:0}
+.portal .link-record .qr lucide-icon {display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:no-preference) {
+  .power span,.power span::before {transition:background .18s,transform .18s}
+  .maker,.overrides {animation:appear .18s ease-out}
+  @keyframes appear {from {opacity:0;transform:translateY(-4px)}}
+}
+.portal .people-pane .qr {min-width:54px;padding-inline:7px}
+.portal .people-pane .actions button {min-height:42px}
+.portal .module .signature {min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.portal .people-pane > header,.portal .module {min-width:0}
+.portal .link-record .signature {display:grid;grid-template-columns:auto minmax(0,1fr)}
+.portal .link-record {grid-template-columns:minmax(0,1fr)}
+.portal .link-record .actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))}
+@container people (min-width:961px) {
+  .portal .link-record {grid-template-columns:minmax(0,1fr) minmax(390px,45%)}
+  .portal .link-record .actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Keep link actions usable inside the event shell on narrow desktop panels too. */
+@media (max-width:780px) {
+  .portal .module-grid,.portal .link-record,.portal .maker .inputs {grid-template-columns:minmax(0,1fr)}
+  .portal .link-record .actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal .options {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+  .portal .module {padding:12px;gap:2px}
+  .portal .people-pane .actions > * {min-height:44px}
+  .portal .link-record .actions > * {padding-inline:4px}
+}
+@media (max-width:390px) {
+  .portal .link-record .actions lucide-icon {display:none}
+  .portal .link-record .actions button {font-size:13px}
+  .portal .module .signature {gap:8px}
+  .portal .module .signature h3 {font-size:14px}
+  .portal .module button.quiet {padding-left:44px}
+  .portal .module .emblem {width:36px;height:36px}
+}
+
+@container people (max-width:960px) {
+
+  .portal .options {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container people (max-width:680px) {
+  .portal .module,.portal .people-pane > header,.portal .link-record,.portal .maker,.portal .history {padding:14px}
+  .portal .module {gap:0}
+  .portal .module button.quiet {min-height:40px}
+  .portal .people-header .actions {display:flex;width:100%;margin:0}
+  .portal .people-header .actions button {flex:auto;width:auto;padding:7px}
+  .portal .people-header .actions button:first-child {flex:none;min-width:38px}
+  .portal .people-pane header .quiet {padding-left:0;justify-content:flex-start;text-align:left}
+  .portal .link-record .actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal .link-record .actions > * {min-height:44px}
+  .portal .maker .inputs {grid-template-columns:minmax(0,1fr);gap:10px}
+  .portal .maker .actions {width:100%}
+  .portal .maker .actions button {flex:auto;padding:7px}
+}
+@container people (max-width:440px) {
+  .portal .options {grid-template-columns:minmax(0,1fr);gap:0}
+  .portal .signature {gap:8px}
+  .portal .emblem {width:36px;height:36px}
+
+  .portal .people-pane h3 {font-size:14px}
+  .portal .people-pane .qr {padding:6px;min-width:46px}
+  .portal .people-pane .actions > * {gap:4px;font-size:13px}
+  .portal .link-record .actions :is(button,a) {font-size:13px;padding-inline:5px;gap:4px}
+  .portal .link-record .actions lucide-icon {display:none}
+  .portal .link-record .signature {grid-template-columns:46px minmax(0,1fr)}
+  .portal .module .signature {grid-template-columns:36px minmax(0,1fr) 46px}
+  .portal .module-grid .module h3 {overflow-wrap:anywhere}
+  .portal .link-record {padding-inline:12px}
+  .portal .maker input {font-size:16px}
+  .portal .check {min-height:44px}
+  .portal .module button.quiet {padding-left:44px}
+}

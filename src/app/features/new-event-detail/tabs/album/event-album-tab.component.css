@@ -1,0 +1,166 @@
+.nw-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--nw-surface-2, #f5f1ea);
+      color: var(--nw-text, #2e2621);
+      border: 1px solid var(--nw-border, #eadecc);
+    }
+
+    .nw-tag-chip.tag-super {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .nw-tag-chip.tag-encanta {
+      background: #fce7f3;
+      color: #9d174d;
+      border-color: #fbcfe8;
+    }
+
+    .nw-swipe-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 12, 10, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+.gallery .people-header {margin-bottom:12px}
+.gallery .people-header .actions button {min-height:44px}
+
+.gallery .people-header .actions {justify-content:flex-end}
+.gallery .access {margin-bottom:14px}
+.gallery button.access-head {width:100%;border:none;justify-content:start;padding:12px 16px;color:var(--wine)}
+.access-head small {margin-left:auto}
+.access-head[aria-expanded=true] lucide-icon:last-child {transform:rotate(180deg)}
+.access-body {padding:16px}
+.access-body .bar {padding-top:12px;margin-top:14px}
+.access-info {display:grid;gap:4px;flex:1 1 200px;min-width:0}
+.access-info a {color:var(--wine);font-size:13px}
+.gallery button.qr {padding:3px}
+.qr img {width:72px;height:72px}
+.gallery .people-tools {display:flex;flex-wrap:wrap}
+.gallery .people-tools .person-search {flex:1 1 200px}
+.gallery .people-tools select {width:min(100%,240px)}
+.photos {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,247px),1fr));gap:16px;padding:16px}
+.photo {display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:white;overflow:hidden}
+.frame {position:relative;aspect-ratio:4/3;background:#f7f3ef}
+.photo button.shot {width:100%;height:100%;border:0;padding:0;border-radius:0;position:absolute;inset:0;overflow:hidden}
+.photo .shot:focus-visible {outline-offset:-4px}
+.shot img {width:100%;height:100%;object-fit:cover}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .shot img {transition:transform .35s}
+  .shot:hover img {transform:scale(1.04)}
+}
+@media(max-width:520px) {
+  .gallery .access-body .bar .actions > * {flex:1 1 90px;min-height:44px}
+  .gallery .access-info {min-width:0}
+  .gallery .access-info a {max-width:100%}
+}
+@media(max-width:355px) {
+  .gallery button.access-head {flex-wrap:wrap;gap:6px}
+  .gallery button.access-head > small {font-size:11px}
+  .gallery .photo .actions button {padding:4px}
+}
+@container people (max-width:490px) {
+  .gallery .people-header .actions {margin:0;gap:6px}
+  .gallery .people-tools .person-search,.gallery .people-tools select {flex:1 1 100%;width:100%;max-width:none}
+  .gallery .people-tools .person-search input {min-width:0}
+  .gallery button.access-head {font-size:13px;padding-inline:10px;gap:6px}
+  .gallery .tags button {min-height:40px}
+  .gallery .access-body .actions > * {max-width:100%;flex:1 1 100%;min-height:44px}
+  .gallery .access-body .bar {grid-template-columns:70px minmax(0,1fr);gap:8px}
+  .gallery .access-body .bar .qr img {width:60px;height:60px}
+}
+@media (max-width:370px) {
+  .nw-swipe-modal-backdrop .review-image {height:clamp(400px,64dvh,490px) !important}
+  .nw-swipe-modal-backdrop .review-image button {min-height:40px !important;padding-inline:4px !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  .nw-swipe-modal-backdrop .review-image > div {transition:none !important}
+}
+
+.frame .flag {position:absolute;top:10px;left:10px;pointer-events:none}
+.favorites {position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.favorites button {min-height:40px;width:40px;padding:0;background:#fffffff2;color:#512f36;border:0}
+.favorites button[aria-pressed=true] {color:white;background:var(--wine)}
+.favorites button[aria-pressed=true]:hover {background:#702834}
+.photo-details {display:grid;gap:3px;padding:14px 14px 8px}
+.tags {display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tags button {padding:3px 8px;min-height:34px;font-size:12px;color:var(--wine);background:#f9f2f1}
+.photo .actions {margin-top:auto;padding:8px 12px 14px;gap:6px}
+.photo .actions button {font-size:13px;padding:6px;flex:1;min-height:42px}
+.photo .actions button.icon {flex:0 0 42px}
+.photo .actions button:disabled {opacity:1;color:#615953;background:#f8f6f4;border-color:transparent}
+.gallery .foot select {background:white;font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px}
+.gallery .access-info a {overflow-wrap:anywhere;min-width:0}
+.gallery .access-info a:hover {text-decoration:underline}
+.extras {margin:14px 0;font-size:13px;color:var(--muted)}
+.extras summary {cursor:pointer;width:fit-content;padding:10px 0}
+.remove-photo {max-width:390px;text-align:center}
+.remove-photo img {max-width:100%;height:180px;object-fit:contain}
+.nw-swipe-modal-backdrop {overflow:auto;overscroll-behavior:contain}
+.nw-swipe-modal-backdrop > div {margin:auto;box-sizing:border-box;max-width:100%}
+.nw-swipe-modal-backdrop input,.nw-modal-backdrop input {min-width:0}
+.nw-modal-backdrop .nw-modal {overflow:auto !important}
+.nw-modal-backdrop img,.nw-swipe-modal-backdrop img {max-width:100%}
+
+.gallery .people-tools .person-search {flex:1 1 230px}
+.gallery .people-header .actions {margin-left:auto}
+.gallery .people-header .actions button {min-height:44px}
+.gallery .gallery-meta {flex-wrap:wrap}
+.gallery .people-tools select {flex:1 1 180px;max-width:290px}
+.workspace.gallery button.shot {min-height:0}
+.gallery .photo .actions button.warn {color:#9c3548}
+.gallery .access-head small {white-space:nowrap}
+.gallery .access-info > * {min-width:0}
+.gallery .access-info a {overflow-wrap:anywhere;max-width:100%}
+.gallery .access-body .actions {min-width:0}
+.gallery .access-body .actions button {text-align:center}
+@media (max-width:680px) {
+  .gallery .people-header .actions {display:flex;width:100%;gap:6px;margin:0}
+  .gallery .people-header .actions button {width:auto;flex:auto;font-size:13px;padding-inline:8px}
+  .gallery .people-header .actions button:first-child {flex:none}
+  .gallery .people-header button.primary {grid-row:auto;grid-column:auto}
+  .gallery .people-tools select {max-width:none}
+  .gallery .people-tools .person-search input {min-width:0}
+  .gallery .access-body .bar {display:grid;grid-template-columns:76px minmax(0,1fr)}
+  .gallery .access-body .bar .actions {grid-column:1/-1}
+  .gallery .access-info a {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nw-swipe-modal-backdrop {padding:10px}
+  .nw-swipe-modal-backdrop .review-deck {display:grid !important;grid-template-columns:1fr 1fr;gap:10px !important}
+  .review-image {min-width:0;width:100%;height:clamp(360px,60dvh,490px) !important;grid-column:1/-1;grid-row:1;justify-self:center}
+  .review-deck button.judge {width:100% !important;border-radius:9px !important;height:46px !important;font-size:17px !important;gap:7px}
+  .judge.approved::after {content:"Aprobar";font-size:15px}
+  .judge.rejected::after {content:"Rechazar";font-size:15px}
+  .nw-swipe-modal-backdrop > div {gap:10px !important}
+  .nw-swipe-modal-backdrop .review-image button {white-space:normal}
+  .nw-modal-backdrop .nw-modal button {height:auto !important;min-height:40px;white-space:normal}
+}
+@container people (max-width:680px) {
+  .gallery .people-header .actions {width:100%;display:grid;grid-template-columns:auto 1fr}
+  .gallery .people-header .primary {grid-column:1/-1;grid-row:1}
+  .gallery .people-tools select {width:100%}
+  .gallery .photos {gap:12px;padding:10px}
+  .gallery .access-body {padding:12px}
+  .gallery .access-body .actions {width:100%}
+  .gallery .access-body .actions > * {flex:auto}
+  .gallery .access-head {padding-inline:10px;font-size:13px}
+  .gallery .access-info {flex-basis:135px}
+  .gallery .people-tools .person-search {flex-basis:100%}
+  .gallery .foot .nav button {min-width:39px}
+}
+@media (max-width:390px) {
+  .gallery .people-header .actions {display:grid;grid-template-columns:auto 1fr}
+  .gallery .people-header button.primary {grid-row:1;grid-column:1/-1}
+  .gallery .people-header .actions button {min-height:42px}
+}

@@ -5,7 +5,8 @@ import { DedicationModel, DedicationStatus, DedicationType } from '../../../../c
 
 @Component({
   selector: 'app-event-dedications-tab',
-  templateUrl: './event-dedications-tab.component.html'
+  templateUrl: './event-dedications-tab.component.html',
+  styleUrls: ['../people.css', '../keepsakes.css', './event-dedications-tab.component.css']
 })
 export class EventDedicationsTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
@@ -23,6 +24,17 @@ export class EventDedicationsTabComponent implements OnInit, OnChanges {
   searchQuery = '';
   filterStatus: 'all' | 'pending' | 'approved' | 'hidden' | 'rejected' = 'all';
   filterType = '';
+  readonly states = [
+    {id: 'all', label: 'Todos', tone: 'all'},
+    {id: 'pending', label: 'Pendientes', tone: 'pending'},
+    {id: 'approved', label: 'Aprobados', tone: 'confirmed'},
+    {id: 'hidden', label: 'Ocultos', tone: 'hidden-tone'},
+    {id: 'rejected', label: 'Rechazados', tone: 'declined'}
+  ] as const;
+
+  countStatus(status: typeof this.filterStatus): number {
+    return status === 'all' ? this.totalCount : this.dedications.filter(d => d.status === status).length;
+  }
 
   constructor(
     private apiService: ApiService,
@@ -58,6 +70,7 @@ export class EventDedicationsTabComponent implements OnInit, OnChanges {
     this.apiService.listDedications(this.eventId).subscribe({
       next: res => {
         this.dedications = res.dedications || [];
+        this.dedicationPage = Math.min(this.dedicationPage, this.totalDedicationPages);
         this.loadingDedications = false;
       },
       error: err => {
@@ -108,6 +121,7 @@ export class EventDedicationsTabComponent implements OnInit, OnChanges {
     this.apiService.updateDedication(this.eventId, dId, status).subscribe({
       next: res => {
         d.status = res.dedication.status;
+        this.dedicationPage = Math.min(this.dedicationPage, this.totalDedicationPages);
         this.showSuccess(successMsg);
       },
       error: err => {
@@ -118,6 +132,7 @@ export class EventDedicationsTabComponent implements OnInit, OnChanges {
 
   dedicationPage = 1;
   dedicationPageSize = 25;
+
   Math = Math;
 
   get totalDedicationPages(): number {
@@ -168,7 +183,7 @@ export class EventDedicationsTabComponent implements OnInit, OnChanges {
     return this.dedications.filter(d => {
       // Search filter
       if (this.searchQuery.trim()) {
-        const q = this.searchQuery.toLowerCase();
+        const q = this.searchQuery.trim().toLowerCase();
         const matchesName = (d.publicName || '').toLowerCase().includes(q);
         const matchesEmail = (d.email || '').toLowerCase().includes(q);
         const matchesMsg = (d.message || '').toLowerCase().includes(q);
@@ -194,7 +209,7 @@ export class EventDedicationsTabComponent implements OnInit, OnChanges {
   get totalCount(): number { return this.dedications.length; }
   get pendingCount(): number { return this.dedications.filter(d => d.status === 'pending').length; }
   get approvedCount(): number { return this.dedications.filter(d => d.status === 'approved').length; }
-  get hiddenOrRejectedCount(): number { return this.dedications.filter(d => d.status === 'hidden' || d.status === 'rejected').length; }
+
 
   getStatusPillClass(status: string): string {
     if (status === 'approved') return 'success';

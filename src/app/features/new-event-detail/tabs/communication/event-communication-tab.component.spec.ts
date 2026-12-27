@@ -47,6 +47,27 @@ describe('EventCommunicationTabComponent', () => {
     expect(component.activeWhatsappRecipientsCount).toBe(1);
   });
 
+  it('inserts a field at the selected text, keeps the caret and personalizes the preview', () => {
+    const field = document.createElement('textarea');
+    component.isMessageEdited = true;
+    component.customMessageBody = field.value = 'Tu mesa es aquí.';
+    field.setSelectionRange(11, 15);
+    component.insertVariable('mesa', field);
+    expect(component.customMessageBody).toBe('Tu mesa es {{mesa}}.');
+    expect(field.selectionStart).toBe(19);
+    expect(component.buildMessage({ name: 'Ana', tableName: 'Jardín' } as GuestModel, 'invitation')).toContain('Tu mesa es Jardín.');
+  });
+
+  it('keeps the draft intact if a variable would exceed the character limit', () => {
+    component.isMessageEdited = true;
+    component.customMessageBody = 'a'.repeat(1999);
+    component.insertVariable('nombre');
+    expect(component.tokenOverflow).toBeTrue();
+    expect(component.customMessageBody).toBe('a'.repeat(1999));
+    component.onCustomBodyChange();
+    expect(component.tokenOverflow).toBeFalse();
+  });
+
   it('uses the invitation slug and guest token in the preview', () => {
     component.invitation = { slug: 'boda-prueba' } as any;
     const message = component.buildMessage({ name: 'Ana', invitationToken: 'token-ana' } as GuestModel, 'invitation');

@@ -1,0 +1,87 @@
+:host { display:block; min-width:0 }
+.workspace { overflow-wrap:anywhere; --nw-accent:var(--wine) }
+.workspace *, .workspace *::before,.workspace *::after { box-sizing:border-box }
+.workspace :is(h2,h3,p,blockquote) { margin:0 }
+.workspace h2 {font:700 18px/1.3 var(--nw-font-display,serif)}
+.workspace h3 {font-size:15px}
+.workspace small,.sub {color:var(--muted);font-size:13px}
+.workspace strong {color:var(--ink)}
+.workspace .people-summary { flex-wrap:wrap; gap:6px }
+.workspace button,.workspace a.action {white-space:normal;height:auto;font-size:14px}
+.workspace .people-header button, .workspace .actions button,.workspace a.action {padding-inline:12px}
+.workspace .actions,.bar,.flag,.workspace .action,.workspace label.check {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.workspace a.action {text-decoration:none;color:var(--wine);border:1px solid var(--line);min-height:42px;justify-content:center;border-radius:7px;font-weight:600}
+.workspace a.action:hover {background:#fbf4f2}
+.bar {justify-content:space-between;gap:12px}
+.workspace .warn,.workspace .danger {color:#a23a4b}
+.workspace .pending {--tone:#93590a;--tint:#fff6e6}
+.workspace .confirmed {--tone:#256849;--tint:#eef7f1}
+.workspace .declined {--tone:#a23a4b;--tint:#fff1f3}
+.workspace .hidden-tone {--tone:#675b70;--tint:#f3eff6}
+.workspace .totals button {border-top-width:2px}
+.workspace .totals button[aria-pressed=true] strong {color:inherit}
+.workspace .people-tools {flex-wrap:wrap}
+.workspace .person-search {min-width:min(215px,100%)}
+.workspace .people-tools select {width:auto;max-width:100%}
+.workspace :is(input:not([type=checkbox]),select) {font-size:14px}
+.workspace .person-search input {min-height:24px}
+.workspace .icon {min-width:42px;padding:8px}
+.workspace .people-pane,.workspace article {min-width:0}
+.workspace .empty {display:grid;justify-items:center;text-align:center;gap:10px;padding:44px 16px;color:var(--muted);border-top:1px solid var(--line)}
+.workspace .empty lucide-icon {color:var(--wine)}
+.workspace .empty strong {font-size:17px}
+.workspace .quiet {font-size:14px}
+.workspace .foot {border-top:1px solid var(--line);padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.foot .nav {display:flex;flex-wrap:wrap;gap:4px}
+.foot .nav button {padding:6px;min-width:38px}
+.foot [aria-current=page] {background:var(--wine);color:white}
+.flag {font-size:12px;font-weight:600;border-radius:6px;background:#f7f2ee;color:var(--muted);padding:5px 9px;width:fit-content;gap:5px}
+.flag.warning,.flag[data-state=pending] {color:#844c14;background:#fff4dc}
+.flag.success,.flag[data-state=approved] {color:#216044;background:#e4f4eb}
+.flag.danger,.flag[data-state=rejected] {color:#993345;background:#ffeaee}
+.flag[data-state=hidden] {color:#61526c;background:#f2eef8}
+.workspace .signature {display:flex;gap:10px;align-items:center}
+.signature > div {min-width:0;flex:1}
+.signature small {display:block;margin-top:2px}
+.emblem {display:grid;place-items:center;color:var(--wine);width:42px;height:42px;flex:none;border-radius:8px;background:#f9edec}
+.workspace .line {border-top:1px solid var(--line)}
+.workspace .check {min-height:42px;cursor:pointer;font-weight:500}
+.check input {width:20px;height:20px;accent-color:var(--wine);cursor:pointer}
+.workspace .people-pane > :first-child {margin-top:0}
+@container people (max-width:680px) {
+  .workspace .people-tools .person-search {min-width:0}
+  .workspace .people-tools select {width:100%;grid-column:1/-1}
+  .workspace .people-tools button.quiet {grid-column:1/-1;justify-self:start}
+  .workspace :is(input:not([type=checkbox]),select) {font-size:16px}
+  .workspace .people-header .people-summary {font-size:13px}
+  .workspace .people-header button {min-height:44px;padding-inline:8px}
+  .workspace .foot {justify-content:center;padding:12px 8px}
+  .workspace .number {display:none}
+  .workspace .foot .nav button {min-height:42px;min-width:42px}
+  .workspace .foot .nav {justify-content:center;align-items:center}
+}
+/* Give state labels and two- or three-digit counts separate lines on narrow cards. */
+@container people (max-width: 860px) {
+  .workspace .totals button {flex-direction:column;justify-content:center;gap:4px;min-height:72px;padding:8px 4px}
+  .workspace .totals button span {white-space:nowrap;font-size:13px;gap:4px}
+  .workspace .totals span::before {display:none}
+  .workspace .totals strong {font-size:20px}
+}
+@container people (max-width: 680px) {
+  .workspace .totals button {min-height:66px}
+  .workspace .totals button span {font-size:13px}
+  .workspace .actions button {min-height:42px}
+}
+@container people (max-width: 380px) {
+  .workspace .totals button span {font-size:12px}
+  .workspace .totals button {min-height:60px;padding-inline:3px}
+  .workspace .totals {gap:5px}
+}
+
+@container people (min-width:681px) {
+  .workspace .position {display:none}
+}
+@media(max-width:600px) {
+  .nw-modal-backdrop .nw-modal {box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+  .nw-modal-backdrop .nw-modal img {max-width:100%;height:auto !important}
+}

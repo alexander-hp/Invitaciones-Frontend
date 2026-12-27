@@ -785,14 +785,27 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     return this.activeRecipients[0] || this.guests[0] || { name: 'Invitado(a)', phone: '+523312345678', email: 'invitado@ejemplo.com', allowedCompanions: 1, status: 'pending', event: '', accessPin: '4821' };
   }
 
-  insertVariable(varName: string): void {
+  tokenOverflow = false;
+
+  insertVariable(varName: string, field?: HTMLTextAreaElement): void {
     const token = varName.startsWith('{{') ? varName : `{{${varName}}}`;
-    if (!this.isMessageEdited) {
-      this.isMessageEdited = true;
-      this.customMessageBody = this.getBodyTemplateForType(this.selectedMessageType);
-    }
-    this.customMessageBody = `${this.customMessageBody.trim()} ${token}`;
+    const body = this.isMessageEdited ? this.customMessageBody : this.getBodyTemplateForType(this.selectedMessageType);
+    const start = field?.selectionStart ?? body.length;
+    const end = field?.selectionEnd ?? start;
+    const before = body.slice(0, start);
+    const after = body.slice(end);
+    const prefix = before && !/\s$/.test(before) ? ' ' : '';
+    const suffix = after && /^[\p{L}\p{N}]/u.test(after) ? ' ' : '';
+    const insertion = prefix + token + suffix;
+    this.tokenOverflow = before.length + insertion.length + after.length > 2000;
+    if (this.tokenOverflow) return;
+    this.customMessageBody = before + insertion + after;
     this.onCustomBodyChange();
+    if (field) {
+      field.value = this.customMessageBody;
+      field.focus();
+      field.setSelectionRange(start + insertion.length, start + insertion.length);
+    }
   }
 
   onMessageTypeChange(): void {
@@ -820,11 +833,13 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   updatePreviewMessage(): void {
+    this.tokenOverflow = false;
     this.customMessageBody = this.getBodyTemplateForType(this.selectedMessageType);
     this.refreshCustomPreview();
   }
 
   onCustomBodyChange(): void {
+    this.tokenOverflow = false;
     this.isMessageEdited = true;
     this.refreshCustomPreview();
   }
@@ -1464,6 +1479,10 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     const appendPin = activePin && !hasPinInBody;
 
     return [`Hola ${g.name},`, body, appendPin ? pinLine : '', ...links.filter(Boolean)].filter(Boolean).join('\n\n');
+  }
+
+  get previewPin(): string {
+    return this.isExternalLinkMode ? '' : this.resolveActivePinForGuest(this.previewGuest || this.sampleGuest);
   }
 
   getEmailPreviewBody(type: GuestMessageType): string {

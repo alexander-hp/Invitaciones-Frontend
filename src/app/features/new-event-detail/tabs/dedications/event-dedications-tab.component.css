@@ -1,0 +1,28 @@
+.letters .totals {grid-template-columns:repeat(5,minmax(0,1fr))}
+.letters-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px;padding:18px;background:#fcfaf8}
+.letter {display:flex;flex-direction:column;gap:16px;padding:20px;background:white;border:1px solid var(--line);border-radius:8px}
+.letter .signature {flex:1 1 210px;min-width:0}
+.letter blockquote {white-space:pre-wrap;line-height:1.6;font-size:16px;padding:0 0 0 14px;border-left:3px solid #eacac6;color:#453438}
+.letter .actions {margin-top:auto;border-top:1px solid #f2eae6;padding-top:12px;gap:6px}
+.letters .letter .actions button {font-size:13px;padding:7px 9px}
+.letters .letter .actions button.warn {margin-left:auto;color:#953548}
+.letters .letter .actions button {min-height:42px}
+.letter blockquote {max-height:24em;overflow:auto;scrollbar-width:thin}
+@container people (max-width:940px) {
+  .letters .totals {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container people (max-width:680px) {
+  .letters-grid {padding:10px;gap:10px}
+  .letters .totals button:first-child {grid-column:1/-1;flex-direction:row;justify-content:space-between;min-height:42px;padding-inline:14px}
+  .letters .people-tools {grid-template-columns:minmax(0,1fr)}
+  .letter {padding:14px;gap:12px}
+  .letters .letter .actions button {flex:auto;padding:6px;min-height:42px}
+  .letter .bar {gap:6px}
+  .letter .emblem {width:36px;height:36px}
+  .letter .signature {flex-basis:100%}
+  .letter .flag {margin-left:46px}
+}
+@container people (max-width:374px) {
+  .letter .actions button.primary {width:100%}
+  .letter .flag {margin-left:0}
+}

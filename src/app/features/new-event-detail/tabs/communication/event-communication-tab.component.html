@@ -125,13 +125,13 @@ personalizar el texto en “Editar mensaje”.
 </div>
       <div class="compose-tools">
         <nav class="mode" aria-label="Presentación del mensaje">
-          <button type="button" [attr.aria-pressed]="previewTabMode === 'view'" (click)="previewTabMode = 'view'">Leer</button>
-          <button type="button" [attr.aria-pressed]="previewTabMode === 'edit'" (click)="previewTabMode = 'edit'">Editar</button>
-          <button type="button" [attr.aria-pressed]="previewTabMode === 'preview'" (click)="previewTabMode = 'preview'">Vista previa</button>
+          <button type="button" [attr.aria-pressed]="previewTabMode === 'view'" (click)="previewTabMode = 'view'"><lucide-icon name="mail" [size]="16"></lucide-icon>Leer</button>
+          <button type="button" [attr.aria-pressed]="previewTabMode === 'edit'" (click)="previewTabMode = 'edit'"><lucide-icon name="type" [size]="16"></lucide-icon>Editar</button>
+          <button type="button" [attr.aria-pressed]="previewTabMode === 'preview'" (click)="previewTabMode = 'preview'"><lucide-icon name="eye" [size]="16"></lucide-icon>Vista previa</button>
         </nav>
         <div class="example" *ngIf="guests.length">
           <button type="button" class="quiet" [attr.aria-expanded]="isGuestDropdownOpen" (click)="toggleGuestDropdown()" (keydown.escape)="isGuestDropdownOpen = false">
-            <span>Ejemplo: {{ previewGuest?.name || guests[0]?.name }}</span><lucide-icon name="chevron-down" [size]="16"></lucide-icon>
+            <span>Ejemplo: {{ previewGuest?.name || sampleGuest.name }}</span><lucide-icon name="chevron-down" [size]="16"></lucide-icon>
           </button>
           <ng-container *ngIf="isGuestDropdownOpen">
             <div class="veil" (click)="isGuestDropdownOpen = false"></div>
@@ -145,219 +145,66 @@ personalizar el texto en “Editar mensaje”.
       </div>
       <button *ngIf="previewTabMode === 'edit' && isMessageEdited" type="button" class="quiet" (click)="resetMessagePreview()">Restablecer original</button>
       <div class="message-body">
-        <!-- BLOQUE 1: Ver mensaje (Sólo lectura limpio) -->
-<div *ngIf="previewTabMode === 'view'"
-style="background: var(--nw-surface-2, #f5f1ea); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 10px); padding: 14px 16px; max-width: 100%; box-sizing: border-box; overflow-x: hidden;">
-<div
-style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; border-bottom:1px solid var(--nw-border); padding-bottom:6px;">
-<span
-style="font-size:12px; font-weight:700; color:var(--nw-text-2); min-width:0; overflow:hidden; text-overflow:ellipsis; word-break:break-word;">
-Mensaje para: <strong style="color:var(--nw-text); word-break:break-word;">{{ previewGuest?.name ||
-sampleGuest.name }}</strong>
-</span>
-<span style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
-<span *ngIf="isMessageEdited" class="nw-pill accent" style="font-size:10px;">Texto editado activo</span>
-<span class="nw-pill" style="font-size:10px;">Modo lectura</span>
-</span>
-</div>
-<p
-style="margin:0; font-size:13.5px; line-height:1.6; color:var(--nw-text); white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;">
-{{
-buildMessage(previewGuest || sampleGuest, selectedMessageType) }}</p>
-</div>
-
-<!-- BLOQUE 2: Editar (Estructura de bloques fijos imborrables) -->
-<div *ngIf="previewTabMode === 'edit'"
-style="background: var(--nw-surface-2, #f5f1ea); border: 1px solid var(--nw-border, #eadecc); border-radius: var(--nw-radius-sm, 10px); padding: 12px; display: grid; gap: 8px; max-width: 100%; box-sizing: border-box; overflow-x: hidden;">
-
-<!-- Bloque Fijo: Saludo con Nombre (Imborrable) -->
-<div
-style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--nw-text); background: var(--nw-surface); padding: 6px 10px; border-radius: 6px; border: 1px dashed var(--nw-border); flex-wrap: wrap;">
-<span style="color: var(--nw-text-3); font-weight: 500;">Saludo fijo:</span>
-<span class="nw-pill accent"
-style="font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px; display:inline-flex; align-items:center; gap:4px; max-width: 100%; word-break: break-word;">
-<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-<circle cx="12" cy="7" r="4"></circle>
-</svg>
-Hola [Nombre del invitado],
-</span>
-<span style="font-size: 11px; color: var(--nw-text-3); margin-left: auto;">(Se inserta automáticamente)</span>
-</div>
-
-<p class="communication-preview-note" style="word-break: break-word; overflow-wrap: anywhere;">Este texto se
-aplicará a este envío por correo y OpenWA; no cambia la plantilla permanente. El saludo y el enlace individual
-se agregan automáticamente. Meta solo admite su plantilla aprobada.</p>
-
-<!-- Variables dinámicas disponibles -->
-<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px; margin-bottom:2px;">
-<span style="font-size:11.5px; color:var(--nw-text-3); font-weight:500;">Variables:</span>
-<button type="button" class="nw-pill"
-style="cursor:pointer; font-size:11px; padding:2px 8px; border:1px solid var(--nw-border); display:inline-flex; align-items:center; gap:4px;"
-(click)="insertVariable('nip')" title="Inserta el NIP de acceso individual del invitado">
-<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round">
-<circle cx="7.5" cy="15.5" r="5.5"></circle>
-<path d="m21 2-9.6 9.6"></path>
-<path d="m15.5 7.5 3 3L22 7l-3-3"></path>
-</svg>
-{{ '{{nip}}' }}
-</button>
-<button type="button" class="nw-pill"
-style="cursor:pointer; font-size:11px; padding:2px 8px; border:1px solid var(--nw-border); display:inline-flex; align-items:center; gap:4px;"
-(click)="insertVariable('mesa')" title="Inserta la mesa asignada">
-<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round">
-<rect x="3" y="3" width="18" height="18" rx="2"></rect>
-<path d="M3 9h18"></path>
-<path d="M9 21V9"></path>
-</svg>
-{{ '{{mesa}}' }}
-</button>
-<button type="button" class="nw-pill"
-style="cursor:pointer; font-size:11px; padding:2px 8px; border:1px solid var(--nw-border); display:inline-flex; align-items:center; gap:4px;"
-(click)="insertVariable('pases')" title="Inserta el número de pases">
-<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round">
-<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-<circle cx="9" cy="7" r="4"></circle>
-<path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-</svg>
-{{ '{{pases}}' }}
-</button>
-<button type="button" class="nw-pill"
-style="cursor:pointer; font-size:11px; padding:2px 8px; border:1px solid var(--nw-border); display:inline-flex; align-items:center; gap:4px;"
-(click)="insertVariable('nombre')" title="Inserta el nombre del invitado">
-<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round">
-<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-<circle cx="12" cy="7" r="4"></circle>
-</svg>
-{{ '{{nombre}}' }}
-</button>
-</div>
-
-<!-- Bloque Editable: Cuerpo del Mensaje -->
-<div>
-<label for="event-body"
-style="font-size: 12px; font-weight: 600; color: var(--nw-text-2); display: block; margin-bottom: 4px;">
-Texto del mensaje:
-</label>
-<textarea id="event-body" class="nw-input" rows="3" [(ngModel)]="customMessageBody" (ngModelChange)="onCustomBodyChange()"
-maxlength="2000" placeholder="Escribe el cuerpo de tu mensaje..."
-style="font-family: inherit; font-size: 13px; line-height: 1.5; resize: vertical; width: 100%; box-sizing: border-box; background: #ffffff; word-break: break-word;"></textarea>
-</div>
-
-<!-- Bloque Fijo: Link de Invitación o Enlace Externo (Imborrable) -->
-<div
-style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--nw-text); background: var(--nw-surface); padding: 6px 10px; border-radius: 6px; border: 1px dashed var(--nw-border); flex-wrap: wrap;">
-<span style="color: var(--nw-text-3); font-weight: 500;">Enlace fijo:</span>
-<span class="nw-pill info"
-style="font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; word-break: break-word;">
-<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-</svg>
-{{ isExternalLinkMode ? (externalLinkUrl.trim() || '[Enlace externo configurado arriba]') : '[Link personalizado a la invitación]' }}
-</span>
-<span style="font-size: 11px; color: var(--nw-text-3); margin-left: auto;">
-{{ isExternalLinkMode ? '(Se adjunta automáticamente)' : '(Token individual por invitado)' }}
-</span>
-</div>
-</div>
+        <article class="letter-paper" *ngIf="previewTabMode === 'view'">
+          <header>
+            <div class="from"><span class="stamp"><lucide-icon name="mail" [size]="20"></lucide-icon></span>
+              <div><small>{{ templateLabel }} · Para</small><strong>{{ previewGuest?.name || sampleGuest.name }}</strong></div>
+            </div>
+            <span class="edited" *ngIf="isMessageEdited">Texto personalizado</span>
+          </header>
+          <p>{{ buildMessage(previewGuest || sampleGuest, selectedMessageType) }}</p>
+        </article>
+        <section class="write" *ngIf="previewTabMode === 'edit'">
+          <div class="fixed"><lucide-icon name="lock" [size]="15"></lucide-icon><span>Hola <strong>{{previewGuest?.name || sampleGuest.name}}</strong>,</span><small>Saludo automático</small></div>
+          <div class="body-label">
+            <label for="event-body">Tu mensaje</label>
+            <small id="body-count">{{ customMessageBody.length }} / 2000</small>
+          </div>
+          <textarea aria-describedby="body-count" #bodyField id="event-body" rows="6" [ngModel]="customMessageBody" (ngModelChange)="customMessageBody=$event; onCustomBodyChange()" maxlength="2000" placeholder="Escribe tu mensaje…"></textarea>
+          <div class="tokens" role="group" aria-label="Insertar datos del invitado">
+            <button type="button" (click)="insertVariable('nombre',bodyField)" title="Insertar Nombre"><lucide-icon name="user-round" [size]="15"></lucide-icon>Nombre</button>
+            <button type="button" (click)="insertVariable('mesa',bodyField)" title="Insertar Mesa"><lucide-icon name="utensils" [size]="15"></lucide-icon>Mesa</button>
+            <button type="button" (click)="insertVariable('pases',bodyField)" title="Insertar Pases"><lucide-icon name="ticket" [size]="15"></lucide-icon>Pases</button>
+            <button type="button" [disabled]="isExternalLinkMode" (click)="insertVariable('nip',bodyField)" [title]="isExternalLinkMode ? 'No se agrega un NIP a enlaces externos' : 'Insertar NIP'"><lucide-icon name="key-round" [size]="15"></lucide-icon>NIP</button>
+          </div>
+          <small role="status" class="limit-note" *ngIf="tokenOverflow">No cabe la variable. Acorta el texto para insertarla completa.</small>
+          <div class="fixed"><lucide-icon name="link" [size]="15"></lucide-icon><span>{{ isExternalLinkMode ? (externalLinkUrl.trim() || 'Enlace externo pendiente') : 'Enlace personal del invitado' }}</span><small>Automático</small></div>
+          <small>Solo para este envío por correo y OpenWA. Meta usa su plantilla aprobada.</small>
+        </section>
         <div *ngIf="previewTabMode === 'preview'" class="preview">
           <nav class="mode" aria-label="Canal de vista previa">
-            <button type="button" [attr.aria-pressed]="previewModalKind === 'email'" (click)="previewModalKind = 'email'">Correo</button>
-            <button type="button" [attr.aria-pressed]="previewModalKind === 'whatsapp'" (click)="previewModalKind = 'whatsapp'">WhatsApp</button>
+            <button type="button" [attr.aria-pressed]="previewModalKind === 'email'" (click)="previewModalKind = 'email'"><lucide-icon name="mail" [size]="16"></lucide-icon>Correo</button>
+            <button type="button" [attr.aria-pressed]="previewModalKind === 'whatsapp'" (click)="previewModalKind = 'whatsapp'"><lucide-icon name="message-circle" [size]="16"></lucide-icon>WhatsApp</button>
           </nav>
-          <!-- Render Preview EMAIL Integrado -->
-<div *ngIf="previewModalKind === 'email'"
-style="background:#ffffff; border:1px solid #e8dfd5; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,0.03);">
-<div
-style="background:#191c21; color:#ffffff; padding:12px 16px; font-size:12.5px; display:grid; gap:4px; border-bottom:1px solid #333842;">
-<div><strong style="color:#a8825c;">De:</strong> {{ event?.title || 'Velisse' }}
-&lt;notificaciones@velisse.app&gt;</div>
-<div><strong style="color:#a8825c;">Para:</strong> {{ previewGuest?.name || sampleGuest.name }} &lt;{{
-previewGuest?.email || sampleGuest.email }}&gt;</div>
-<div><strong style="color:#a8825c;">Asunto:</strong> {{ getMessageSubject(selectedMessageType) }}</div>
-</div>
-<div style="background-color:#f8f6f2; padding:24px 16px;">
-<div
-style="max-width:520px; margin:0 auto; background-color:#ffffff; border-radius:14px; border:1px solid #e8dfd5; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.03);">
-<div
-style="background:linear-gradient(135deg, #1e1b18 0%, #2d2620 100%); padding:20px 24px; text-align:center; border-bottom:3px solid #c09c78;">
-<div style="display:inline-flex; align-items:center; gap:8px;">
-<span
-style="background:linear-gradient(145deg, #241d17, #130f0c); border:1px solid rgba(212,175,55,0.4); width:28px; height:28px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; padding:3px;">
-<img src="assets/logos/velisse.svg" alt="Velisse"
-style="width:100%; height:100%; object-fit:contain; display:block;" />
-</span>
-<span
-style="font-family:'Georgia', serif; font-size:18px; font-weight:bold; color:#ffffff;">Velisse</span>
-</div>
-</div>
-<div style="padding:22px 24px 20px; color:#2d2926;">
-<div
-style="display:inline-block; padding:3px 10px; background-color:#f4ebe1; color:#a8825c; font-size:10.5px; font-weight:700; border-radius:16px; margin-bottom:12px;">
-{{ getEmailPreviewBadge(selectedMessageType) }}
-</div>
-<h3
-style="margin:0 0 8px; font-size:20px; font-weight:700; color:#1e1b18; font-family:'Georgia', serif;">
-{{ event?.title || 'Nuestro Evento Especial' }}
-</h3>
-<p style="margin:0 0 12px; font-size:14px; color:#1e1b18; font-weight:600;">
-Hola {{ (previewGuest?.name || sampleGuest.name) }},
-</p>
-<p style="margin:0 0 16px; font-size:13.5px; line-height:1.6; color:#524c46; white-space:pre-wrap;">{{
-getEmailPreviewBody(selectedMessageType) }}</p>
-<div
-*ngIf="!isExternalLinkMode && (getEventDateText() || getEventLocationText() || (previewGuest?.tableName || sampleGuest.tableName))"
-style="margin:16px 0; background-color:#fcfaf7; border:1px solid #efe4d8; border-radius:10px; padding:12px; font-size:13px; display:grid; gap:6px;">
-<div *ngIf="getEventDateText()"><strong style="color:#1e1b18;">Fecha:</strong> {{
-getEventDateText() }}</div>
-<div *ngIf="getEventLocationText()"><strong style="color:#1e1b18;">Lugar:</strong> {{
-getEventLocationText() }}</div>
-<div *ngIf="previewGuest?.tableName || sampleGuest.tableName"><strong style="color:#1e1b18;">Mesa:</strong>
-{{ previewGuest?.tableName || sampleGuest.tableName }}</div>
-<div *ngIf="previewGuest?.accessPin || sampleGuest.accessPin"><strong style="color:#1e1b18;">NIP:</strong>
-<span
-style="font-family:monospace; font-weight:bold; letter-spacing:1px; background:#f4ede4; padding:2px 8px; border-radius:4px; border:1px solid #d8cbbe;">{{
-previewGuest?.accessPin || sampleGuest.accessPin }}</span></div>
-</div>
-<div style="text-align:center; margin:20px 0 12px;">
-<button type="button"
-style="display:inline-block; padding:11px 28px; background:linear-gradient(135deg, #c09c78 0%, #a8825c 100%); color:#ffffff; font-weight:700; font-size:14px; border:none; border-radius:8px; cursor:pointer;">
-{{ getEmailPreviewCta(selectedMessageType) }}
-</button>
-</div>
-<p *ngIf="isExternalLinkMode && externalLinkUrl.trim()"
-style="margin:12px 0 0; font-size:11.5px; color:#888077; word-break:break-all; text-align:center;">
-{{ externalLinkUrl.trim() }}
-</p>
-</div>
-</div>
-</div>
-</div>
+          <article *ngIf="previewModalKind === 'email'" class="mail-example">
+            <header>
+              <span>De</span><strong>{{event?.title || 'Velisse'}} &lt;notificaciones@velisse.app&gt;</strong>
+              <span>Para</span><strong>{{ (previewGuest || sampleGuest).name }} &lt;{{ (previewGuest || sampleGuest).email || 'Sin correo' }}&gt;</strong>
+              <span>Asunto</span><strong>{{getMessageSubject(selectedMessageType)}}</strong>
+            </header>
+            <section>
+              <small>{{getEmailPreviewBadge(selectedMessageType)}}</small>
+              <h3>{{event?.title || 'Nuestro evento'}}</h3>
+              <strong>Hola {{ (previewGuest || sampleGuest).name }},</strong>
+              <p>{{getEmailPreviewBody(selectedMessageType)}}</p>
+              <dl *ngIf="!isExternalLinkMode">
+                <ng-container *ngIf="getEventDateText()"><dt>Fecha</dt><dd>{{getEventDateText()}}</dd></ng-container>
+                <ng-container *ngIf="getEventLocationText()"><dt>Lugar</dt><dd>{{getEventLocationText()}}</dd></ng-container>
+                <ng-container *ngIf="(previewGuest || sampleGuest).tableName as table"><dt>Mesa</dt><dd>{{table}}</dd></ng-container>
+                <ng-container *ngIf="previewPin as pin"><dt>NIP</dt><dd>{{pin}}</dd></ng-container>
+              </dl>
+              <span class="example-cta">{{getEmailPreviewCta(selectedMessageType)}}</span>
+              <small *ngIf="isExternalLinkMode && externalLinkUrl.trim()">{{externalLinkUrl.trim()}}</small>
+            </section>
+          </article>
 
-<!-- Render Preview WHATSAPP Integrado -->
-<div *ngIf="previewModalKind === 'whatsapp'"
-style="background:#efeae2; border-radius:14px; padding:18px; border:1px solid #ded5c8; max-width:100%; box-sizing:border-box; overflow-x:hidden;">
-<div
-style="background:#075e54; color:#ffffff; padding:10px 14px; border-radius:8px 8px 0 0; font-size:13px; word-break:break-word;">
-<strong>{{ previewGuest?.name || sampleGuest.name }}</strong>
-</div>
-<div
-style="background:#ffffff; border-radius:0 10px 10px 10px; padding:14px; margin-top:10px; box-shadow:0 2px 6px rgba(0,0,0,0.06); max-width:100%; box-sizing:border-box; overflow-x:hidden;">
-<p
-style="margin:0; white-space:pre-wrap; font-size:13.5px; line-height:1.5; color:#111; word-break:break-word; overflow-wrap:anywhere;">
-{{
-buildMessage(previewGuest || sampleGuest, selectedMessageType) }}</p>
-</div>
+          <article *ngIf="previewModalKind === 'whatsapp'" class="chat-example">
+            <header><lucide-icon name="message-circle" [size]="20"></lucide-icon>
+              <strong>{{ (previewGuest || sampleGuest).name }}</strong>
+            </header>
+            <p>{{ buildMessage(previewGuest || sampleGuest, selectedMessageType) }}</p>
+          </article>
         </div>
-      </div>
       </div>
       <footer class="next-step">
         <button type="button" class="quiet" (click)="changeView('passes')">Configurar pases</button>

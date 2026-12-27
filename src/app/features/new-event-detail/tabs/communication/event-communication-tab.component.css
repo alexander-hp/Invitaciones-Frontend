@@ -20,6 +20,7 @@
 .compose-head,.compose-tools,.recipient-title,.next-step,.quota,.single-send,.send-actions {
   display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between;
 }
+
 .compose-head { align-items:flex-end; padding-bottom:16px; border-bottom:1px solid var(--line) }
 .compose-head label { flex:1; font-weight:600; max-width:480px }
 .compose-head select { display:block; width:100%; margin-top:6px }
@@ -31,12 +32,81 @@
 .example input { width:100%; padding:10px; border-radius:5px; border:1px solid var(--line) }
 .veil { position:fixed; inset:0; z-index:23 }
 .preview { display:grid; gap:14px; margin-top:8px }
-.message-body > div:first-child:not(.preview) { background:#fcfaf8 !important; padding:20px !important }
-.message-body textarea { min-height:130px; line-height:1.6 }
-.message-body [style*="display: flex"], .message-body [style*="display:flex"] { flex-wrap:wrap }
-.message-body .nw-pill { white-space:normal; overflow-wrap:anywhere }
-.message-body button.nw-pill { font-size:13px !important; min-height:38px }
-.message-body p { overflow-wrap:anywhere; font-size:15px !important }
+/* Read and edit share the same writing width as the channel previews. */
+.message-body {--paper:#fffcf9;--edge:#ecded6;color:var(--ink);overflow-wrap:anywhere}
+.message-body > article,.message-body .write,.comms .message-body .preview {max-width:790px;margin:0 auto;min-width:0}
+.comms .message-body .preview {grid-template-columns:minmax(0,1fr)}
+.comms .mode button {min-height:42px}
+.comms .compose-tools .example .quiet {background:white;border:1px solid var(--line);padding:8px 12px;color:var(--ink)}
+.comms .mode button[aria-pressed=true] {box-shadow:0 1px 4px #67332f24;color:var(--wine)}
+.letter-paper,.mail-example,.write {background:#fff;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.letter-paper header,.from,.edited,.body-label,.tokens,.fixed {display:flex;align-items:center;gap:10px}
+.message-body .letter-paper header {padding:18px 22px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--edge)}
+.from .stamp {flex:none;width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:#f8eaea;color:var(--wine)}
+.from strong,.from small,.mail-example small {display:block}
+.from strong {font-size:17px;font-weight:650}
+.edited {padding:5px 10px;font-size:12px;background:#e7f5eb;color:#285942;border-radius:5px}
+.message-body .letter-paper p {white-space:pre-wrap;line-height:1.7;margin:0;padding:24px;background:var(--paper)}
+.write {padding:20px;display:grid;gap:12px}
+.message-body small {font-size:13px;color:var(--muted)}
+.fixed {background:#faf6f4;color:#604747;font-size:14px;padding:12px;border-radius:6px}
+.fixed small {margin-left:auto;flex:none;font-size:12px}
+.body-label {justify-content:space-between;font-weight:600}
+.body-label label {margin:0}
+.body-label small {font-variant-numeric:tabular-nums}
+.message-body .write textarea {font:inherit;font-size:16px;border:1px solid #d7c2bc;border-radius:7px;resize:vertical;min-height:160px;width:100%;line-height:1.55;padding:14px;background:#fff;color:var(--ink)}
+.write textarea:focus {outline:2px solid var(--wine);outline-offset:1px}
+.tokens {flex-wrap:wrap;gap:6px}
+.comms .tokens button {min-height:42px;font-size:13px;color:var(--wine);border-color:#e6cecb;background:#fff9f7;padding:7px 12px}
+.write small.limit-note {color:#a13543}
+.mail-example {width:100%;box-sizing:border-box;padding-bottom:24px;background:#f5efea}
+.mail-example header,.mail-example dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;padding:18px 22px;font-size:14px}
+.mail-example header {background:white;border-bottom:1px solid var(--edge);line-height:1.5}
+.mail-example header span,.mail-example dt {color:var(--muted)}
+.mail-example section {width:min(530px,94%);box-sizing:border-box;margin:24px auto 0;border:1px solid var(--edge);border-radius:7px;background:white;padding:24px;border-top:4px solid var(--wine)}
+.mail-example h3 {margin:8px 0 18px;font:600 24px/1.2 Georgia,serif;color:var(--wine)}
+.mail-example small:first-child {color:var(--wine);font-weight:600}
+.mail-example p {white-space:pre-wrap;line-height:1.55}
+.mail-example dl {background:var(--paper);padding:14px;border-radius:6px}
+.mail-example dl:empty {display:none}
+.mail-example dd {margin:0;font-weight:600}
+.example-cta {display:block;text-align:center;padding:13px 18px;width:fit-content;margin:18px auto 8px;font-weight:600;background:var(--wine);color:white;border-radius:7px}
+@container people (max-width:680px) {
+  .comms .message-body .write {padding:12px;gap:10px}
+  .comms .message-body .tokens {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comms .mode button {gap:5px}
+  .comms .compose-tools .mode button {min-height:42px}
+  .comms .fixed {display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 7px;padding:8px}
+  .comms .fixed small {grid-column:2;margin:0}
+  .comms .message-body .letter-paper :is(header,p) {padding:14px}
+  .comms .mail-example header {padding:12px;gap:7px;font-size:13px}
+  .comms .mail-example section {padding:13px;margin-top:12px}
+  .comms .mail-example dl {padding:10px;gap:6px}
+  .comms .mail-example {padding-bottom:12px}
+}
+@container people (max-width:390px) {
+  .comms .compose-tools .mode lucide-icon {display:none}
+}
+
+.chat-example {background:#f0ebe6;border:1px solid #e4dad4;border-radius:8px;overflow:hidden}
+.chat-example header {display:flex;align-items:center;gap:10px;padding:14px 18px;color:white;background:#135951}
+.chat-example p {max-width:560px;margin:22px 28px;padding:16px;border-radius:0 8px 8px;background:white;white-space:pre-wrap;line-height:1.55}
+.comms .example .files-menu {overflow-wrap:anywhere}
+@media(max-width:680px) {
+  .comms .message-body .tokens {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comms .message-body .tokens button {min-height:42px;padding:6px}
+  .comms .compose-tools .mode, .comms .preview .mode {width:100%}
+  .comms .compose-tools .mode button {flex:1 1 auto;gap:4px}
+  .comms .message-body .preview {min-width:0}
+  .comms .mail-example header {padding:12px;gap:6px}
+  .comms .mail-example section {padding:12px;margin-top:12px}
+  .comms .chat-example p {margin:12px}
+}
+@media(max-width:410px) {
+  .comms .compose-tools .mode lucide-icon {display:none}
+}
+.comms .tokens button:focus-visible {outline:2px solid var(--wine);outline-offset:2px}
+
 .next-step { margin-top:18px; padding-top:14px; border-top:1px solid var(--line) }
 .comms .recipients { padding:0 }
 .recipient-title { font-size:15px }
@@ -135,9 +205,9 @@
   .comms .example .files-menu { width:100% }
   .comms .next-step { display:grid; grid-template-columns:minmax(0,1fr); gap:6px }
   .comms .next-step .primary { grid-row:1 }
-  .comms .composer .message-body > div:not(.preview) { padding:12px !important }
+
   .comms .composer input, .comms .composer textarea, .comms .composer select { font-size:16px !important }
-  .comms .preview > div { padding:8px !important; max-width:100% }
+
   .comms .people-tools { grid-template-columns:minmax(0,1fr) auto }
   .comms .people-tools .person-search { grid-column:1/2 }
   .comms .people-tools .picker[open], .comms .people-tools .quiet { grid-column:1/-1 }
