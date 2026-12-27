@@ -27,23 +27,95 @@
 .event-home .hero-action{background:var(--wine);color:white;grid-column:1/-1;align-self:end;justify-content:center;min-height:44px;border-radius:7px;font-weight:600;padding:10px 13px}
 .event-home .hero-action:hover{background:#6f353c}
 .hero-action:disabled{opacity:.65;cursor:progress}
-.action-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;margin-top:24px}
-.action-groups h2{font-size:17px;font-weight:650;margin:0 0 10px}
-.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.action-groups button{width:100%;padding:14px;background:white;border:1px solid var(--line);border-radius:7px;line-height:1.25;min-height:78px;transition:background .2s,border-color .2s,transform .2s}
-.action-groups button>lucide-icon:first-child{padding:9px;color:var(--wine);background:#f8eeec;border-radius:8px}
-.action-groups section:nth-child(2) .action-grid button>lucide-icon:first-child{color:#386255;background:#eaf3ed}
-.action-groups button span{flex:1;min-width:0;overflow-wrap:anywhere}
-.action-groups button b{font-size:14px;font-weight:650}
-.action-groups button small,.payment-ledger small{display:block;color:#756562;margin-top:4px;font-size:12px;line-height:1.35}
-.action-groups button>lucide-icon:last-child{color:#866961}
-.action-groups button:hover,.action-groups button:focus-visible{border-color:#aa746a;transform:translateY(-2px);background:#fffaf9}
-.action-groups .plan-entry.review{border-color:#c18a51;background:#fffaef}
-.plan-entry.review small{color:#924518;font-weight:600}
-.action-groups .plan-entry .pay-link{color:var(--wine);font-weight:600;display:flex;align-items:center;gap:5px;flex:0 0 auto;font-size:13px}
-.event-home .nw-metrics{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));border-block:1px solid var(--line);padding-block:10px}
-.event-home .nw-metric{box-shadow:none;border:0;background:transparent;padding:4px 8px;gap:3px}
-.event-home .metric-value{font-size:21px}
+
+.event-status{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(305px,1fr);gap:18px;margin-top:18px}
+.attendance,.event-home .plan-entry,.action-grid{background:white;border:1px solid var(--line);border-radius:8px}
+.attendance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;margin:0;padding:15px 0}
+.attendance:only-child,.event-status .plan-entry:only-child{grid-column:1/-1}
+.attendance-item{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding-inline:4px;overflow-wrap:anywhere}
+.attendance-item+.attendance-item{border-left:1px solid var(--line)}
+.attendance dt{font-size:12px;color:#615854;text-align:center;line-height:1.3}
+.attendance dd{margin:0;font-size:24px;line-height:1.15;font-weight:650;font-variant-numeric:tabular-nums}
+.attendance dt:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 5px 1px 0;background:var(--marker,#91736a)}
+.accepted{--marker:#37806b}.awaiting{--marker:#cf8c33}.declined{--marker:#c75f62}.arrived{--marker:#5682a0}
+.event-home .plan-entry{gap:12px;padding:14px 17px;line-height:1.35;width:100%;min-height:75px}
+.plan-entry>lucide-icon{color:var(--wine);background:#f8edea;padding:10px;border-radius:8px}
+.event-home .plan-entry.review{border-color:#e8cfad;background:#fff9ee}
+.plan-entry.review>lucide-icon{color:#914f15;background:#f9e8cf}
+.plan-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.plan-caption,.pay-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.plan-name{font-size:12px;font-weight:600;color:#5a4b47;border:1px solid var(--line);border-radius:5px;background:white;padding:2px 6px}
+.plan-state{display:block;color:#655451;margin-top:3px;font-size:13px}
+.review .plan-state{color:#85451b}
+.pay-link{font-size:13px;color:var(--wine);font-weight:600;justify-content:flex-end}
+.event-home .go-icon{transform:rotate(180deg)}
+.action-groups{margin-top:25px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}
+.action-groups section{--tone:#863b47;--tile:#f9eeed;display:flex;flex-direction:column;min-width:0;gap:11px}
+.action-groups [data-area=experience]{--tone:#305f54;--tile:#e9f3ed}
+.action-groups [data-area=access]{--tone:#475f83;--tile:#edf1f8}
+.action-groups [data-area=design]{--tone:#8c5838;--tile:#f8f0e6}
+.event-home .action-groups h2{display:flex;align-items:center;font-weight:600;font-size:17px;line-height:1.3;margin:0}
+.action-groups>section:only-child{grid-column:1/-1}
+@media (min-width:1390px){
+ .action-groups>section:only-child .action-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+ .action-groups>section:only-child .action-grid button{grid-column:auto}
+}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;overflow:hidden;gap:1px;background:var(--line)}
+.action-grid button{width:100%;gap:11px;padding:16px;min-height:83px;background:#fff;line-height:1.32;transition:background .18s}
+.action-grid button:only-child,.action-grid button:last-child:nth-child(odd){grid-column:1/-1}
+.action-grid button>lucide-icon:first-child{color:var(--tone);background:var(--tile);padding:9px;border-radius:8px}
+.action-grid button span{flex:1;min-width:0;overflow-wrap:break-word}
+.action-grid b{display:block;font-size:14px;font-weight:600}
+.action-grid small,.payment-ledger small{display:block;font-size:13px;color:#6d605e;margin-top:4px;line-height:1.35}
+.action-grid .go-icon{color:#9e8c85}
+.action-grid button:hover,.action-grid button:focus-visible{background:var(--tile)}
+.action-grid button:hover .go-icon{color:var(--tone)}
+.event-home .plan-entry:hover{border-color:var(--wine)}
+.action-grid button:focus-visible,.event-home .plan-entry:focus-visible{outline:2px solid var(--wine);outline-offset:-3px}
+@media (max-width:1390px){
+ .event-status{grid-template-columns:minmax(0,1fr);gap:12px}
+ .action-groups{gap:20px 14px}
+ .action-grid button{padding:13px;gap:10px}
+ .action-grid .go-icon{display:none}
+ .event-home .plan-entry{padding:12px 16px}
+ .plan-entry .plan-text{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .plan-entry .plan-state{margin-top:0}
+}
+@media (max-width:1160px){
+ .action-groups{grid-template-columns:minmax(0,1fr)}
+ .action-grid button{min-height:76px}
+ .action-grid .go-icon{display:flex}
+}
+@media (max-width:640px){
+ .event-status{margin-top:12px;gap:10px}
+ .attendance{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;align-items:stretch}
+ .attendance-item{flex-direction:row;justify-content:space-between;padding:11px 13px;gap:4px}
+ .attendance-item:nth-child(odd){border-inline-start:0}
+ .attendance-item:nth-child(n+3){border-top:1px solid var(--line)}
+ .attendance-item:last-child{grid-column:1/-1;background:#fdfbf9;border-radius:0 0 8px 8px}
+ .attendance dt{text-align:left}
+ .attendance dd{font-size:18px}
+ .event-home .plan-entry{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:14px}
+ .plan-entry .plan-text{display:block}
+ .plan-entry .plan-state{margin-top:4px}
+ .plan-entry .pay-link{grid-column:2;justify-content:flex-start}
+ .action-groups{margin-top:20px}
+ .action-grid .go-icon{display:none}
+ .action-grid button{flex-direction:column;align-items:flex-start;padding:12px;gap:8px;min-height:109px}
+ .action-grid button>lucide-icon:first-child{padding:7px}
+ .action-grid small{font-size:12px}
+}
+@media (max-width:386px){
+ .attendance-item{padding:10px 7px}
+ .attendance dt:before{display:none}
+ .action-grid button{padding:12px 10px}
+ .action-grid b{font-size:13px}
+}
+@media (max-width:318px){
+ .action-grid,.attendance{grid-template-columns:minmax(0,1fr)}
+ .attendance-item+.attendance-item{border-inline-start:none;border-top:1px solid var(--line)}
+ .action-grid button{flex-direction:row;align-items:center;min-height:68px}
+}
 .summary-back{margin-bottom:12px}
 :host .nw-card[data-event-section]{margin-top:0!important}
 :host .nw-card[data-event-section]>.nw-card-header>.nw-collapse-btn{display:none}
@@ -55,52 +127,35 @@
 .payment-item{border-top:1px solid #eee4dd;padding-block:12px;font-size:14px}
 :host [data-event-section=plans] button{height:auto;min-height:39px;white-space:normal}
 @media (max-width:1290px){
- .event-hero-row{grid-template-columns:minmax(0,1.35fr) minmax(277px,1fr);gap:12px}
+ .event-status,.event-hero-row{grid-template-columns:minmax(0,1.35fr) minmax(277px,1fr);gap:12px}
  .design-lead{padding:18px;grid-template-columns:1fr 79px;gap:10px}
  .identity-text h1{font-size:29px}.design-lead h2{font-size:26px}
- .action-groups{gap:18px 12px}
- .action-grid button>lucide-icon:last-child{display:none}
- .action-grid button{padding:10px}
+
  .event-home .paper-preview{height:125px}
- .action-grid button>lucide-icon:first-child{padding:5px}
+
 }
 .edition-info{display:flex;align-items:center;gap:16px;min-width:0}
 .edition-info img{width:62px;height:80px;object-fit:cover;object-position:top;border-radius:5px}
 .edition-info small{color:#81534e;font-weight:600}
 .edition-info .nw-invitation-meta{min-width:0;overflow-wrap:anywhere}
-@media (min-width:1111px){
- .action-groups:has(>.plan-hub):has(>.design-links)>section:first-child:not(.design-links){grid-area:1/1/3/2}
- .action-groups:has(>.plan-hub)>section:not(:first-child).design-links{grid-area:2/2}
-}
-.action-groups>.plan-hub{grid-column:2;grid-row:1}
-.action-groups .plan-entry.review{background:#fff8e8;border:1px solid #d6a254}
-.action-groups .plan-entry.review small{color:#864214;font-weight:bold}
+
 .event-home .design-copy small{margin-top:9px;color:#775e5c}
 :host .nw-card[data-event-section] .nw-card-header .nw-collapse-btn{display:none}
 :host .nw-card[data-event-section] .nw-card-header{cursor:default!important}
-@media (max-width:1110px){
- .action-groups>.plan-hub{grid-area:auto;order:-1}
- .event-home .plan-hub h2{display:none}
- .event-home .plan-hub button{min-height:64px}
-}
+
 @media(max-width:650px){
  .payment-item{display:grid;grid-template-columns:1fr auto;gap:5px}
  .payment-item b{grid-column:1;grid-row:2}
  .payment-item strong{grid-column:2;grid-row:1}
 }
 @media (max-width:1110px){
- .event-hero-row,.action-groups{grid-template-columns:1fr}
+ .event-status,.event-hero-row{grid-template-columns:1fr}
  .event-identity{grid-template-columns:39% minmax(0,1fr)}
  .event-photo{min-height:215px}
  .design-lead{grid-template-columns:minmax(0,1fr) 87px;gap:4px 15px;padding:19px}
  .event-home .paper-preview{grid-area:1/2/3/3;height:123px}
  .event-home .hero-action{grid-column:1}
- .action-groups{margin-top:18px}
- .action-grid{gap:8px}
- .action-grid button{min-height:67px}
- .action-groups .action-grid button>lucide-icon:last-child{display:flex}
- .event-home .nw-metrics{display:flex;flex-wrap:wrap;gap:10px}
- .event-home .nw-metric{flex:auto;min-width:90px}
+
 }
 @media (max-width:555px){
  .event-identity{grid-template-columns:1fr}
@@ -109,18 +164,13 @@
  .event-home h1{font-size:30px;margin:6px 0 12px}
  .design-lead h2{font-size:23px;margin-top:4px}
  .event-home .hero-action{font-size:13px;margin-top:6px;line-height:1.25}
- .action-groups .action-grid button{flex-direction:column;align-items:flex-start;gap:4px;min-height:110px}
- .action-groups .action-grid button>lucide-icon:last-child{display:none}
- .action-grid button small{margin-top:3px}
- .action-groups .plan-entry{flex-wrap:wrap}
- .action-groups .plan-entry .pay-link{flex-basis:100%;margin-left:39px}
+
 }
 @media (max-width:380px){
  .design-lead{grid-template-columns:minmax(0,1fr) 60px;padding:13px}
  .event-home .paper-preview{height:95px}
  .paper-preview em{font-size:13px}
- .action-grid button{min-height:94px}
- .action-grid button small{display:none}
+
 }
 @media(max-width:650px){
  :host [data-event-section=plans],:host [data-event-section=plans]>div{padding:12px!important;min-width:0}
@@ -132,18 +182,12 @@
 .event-home .go-icon{transform:rotate(180deg)}
 .design-copy .ink-action{margin-top:8px}
 .design-copy small{margin:8px 0}
-.event-home .action-groups .plan-hub{grid-column:2;grid-row:1}
-.event-home .action-groups .plan-hub .plan-entry{min-height:90px}
-.event-home .action-groups .plan-hub .plan-entry.review{background:#fff7e8}
-.action-grid button:focus-visible,.ink-action:focus-visible,.hero-action:focus-visible{outline:2px solid #953d42;outline-offset:2px}
+
+.ink-action:focus-visible,.hero-action:focus-visible{outline:2px solid #953d42;outline-offset:2px}
 .commercial-details{border-top:1px solid #ede4dd}
 .commercial-details summary{font-size:15px;cursor:pointer;font-weight:600;padding:16px 0}
 .commercial-details summary:hover{color:#82414a}
-@media (max-width:1110px){
- .event-home .action-groups .plan-hub{grid-area:auto;order:-1}
- .event-home .action-groups .plan-hub h2{display:none}
- .event-home .action-groups .plan-hub button{min-height:64px}
-}
+
 @media(max-width:620px){
  :host [data-event-section=plans] .nw-card-header>div{gap:6px!important}
  .payment-ledger .payment-item{display:grid;grid-template-columns:1fr auto;gap:6px}

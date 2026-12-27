@@ -78,18 +78,27 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     album:'images', 'guest-portal':'qr-code', dj:'music', dedications:'heart',
     team:'user-round', external:'key-round'
   };
-  readonly summaries: Record<string,string> = {
-    guests:'Lista y pases', rsvps:'Respuestas', tables:'Distribución', communication:'Envíos y recordatorios',
-    album:'Fotos y videos', 'guest-portal':'Enlace y QR', dj:'Peticiones', dedications:'Mensajes',
-    team:'Colaboradores', external:'Enlaces temporales'
+  readonly summaries: Record<string, string> = {
+    rsvps: 'Revisar respuestas', tables: 'Distribuir lugares', communication: 'Enviar avisos',
+    album: 'Fotos y videos', 'guest-portal': 'Enlace y QR', dj: 'Ver canciones', dedications: 'Leer mensajes'
   };
+
+  actionHint(key: string): string {
+    switch (key) {
+      case 'guests': return this.guestCount === 1 ? '1 en lista' : this.guestCount + ' en lista';
+      case 'team': return this.activeMembersCount === 1 ? '1 miembro' : this.activeMembersCount + ' miembros';
+      case 'external': return this.activeLinksCount === 1 ? '1 activo' : this.activeLinksCount + ' activos';
+      default: return this.summaries[key];
+    }
+  }
+
   readonly groups = [
-    {name:'Organización',keys:['guests','rsvps','tables','communication']},
-    {name:'Experiencia',keys:['album','guest-portal','dj','dedications']},
-    {name:'Accesos',keys:['team','external']}
+    {id:'organize', name:'Organización', keys:['guests','rsvps','tables','communication']},
+    {id:'experience', name:'Experiencia', keys:['album','guest-portal','dj','dedications']},
+    {id:'access', name:'Accesos', keys:['team','external']}
   ];
   get visibleGroups() {
-    return this.groups.map(g=>({name:g.name,items:this.navigation.filter(n=>g.keys.includes(n.key))}))
+    return this.groups.map(g=>({id:g.id,name:g.name,items:this.navigation.filter(n=>g.keys.includes(n.key))}))
       .filter(g=>g.items.length);
   }
   get canViewPlan(): boolean {
