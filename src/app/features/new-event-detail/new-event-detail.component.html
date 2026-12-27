@@ -273,7 +273,7 @@
         <app-event-album-tab *ngIf="!isTabLockedByPlan('album')" [eventId]="eventId" [event]="event" [currentPlan]="currentPlan" [focusSection]="selectedSection"></app-event-album-tab>
       </ng-container>
 
-      <app-event-communication-tab *ngIf="activeTab === 'communication'" [event]="event" [currentPlan]="currentPlan" [guests]="guests"
+      <app-event-communication-tab *ngIf="activeTab === 'communication'" [event]="event" [focusSection]="selectedSection" [currentPlan]="currentPlan" [guests]="guests"
         [invitation]="invitation" [eventMetrics]="eventMetrics" (messagesSent)="loadMetricsAndCounts()"
         (openGuests)="selectTab('guests')"></app-event-communication-tab>
 

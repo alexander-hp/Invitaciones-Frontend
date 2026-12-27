@@ -21,6 +21,9 @@ const invitation = {updatedAt:nextRevision(),_id:id,id,event,slug:'sofia-mateo-l
 }};
 const user={id:'333333333333333333333333',_id:'333333333333333333333333',role:'user',name:'Diseño local',email:'demo@example.test',plan:'experience',verified:true};
 const planDefinition={key:'free',name:'Gratis',limits:{guests:25}};
+// Opt-in fixtures for the local seating tour. Keep the normal free-plan demo unchanged.
+const seatingDemo = process.env.DEMO_TABLES === '1';
+const seatingPlan = { ...planDefinition, key:'essential', name:'Essential', limits:{guests:100,tables:true} };
 event.status='draft';
 event.access={owner:true};
 event.mode='invitation';
@@ -93,9 +96,20 @@ function reply(url,method,body){
      message:index===0?'¡Nos vemos en la hacienda!':'Gracias por invitarnos.'
    }))};
  }
+ if (seatingDemo && url==='/events/'+eventId+'/tables' && method==='GET') {
+   return {tables:[
+     {id:'555555555555555555555550', name:'Jardín', capacity:8, occupied:2, available:6, floor:1, shape:'round',
+       guests:[{id:'333333333333333333333330',name:'Ana Torres',group:'Familia',seats:2}]},
+     {id:'555555555555555555555551', name:'Terraza', capacity:6, occupied:0, available:6, floor:2, floorName:'Terraza', shape:'rect'},
+     {id:'555555555555555555555552', name:'Pista central', capacity:0, floor:1, shape:'dance_floor'}
+   ]};
+ }
  if(url==='/payments/status'){
    const pending=body.demoEventId===eventId;
    const sample=events.get(eventId);
+   if (seatingDemo && pending) {
+     return {planDefinition:seatingPlan,eventPlanDefinition:seatingPlan,plan:'essential',eventPlan:'essential',eventPlanActive:true,payments:[]};
+   }
    return {planDefinition,eventPlanDefinition:planDefinition,plan:'free',eventPlan:'free',eventPlanActive:false,
      payments:pending?[{event:eventId,package:'essential',amount:9900,currency:'MXN',status:'pending',createdAt:sample.updatedAt}]:[]};
  }

@@ -10,7 +10,8 @@ import {
 
 @Component({
   selector: 'app-event-tables-tab',
-  templateUrl: './event-tables-tab.component.html'
+  templateUrl: './event-tables-tab.component.html',
+  styleUrls: ['../people.css', './event-tables-tab.component.css']
 })
 export class EventTablesTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
@@ -26,17 +27,48 @@ export class EventTablesTabComponent implements OnInit, OnChanges {
   tablePage = 1;
   tablePageSize = 12;
 
+  tableSearch = '';
+  tableFloor: number | null = null;
+  tableState = '';
+
+  get seatingTables(): EventTableModel[] {
+    return this.tables.filter(t => !this.isElementShape(t.shape));
+  }
+
+  get freeSeats(): number {
+    return this.seatingTables.reduce((sum, t) => sum + this.vacancies(t), 0);
+  }
+
+  vacancies(table: EventTableModel): number {
+    return Math.max(0, table.available ?? table.capacity - (table.occupied || 0));
+  }
+
+  get filteredTables(): EventTableModel[] {
+    const term = this.tableSearch.trim().toLowerCase();
+    return this.tables.filter(t => {
+      if (this.tableFloor !== null && (t.floor || 1) !== this.tableFloor) return false;
+      const element = this.isElementShape(t.shape);
+      if (this.tableState === 'elements' && !element) return false;
+      if (this.tableState === 'available' && (element || !this.vacancies(t))) return false;
+      if (this.tableState === 'full' && (element || this.vacancies(t))) return false;
+      return !term || t.name.toLowerCase().includes(term) ||
+        !!t.guests?.some(g => [g.name, g.group].some(field => field?.toLowerCase().includes(term)));
+    });
+  }
+
+  resetTableFilters(): void {
+    this.tableSearch = this.tableState = '';
+    this.tableFloor = null;
+    this.tablePage = 1;
+  }
+
   get totalTablePages(): number {
-    return Math.ceil(this.tables.length / this.tablePageSize) || 1;
+    return Math.ceil(this.filteredTables.length / this.tablePageSize) || 1;
   }
 
   get paginatedTables(): EventTableModel[] {
-    const total = this.totalTablePages;
-    if (this.tablePage > total) {
-      this.tablePage = 1;
-    }
     const start = (this.tablePage - 1) * this.tablePageSize;
-    return this.tables.slice(start, start + this.tablePageSize);
+    return this.filteredTables.slice(start, start + this.tablePageSize);
   }
 
   setTablePage(page: number): void {
@@ -180,6 +212,8 @@ export class EventTablesTabComponent implements OnInit, OnChanges {
     this.apiService.listTables(this.eventId).subscribe({
       next: res => {
         this.tables = res.tables || [];
+        if (!this.floorsList.some(f => f.id === this.tableFloor)) this.tableFloor = null;
+        if (this.tablePage > this.totalTablePages) this.tablePage = 1;
         this.tablesLoading = false;
       },
       error: err => {
@@ -617,7 +651,7 @@ export class EventTablesTabComponent implements OnInit, OnChanges {
   }
 
   openAssignModal(table?: EventTableModel): void {
-    this.selectedTableForAssign = table || (this.tables.length ? this.tables[0] : null);
+    this.selectedTableForAssign = table || this.seatingTables.find(t => this.vacancies(t)) || this.seatingTables[0] || null;
     this.selectedGuestIds = [];
     this.assignSearch = '';
     this.assignStatusFilter = 'all';

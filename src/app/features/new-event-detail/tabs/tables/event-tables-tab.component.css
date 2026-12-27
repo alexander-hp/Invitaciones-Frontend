@@ -1,0 +1,115 @@
+.seat-actions, .place header, .seat, .capacity, .manage summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.seat-actions { margin-bottom: 16px; flex-wrap: wrap }
+.manage { position: relative; margin-left: auto }
+.manage summary { color: var(--wine); min-height: 44px; cursor: pointer; font-weight: 600 }
+.manage summary::-webkit-details-marker { display: none }
+.manage button { color: #92333f }
+.seat-summary {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.seat-summary span { display: flex; align-items: center; gap: 10px; padding: 0 20px; color: var(--muted) }
+.seat-summary span + span { border-left: 1px solid var(--line) }
+.seat-summary b { font-size: 22px; color: var(--ink); line-height: 1.25 }
+.seat-summary span:nth-child(2) b { color: #236347 }
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr));
+  padding: 0 16px 16px;
+  gap: 14px;
+  align-items: start;
+}
+.place {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.place header { color: var(--wine); margin-bottom: 12px }
+.place strong { color: var(--ink); font-size: 16px }
+.place small { display: block; color: var(--muted); font-size: 13px; font-weight: 400 }
+.place p { color: var(--muted); margin: 16px 0; font-size: 13px }
+.place .trash { margin-left: auto; min-width: 40px }
+.capacity { flex-wrap: wrap; justify-content: space-between; font-size: 13px; margin-bottom: 8px; gap: 6px }
+.capacity b { color: #235e4a }
+.capacity.excess b { color: #963341 }
+.capacity progress { appearance: none; width: 100%; height: 6px; border: none; border-radius: 4px; overflow: hidden }
+.capacity progress::-webkit-progress-bar { background: #f4eee9 }
+.capacity progress::-webkit-progress-value { background: #43826b }
+.capacity.excess progress::-webkit-progress-value { background: #a13444 }
+.seat { min-height: 54px; font-size: 13px; color: var(--muted) }
+.seat + .seat { border-top: 1px solid #f5eeeb }
+.people .seat button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  padding: 6px 0;
+  text-align: left;
+  border: 0;
+}
+.seat .monogram { width: 32px; height: 32px; font-size: 12px }
+.seat .quiet { min-width: 40px }
+.place .add-seat { width: 100%; margin-top: 8px; border-top: 1px solid var(--line); border-radius: 0 }
+.assign-filters {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  padding: 12px;
+  background: #faf6f3;
+  border-radius: 8px;
+}
+.assign-lookup { grid-column: 1/-1 }
+.seating-dialog .assign-filters select { min-height: 42px; width: 100% }
+.seating-dialog .create-switch { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin-bottom: 16px }
+.seating-dialog .create-switch button { justify-content: center }
+.seating-dialog .nw-select { width: 100%; text-overflow: ellipsis }
+.manage .files-menu { width: min(255px,80vw); overflow-wrap: anywhere }
+.manage .files-menu button { white-space: normal }
+.seating-dialog { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere }
+.seating-dialog :is(input,select,label,div,button) { min-width: 0; max-width: 100%; box-sizing: border-box }
+.seating-dialog input[type=checkbox] { flex-shrink: 0; accent-color: #843e48 }
+.seating-dialog .nw-modal-actions { flex-wrap: wrap }
+.seating-dialog .nw-btn-primary { background: #843e48; color: white; border-color: #843e48 }
+.seating-dialog label:focus-within { outline: 2px solid #843e48; outline-offset: 1px }
+
+@container people (max-width: 800px) {
+  .people .people-tools { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)) }
+  .people .people-tools label.person-search { grid-column: 1/-1 }
+  .people .people-tools select { width: 100% }
+  .people .seat-summary span { flex-direction: column; text-align: center; font-size: 13px; padding: 0 4px; gap: 4px }
+  .people .seat-grid { padding: 0 10px 10px; gap: 10px }
+  .people .place { padding: 10px 12px }
+}
+@container people (max-width: 680px) {
+  .people .seat-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+  .people .seat-actions button { font-size: 13px; padding: 8px 4px; gap: 4px; min-height: 44px }
+  .people .seat-actions > button.quiet, .people .manage { grid-column: 1/-1 }
+  .people .people-actions button { min-height: 44px }
+  .people .manage summary { min-height: 38px; font-size: 13px }
+  .people .manage .files-menu { right: 0; left: auto }
+  .people .manage .files-menu button { padding: 10px }
+}
+@media(max-width: 540px) {
+  .seating-dialog { width: 100%; padding: 16px !important }
+  .seating-dialog .nw-modal-actions button { width: 100%; justify-content: center; height: auto; white-space: normal }
+  .seating-dialog button { min-height: 42px; white-space: normal }
+  .seating-dialog [style*="display: flex"]:not(.nw-switch) { flex-wrap: wrap }
+  .seating-dialog .assign-filters { grid-template-columns: minmax(0,1fr); gap: 6px }
+  .seating-dialog > .assign-heading { flex-wrap: nowrap !important; gap: 6px }
+  .seating-dialog .assign-heading > div { flex: 1 }
+  .seating-dialog .assign-heading > button { flex: 0 0 38px }
+  .seating-dialog .nw-modal-actions .nw-btn { white-space: normal; height: auto; line-height: 1.4 }
+  .seating-dialog .create-switch .nw-btn { white-space: nowrap; min-width: 0; font-size: 12px !important }
+  .seating-dialog .assign-filters label { text-transform: none !important; font-size: 13px !important }
+  .seating-dialog .create-switch button { padding: 6px 2px !important; font-size: 13px !important }
+  .seating-dialog .create-switch button svg { display: none }
+  .seating-dialog .nw-btn[aria-label="Cerrar"] { width: 40px; padding: 4px !important }
+  .seating-dialog .create-switch button, .seating-dialog .nw-select { min-height: 44px }
+  .seating-dialog label[style*="justify-content: space-between"] { gap: 4px !important }
+
+}

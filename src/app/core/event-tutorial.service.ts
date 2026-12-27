@@ -1433,7 +1433,7 @@ export class EventTutorialService {
             ]
           },
           {
-            selectors: ['#comms-config-card'],
+            selectors: ['#comms-config-card', '[data-comms-view="message"]'],
             optional: true,
             side: 'bottom',
             align: 'start',
@@ -1442,11 +1442,11 @@ export class EventTutorialService {
             howItWorks: 'Elige una plantilla (Invitación, Recordatorio, Agradecimiento o Enlace externo) y revisa en vivo cómo llegará por correo y WhatsApp antes de enviar.',
             whatCanYouDo: [
               'Usar "Enlace externo (fotos, álbum, etc.)" para compartir cualquier URL externa o seleccionar directamente uno de tus Accesos Externos ya creados.',
-              'Abrir "Editar mensaje" para personalizar el texto con variables automáticas ({{nombre}}, {{nip}}, {{mesa}}, {{pases}}) y validar el resultado en "Preview interactivo".'
+              'Abrir "Editar mensaje" para personalizar el texto con variables automáticas ({{nombre}}, {{nip}}, {{mesa}}, {{pases}}) y validar el resultado en "Vista previa".'
             ]
           },
           {
-            selectors: ['#comms-passes-banner'],
+            selectors: ['#comms-passes-banner', '[data-comms-view="passes"]'],
             optional: true,
             side: 'top',
             align: 'start',
@@ -1459,7 +1459,7 @@ export class EventTutorialService {
             ]
           },
           {
-            selectors: ['#comms-recipients-card'],
+            selectors: ['#comms-recipients-card', '[data-comms-view="recipients"]'],
             optional: true,
             side: 'top',
             align: 'start',

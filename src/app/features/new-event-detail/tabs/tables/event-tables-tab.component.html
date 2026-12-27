@@ -8,7 +8,7 @@
       {{ tableMessage }}
     </span>
     <button type="button" class="nw-toast-close" (click)="tableMessage=''">✕</button>
-  </div>
+
   <div *ngIf="tableError" class="nw-toast error">
     <span>
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; display: inline-block; vertical-align: middle;">
@@ -22,261 +22,156 @@
   </div>
 </div>
 
-<section>
-  <!-- Menú de Acciones: Fila 1 Texto | Fila 2 Todos los Botones -->
-  <div data-tour="tables-header"
-    style="display:flex; flex-direction:column; gap:16px; margin-bottom:20px; background:var(--nw-surface); padding:18px 20px; border-radius:var(--nw-radius-sm); border:1px solid var(--nw-border); box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
-    <!-- Fila 1: Título y Descripción -->
-    <div>
-      <h3 style="margin:0; font-size:20px; color:var(--nw-text); font-weight:800; font-family:var(--nw-font-display);">
-        Organización de mesas</h3>
-      <p style="margin:4px 0 0; font-size:14px; color:var(--nw-text-3)">Administra mesas, asigna invitados directamente
-        a sus lugares o abre el croquis interactivo</p>
-    </div>
-
-    <!-- Fila 2: Todos los Botones Reunidos -->
-    <div
-      style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; border-top:1px dashed var(--nw-border); padding-top:14px;">
-      <button data-event-section="table-create" class="nw-btn nw-btn-primary" style="padding:10px 18px; font-size:13.5px; font-weight:700; display: inline-flex; align-items: center; gap: 6px;"
-        (click)="openCreateModal()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Nueva Mesa / Elemento
-      </button>
-      <button data-event-section="table-assign" class="nw-btn nw-btn-secondary" style="padding:10px 18px; font-size:13.5px; font-weight:700; display: inline-flex; align-items: center; gap: 6px;"
-        (click)="openAssignModal()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        Asignar Invitado
-      </button>
-      <button data-event-section="table-auto-assign" class="nw-btn nw-btn-secondary" style="padding:10px 18px; font-size:13.5px; font-weight:700; display: inline-flex; align-items: center; gap: 6px;"
-        (click)="openAutoAssignModal()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-        </svg>
-        Auto-asignar
-      </button>
-      <button *ngIf="missingAssignedTables.length > 0" class="nw-btn nw-btn-secondary"
-        style="padding:10px 18px; font-size:13.5px; font-weight:700; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--nw-accent);"
-        (click)="createMissingAssignedTables()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="3" y1="9" x2="21" y2="9"></line>
-          <line x1="9" y1="21" x2="9" y2="9"></line>
-        </svg>
-        Crear mesas asignadas ({{ missingAssignedTables.length }})
-      </button>
-      <button data-event-section="table-map" class="nw-btn nw-btn-ghost nw-hide-mobile"
-        style="padding:10px 18px; font-size:13.5px; font-weight:700; border:1px solid var(--nw-border); background:var(--nw-surface-2); align-items: center; gap: 6px;"
-        (click)="goToSeating()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v18"></path>
-          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-          <path d="M3 9h18"></path>
-          <path d="M3 15h18"></path>
-        </svg>
-        Abrir croquis
-      </button>
-      <button class="nw-btn nw-btn-ghost"
-        style="padding:10px 18px; font-size:13.5px; font-weight:600; color:var(--nw-text-2); display: inline-flex; align-items: center; gap: 6px;"
-        (click)="clearAssignments()" [disabled]="clearingTables || !hasAssignedGuests"
-        title="Desasignar a todos los invitados de sus mesas">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 20V10"></path>
-          <path d="M12 20V4"></path>
-          <path d="M6 20v-6"></path>
-        </svg>
-        {{ clearingTables ? 'Limpiando...' : 'Limpiar mesas' }}
-      </button>
-      <button class="nw-btn nw-btn-danger nw-btn-ghost" style="padding:10px 18px; font-size:13.5px; font-weight:600; display: inline-flex; align-items: center; gap: 6px;"
-        (click)="deleteAllTables()" [disabled]="deletingAllTables || tables.length === 0"
-        title="Borrar todas las mesas creadas en el evento">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-        {{ deletingAllTables ? 'Borrando...' : 'Borrar mesas' }}
-      </button>
-    </div>
   </div>
-
-  <div *ngIf="tablesLoading" class="nw-alert info">Cargando mesas...</div>
-
-  <div data-tour="tables-list" *ngIf="!tablesLoading && tables.length === 0" class="nw-empty">
-    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-text-3); margin-bottom: 12px;">
-      <path d="M12 3v18"></path>
-      <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-      <path d="M3 9h18"></path>
-      <path d="M3 15h18"></path>
-    </svg>
-    <h3>Sin mesas</h3>
-    <p>Crea mesas aquí o en el croquis interactivo.</p>
-  </div>
-
-  <!-- Grid de Tarjetas de Mesas -->
-  <div data-tour="tables-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;"
-    *ngIf="!tablesLoading && tables.length > 0">
-    <div class="nw-card" *ngFor="let t of paginatedTables"
-      [style.border-left]="'4px solid ' + (t.overCapacity ? 'var(--nw-danger)' : (t.available === 0 ? 'var(--nw-warning)' : 'var(--nw-success)'))">
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <div>
-          <strong style="font-size:16px;">{{ t.name }}</strong>
-          <span *ngIf="t.floorName || (t.floor && t.floor > 1)"
-            style="font-size:11px; color:var(--nw-text-3); display:inline-flex; align-items:center; gap:4px; margin-top:2px;">
-            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
-              <line x1="9" y1="22" x2="9" y2="16"></line>
-              <line x1="9" y1="16" x2="15" y2="16"></line>
-              <line x1="15" y1="16" x2="15" y2="22"></line>
-              <line x1="9" y1="8" x2="9.01" y2="8"></line>
-              <line x1="15" y1="8" x2="15.01" y2="8"></line>
-              <line x1="9" y1="12" x2="9.01" y2="12"></line>
-              <line x1="15" y1="12" x2="15.01" y2="12"></line>
-            </svg>
-            {{ t.floorName || ('Piso ' + t.floor) }}
-          </span>
-        </div>
-        <div style="display:flex; gap:4px; align-items:center;">
-          <span class="nw-pill" [class.danger]="t.overCapacity" [class.warning]="!t.overCapacity && t.available === 0"
-            [class.success]="!t.overCapacity && (t.available || 0) > 0">{{ t.occupied || 0 }}/{{ t.capacity }}</span>
-          <button class="nw-btn nw-btn-danger nw-btn-sm" (click)="deleteTable(t)" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 6px; height: 26px;"
-            title="Eliminar mesa">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="nw-progress" style="margin-bottom:10px;">
-        <div class="nw-progress-fill" [style.width.%]="Math.min(100, ((t.occupied || 0) / t.capacity) * 100)"
-          [style.background]="t.overCapacity ? 'var(--nw-danger)' : ''"></div>
-      </div>
-
-      <!-- Lista de Invitados en la Mesa -->
-      <div *ngIf="t.guests?.length" style="display:grid; gap:6px;">
-        <div *ngFor="let g of t.guests"
-          style="display:flex; align-items:center; gap:8px; font-size:12.5px; padding:4px 8px; background:var(--nw-surface-2); border-radius:6px; border:1px solid var(--nw-border);">
-          <span class="nw-guest-avatar" (click)="openGuestDetailModal(g)" style="cursor:pointer;"
-            title="Ver información del invitado">
-            {{ guestInitials(g.name) }}
-          </span>
-          <div style="display:grid; gap:1px; overflow:hidden; flex:1;">
-            <span style="font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">{{ g.name }}</span>
-            <span style="font-size:10px; color:var(--nw-accent); font-weight:600; display:inline-flex; align-items:center; gap:3px;" *ngIf="g.group">
-              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                <circle cx="7" cy="7" r="0.5" fill="currentColor"></circle>
-              </svg>
-              {{ g.group }}
-            </span>
-          </div>
-          <span class="nw-pill" style="font-size:10px; font-weight:700;">{{ g.seats }} lugar{{ g.seats !== 1 ? 'es' : '' }}</span>
-          <button class="nw-btn nw-btn-danger nw-btn-sm" style="padding:0 5px; font-size:10px; min-height:22px;"
-            (click)="unassignGuest(g)" title="Desasignar invitado de esta mesa">✕</button>
-        </div>
-      </div>
-
-      <p *ngIf="!t.guests?.length" style="font-size:13px; color:var(--nw-text-3); margin:6px 0;">Sin invitados asignados
-      </p>
-
-      <!-- Botón directo Asignar invitado a esta mesa -->
-      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--nw-border);">
-        <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openAssignModal(t)"
-          style="width:100%; justify-content:center; font-size:11.5px; font-weight:700; color:var(--nw-accent); border:1px solid var(--nw-border); background:var(--nw-surface); display:inline-flex; align-items:center; gap:4px;">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Asignar invitado a esta mesa
+<section class="people seating">
+  <header class="people-header" data-tour="tables-header">
+    <div class="people-summary">
+      <lucide-icon name="users" [size]="20"></lucide-icon>
+      <span><strong>{{ unassignedGuests.length }} sin mesa</strong> de {{ guests.length }} {{ guests.length === 1 ? "invitado" : "invitados" }}</span>
+    </div>
+    <nav class="people-actions" aria-label="Organizar mesas">
+      <button type="button" data-event-section="table-map" (click)="goToSeating()">
+        <lucide-icon name="map-pin" [size]="17"></lucide-icon>Abrir croquis
+      </button>
+      <button type="button" class="primary" data-event-section="table-create" (click)="openCreateModal()">
+        <lucide-icon name="circle-plus" [size]="17"></lucide-icon>Crear mesa
+      </button>
+    </nav>
+  </header>
+  <div class="seat-actions">
+    <button type="button" data-event-section="table-assign" (click)="openAssignModal()" [disabled]="!seatingTables.length">
+      <lucide-icon name="users" [size]="17"></lucide-icon>Asignar invitados
+    </button>
+    <button type="button" data-event-section="table-auto-assign" (click)="openAutoAssignModal()">
+      <lucide-icon name="sliders-horizontal" [size]="17"></lucide-icon>Autoasignar
+    </button>
+    <button type="button" class="quiet" *ngIf="missingAssignedTables.length" (click)="createMissingAssignedTables()">
+      Crear mesas pendientes ({{ missingAssignedTables.length }})
+    </button>
+    <details class="manage" #manage (keydown.escape)="manage.open = false" *ngIf="tables.length || hasAssignedGuests">
+      <summary>Más acciones <lucide-icon name="chevron-down" [size]="16"></lucide-icon></summary>
+      <div class="files-menu" (click)="manage.open = false">
+        <button type="button" (click)="clearAssignments()" [disabled]="clearingTables || !hasAssignedGuests">
+          {{ clearingTables ? 'Limpiando…' : 'Quitar todas las asignaciones' }}
+        </button>
+        <button type="button" (click)="deleteAllTables()" [disabled]="deletingAllTables || !tables.length">
+          {{ deletingAllTables ? 'Borrando…' : 'Borrar todas las mesas' }}
         </button>
       </div>
-    </div>
+    </details>
   </div>
 
-  <!-- 🎛️ Paginación de Mesas -->
-  <div *ngIf="tables.length > tablePageSize"
-    style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; background: var(--nw-surface-2, #f5f1ea); padding: 10px 16px; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc); flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
-    <span style="font-size: 13px; color: var(--nw-text-2, #6e6157); font-weight: 500;">
-      Mostrando <strong>{{ (tablePage - 1) * tablePageSize + 1 }}</strong> a <strong>{{ Math.min(tablePage * tablePageSize, tables.length) }}</strong> de <strong>{{ tables.length }}</strong> mesas
-    </span>
-
-    <div style="display: flex; gap: 6px; align-items: center;">
-      <!-- Botón Anterior -->
-      <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" [disabled]="tablePage === 1" (click)="setTablePage(tablePage - 1)"
-        style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        Anterior
-      </button>
-
-      <!-- Números de Página -->
-      <button type="button" *ngFor="let p of getTablePagesArray()" class="nw-btn nw-btn-sm"
-        (click)="setTablePage(p)"
-        [class.nw-btn-primary]="tablePage === p"
-        [class.nw-btn-ghost]="tablePage !== p"
-        style="height: 32px; min-width: 32px; padding: 0 8px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">
-        {{ p }}
-      </button>
-
-      <!-- Botón Siguiente -->
-      <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" [disabled]="tablePage === totalTablePages" (click)="setTablePage(tablePage + 1)"
-        style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;">
-        Siguiente
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
+  <div class="people-pane" data-tour="tables-list">
+    <div class="empty-state" *ngIf="tablesLoading" role="status">Cargando mesas…</div>
+    <div class="empty-state" *ngIf="!tablesLoading && !tables.length">
+      <lucide-icon name="utensils" [size]="26"></lucide-icon>
+      <strong>Aún no tienes mesas</strong>
+      <button type="button" class="quiet" (click)="openCreateModal()">Crear la primera mesa</button>
     </div>
+    <ng-container *ngIf="!tablesLoading && tables.length">
+      <div data-tour="tables-kpis" class="seat-summary">
+        <span><b>{{ seatingTables.length }}</b> Mesas</span>
+        <span><b>{{ freeSeats }}</b> Lugares libres</span>
+        <span><b>{{ guests.length - unassignedGuests.length }}</b> Con mesa</span>
+      </div>
+      <div class="people-tools">
+        <label class="person-search">
+          <lucide-icon name="search" [size]="18"></lucide-icon>
+          <input type="search" [(ngModel)]="tableSearch" (ngModelChange)="tablePage = 1" placeholder="Mesa, invitado o grupo" aria-label="Buscar mesa, invitado o grupo">
+        </label>
+        <select aria-label="Piso" [(ngModel)]="tableFloor" (ngModelChange)="tablePage = 1" *ngIf="floorsList.length > 1">
+          <option [ngValue]="null">Todos los pisos</option>
+          <option *ngFor="let floor of floorsList" [ngValue]="floor.id">{{ floor.name }}</option>
+        </select>
+        <select aria-label="Ocupación" [(ngModel)]="tableState" (ngModelChange)="tablePage = 1">
+          <option value="">Todo el salón</option>
+          <option value="available">Con lugares libres</option>
+          <option value="full">Sin lugares libres</option>
+          <option value="elements">Elementos del salón</option>
+        </select>
+        <button type="button" class="quiet" *ngIf="tableSearch || tableState || tableFloor !== null" (click)="resetTableFilters()">Limpiar filtros</button>
+      </div>
+      <div class="empty-state" role="status" *ngIf="!filteredTables.length">No hay coincidencias con estos filtros.</div>
+      <div class="seat-grid" *ngIf="filteredTables.length">
+        <article *ngFor="let t of paginatedTables" class="place">
+          <header>
+            <lucide-icon [name]="isElementShape(t.shape) ? 'layers' : 'utensils'" [size]="18"></lucide-icon>
+            <div><strong>{{ t.name }}</strong><small>{{ t.floorName || ((t.floor || 1) === 1 ? 'Planta baja' : 'Piso ' + t.floor) }}</small></div>
+            <button type="button" class="quiet trash" (click)="deleteTable(t)" [attr.aria-label]="'Eliminar ' + t.name" title="Eliminar">
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+            </button>
+          </header>
+          <ng-container *ngIf="!isElementShape(t.shape); else roomElement">
+            <div class="capacity" [class.excess]="t.overCapacity">
+              <span>{{ t.occupied || 0 }} de {{ t.capacity }} lugares</span>
+              <b>{{ t.overCapacity ? 'Sobrecupo' : vacancies(t) ? vacancies(t) + (vacancies(t) === 1 ? ' libre' : ' libres') : 'Llena' }}</b>
+              <progress [max]="t.capacity || 1" [value]="t.occupied || 0" [attr.aria-label]="'Ocupación de ' + t.name"></progress>
+            </div>
+            <div *ngFor="let g of t.guests" class="seat">
+              <button type="button" (click)="openGuestDetailModal(g)">
+                <span class="monogram">{{ guestInitials(g.name) }}</span>
+                <span>{{ g.name }}<small *ngIf="g.group">{{ g.group }}</small></span>
+              </button>
+              <span>{{ g.seats }} {{ g.seats === 1 ? 'lugar' : 'lugares' }}</span>
+              <button type="button" class="quiet" (click)="unassignGuest(g)" [attr.aria-label]="'Quitar de la mesa a ' + g.name" title="Quitar de la mesa">
+                <lucide-icon name="x" [size]="16"></lucide-icon>
+              </button>
+            </div>
+            <p *ngIf="!t.guests?.length">Sin invitados asignados</p>
+            <button type="button" class="quiet add-seat" (click)="openAssignModal(t)">
+              <lucide-icon name="circle-plus" [size]="16"></lucide-icon>Asignar invitado
+            </button>
+          </ng-container>
+          <ng-template #roomElement><p>Elemento del salón · Sin asientos</p></ng-template>
+        </article>
+      </div>
+      <nav class="pages" aria-label="Páginas de mesas" *ngIf="totalTablePages > 1">
+        <button type="button" aria-label="Anterior" [disabled]="tablePage === 1" (click)="setTablePage(tablePage - 1)"><lucide-icon name="arrow-left" [size]="16"></lucide-icon></button>
+        <button type="button" *ngFor="let p of getTablePagesArray()" [attr.aria-current]="tablePage === p ? 'page' : null" (click)="setTablePage(p)">{{ p }}</button>
+        <button type="button" aria-label="Siguiente" [disabled]="tablePage === totalTablePages" (click)="setTablePage(tablePage + 1)"><lucide-icon name="arrow-left" class="forward" [size]="16"></lucide-icon></button>
+      </nav>
+    </ng-container>
   </div>
-
+</section>
   <!-- 👤 MODAL DIRECTO PARA ASIGNAR INVITADOS A MESA (MULTI-SELECCIÓN + FILTROS) 👤 -->
   <div class="nw-modal-backdrop" *ngIf="showAssignGuestModal" (click)="showAssignGuestModal = false">
-    <div class="nw-modal" (click)="$event.stopPropagation()" style="max-width: 620px;">
-      <div
+    <div class="nw-modal seating-dialog" role="dialog" aria-label="Asignar invitados" aria-modal="true" (click)="$event.stopPropagation()" style="max-width: 620px;">
+      <div class="assign-heading"
         style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--nw-border); padding-bottom: 12px; margin-bottom: 16px;">
         <div>
           <h2
-            style="margin: 0; font-size: 20px; color: var(--nw-text); font-weight: 800; font-family: var(--nw-font-display); display: inline-flex; align-items: center; gap: 8px;">
+            style="margin: 0; font-size: 18px; color: var(--nw-text); font-weight: 800; font-family: var(--nw-font-display); display: inline-flex; align-items: center; gap: 8px;">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
               <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
               <circle cx="8.5" cy="7" r="4"></circle>
               <polyline points="17 11 19 13 23 9"></polyline>
             </svg>
-            Asignar Invitados a Mesa
+            Asignar invitados
           </h2>
           <span style="font-size: 12px; color: var(--nw-text-3);">
-            Selecciona uno o múltiples invitados y asignalos en lote a la mesa elegida
+          Elige mesa e invitados.
           </span>
         </div>
-        <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showAssignGuestModal = false"
+        <button aria-label="Cerrar" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showAssignGuestModal = false"
           style="font-size: 16px; padding: 4px 10px;">✕</button>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 14px;">
         <!-- Selector de Mesa Destino -->
         <label class="nw-label" style="margin: 0;">
-          Seleccionar Mesa Destino
-          <select class="nw-select" [(ngModel)]="selectedTableForAssign" style="font-weight: 700;">
-            <option *ngFor="let t of tables" [ngValue]="t">
-              Mesa: {{ t.name }} ({{ t.occupied || 0 }}/{{ t.capacity }} lugares{{ (t.occupied || 0) >= t.capacity ? ' - Llena' : '' }})
+          Mesa de destino
+          <select class="nw-select" [(ngModel)]="selectedTableForAssign" style="font-weight: 600;">
+            <option *ngFor="let t of seatingTables" [ngValue]="t">
+              {{ t.name }} · {{ t.occupied || 0 }}/{{ t.capacity }} lugares{{ (t.occupied || 0) >= t.capacity ? " · Llena" : "" }}
             </option>
           </select>
         </label>
 
         <!-- Barra de Filtros de Invitados -->
-        <div
-          style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--nw-surface-2); padding: 12px; border-radius: var(--nw-radius-sm); border: 1px solid var(--nw-border);">
+        <div class="assign-filters">
           <div>
-            <label class="nw-label" style="margin: 0 0 4px; font-size: 11px; text-transform: uppercase;">Filtrar por Estado</label>
-            <select class="nw-select nw-select-sm" [(ngModel)]="assignStatusFilter">
+            <label class="nw-label" for="seat-attendance">Asistencia</label>
+            <select id="seat-attendance" class="nw-select nw-select-sm" [(ngModel)]="assignStatusFilter">
               <option value="all">Todos los estados</option>
               <option value="confirmed">Confirmados</option>
               <option value="pending">Pendientes</option>
@@ -284,15 +179,15 @@
             </select>
           </div>
           <div>
-            <label class="nw-label" style="margin: 0 0 4px; font-size: 11px; text-transform: uppercase;">Filtrar por Grupo / Familia</label>
-            <select class="nw-select nw-select-sm" [(ngModel)]="assignGroupFilter">
+            <label class="nw-label" for="seat-group">Grupo o familia</label>
+            <select id="seat-group" class="nw-select nw-select-sm" [(ngModel)]="assignGroupFilter">
               <option value="all">Todos los grupos</option>
               <option *ngFor="let grp of distinctGroups" [value]="grp">{{ grp }}</option>
             </select>
           </div>
-          <div style="grid-column: span 2;">
-            <input class="nw-input nw-input-sm" [(ngModel)]="assignSearch"
-              placeholder="Buscar por nombre o grupo de familia..." style="margin: 0;">
+          <div class="assign-lookup">
+            <input type="search" class="nw-input nw-input-sm" [(ngModel)]="assignSearch" aria-label="Buscar invitado sin mesa"
+              placeholder="Nombre o grupo" style="margin: 0;">
           </div>
         </div>
 
@@ -334,14 +229,14 @@
         <!-- Lista de Invitados con Checkboxes de Selección Múltiple -->
         <div
           style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--nw-surface-2); border-radius: var(--nw-radius-sm); border: 1px solid var(--nw-border);">
-          <div *ngFor="let g of filteredUnassignedGuests" (click)="toggleGuestSelection(g)"
+          <label *ngFor="let g of filteredUnassignedGuests"
             [style.background]="isGuestSelected(g) ? 'rgba(192, 156, 120, 0.15)' : 'var(--nw-surface)'"
             [style.border-color]="isGuestSelected(g) ? 'var(--nw-accent)' : 'var(--nw-border)'"
             style="padding: 10px 12px; border-radius: 6px; border: 1px solid var(--nw-border); font-size: 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.15s ease;">
 
             <div style="display: flex; align-items: center; gap: 10px;">
               <input type="checkbox" [checked]="isGuestSelected(g)"
-                (click)="$event.stopPropagation(); toggleGuestSelection(g)"
+              (change)="toggleGuestSelection(g)" [attr.aria-label]="g.name"
                 style="width: 16px; height: 16px; cursor: pointer;">
               <span class="nw-guest-avatar" style="width: 30px; height: 30px; font-size: 11px;">{{ guestInitials(g.name) }}</span>
               <div>
@@ -364,7 +259,7 @@
               <span class="nw-pill" style="font-size: 11px; font-weight: 700;">{{ 1 + (g.allowedCompanions || 0) }}
                 pase{{ (g.allowedCompanions || 0) !== 0 ? 's' : '' }}</span>
             </div>
-          </div>
+          </label>
 
           <div *ngIf="filteredUnassignedGuests.length === 0"
             style="padding: 20px; text-align: center; color: var(--nw-text-3); font-size: 13px;">
@@ -383,7 +278,7 @@
             <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
-          {{ assigningGuests ? 'Asignando...' : ('Asignar (' + selectedGuestIds.length + ' inv. / ' + selectedSeatsCount + ' pases) a ' + (selectedTableForAssign?.name || 'Mesa')) }}
+            {{ assigningGuests ? 'Asignando…' : 'Asignar ' + selectedSeatsCount + (selectedSeatsCount === 1 ? ' lugar' : ' lugares') }}
         </button>
       </div>
     </div>
@@ -391,7 +286,7 @@
 
   <!-- ⚡ MODAL DE AUTO-ASIGNACIÓN (IDÉNTICO A CROQUIS) ⚡ -->
   <div class="nw-modal-backdrop" *ngIf="showAutoAssignModal" (click)="showAutoAssignModal = false">
-    <div class="nw-modal" (click)="$event.stopPropagation()" style="max-width: 520px;">
+    <div class="nw-modal seating-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" style="max-width: 520px;">
       <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--nw-text); display: inline-flex; align-items: center; gap: 8px;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -498,50 +393,24 @@
 
   <!-- ➕ MODAL UNIFICADO DE CREACIÓN DE MESAS Y ELEMENTOS ➕ -->
   <div class="nw-modal-backdrop" *ngIf="showCreateModal" (click)="showCreateModal = false">
-    <div class="nw-modal" (click)="$event.stopPropagation()" style="max-width: 580px;">
+    <div class="nw-modal seating-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" style="max-width: 580px;">
       <h2 style="margin: 0 0 4px; display: inline-flex; align-items: center; gap: 8px;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
-        Agregar al croquis
+          Agregar al croquis
       </h2>
-      <p style="font-size: 13px; color: var(--nw-text-3); margin: 0 0 14px;">
-        Agrega mesas individuales, elementos del salón o genera un grupo de mesas por lote o presets.
-      </p>
 
-      <!-- Pestañas de Modo (Individual vs Lote vs Presets) -->
-      <div
-        style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--nw-border); padding-bottom: 10px;">
-        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'single'"
-          [class.nw-btn-ghost]="createTab !== 'single'" (click)="createTab = 'single'"
-          style="display: inline-flex; align-items: center; gap: 4px;">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-          </svg>
-          Individual
-        </button>
-        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'batch'"
-          [class.nw-btn-ghost]="createTab !== 'batch'" (click)="createTab = 'batch'"
-          style="display: inline-flex; align-items: center; gap: 4px;">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-          </svg>
-          Por Lote (N Mesas)
-        </button>
-        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'preset'"
-          [class.nw-btn-ghost]="createTab !== 'preset'" (click)="createTab = 'preset'"
-          style="display: inline-flex; align-items: center; gap: 4px;">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-            <path d="M2 17l10 5 10-5"></path>
-            <path d="M2 12l10 5 10-5"></path>
-          </svg>
-          Presets
-        </button>
+
+      <p>Agrega mesas o elementos del salón.</p>
+      <div class="create-switch" aria-label="Modo de creación">
+        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'single'" [class.nw-btn-ghost]="createTab !== 'single'"
+          [attr.aria-pressed]="createTab === 'single'" (click)="createTab = 'single'">Una mesa</button>
+        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'batch'" [class.nw-btn-ghost]="createTab !== 'batch'"
+          [attr.aria-pressed]="createTab === 'batch'" (click)="createTab = 'batch'">Por lote</button>
+        <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'preset'" [class.nw-btn-ghost]="createTab !== 'preset'"
+          [attr.aria-pressed]="createTab === 'preset'" (click)="createTab = 'preset'">Plantillas</button>
       </div>
 
       <!-- MODO INDIVIDUAL -->
@@ -564,7 +433,7 @@
             </select>
           </label>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px;">
             <label class="nw-label" style="margin: 0;">
               Nombre / Etiqueta
               <input class="nw-input" [(ngModel)]="newTable.name" placeholder="Ej: Mesa 1, Pista de Baile...">
@@ -594,7 +463,7 @@
             </button>
 
             <div *ngIf="showAdvancedDimensions"
-              style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+              style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px; margin-top: 12px;">
               <label class="nw-label" style="margin: 0;">
                 Ancho (m)
                 <input class="nw-input" type="number" [(ngModel)]="newTable.width" min="0.4" max="12.0" step="0.1">
@@ -638,7 +507,7 @@
             </select>
           </label>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px;">
             <label class="nw-label" style="margin: 0;">
               ¿Cuántas mesas crear?
               <input class="nw-input" type="number" [(ngModel)]="batchForm.quantity" min="1" max="50">
@@ -650,7 +519,7 @@
             </label>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px;">
             <label class="nw-label" style="margin: 0;">
               Capacidad por mesa (sillas)
               <input class="nw-input" type="number" [(ngModel)]="batchForm.capacity" min="1" max="100">
@@ -672,7 +541,7 @@
             </button>
 
             <div *ngIf="showAdvancedDimensions"
-              style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+              style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px; margin-top: 12px;">
               <label class="nw-label" style="margin: 0;">
                 Ancho (m)
                 <input class="nw-input" type="number" [(ngModel)]="batchForm.width" min="0.4" max="12.0" step="0.1">
@@ -713,7 +582,7 @@
             <span>Selecciona la cantidad total de invitados estimada para crear automáticamente el conjunto de mesas recomendado (10 personas por mesa).</span>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px;">
             <button type="button" class="nw-btn nw-btn-secondary" (click)="createPresetSet(10)" [disabled]="creating"
               style="justify-content: flex-start; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent); flex-shrink: 0;">
@@ -766,7 +635,7 @@
             </button>
 
             <button type="button" class="nw-btn nw-btn-secondary" (click)="createPresetSet(30)" [disabled]="creating"
-              style="justify-content: flex-start; padding: 12px 14px; display: flex; align-items: center; gap: 10px; grid-column: span 2;">
+              style="justify-content: flex-start; padding: 12px 14px; display: flex; align-items: center; gap: 10px; grid-column: 1 / -1;">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent); flex-shrink: 0;">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
               </svg>
@@ -787,7 +656,7 @@
 
   <!-- Guest Detail Popup Modal -->
   <div class="nw-modal-backdrop" *ngIf="showGuestDetailModal" (click)="closeGuestDetailModal()">
-    <div class="nw-modal" (click)="$event.stopPropagation()" style="max-width: 560px;">
+    <div class="nw-modal seating-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" style="max-width: 560px;">
       <div
         style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--nw-border); padding-bottom: 12px; margin-bottom: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -818,7 +687,7 @@
       <div *ngIf="selectedGuestForDetail" style="display: grid; gap: 16px;">
         <!-- Information Grid -->
         <div
-          style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--nw-surface-2); padding: 14px; border-radius: var(--nw-radius-sm); border: 1px solid var(--nw-border); font-size: 13px;">
+          style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px; background: var(--nw-surface-2); padding: 14px; border-radius: var(--nw-radius-sm); border: 1px solid var(--nw-border); font-size: 13px;">
           <div>
             <span
               style="font-size: 11px; color: var(--nw-text-3); font-weight: 700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px;">
@@ -920,7 +789,7 @@
 
         <!-- Check-in & System details -->
         <div
-          style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; padding: 10px 14px; background: rgba(99,102,241,0.06); border: 1px dashed rgba(99,102,241,0.3); border-radius: var(--nw-radius-sm);">
+          style="display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,192px),1fr)); gap: 12px; font-size: 12px; padding: 10px 14px; background: rgba(99,102,241,0.06); border: 1px dashed rgba(99,102,241,0.3); border-radius: var(--nw-radius-sm);">
           <div>
             <span style="color: var(--nw-text-3); font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -952,4 +821,3 @@
       </div>
     </div>
   </div>
-</section>

@@ -35,10 +35,40 @@ export interface ProgressModalState {
 @Component({
   selector: 'app-event-communication-tab',
   templateUrl: './event-communication-tab.component.html',
-  styleUrls: ['./event-communication-tab.component.css']
+  styleUrls: ['../people.css', './event-communication-tab.component.css']
 })
 export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDestroy {
   @Input() event?: EventModel;
+  @Input() focusSection = '';
+  view: 'message' | 'recipients' | 'passes' | 'results' = 'message';
+  expandedRecipient?: GuestModel;
+  readonly sections = [
+    { key: 'message', label: 'Mensaje', icon: 'mail', id: 'comms-config-card' },
+    { key: 'recipients', label: 'Destinatarios', icon: 'users', id: 'comms-recipients-card' },
+    { key: 'passes', label: 'Pases', icon: 'ticket-check', id: 'comms-passes-banner' },
+    { key: 'results', label: 'Resultados', icon: 'sliders-horizontal', id: 'comms-results' }
+  ] as const;
+
+  changeView(next: typeof this.view): void {
+    this.view = next;
+    this.isGuestDropdownOpen = false;
+    document.getElementById('comms-nav')?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  filterRecipients(status: string): void {
+    this.clearAllFilters();
+    this.guestCommunicationFilter = status;
+    this.guestPage = 1;
+    this.changeView('recipients');
+  }
+
+  get templateLabel(): string {
+    return this.messageTemplates.find(t => t.value === this.selectedMessageType)?.label || '';
+  }
+
+  get recipientFilterCount(): number {
+    return [this.guestStatusFilter, this.guestCommunicationFilter, this.guestGroupFilter].filter(Boolean).length;
+  }
   @Input() currentPlan?: PlanDefinition;
   @Input() guests: GuestModel[] = [];
   @Input() invitation?: InvitationModel;
@@ -290,6 +320,9 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['focusSection'] && ['email-send','whatsapp-send'].includes(this.focusSection)) {
+      this.changeView('recipients');
+    }
     const id = this.event?._id || this.event?.id;
     if (changes['event'] && id) {
       this.restoreDeliveryPreferences();
@@ -577,11 +610,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
     return true;
   }
 
-  scrollToSection(id: string): void {
-    const section = document.getElementById(id);
-    if (section instanceof HTMLDetailsElement) section.open = true;
-    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+
 
   get guestGroups(): string[] {
     const groups = new Set<string>();
@@ -749,7 +778,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   }
 
   showPendingReminders(): void {
-    this.guestCommunicationFilter = 'pending';
+    this.filterRecipients('pending');
   }
 
   get sampleGuest(): GuestModel {
@@ -812,6 +841,7 @@ export class EventCommunicationTabComponent implements OnInit, OnChanges, OnDest
   setPreviewGuestAndTab(g: GuestModel, mode: 'view' | 'edit' | 'preview' = 'preview'): void {
     this.previewGuest = g;
     this.previewTabMode = mode;
+    this.changeView('message');
     const el = document.getElementById('comms-config-card');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
