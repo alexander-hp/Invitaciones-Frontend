@@ -1,0 +1,57 @@
+.access-workspace .people-header .actions {flex-wrap:wrap}
+.access-workspace .people-header small {font-size:14px;line-height:1.45;color:var(--ink)}
+.access-workspace .people-header .signature {flex:1 1 210px}
+.access-workspace .people-header .signature strong {font-size:16px}
+.access-workspace .signature small {color:var(--muted);font-size:13px}
+.access-workspace article .signature h3 {font-size:16px}
+.access-workspace .signature small,.access-workspace .signature strong {overflow-wrap:anywhere}
+.access-workspace article .bar > .signature {min-width:0;flex:1 1 180px}
+.access-workspace .people-header .actions button:not(.primary) {background:transparent;border-color:transparent;color:var(--wine)}
+
+.access-workspace h3 {line-height:1.4}
+.access-workspace small {display:block;line-height:1.5;overflow-wrap:anywhere}
+.access-workspace .initials {font-size:18px;background:#f8eeee;font-weight:600}
+.access-workspace .actions {margin-left:auto}
+.access-workspace .actions :is(button,a) {padding:8px 11px;min-height:42px}
+.access-workspace button.danger {color:#9d3445;border-color:transparent}
+.access-workspace button.danger:hover {border-color:#d89ea7;background:#fff5f5}
+.access-workspace .flag {min-width:0}
+.access-workspace :is(fieldset,.token) {border:0;margin:0;min-width:0;padding:0}
+.access-workspace article :is(fieldset,.token) {margin-top:8px}
+.access-workspace legend {padding:0;margin:0 0 10px;max-width:100%;font-weight:600}
+.access-workspace .switches {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.access-workspace .check {display:flex;align-items:center;gap:9px;margin:0;line-height:1.3}
+.access-workspace .check input {flex:none;width:19px;height:19px;margin:0}
+.switches .check {padding:9px;border-radius:7px;background:#fcfaf9;border:1px solid var(--line)}
+.switches .check:has(:checked) {background:#f8eeef;border-color:#d5acb2;color:var(--wine)}
+.access-workspace .access-hint,.access-workspace .token {padding:12px;border-radius:6px;background:#faf6f2;font-size:13px}
+.access-workspace summary {cursor:pointer;font-size:13px;color:var(--wine);min-height:30px;padding-top:4px;width:fit-content}
+.access-workspace code {display:block;color:var(--ink);font-size:13px;overflow-wrap:anywhere;padding-block:8px;user-select:all}
+.access-workspace .empty {text-align:center}
+@container people (max-width:800px) {
+  .access-workspace article .actions {width:100%;border-top:1px solid var(--line);padding-top:10px}
+  .access-workspace article .actions :is(button,a) {flex:1 1 124px;min-height:44px}
+  .access-workspace article .signature {flex-basis:190px}
+  .access-workspace .people-header .actions button {flex:1 1 125px; padding:6px 8px; min-height:44px}
+  .access-workspace .fields {grid-template-columns:minmax(0,1fr)}
+  .access-workspace .people-tools .person-search {grid-column:1/-1}
+  .access-workspace .switches {grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+}
+@container people (max-width:460px) {
+
+  .access-workspace article .signature {flex-basis:100%}
+  .access-workspace article .flag {margin-left:52px}
+  .access-workspace .totals button {flex-direction:column}
+}
+@container people (max-width:850px) {
+  .access-workspace .people-header {gap:10px}
+  .access-workspace .people-header .actions {margin-left:0;width:100%}
+  .access-workspace .people-header .actions > button {flex:1 1 130px;min-height:44px}
+  .access-workspace article .actions {gap:6px}
+}
+@container people (max-width:480px) {
+  .access-workspace .people-header .actions button {font-size:13px;padding:6px}
+  .access-workspace .people-header .actions lucide-icon {display:none}
+  .access-workspace article .actions :is(button,a) {font-size:13px;padding:7px}
+  .access-workspace .people-header .signature small {font-size:13px}
+}

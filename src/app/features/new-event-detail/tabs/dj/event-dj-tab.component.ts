@@ -15,7 +15,8 @@ export interface YouTubeSearchResult {
 
 @Component({
   selector: 'app-event-dj-tab',
-  templateUrl: './event-dj-tab.component.html'
+  templateUrl: './event-dj-tab.component.html',
+  styleUrls: ['../people.css', '../keepsakes.css', '../controls.css', './event-dj-tab.component.css']
 })
 export class EventDjTabComponent implements OnInit, OnChanges {
   @Input() eventId!: string;
@@ -23,8 +24,11 @@ export class EventDjTabComponent implements OnInit, OnChanges {
 
   songRequests: SongRequestModel[] = [];
   loadingDj = false;
+  listFailed = false;
+  readonly updatingSongs = new Set<string>();
   djError = '';
   djMessage = '';
+  composerOpen = false;
   showAddForm = false;
   adding = false;
 
@@ -70,6 +74,10 @@ export class EventDjTabComponent implements OnInit, OnChanges {
     { value: 'songRequests', label: 'Peticiones al DJ' }
   ];
 
+  requester(song: SongRequestModel): string {
+    return (typeof song.guest === 'object' && song.guest?.name) || song.requesterName || 'Invitado';
+  }
+
   get filteredSongRequests(): SongRequestModel[] {
     const requests = this.songRequests || [];
     const query = this.songSearch.toLowerCase().trim();
@@ -79,8 +87,7 @@ export class EventDjTabComponent implements OnInit, OnChanges {
         return false;
       }
       if (!query) return true;
-      const requesterName = typeof song.guest === 'object' ? song.guest?.name : song.requesterName;
-      return [song.title, song.artist, song.dedication, requesterName].some((val) =>
+      return [song.title, song.artist, song.dedication, this.requester(song)].some((val) =>
         (val || '').toLowerCase().includes(query)
       );
     });
@@ -104,6 +111,7 @@ export class EventDjTabComponent implements OnInit, OnChanges {
 
   setFilter(filter: 'all' | 'pending' | 'approved' | 'played' | 'rejected'): void {
     this.songFilter = filter;
+    this.currentPage = 1;
   }
 
   getYouTubeVideoId(url: string): string {
@@ -118,6 +126,7 @@ export class EventDjTabComponent implements OnInit, OnChanges {
   }
 
   searchYouTube(): void {
+    if (this.searching || this.adding) return;
     const query = this.searchQuery.trim();
     if (!query) return;
 
@@ -153,10 +162,9 @@ export class EventDjTabComponent implements OnInit, OnChanges {
 
         if (results.length > 0) {
           this.searchResults = results;
-          this.selectSearchResult(results[0]);
           this.searching = false;
-          // Resolve exact YouTube video URL in the background for selected song
-          this.resolveYouTubeVideoUrl(results[0]);
+          // Evitar que una búsqueda tardía reemplace datos escritos a mano.
+          if (!this.showAddForm) this.selectSearchResult(results[0]);
         } else {
           this.fallbackSearch(query);
         }
@@ -305,6 +313,7 @@ export class EventDjTabComponent implements OnInit, OnChanges {
   }
 
   addSongDirectly(song: YouTubeSearchResult): void {
+    if (this.adding) return;
     this.selectSearchResult(song);
     this.addSongInternal();
   }
@@ -325,6 +334,7 @@ export class EventDjTabComponent implements OnInit, OnChanges {
   }
 
   addSongInternal(): void {
+    if (this.adding) return;
     const title = this.newSong.title.trim();
     if (!title) {
       this.showErrorToast('Por favor ingresa el título de la canción.');
@@ -349,6 +359,9 @@ export class EventDjTabComponent implements OnInit, OnChanges {
     this.apiService.createSongRequest(this.eventId, payload).subscribe({
       next: (res) => {
         this.songRequests = [res.songRequest, ...this.songRequests];
+        this.composerOpen = false;
+        this.songSearch = '';
+        this.setFilter('all');
         this.showSuccessToast(`Canción "${res.songRequest.title}" agregada a la lista`);
         this.newSong = { title: '', artist: '', sourceUrl: '', dedication: '' };
         this.searchResults = [];
@@ -410,15 +423,19 @@ export class EventDjTabComponent implements OnInit, OnChanges {
   }
 
   loadSongRequests(): void {
+    if (!this.eventId) return;
     this.loadingDj = true;
+    this.listFailed = false;
     this.apiService.listSongRequests(this.eventId).subscribe({
       next: res => {
         this.songRequests = res.songRequests || [];
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
         this.loadingDj = false;
       },
       error: err => {
         this.showErrorToast(err?.error?.message || 'Error al cargar solicitudes de DJ');
         this.loadingDj = false;
+        this.listFailed = true;
       }
     });
   }
@@ -444,13 +461,18 @@ export class EventDjTabComponent implements OnInit, OnChanges {
 
   updateSongRequest(sr: SongRequestModel, status: SongRequestStatus): void {
     const srId = (sr._id || sr.id)!;
+    if (!srId || this.updatingSongs.has(srId) || sr.status === status) return;
+    this.updatingSongs.add(srId);
     this.apiService.updateSongRequest(this.eventId, srId, status).subscribe({
       next: res => {
+        this.updatingSongs.delete(srId);
         sr.status = res.songRequest.status;
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
         const labels: Record<string, string> = { approved: 'aprobada', played: 'reproducida', rejected: 'rechazada', pending: 'pendiente' };
         this.showSuccessToast(`Canción "${sr.title}" marcada como ${labels[status] || status}`);
       },
       error: err => {
+        this.updatingSongs.delete(srId);
         this.showErrorToast(err?.error?.message || 'Error al actualizar estado de la canción');
       }
     });
@@ -459,12 +481,18 @@ export class EventDjTabComponent implements OnInit, OnChanges {
   updateSongPriority(sr: SongRequestModel, priority: SongRequestPriority): void {
     const srId = sr._id || sr.id;
     if (!srId) return;
+    if (this.updatingSongs.has(srId) || (sr.priority || 'normal') === priority) return;
+    this.updatingSongs.add(srId);
     this.apiService.updateSongRequest(this.eventId, srId, { priority }).subscribe({
       next: () => {
+        this.updatingSongs.delete(srId);
         this.showSuccessToast(`Prioridad de "${sr.title}" actualizada.`);
         this.loadSongRequests();
       },
-      error: err => this.showErrorToast(err?.error?.message || 'No se pudo actualizar la prioridad.')
+      error: err => {
+        this.updatingSongs.delete(srId);
+        this.showErrorToast(err?.error?.message || 'No se pudo actualizar la prioridad.');
+      }
     });
   }
 
@@ -515,6 +543,7 @@ export class EventDjTabComponent implements OnInit, OnChanges {
     }).subscribe({
       next: ({ songRequest, invitation }) => {
         this.songRequests = this.songRequests.map((item) => (item._id || item.id) === songId ? songRequest : item);
+        this.currentPage = Math.min(this.currentPage, this.totalPages);
         this.promoting = false;
         this.promotionSongId = '';
         this.showSuccessToast(`"${song.title}" ya se usa en ${this.promotionTargetLabel(songRequest.promotedTarget)} (${invitation.slug}).`);
@@ -531,14 +560,16 @@ export class EventDjTabComponent implements OnInit, OnChanges {
   }
 
   moveSongRequest(sr: SongRequestModel, direction: number): void {
-    const idx = this.songRequests.indexOf(sr);
-    if (idx === -1) return;
-    const newIdx = idx + direction;
-    if (newIdx < 0 || newIdx >= this.songRequests.length) return;
-
-    const temp = this.songRequests[idx];
-    this.songRequests[idx] = this.songRequests[newIdx];
-    this.songRequests[newIdx] = temp;
+    // El orden es local. Intercambia las filas visibles, incluso entre páginas.
+    const visible = this.filteredSongRequests;
+    const pos = visible.indexOf(sr);
+    const other = visible[pos + direction];
+    if (pos < 0 || !other) return;
+    const from = this.songRequests.indexOf(sr);
+    const to = this.songRequests.indexOf(other);
+    this.songRequests[from] = other;
+    this.songRequests[to] = sr;
+    this.currentPage = Math.floor((pos + direction) / this.pageSize) + 1;
   }
 
   playSong(sr: SongRequestModel | YouTubeSearchResult): void {

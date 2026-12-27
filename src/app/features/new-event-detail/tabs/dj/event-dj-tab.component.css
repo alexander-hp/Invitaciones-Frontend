@@ -1,0 +1,100 @@
+.music-room .totals {grid-template-columns:repeat(5,minmax(0,1fr))}
+.music-room .totals button {padding:10px}
+.music-room .totals span {font-size:13px}
+.track-top,.track-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.track-top {justify-content:space-between;gap:14px}
+.track-top > .signature {flex:1 1 280px;min-width:0}
+.track h3 {font-size:16px;line-height:1.35}
+.music-room .track .play-title {display:inline;min-height:0;text-align:left;padding:0;background:none;border:0;overflow-wrap:anywhere}
+.music-room .track .play-title:hover {color:var(--wine);text-decoration:underline}
+.music-room .promotion .check {display:flex;align-items:center;gap:8px}
+.music-room .promotion .check input {width:19px;height:19px;accent-color:var(--wine)}
+.music-room .composer [name=query] {min-width:0}
+.music-room .composer form {scroll-margin-top:65px}
+.track .quote {margin-top:4px;color:var(--wine);font-size:14px}
+.music-room .track-controls select {width:auto;max-width:100%;font-size:14px;padding:7px 9px;font-weight:600;min-height:44px}
+.music-room .track .bar {justify-content:space-between}
+.track[data-state=played] .cover {background:#ede9f1;color:#685374}
+.track[data-state=approved] .cover {background:#e9f3ed;color:#276246}
+.music-room .track .bar button {min-height:42px}
+.music-room .track .order button {min-height:42px}
+.music-room .totals button {min-height:52px}
+.music-room .track-controls select[data-state=approved] {color:#236048;background:#eef8f2;border-color:#bddfcd}
+.music-room .track-controls select[data-state=pending] {background:#fff7e8;color:#834e15;border-color:#efdbbd}
+.music-room .track-controls select[data-state=rejected] {background:#fff1f1;color:#963044}
+.track-controls .order {gap:4px;margin-left:auto}
+.music-room .track-controls {max-width:100%}
+
+.track .bar .actions {margin-left:auto}
+.track .signature small {line-height:1.4}
+.track .bar small {font-size:12px}
+.music-room .cover[disabled] {cursor:default}
+.music-room .promotion .fields {align-items:start}
+.music-room .composer .actions {flex-wrap:wrap}
+.music-room .composer .result > .signature {flex:1 1 240px;min-width:0}
+.music-room .line.track {gap:8px}
+.music-room .track :is(.track-top,.track-controls)>* {min-width:0}
+.music-room .track .order {flex-wrap:nowrap}
+.music-room .order button {padding:8px;min-width:40px}
+.music-room .cover {position:relative;overflow:hidden;flex:none;width:50px;height:50px;padding:0;color:var(--wine);background:#f8ecee;border:0}
+.music-room .cover:disabled {opacity:1}
+.music-room img {width:48px;height:48px;object-fit:cover;border-radius:6px}
+.cover img {width:100%;height:100%}
+.cover :is(span,lucide-icon) {display:grid;place-items:center}
+.cover img + span {position:absolute;inset:0;background:#26131866;color:white}
+.music-room .promotion {background:#fcf8f6;border-radius:8px;padding:14px;display:grid;gap:16px;min-width:0}
+.promotion input[type=range] {padding:0;accent-color:var(--wine)}
+.composer > .actions {margin-bottom:12px}
+.composer .person-search {flex:1 1 250px;min-height:44px}
+.composer :is(form,.result) {padding:14px 16px}
+.composer.people-pane {margin-bottom:14px}
+.composer .result .actions {margin-left:auto}
+.music-room .nw-dj-player-card {max-height:90dvh;overflow:auto;max-width:94vw}
+@container people (max-width:980px) {
+  .music-room .totals button {flex-direction:column;gap:4px}
+  .music-room .totals span::before {display:none}
+}
+@container people (min-width:681px) {
+  .music-room .track .track-top .track-controls {display:flex;width:auto;flex:0 0 auto;align-items:center}
+  .music-room .track .track-top .track-controls select {width:136px;max-width:136px;flex:0 0 136px}
+  .track .order {margin-left:0}
+}
+@container people (max-width:840px) {
+  .track-top > .signature {flex:1 1 195px}
+}
+@container people (max-width:680px) {
+  .music-room .track .track-top .track-controls {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+  .music-room .track .track-top .track-controls select {width:100%;font-size:13px;min-width:0;border-radius:7px}
+  .music-room .track-controls select:only-of-type {grid-column:1/3}
+  .music-room .track .order {margin:0}
+}
+@container people (max-width:355px) {
+  .music-room .track .track-top .track-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .music-room .track .order {grid-column:1/-1;justify-self:end}
+}
+@container people (max-width:680px) {
+  .music-room .totals button:first-child {grid-column:1/-1}
+  .music-room .totals button:nth-child(n) {flex-direction:row;min-height:44px;justify-content:space-between;gap:5px;padding:5px 8px}
+  .music-room .totals button span {font-size:12px}
+  .music-room .totals button strong {font-size:17px}
+  .track-controls {width:100%}
+  .music-room .track-top .track-controls select {flex:1 1 108px;min-width:0;padding:8px 5px;font-size:14px}
+  .music-room .track-top .track-controls {gap:6px}
+  .music-room .track-top .order button {min-width:40px;padding:5px;min-height:44px}
+  .music-room .people-header {gap:8px}
+  .music-room .people-header .actions {width:auto;margin-left:auto}
+  .music-room .people-header .signature {flex:1 1 140px;min-width:0}
+  .track .actions:not(.order) {width:100%}
+  .track .actions:not(.order) button {flex:1 1 135px}
+  .track-top {gap:10px}
+  .track .bar .actions {margin-left:0}
+  .music-room .order button {height:44px;min-width:44px}
+  .composer .person-search {flex-basis:100%}
+  .composer .actions button {flex:auto}
+  .music-room .people-tools .person-search {grid-column:1/-1}
+  .track .fields,.composer .fields {grid-template-columns:minmax(0,1fr)}
+}
+@container people (max-width:370px) {
+  .music-room .totals button:nth-child(n+2) {padding-inline:4px;gap:2px}
+  .music-room .totals button span {white-space:normal}
+}

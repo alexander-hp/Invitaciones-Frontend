@@ -1,0 +1,27 @@
+.workspace .tools-form {display:grid; gap:16px; padding:18px; margin-bottom:16px}
+.workspace .fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;align-items:end}
+.workspace .fields > * {min-width:0}
+.workspace .wide {grid-column:1/-1}
+.workspace .fields label {display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.workspace :is(.fields input:not([type=checkbox]),select) {
+  padding:9px 10px; width:100%; max-width:100%; min-width:0; min-height:44px; color:var(--ink);
+  border:1px solid #dccdc5;background:white;border-radius:7px
+}
+.workspace .fields input:focus-visible {outline:2px solid var(--wine);outline-offset:2px}
+.workspace .people-header h2 {margin-bottom:2px}
+.workspace .signature > div {min-width:0;overflow-wrap:anywhere}
+.workspace :is(.people-header,.bar) > .signature {flex:1 1 230px;min-width:0}
+.workspace .people-header .actions {max-width:100%}
+.workspace .people-header .actions .primary {flex:1}
+.workspace .people-pane .person-search {min-height:44px}
+.workspace article {padding:16px 18px;display:grid;gap:10px}
+.workspace .bar {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.workspace .totals .hidden-tone {--tone:#61526c;--tint:#f3eff6}
+.workspace .signature strong {display:block}
+.workspace button:disabled {cursor:not-allowed}
+@container people (max-width:680px) {
+  .workspace .people-header .actions {width:100%}
+  .workspace article,.workspace .tools-form {padding:14px 12px}
+  .workspace .fields :is(input,select) {font-size:16px}
+  .workspace .actions > button {min-height:44px}
+}

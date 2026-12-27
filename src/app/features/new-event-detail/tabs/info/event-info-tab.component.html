@@ -476,118 +476,22 @@
     </app-image-dropzone>
   </div>
 
-  <!-- Contexto de accesos, visible solo al configurar el equipo -->
-  <div *ngIf="focusSection==='team' && isOwner() && !collapsedCards['team']"
-    style="margin-top: 24px; margin-bottom: 16px; padding: 20px; background: var(--nw-surface-2); border: 1px solid var(--nw-border); border-radius: var(--nw-radius); display: flex; flex-direction: column; gap: 14px;">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <span style="color: var(--nw-accent); display: inline-flex; align-items: center;">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-      </span>
-      <div>
-        <h3
-          style="margin: 0; font-family: var(--nw-font-display); font-weight: 700; font-size: 17px; color: var(--nw-text);">
-          Gestión de Colaboradores y Permisos</h3>
-        <p style="margin: 2px 0 0; font-size: 13px; color: var(--nw-text-2);">Configura los accesos de tu equipo técnico
-          y operativo según sus necesidades del evento.</p>
-      </div>
-    </div>
+  <section *ngIf="(focusSection==='team' || focusSection==='external') && isOwner()"
+           class="people workspace access-workspace" [attr.data-event-section]="focusSection">
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-      <div
-        style="background: var(--nw-surface); border: 1px solid var(--nw-border); border-radius: var(--nw-radius-sm); padding: 14px; border-top: 4px solid var(--nw-accent); display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--nw-shadow-sm);">
-        <span
-          style="background: var(--nw-accent-glow); padding: 6px; border-radius: 8px; color: var(--nw-accent); display: inline-flex;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </span>
-        <div>
-          <strong style="font-size: 13px; color: var(--nw-text); display: block; margin-bottom: 4px;">Equipo Interno
-            (Cuentas Permanentes)</strong>
-          <span style="font-size: 12px; color: var(--nw-text-2); line-height: 1.45; display: block;">
-            Para organizadores, clientes o proveedores con cuenta registrada. Permite acceso al panel de control
-            mediante inicio de sesión estándar.
-          </span>
-          <span
-            style="font-size: 11px; font-weight: 700; color: var(--nw-accent); display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;">
-            Seguridad Alta • Control Detallado
-          </span>
+    <ng-container *ngIf="focusSection==='team'">
+      <header class="people-header">
+        <div class="signature"><span class="emblem"><lucide-icon name="users" [size]="21"></lucide-icon></span>
+          <div><strong>Colaboradores con cuenta</strong><small>{{ activeMembersCount }} de {{ maxCollaboratorsLimit }} lugares ocupados</small></div>
         </div>
-      </div>
-
-      <div
-        style="background: var(--nw-surface); border: 1px solid var(--nw-border); border-radius: var(--nw-radius-sm); padding: 14px; border-top: 4px solid var(--nw-accent-2); display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--nw-shadow-sm);">
-        <span
-          style="background: rgba(219, 141, 128, 0.08); padding: 6px; border-radius: 8px; color: var(--nw-accent-2); display: inline-flex;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-          </svg>
-        </span>
-        <div>
-          <strong style="font-size: 13px; color: var(--nw-text); display: block; margin-bottom: 4px;">Accesos Externos
-            (Enlaces Temporales)</strong>
-          <span style="font-size: 12px; color: var(--nw-text-2); line-height: 1.45; display: block;">
-            Para personal del evento (DJ, fotografía, personal de mesa) sin registro. Enlace único directo y seguro que
-            expira automáticamente.
-          </span>
-          <span
-            style="font-size: 11px; font-weight: 700; color: var(--nw-accent-2); display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;">
-            Enlace Temporal • Acceso sin Contraseña
-          </span>
+        <div class="actions">
+          <button *ngIf="focusSection==='team'" (click)="showSection.emit('external')"><lucide-icon name="key-round" [size]="17"></lucide-icon> Accesos externos</button>
+        <button class="primary" [attr.aria-expanded]="!collapsedTeamInvite" (click)="toggleTeamInvite()"
+          *ngIf="hasPlanFeature('collaborators') && activeMembersCount < maxCollaboratorsLimit" [disabled]="membersState!=='ready'">
+          <lucide-icon name="mail" [size]="17"></lucide-icon> {{ collapsedTeamInvite ? 'Invitar colaborador' : 'Cerrar invitación' }}
+        </button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Equipo Interno -->
-  <div *ngIf="focusSection==='team' && isOwner()" data-event-section="team" class="nw-card" [class.is-collapsed]="collapsedCards['team']"
-    style="margin-top:20px; border-top: 4px solid var(--nw-accent); padding: 24px;">
-    <div class="nw-card-header"
-      style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom: 12px; cursor:pointer;"
-      (click)="toggleCard('team')">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:0;">
-        <span style="color: var(--nw-accent); display: inline-flex; align-items: center; margin-right: 2px;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </span>
-        <h3 style="margin:0; font-size: 18px; font-weight: 700;">Equipo Interno</h3>
-        <span class="nw-pill accent"
-          style="font-size:10px; font-weight:700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px;">
-          <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          Permanente
-        </span>
-        <span class="nw-pill success" style="font-weight:700;">{{ activeMembersCount }}/{{ maxCollaboratorsLimit }} miembros</span>
-      </div>
-      <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('team')">
-        Volver al resumen
-      </button>
-    </div>
-
-    <div *ngIf="!collapsedCards['team']">
-      <p style="color:var(--nw-text-2); font-size:13.5px; margin-top:0; margin-bottom:14px; line-height: 1.5;">
-        Colaboradores fijos del evento. Permite asignar perfiles con permisos granulares específicos para la gestión del
-        tablero administrativo.
-      </p>
-
+      </header>
       <app-plan-locked-section
         *ngIf="!hasPlanFeature('collaborators')"
         featureKey="collaborators"
@@ -597,7 +501,7 @@
         title="Colaboradores internos disponibles desde Essential"
         description="El plan Free no incluye colaboradores internos. Cambia a Essential (1 colaborador), Signature (5 colaboradores) o Experience (15 colaboradores).">
       </app-plan-locked-section>
-
+      <ng-container *ngIf="membersState==='ready' && hasPlanFeature('collaborators')">
       <app-plan-locked-section
         *ngIf="hasPlanFeature('collaborators') && activeMembersCount >= maxCollaboratorsLimit"
         featureKey="collaborators"
@@ -608,498 +512,221 @@
         [title]="'Límite de ' + maxCollaboratorsLimit + ' colaborador(es) alcanzado'"
         description="Cambia a un plan superior para invitar más miembros permanentes al equipo de este evento.">
       </app-plan-locked-section>
-
-      <!-- Formulario Agregar Miembro (Colapsable) -->
-      <div
-        style="background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:var(--nw-radius-sm); padding:16px 20px; margin-bottom:20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer;"
-          (click)="toggleTeamInvite()">
-          <h4
-            style="margin:0; font-size:13.5px; font-weight:700; color:var(--nw-text); display: flex; align-items: center; gap: 8px; flex:1; min-width:0; flex-wrap:wrap;">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            Invitar nuevo miembro
-          </h4>
-          <button type="button" class="nw-collapse-btn" style="padding:4px 10px; font-size:11.5px;"
-            (click)="$event.stopPropagation(); toggleTeamInvite()">
-            {{ collapsedTeamInvite ? '▼ Expandir' : '▲ Colapsar' }}
-          </button>
-        </div>
-
-        <div *ngIf="!collapsedTeamInvite" style="margin-top:16px;">
-          <div
-            style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:16px;">
-            <div>
-              <label class="nw-label" style="font-weight:600; margin-bottom:6px; display:block;">Email</label>
-              <input class="nw-input" type="email" [(ngModel)]="memberForm.email" (ngModelChange)="memberForm.emailConsent = false" placeholder="persona@dominio.com"
-                style="height:40px; padding:8px 12px; font-size:13px;">
-            </div>
-            <div>
-              <label class="nw-label" style="font-weight:600; margin-bottom:6px; display:block;">Nombre</label>
-              <input class="nw-input" [(ngModel)]="memberForm.name" placeholder="Opcional"
-                style="height:40px; padding:8px 12px; font-size:13px;">
-            </div>
-            <div>
-              <label class="nw-label" style="font-weight:600; margin-bottom:6px; display:block;">Rol por Defecto</label>
-              <select class="nw-select" [(ngModel)]="memberForm.role" (change)="onMemberRoleChange()"
-                style="height:40px; padding:8px 12px; font-size:13px; cursor:pointer;">
-                <option *ngFor="let role of memberRoles" [value]="role.value">{{ role.label }}</option>
-              </select>
-            </div>
+        <form class="people-pane tools-form" #invite="ngForm" (ngSubmit)="createMember()"
+              *ngIf="!collapsedTeamInvite && activeMembersCount < maxCollaboratorsLimit">
+          <h3>Invitar al equipo</h3>
+          <div class="fields">
+            <label>Correo electrónico<input type="email" name="email" required email [(ngModel)]="memberForm.email"
+              (ngModelChange)="memberForm.emailConsent=false" placeholder="persona@dominio.com"></label>
+            <label>Nombre (opcional)<input name="memberName" [(ngModel)]="memberForm.name"></label>
+            <label>Rol<select name="role" [ngModel]="memberForm.role" (ngModelChange)="memberForm.role=$event; onMemberRoleChange()">
+              <option *ngFor="let role of memberRoles" [value]="role.value">{{ role.label }}</option>
+            </select></label>
           </div>
-
-          <!-- Checkboxes de Permisos Granulares -->
-          <div style="margin-bottom:16px;">
-            <span class="nw-label" style="font-weight:600; margin-bottom:8px; display:block;">Permisos asignados:</span>
-            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:10px;">
-              <label *ngFor="let permission of eventPermissions"
-                [style.borderColor]="memberForm.permissions.includes(permission) ? 'var(--nw-accent)' : 'var(--nw-border)'"
-                [style.background]="memberForm.permissions.includes(permission) ? 'var(--nw-accent-glow)' : 'var(--nw-surface)'"
-                [style.color]="memberForm.permissions.includes(permission) ? 'var(--nw-text)' : 'var(--nw-text-2)'"
-                style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; cursor:pointer; padding:8px 12px; border:1px solid var(--nw-border); border-radius:var(--nw-radius-sm); user-select:none; transition: all var(--nw-duration) var(--nw-ease);">
-                <span style="font-weight:600;">{{ permissionLabel(permission) }}</span>
-                <span class="nw-switch" style="width:36px; height:20px; flex-shrink:0;">
-                  <input type="checkbox" [checked]="memberForm.permissions.includes(permission)"
-                    (change)="toggleMemberPermission(permission, $any($event.target).checked)">
-                  <span class="nw-slider" style="border-radius:20px;"></span>
-                </span>
+          <fieldset><legend>Permisos ({{ memberForm.permissions.length }})</legend>
+            <div class="switches">
+              <label *ngFor="let permission of eventPermissions" class="check">
+                <input type="checkbox" [checked]="memberForm.permissions.includes(permission)"
+                  (change)="toggleMemberPermission(permission,$any($event.target).checked)">{{ permissionLabel(permission) }}
               </label>
             </div>
-          </div>
-
-          <label style="display:flex; align-items:flex-start; gap:8px; margin-bottom:16px; color:var(--nw-text); font-size:13px;">
-            <input type="checkbox" [(ngModel)]="memberForm.emailConsent">
-            El colaborador autorizo recibir el correo de invitacion al equipo.
+          </fieldset>
+          <label class="check"><input type="checkbox" name="consent" [(ngModel)]="memberForm.emailConsent">
+            El colaborador autorizó recibir el correo de invitación.
           </label>
-          <div style="display:flex; justify-content:flex-end;">
-            <button class="nw-btn nw-btn-primary nw-btn-sm" (click)="createMember()">
-              Invitar al Equipo
+          <div class="actions">
+            <button type="button" (click)="toggleTeamInvite()">Cancelar</button>
+            <button class="primary" [disabled]="invite.invalid || savingMember || !memberForm.email.trim()"><lucide-icon name="send" [size]="17"></lucide-icon> {{ savingMember ? 'Invitando…' : 'Invitar al equipo' }}</button>
+          </div>
+        </form>
+      </ng-container>
+      <ng-container *ngIf="membersState==='ready'; else pendingAccess">
+        <div class="people-pane" *ngIf="hasPlanFeature('collaborators') || eventMembers.length">
+          <div class="totals" role="group" aria-label="Filtrar colaboradores">
+            <button class="all" [attr.aria-pressed]="teamFilter==='all'" (click)="teamFilter='all'">
+              <span>Todos</span><strong>{{ eventMembers.length }}</strong>
+            </button>
+            <button class="confirmed" [attr.aria-pressed]="teamFilter==='active'" (click)="teamFilter='active'">
+              <span>Activos</span><strong>{{ activeMembersCount - invitedCount }}</strong>
+            </button>
+            <button class="pending" [attr.aria-pressed]="teamFilter==='invited'" (click)="teamFilter='invited'">
+              <span>Invitados</span><strong>{{ invitedCount }}</strong>
+            </button>
+            <button class="hidden-tone" [attr.aria-pressed]="teamFilter==='disabled'" (click)="teamFilter='disabled'">
+              <span>Desactivados</span><strong>{{ disabledMembersCount }}</strong>
             </button>
           </div>
-        </div>
-      </div>
-
-      <!-- Lista de Miembros (Colapsable) -->
-      <div
-        style="background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:var(--nw-radius-sm); padding:16px 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer;"
-          (click)="toggleTeamList()">
-          <h4
-            style="margin:0; font-size:13.5px; font-weight:700; color:var(--nw-text); display: flex; align-items: center; gap: 8px; flex:1; min-width:0; flex-wrap:wrap;">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-              <path d="M9 11l3 3L22 4"></path>
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-            </svg>
-            Lista de Miembros ({{ activeMembersCount }})
-          </h4>
-          <button type="button" class="nw-collapse-btn" style="padding:4px 10px; font-size:11.5px;"
-            (click)="$event.stopPropagation(); toggleTeamList()">
-            {{ collapsedTeamList ? '▼ Expandir' : '▲ Colapsar' }}
-          </button>
-        </div>
-
-        <div *ngIf="!collapsedTeamList" style="margin-top:16px; display:grid; gap:10px;">
-          <!-- Activos e Invitados -->
-          <ng-container *ngFor="let member of eventMembers">
-            <div *ngIf="member.status !== 'disabled'"
-              style="display:flex; flex-direction:column; padding:16px; border:1px solid var(--nw-border); background:var(--nw-surface); border-radius:var(--nw-radius-sm); gap:12px; box-shadow: var(--nw-shadow-sm); transition: border-color var(--nw-duration) var(--nw-ease);">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-                  <div style="min-width:0;">
-                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                      <strong style="font-size:14px; color:var(--nw-text);">{{ member.name || member.email }}</strong>
-                      <span class="nw-pill accent" style="font-size:10px; padding:2px 8px; font-weight: 700;">{{
-                        memberRoleLabel(member.role) }}</span>
-                      <span class="nw-pill" [class.success]="member.status === 'active'"
-                        [class.warning]="member.status === 'invited'"
-                        style="font-size:9.5px; padding:2px 6px; text-transform:uppercase; font-weight: 700;">
-                        {{ member.status }}
-                      </span>
-                    </div>
-                    <div style="color:var(--nw-text-3); font-size:12.5px; margin-top:2px;">{{ member.email }}</div>
-                  </div>
-                </div>
-
-                <!-- Acciones -->
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="toggleEditPermissions(member)"
-                    style="padding:5px 12px; font-size:12.5px; height:34px; display: inline-flex; align-items: center; gap: 4px;">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="3"></circle>
-                      <path
-                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
-                      </path>
-                    </svg>
-                    <span>{{ (editingMemberId === (member._id || member.id)) ? 'Cerrar' : 'Permisos' }}</span>
-                  </button>
-                  <button class="nw-btn nw-btn-danger nw-btn-sm" (click)="disableMember(member)"
-                    style="padding:5px 12px; font-size:12.5px; height:34px;">
-                    Desactivar
-                  </button>
-                </div>
-              </div>
-
-              <!-- Permisos Actuales -->
-              <div
-                style="padding-top:10px; border-top:1px dashed var(--nw-border); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span
-                  style="font-size:11px; color:var(--nw-text-3); font-weight:700; margin-right:4px;">Permisos:</span>
-                <span *ngFor="let perm of member.permissions" class="nw-pill success"
-                  style="font-size:10px; padding:2px 8px; background:rgba(74, 127, 98, 0.06); color:var(--nw-success); border:1px solid rgba(74, 127, 98, 0.15);">
-                  {{ permissionLabel(perm) }}
-                </span>
-                <span *ngIf="!member.permissions?.length"
-                  style="font-size:11px; color:var(--nw-text-3); font-style:italic;">Ninguno (Solo ver)</span>
-              </div>
-
-              <!-- Panel Interactivo para Actualizar Permisos -->
-              <div *ngIf="editingMemberId === (member._id || member.id)"
-                style="margin-top:8px; padding:14px; background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:var(--nw-radius-sm);">
-                <span
-                  style="font-size:12.5px; font-weight:700; color:var(--nw-text); display:block; margin-bottom:10px;">
-                  Modificar permisos de {{ member.name || member.email }}:
-                </span>
-                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:10px;">
-                  <label *ngFor="let permission of eventPermissions"
-                    [style.borderColor]="hasMemberPermission(member, permission) ? 'var(--nw-accent)' : 'var(--nw-border)'"
-                    [style.background]="hasMemberPermission(member, permission) ? 'var(--nw-accent-glow)' : 'var(--nw-surface)'"
-                    style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; cursor:pointer; padding:8px 10px; border:1px solid var(--nw-border); border-radius:var(--nw-radius-sm); user-select:none; transition: all var(--nw-duration) var(--nw-ease);">
-                    <span style="font-weight:600; font-size:12px;">{{ permissionLabel(permission) }}</span>
-                    <span class="nw-switch" style="width:34px; height:18px; flex-shrink:0;">
-                      <input type="checkbox" [checked]="hasMemberPermission(member, permission)"
-                        (change)="toggleExistingMemberPermission(member, permission, $any($event.target).checked)">
-                      <span class="nw-slider" style="border-radius:20px;"></span>
-                    </span>
-                  </label>
-                </div>
-              </div>
-            </div>
-          </ng-container>
-
-          <div *ngIf="!hasActiveMembers()"
-            style="padding:24px; text-align:center; color:var(--nw-text-3); font-size:13.5px; background:var(--nw-surface-2); border-radius:var(--nw-radius-sm); border:1px dashed var(--nw-border);">
-            No hay colaboradores activos en el equipo.
+          <div class="people-tools">
+            <label class="person-search"><lucide-icon name="search" [size]="17"></lucide-icon><input [(ngModel)]="teamQuery" aria-label="Buscar colaborador" placeholder="Nombre, correo o rol"></label>
+            <button *ngIf="teamQuery" (click)="teamQuery=''"><lucide-icon name="x" [size]="17"></lucide-icon> Limpiar</button>
           </div>
-
-          <!-- Bloque Colapsado de Colaboradores Desactivados -->
-          <div *ngIf="hasDisabledMembers()"
-            style="margin-top: 14px; border-top: 1px solid var(--nw-border); padding-top: 14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"
-              (click)="collapsedDisabledTeam = !collapsedDisabledTeam">
-              <span
-                style="font-size:12.5px; font-weight:700; color:var(--nw-text-3); display: flex; align-items: center; gap: 8px;">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-text-3);">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-                Colaboradores Desactivados ({{ disabledMembersCount }})
+          <article class="line" *ngFor="let member of visibleMembers">
+            <div class="bar">
+              <div class="signature">
+                <span class="emblem initials">{{ (member.name || member.email).slice(0,1) | uppercase }}</span>
+                <div><h3>{{ member.name || member.email }}</h3>
+                  <small *ngIf="member.name">{{ member.email }}</small><small>{{ memberRoleLabel(member.role) }}</small>
+                </div>
+              </div>
+              <span class="flag" [class.success]="member.status==='active'" [class.warning]="member.status==='invited'">
+                {{ member.status==='active' ? 'Activo' : member.status==='invited' ? 'Invitación pendiente' : 'Desactivado' }}
               </span>
-              <button type="button" class="nw-collapse-btn" style="padding:2px 8px; font-size:11px;">
-                {{ collapsedDisabledTeam ? '▼ Mostrar' : '▲ Ocultar' }}
-              </button>
+              <div class="actions" *ngIf="member.status!=='disabled'">
+                <button (click)="toggleEditPermissions(member)" [attr.aria-expanded]="editingMemberId===(member._id || member.id)">
+                  <lucide-icon name="shield-check" [size]="17"></lucide-icon> Permisos ({{ member.permissions?.length || 0 }})
+                </button>
+                <button class="danger" [disabled]="permissionsBusy" (click)="disableMember(member)"><lucide-icon name="lock" [size]="17"></lucide-icon> Desactivar</button>
+              </div>
             </div>
-            <div *ngIf="!collapsedDisabledTeam" style="margin-top:10px; display:grid; gap:10px;">
-              <ng-container *ngFor="let member of eventMembers">
-                <div *ngIf="member.status === 'disabled'"
-                  style="display:flex; flex-direction:column; padding:12px 14px; border:1px solid var(--nw-border); background:var(--nw-surface-2); border-radius:var(--nw-radius-sm); gap:8px; opacity: 0.65;">
-                  <div
-                    style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-                    <div style="min-width:0;">
-                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <strong style="font-size:13.5px; color:var(--nw-text-2);">{{ member.name || member.email
-                          }}</strong>
-                        <span class="nw-pill"
-                          style="font-size:9.5px; padding:2px 6px; text-transform:uppercase; font-weight: 700; background: var(--nw-border); color: var(--nw-text-3);">
-                          Desactivado
-                        </span>
-                      </div>
-                      <div style="color:var(--nw-text-3); font-size:12px; margin-top:2px;">{{ member.email }}</div>
-                    </div>
-                  </div>
-                </div>
-              </ng-container>
-            </div>
+            <fieldset *ngIf="member.status!=='disabled' && editingMemberId && editingMemberId===(member._id || member.id)">
+              <legend>Permisos de {{ member.name || member.email }}</legend>
+              <div class="switches">
+                <label class="check" *ngFor="let perm of eventPermissions">
+                  <input type="checkbox" [checked]="hasMemberPermission(member,perm)" [disabled]="permissionsBusy"
+                    (change)="toggleExistingMemberPermission(member,perm,$any($event.target).checked); $any($event.target).checked=hasMemberPermission(member,perm)">
+                  {{ permissionLabel(perm) }}
+                </label>
+              </div>
+            </fieldset>
+          </article>
+          <div class="empty" *ngIf="!visibleMembers.length">
+            <lucide-icon name="users" [size]="26"></lucide-icon><strong>{{ eventMembers.length ? 'No hay colaboradores con estos filtros' : 'Aún no tienes colaboradores' }}</strong>
+            <button *ngIf="eventMembers.length" (click)="teamFilter='all'; teamQuery=''">Ver todo el equipo</button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
+      </ng-container>
+    </ng-container>
 
-  <!-- Accesos Externos -->
-  <div *ngIf="focusSection==='external' && isOwner()" data-event-section="external" class="nw-card" [class.is-collapsed]="collapsedCards['external']"
-    style="margin-top:20px; border-top: 4px solid var(--nw-accent-2); padding: 24px;">
-    <div class="nw-card-header"
-      style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; cursor:pointer; flex-wrap: wrap; gap: 10px;"
-      (click)="toggleCard('external')">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap: wrap;">
-        <span style="color: var(--nw-accent-2); display: inline-flex; align-items: center; margin-right: 2px;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-          </svg>
-        </span>
-        <h3 style="margin:0; font-size: 18px; font-weight: 700;">Accesos Externos</h3>
-        <span class="nw-pill warning"
-          style="font-size:10px; font-weight:700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px;">
-          <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          Enlace Temporal
-        </span>
-        <span class="nw-pill info" style="font-weight:700;">{{ activeLinksCount }}/{{ maxExternalAccessLimit }} activos</span>
-      </div>
-      <button type="button" class="nw-collapse-btn" (click)="$event.stopPropagation(); toggleCard('external')">
-        Volver al resumen
-      </button>
-    </div>
+    <ng-container *ngIf="focusSection==='external'">
+      <header class="people-header">
+        <div class="signature"><span class="emblem"><lucide-icon name="key-round" [size]="21"></lucide-icon></span>
+          <div><strong>Acceso temporal</strong><small>{{ activeLinksCount }} vigentes · {{ maxExternalAccessLimit > unrevokedCount ? maxExternalAccessLimit - unrevokedCount : 0 }} disponibles</small></div>
+        </div>
+        <div class="actions">
+          <button *ngIf="focusSection==='external'" (click)="showSection.emit('team')"><lucide-icon name="users" [size]="17"></lucide-icon> Equipo interno</button>
+        <button class="primary" [attr.aria-expanded]="newLinkOpen" (click)="newLinkOpen=!newLinkOpen"
+          [disabled]="linksState!=='ready'"><lucide-icon name="circle-plus" [size]="17"></lucide-icon> {{ newLinkOpen ? 'Cerrar formulario' : 'Nuevo enlace' }}</button>
+        </div>
+      </header>
 
-    <div *ngIf="!collapsedCards['external']">
-      <p style="color:var(--nw-text-2); font-size:13.5px; margin-top:0; margin-bottom:14px; line-height: 1.5;">
-        Enlaces sin registro de usuario con token de expiración. Ideales para personal operativo del día del evento
-        (DJs, fotógrafos, asistentes de check-in).
-      </p>
-
+      <ng-container *ngIf="linksState==='ready'; else pendingAccess">
       <app-plan-locked-section
-        *ngIf="activeLinksCount >= maxExternalAccessLimit"
+        *ngIf="unrevokedCount >= maxExternalAccessLimit"
         featureKey="external_access"
         [currentPlan]="currentPlan"
         [eventId]="eventIdValue"
         [eventTitle]="event.title"
         [compact]="true"
-        [title]="'Límite de ' + maxExternalAccessLimit + ' acceso(s) externo(s) activo(s) alcanzado'"
-        description="Cambia de plan para habilitar hasta 3 (Essential), 10 (Signature) o 30 (Experience) enlaces activos simultáneos.">
+        [title]="'Límite de ' + maxExternalAccessLimit + ' enlaces sin revocar alcanzado'"
+        description="Revoca un enlace que ya no uses o cambia de plan para crear más.">
       </app-plan-locked-section>
-
-      <!-- Formulario Crear Link -->
-      <div
-        style="display:grid; gap:14px; margin-bottom:20px; background:var(--nw-surface-2); padding:20px; border-radius:var(--nw-radius-sm); border:1px solid var(--nw-border); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; align-items: end;">
-          <div>
-            <span
-              style="font-size:13px; font-weight:600; color:var(--nw-text-2); display: block; margin-bottom: 6px;">Sección
-              / Rol</span>
-            <select class="nw-select" [(ngModel)]="accessLinkForm.role" (ngModelChange)="onAccessRoleChange()"
-              style="height:40px; padding:6px 12px; font-size:13px; cursor:pointer;">
-              <option value="check_in">Check-in</option>
-              <option value="guest_portal">Portal del Invitado (Mis Fotos, Álbum, Canciones y Pase)</option>
-              <option value="photographer">Fotógrafo: subir y ver mis fotos</option>
-              <option value="album_review">Revisión y moderación de álbum</option>
-              <option value="album_view">Ver Álbum: galería de fotos aprobadas</option>
-              <option value="client_view">Vista cliente / anfitrión</option>
-              <option value="guest_ops">Operación invitados</option>
-              <option value="dj">Sección DJ (Canciones)</option>
-              <option value="integration_api">API integración externa</option>
-            </select>
+        <form class="people-pane tools-form" *ngIf="newLinkOpen" #linkForm="ngForm" (ngSubmit)="createAccessLink()">
+          <h3>Nuevo enlace temporal</h3>
+          <div class="fields">
+            <label>Tipo de acceso<select name="accessRole" [ngModel]="accessLinkForm.role" (ngModelChange)="accessLinkForm.role=$event; onAccessRoleChange()">
+              <option *ngFor="let role of accessRoles" [value]="role.key">{{ role.label }}</option>
+            </select></label>
+            <label>Nombre (opcional)<input name="accessName" [(ngModel)]="accessLinkForm.label" placeholder="Ej. Recepción principal"></label>
+            <label>Vigencia en días<input type="number" required min="1" max="90" step="1" name="days" [(ngModel)]="accessLinkForm.days"></label>
           </div>
-          <div>
-            <span
-              style="font-size:13px; font-weight:600; color:var(--nw-text-2); display: block; margin-bottom: 6px;">Etiqueta
-              (DJ Pedro, Barra, etc.)</span>
-            <input class="nw-input" [(ngModel)]="accessLinkForm.label" placeholder="Ej: Staff de Entrada"
-              style="height:40px; padding:8px 12px; font-size:13px;">
-          </div>
-          <div>
-            <span
-              style="font-size:13px; font-weight:600; color:var(--nw-text-2); display: block; margin-bottom: 6px;">Días de
-              validez</span>
-            <input class="nw-input" type="number" min="1" max="90" [(ngModel)]="accessLinkForm.days"
-              style="height:40px; padding:8px; font-size:13px; text-align:center;">
-          </div>
-          <div>
-            <button class="nw-btn nw-btn-primary" (click)="createAccessLink()"
-              style="height:40px; font-size:13px; padding:0 20px; width: 100%;">Crear enlace</button>
-          </div>
-        </div>
-
-        <!-- Switches de Secciones Activas al crear enlace de Portal Invitado u Operación Invitados -->
-        <div *ngIf="hasConfigurableLinkSections(accessLinkForm.role)"
-          style="border-top: 1px solid var(--nw-border); padding-top: 12px; display: grid; gap: 10px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 12.5px; font-weight: 700; color: var(--nw-text);">
-              Secciones habilitadas en este acceso externo:
-            </span>
-            <span style="font-size: 11.5px; color: var(--nw-text-3);">
-              Activa o desactiva los módulos según lo configurado en tu invitación
-            </span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px;">
-            <div *ngFor="let sec of getSectionDefsForRole(accessLinkForm.role)"
-              style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--nw-surface); border: 1px solid var(--nw-border); font-size: 12.5px; font-weight: 600; color: var(--nw-text);">
-              <span>{{ sec.label }}</span>
-              <label class="nw-switch">
-                <input type="checkbox" [(ngModel)]="accessLinkSections[sec.key]">
-                <span class="nw-slider"></span>
+          <ng-container *ngFor="let role of accessRoles"><p class="access-hint" *ngIf="role.key===accessLinkForm.role">{{ role.detail }}</p></ng-container>
+          <small *ngIf="linkForm.controls['days']?.invalid" role="alert">Elige entre 1 y 90 días.</small>
+          <fieldset *ngIf="hasConfigurableLinkSections(accessLinkForm.role)">
+            <legend>Secciones disponibles</legend>
+            <div class="switches">
+              <label class="check" *ngFor="let sec of getSectionDefsForRole(accessLinkForm.role)">
+                <input type="checkbox" [name]="sec.key" [(ngModel)]="accessLinkSections[sec.key]">{{ sec.label }}
               </label>
             </div>
+          </fieldset>
+          <div class="actions">
+            <button type="button" (click)="newLinkOpen=false">Cancelar</button>
+            <button class="primary" [disabled]="linkForm.invalid || savingLink || accessLinkForm.days%1!==0"><lucide-icon name="link" [size]="17"></lucide-icon> {{ savingLink ? 'Creando…' : 'Crear enlace' }}</button>
           </div>
-        </div>
-      </div>
-
-      <!-- Lista de Links -->
-      <div style="display:grid; gap:10px;">
-        <ng-container *ngFor="let link of eventAccessLinks">
-          <div *ngIf="!link.revokedAt" class="nw-access-link-item">
-            <div style="min-width:0; display:grid; gap:4px; flex: 1; max-width: 100%;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong style="font-size:14px; color:var(--nw-text); word-break: break-all; overflow-wrap: anywhere;">{{
-                  link.label || link.role }}</strong>
-                <span class="nw-pill info"
-                  style="font-size:10px; padding:2px 8px; text-transform:uppercase; font-weight: 700;">{{ link.role
-                  }}</span>
-                <span class="nw-pill success"
-                  style="font-size:10px; padding:2px 8px; background:rgba(74,127,98,0.08); color:var(--nw-success); font-weight: 700;">Activo</span>
-              </div>
-              <div
-                style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--nw-text-3); flex-wrap: wrap; min-width:0; max-width:100%;">
-                <div (click)="copyAccessLinkUrl(link)"
-                  style="cursor: pointer; display: flex; align-items: flex-start; gap: 4px; color: var(--nw-accent); word-break: break-all; overflow-wrap: anywhere; min-width: 0; max-width: 100%;"
-                  title="Copiar enlace">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 3px;">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                  </svg>
-                  <span
-                    style="text-decoration: underline; font-weight: 500; word-break: break-all; overflow-wrap: anywhere;">{{
-                    getNewAccessUrl(link) }}</span>
-                </div>
-                <span>•</span>
-                <span style="white-space: nowrap;">Expira: {{ formatShortDate(link.expiresAt) }}</span>
-              </div>
-              <div *ngIf="link.role === 'integration_api'"
-                style="display:grid; gap:6px; padding:10px 14px; background:var(--nw-surface-2); border-radius:8px; border:1px solid var(--nw-border); margin-top:6px; min-width:0; max-width:100%; box-sizing: border-box;">
-                <div
-                  style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 6px;">
-                  <span style="font-size:12px; color:var(--nw-text-2); word-break: break-all; overflow-wrap: anywhere;">
-                    Token API:
-                    <strong style="word-break: break-all; overflow-wrap: anywhere;">
-                      {{ isTokenVisible(link._id || link.id) ? (link.accessToken || link.tokenPreview || 'Disponible al
-                      crear el enlace') : '••••••••••••••••••••••••••••••••••••••••' }}
-                    </strong>
-                  </span>
-                  <button type="button" (click)="toggleTokenVisibility(link._id || link.id)"
-                    class="nw-btn nw-btn-ghost nw-btn-sm"
-                    style="padding:2px 6px; height:24px; font-size:11px; display:inline-flex; align-items:center; gap:4px; flex-shrink: 0;">
-                    <svg *ngIf="!isTokenVisible(link._id || link.id)" viewBox="0 0 24 24" width="13" height="13"
-                      fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <svg *ngIf="isTokenVisible(link._id || link.id)" viewBox="0 0 24 24" width="13" height="13"
-                      fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path
-                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
-                      </path>
-                      <line x1="1" y1="1" x2="23" y2="23"></line>
-                    </svg>
-                    <span>{{ isTokenVisible(link._id || link.id) ? 'Ocultar' : 'Mostrar' }}</span>
-                  </button>
-                </div>
-                <code
-                  style="font-size:11px; color:var(--nw-text-3); word-break:break-all; overflow-wrap: anywhere; font-family:monospace; background:var(--nw-surface); padding:4px 8px; border-radius:4px; border:1px solid var(--nw-border); max-width: 100%; box-sizing: border-box;">
-                  Authorization: Bearer {{ isTokenVisible(link._id || link.id) ? (link.accessToken || '[token]') : '••••••••••••••••••••••••••••••••••••••••' }}
-                </code>
-              </div>
-            </div>
-            <div class="nw-access-link-actions">
-              <a class="nw-btn nw-btn-ghost nw-btn-sm" [href]="getNewAccessUrl(link)" target="_blank"
-                style="height:32px; padding: 0 12px; font-size:12px;">Abrir</a>
-              <button *ngIf="hasConfigurableLinkSections(link.role)" class="nw-btn nw-btn-ghost nw-btn-sm"
-                type="button" (click)="toggleExistingLinkSectionsPanel(link)"
-                style="height:32px; padding: 0 12px; font-size:12px;">
-                Secciones ({{ getActiveExistingLinkSectionsCount(link) }}/{{ getSectionDefsForRole(link.role).length }})
-              </button>
-              <button *ngIf="link.role === 'integration_api' && link.accessToken" class="nw-btn nw-btn-ghost nw-btn-sm"
-                type="button" (click)="copyAccessToken(link)"
-                style="height:32px; padding: 0 12px; font-size:12px;">Copiar token</button>
-              <button class="nw-btn nw-btn-danger nw-btn-sm" (click)="revokeAccessLink(link)"
-                style="height:32px; padding: 0 12px; font-size:12px;">Revocar</button>
-            </div>
-          </div>
-
-          <!-- Panel de switches de secciones para enlaces externos activos -->
-          <div *ngIf="!link.revokedAt && hasConfigurableLinkSections(link.role) && expandedAccessLinkId === (link._id || link.id)"
-            style="margin-top: -4px; padding: 14px 16px; border-radius: 10px; background: var(--nw-surface-2); border: 1px solid var(--nw-border); display: grid; gap: 10px;">
-            <strong style="font-size: 12.5px; color: var(--nw-text);">
-              Activar o desactivar secciones de "{{ link.label || link.role }}"
-            </strong>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px;">
-              <div *ngFor="let sec of getSectionDefsForRole(link.role)"
-                style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--nw-surface); border: 1px solid var(--nw-border); font-size: 12.5px; font-weight: 600; color: var(--nw-text);">
-                <span>{{ sec.label }}</span>
-                <label class="nw-switch">
-                  <input type="checkbox"
-                    [checked]="isExistingLinkSectionActive(link, sec.key)"
-                    [disabled]="updatingAccessLinkId === (link._id || link.id)"
-                    (change)="toggleExistingLinkSection(link, sec.key, $any($event.target).checked)">
-                  <span class="nw-slider"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </ng-container>
-
-        <div *ngIf="!hasActiveLinks()"
-          style="padding:24px; text-align:center; color:var(--nw-text-3); font-size:13.5px; background:var(--nw-surface-2); border-radius:var(--nw-radius-sm); border:1px dashed var(--nw-border);">
-          No hay enlaces de acceso temporal activos.
-        </div>
-
-        <!-- Bloque Colapsado de Enlaces Revocados -->
-        <div *ngIf="hasRevokedLinks()"
-          style="margin-top: 14px; border-top: 1px solid var(--nw-border); padding-top: 14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"
-            (click)="collapsedRevokedAccess = !collapsedRevokedAccess">
-            <span
-              style="font-size:12.5px; font-weight:700; color:var(--nw-text-3); display: flex; align-items: center; gap: 8px;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-text-3);">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-              </svg>
-              Enlaces de Acceso Revocados ({{ revokedLinksCount }})
-            </span>
-            <button type="button" class="nw-collapse-btn" style="padding:2px 8px; font-size:11px;">
-              {{ collapsedRevokedAccess ? '▼ Mostrar' : '▲ Ocultar' }}
+        </form>
+        <div class="people-pane">
+          <div class="totals" role="group" aria-label="Filtrar accesos">
+            <button class="confirmed" [attr.aria-pressed]="linkFilter==='active'" (click)="linkFilter='active'">
+              <span>Vigentes</span><strong>{{ activeLinksCount }}</strong>
+            </button>
+            <button class="pending" [attr.aria-pressed]="linkFilter==='expired'" (click)="linkFilter='expired'">
+              <span>Vencidos</span><strong>{{ expiredLinksCount }}</strong>
+            </button>
+            <button class="declined" [attr.aria-pressed]="linkFilter==='revoked'" (click)="linkFilter='revoked'">
+              <span>Revocados</span><strong>{{ revokedLinksCount }}</strong>
+            </button>
+            <button class="all" [attr.aria-pressed]="linkFilter==='all'" (click)="linkFilter='all'">
+              <span>Todos</span><strong>{{ eventAccessLinks.length }}</strong>
             </button>
           </div>
-          <div *ngIf="!collapsedRevokedAccess" style="margin-top:10px; display:grid; gap:10px;">
-            <ng-container *ngFor="let link of eventAccessLinks">
-              <div *ngIf="link.revokedAt" class="nw-access-link-item"
-                style="padding:12px 14px; background:var(--nw-surface-2); opacity: 0.65;">
-                <div style="min-width:0; display:grid; gap:4px; flex: 1; max-width: 100%;">
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong
-                      style="font-size:13.5px; color:var(--nw-text-2); word-break: break-all; overflow-wrap: anywhere;">{{
-                      link.label || link.role }}</strong>
-                    <span class="nw-pill"
-                      style="font-size:9.5px; padding:2px 6px; text-transform:uppercase; font-weight: 700; background: var(--nw-border); color: var(--nw-text-3);">{{
-                      link.role }}</span>
-                    <span class="nw-pill danger"
-                      style="font-size:9.5px; padding:2px 6px; font-weight: 700;">Revocado</span>
-                  </div>
-                  <div
-                    style="font-size:11.5px; color:var(--nw-text-3); word-break: break-all; overflow-wrap: anywhere;">
-                    Expira: {{ formatShortDate(link.expiresAt) }}
-                  </div>
+          <div class="people-tools">
+            <label class="person-search"><lucide-icon name="search" [size]="17"></lucide-icon><input [(ngModel)]="linkQuery" aria-label="Buscar acceso" placeholder="Nombre o tipo de acceso"></label>
+            <button *ngIf="linkQuery" (click)="linkQuery=''"><lucide-icon name="x" [size]="17"></lucide-icon> Limpiar</button>
+          </div>
+          <article class="line" *ngFor="let link of visibleLinks">
+            <div class="bar">
+              <div class="signature">
+                <span class="emblem"><lucide-icon [name]="link.role==='dj' ? 'music' : link.role==='integration_api' ? 'key-round' : 'link'" [size]="19"></lucide-icon></span>
+                <div><h3>{{ link.label || accessRoleLabel(link.role) }}</h3>
+                  <small *ngIf="link.label">{{ accessRoleLabel(link.role) }}</small>
+                  <small>{{ link.revokedAt ? 'Revocado el ' + formatShortDate(link.revokedAt) :
+                    (linkState(link)==='expired' ? 'Venció el ' : 'Vence el ') + formatShortDate(link.expiresAt) }}</small>
                 </div>
               </div>
+              <span class="flag" [class.success]="linkState(link)==='active'" [class.warning]="linkState(link)==='expired'">
+                {{ link.revokedAt ? 'Revocado' : linkState(link)==='expired' ? 'Vencido' : 'Vigente' }}
+              </span>
+              <div class="actions" *ngIf="!link.revokedAt">
+                <ng-container *ngIf="linkState(link)==='active'">
+                  <button [disabled]="!getNewAccessUrl(link)" (click)="copyAccessLinkUrl(link)"><lucide-icon name="copy" [size]="17"></lucide-icon> Copiar enlace</button>
+                  <a class="action" *ngIf="getNewAccessUrl(link)" [href]="getNewAccessUrl(link)" target="_blank" rel="noopener noreferrer"><lucide-icon name="external-link" [size]="17"></lucide-icon> Abrir</a>
+                  <button *ngIf="hasConfigurableLinkSections(link.role)" [attr.aria-expanded]="expandedAccessLinkId===(link._id || link.id)"
+                    (click)="toggleExistingLinkSectionsPanel(link)"><lucide-icon name="sliders-horizontal" [size]="17"></lucide-icon> Secciones ({{ getActiveExistingLinkSectionsCount(link) }}/{{ getSectionDefsForRole(link.role).length }})</button>
+                </ng-container>
+                <button class="danger" [disabled]="!!updatingAccessLinkId" (click)="revokeAccessLink(link)"><lucide-icon name="lock" [size]="17"></lucide-icon> Revocar</button>
+              </div>
+            </div>
+            <ng-container *ngIf="linkState(link)==='active'">
+              <fieldset *ngIf="hasConfigurableLinkSections(link.role) && expandedAccessLinkId && expandedAccessLinkId===(link._id || link.id)">
+                <legend>Secciones de {{ link.label || accessRoleLabel(link.role) }}</legend>
+                <div class="switches">
+                  <label class="check" *ngFor="let sec of getSectionDefsForRole(link.role)">
+                    <input type="checkbox" [disabled]="!!updatingAccessLinkId" [checked]="isExistingLinkSectionActive(link,sec.key)"
+                      (change)="toggleExistingLinkSection(link,sec.key,$any($event.target).checked); $any($event.target).checked=isExistingLinkSectionActive(link,sec.key)">
+                    {{ sec.label }}
+                  </label>
+                </div>
+              </fieldset>
+              <div class="token" *ngIf="link.role==='integration_api'">
+                <div class="bar">
+                  <strong>Token de integración</strong>
+                  <div class="actions">
+                    <button (click)="toggleTokenVisibility(link._id || link.id)" [attr.aria-pressed]="isTokenVisible(link._id || link.id)">
+                      <lucide-icon name="eye" [size]="17"></lucide-icon> {{ isTokenVisible(link._id || link.id) ? 'Ocultar' : 'Mostrar' }}
+                    </button>
+                    <button *ngIf="link.accessToken" (click)="copyAccessToken(link)"><lucide-icon name="copy" [size]="17"></lucide-icon> Copiar token</button>
+                  </div>
+                </div>
+                <code *ngIf="isTokenVisible(link._id || link.id)">{{ link.accessToken ? 'Authorization: Bearer ' + link.accessToken : (link.tokenPreview || 'El token completo solo se muestra al crearlo.') }}</code>
+              </div>
+              <details><summary>Ver enlace</summary><code>{{ getNewAccessUrl(link) }}</code></details>
             </ng-container>
+          </article>
+          <div class="empty" *ngIf="!visibleLinks.length">
+            <lucide-icon name="key-round" [size]="26"></lucide-icon><strong>{{ linkQuery ? 'No hay coincidencias' : linkFilter==='active' ? 'No hay enlaces vigentes' : 'No hay enlaces en esta vista' }}</strong>
+            <button *ngIf="eventAccessLinks.length" (click)="linkFilter='all';linkQuery=''">Ver todos los enlaces</button>
           </div>
         </div>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #pendingAccess>
+      <div class="people-pane empty" role="status" *ngIf="(focusSection==='team' ? membersState : linksState) as state">
+        <strong>{{ state==='loading' ? 'Cargando…' : 'No se pudieron cargar los accesos' }}</strong>
+        <button *ngIf="state==='error'" (click)="loadTabData()">Reintentar</button>
       </div>
-    </div>
-  </div>
-
-
+    </ng-template>
+  </section>
   <!-- Planes y Pagos -->
   <div *ngIf="focusSection==='plans' && canViewPlan" class="nw-card" data-event-section="plans" [class.is-collapsed]="collapsedCards['plans']" style="margin-top:16px;">
     <div class="nw-card-header"

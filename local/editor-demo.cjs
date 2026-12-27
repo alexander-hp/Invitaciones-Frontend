@@ -28,7 +28,8 @@ const eventDemo = process.env.DEMO_EVENT === '1';
 const eventPlan = { ...seatingPlan, key:'experience', name:'Experience', limits:{
   ...seatingPlan.limits, dedications:true, external_portal:true, collective_album:true,
   album_photos:500, album_storage:'5 GB', albumStorageBytes:5368709120,
-  swipe_moderation:true, themed_albums:true, guest_photo_search:true
+  swipe_moderation:true, themed_albums:true, guest_photo_search:true,
+  collaborators:15,external_access:30,maxIntegrationTokens:3,dj:true,qr_checkin:true,integration_tokens:true
 }};
 const samples = ['hero-editorial-couple','gallery-floral-tablescape','gallery-toast-champagne','story-romance-moment'];
 const gallery = samples.map((file,index)=>({
@@ -47,10 +48,23 @@ const demoLinks=['guest_portal','album_view','photographer','guest_portal'].map(
   _id:'60606060606060606060606'+n,label:['Recepción','Galería del evento','Equipo de fotografía','Ensayo'][n],
   role,expiresAt:n===3?'2024-05-23T00:00:00Z':'2030-01-01T00:00:00Z',url:'/new/external-access/demo-'+n
 }));
+const demoPermissions=['view_event','edit_event','view_metrics','manage_guests','manage_tables','check_in','review_album','review_dedications','manage_songs','view_payments'];
+const demoRoles={staff:['view_event','check_in'],organizer:demoPermissions.slice(0,8),dj:['manage_songs'],photographer:['review_album'],owner:demoPermissions,client:['view_event','view_metrics'],venue_owner:['view_event'],vendor:['view_event']};
+const demoMembers=['Ana Torres','Luis García','Mariana López','Daniel Hidalgo','Sara Reyes'].map((name,n)=>{
+  const role=['organizer','staff','photographer','dj','vendor'][n];
+  return {_id:newId(),name,email:'equipo'+n+'@example.test',role,permissions:[...demoRoles[role]],status:['active','invited','active','invited','disabled'][n]};
+});
+const demoSongs=['Luz de patio','Brindis al amanecer','Un día en la sierra','Colores de abril','El jardín de los naranjos','Vista del lago','Después del café','Camino a casa','El faro','Viento del norte','Una tarde más','Hojas de papel','La terraza','Nuestro verano'].map((title,n)=>({
+  _id:newId(),title,artist:['Trío de prueba','Orquesta local','Artista de muestra'][n%3],requesterName:demoMembers[n%4].name,
+  dedication:n===0?'Para quienes cruzaron el país para estar aquí.':'',
+  priority:n===0?'high':'normal',status:n<11?'pending':['approved','played','rejected'][n-11],
+  sourceUrl:n===11?'/assets/demo-sin-reproduccion.mp3':undefined,queuePosition:n+1
+}));
+if(eventDemo)demoLinks.push({_id:newId(),role:'dj',label:'Cabina de prueba',url:'/new/external-access/solo-prueba',expiresAt:'2030-01-01',revokedAt:nextRevision()});
 function demoRecord(items,resource,body,prop) {
   const item=items.find(item=>item._id===resource);
   if(!item)return null;
-  for(const key of ['status','tags','sections'])if(Object.hasOwn(body,key))item[key]=body[key];
+  for(const key of ['status','tags','sections','permissions','priority','prioritySource','promotedAt','promotedTarget'])if(Object.hasOwn(body,key))item[key]=body[key];
   return {[prop]:item};
 }
 event.status='draft';
@@ -59,9 +73,35 @@ event.mode='invitation';
 event.owner=invitation.owner=user.id;
 events.set(eventId,event);
 invitations.set(id,invitation);
+const demoInvitationId=id;
 function reply(url,method,body){
+ if(eventDemo && url==='/analytics/ingest')return {ok:true};
  if(eventDemo && url.startsWith('/events/'+eventId+'/')){
-   const [,section,id]=url.slice(('/events/'+eventId).length).split('/');
+   const [,section,id,action]=url.slice(('/events/'+eventId).length).split('/');
+   const example=invitations.get(demoInvitationId);
+   if(section==='members'){
+     if(method==='GET')return {members:demoMembers,permissions:demoPermissions,rolePermissions:demoRoles};
+     if(method==='POST'){
+       const member={_id:newId(),...body,status:'invited'};
+       demoMembers.unshift(member);
+       return {member,inviteEmailSent:false,inviteEmailError:'Simulación local, sin envío de correos'};
+     }
+     if(method==='DELETE')return demoRecord(demoMembers,id,{status:'disabled'},'member');
+     if(method==='PATCH')return demoRecord(demoMembers,id,body,'member');
+   }
+   if(section==='song-requests'){
+     if(method==='GET')return example && id==='promotion-options'
+       ? {invitations:[{_id:example._id,slug:example.slug,status:example.status,content:{headline:example.content?.headline}}]}
+       : {songRequests:demoSongs};
+     if(method==='PATCH')return demoRecord(demoSongs,id,body.priority?{...body,prioritySource:'manual'}:body,'songRequest');
+     if(method==='POST' && id && action==='promote'){
+       return {...demoRecord(demoSongs,id,{promotedAt:nextRevision(),promotedTarget:body.target},'songRequest'),invitation:{slug:example.slug}};
+     }
+     if(method==='POST' && !id){
+       const songRequest={_id:newId(),...body};demoSongs.unshift(songRequest);
+       return {songRequest};
+     }
+   }
    if(method==='GET' && !id){
      if(section==='album')return {assets:gallery,usage:{bytes:gallery.length*327680,count:gallery.length}};
      if(section==='dedications')return {dedications:notes};
@@ -75,7 +115,8 @@ function reply(url,method,body){
    }
    if(section==='access-links' && method==='POST'){
      const _id=newId();
-     const link={_id,role:body.role,label:body.label,sections:body.sections,url:'/new/external-access/demo-'+_id,expiresAt:new Date(Date.now()+86400000*body.days).toISOString()};
+     const link={_id,role:body.role,label:body.label,sections:body.sections,url:'/new/external-access/demo-'+_id,expiresAt:new Date(Date.now()+86400000*(body.days||7)).toISOString()};
+     if(link.role==='integration_api')link.accessToken='prueba-local-sin-validez';
      demoLinks.unshift(link);
      return {link};
    }

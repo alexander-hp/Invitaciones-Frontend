@@ -15,7 +15,7 @@ import {
 @Component({
   selector: 'app-event-info-tab',
   templateUrl: './event-info-tab.component.html',
-  styleUrls: ['./overview.css']
+  styleUrls: ['./overview.css', '../people.css', '../keepsakes.css', '../controls.css', './access.css']
 })
 export class EventInfoTabComponent implements OnInit, OnChanges {
   @Input() event!: EventModel;
@@ -248,9 +248,62 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   };
 
   collapsedTeamInvite = true;
-  collapsedTeamList = true;
-  collapsedDisabledTeam = true;
-  collapsedRevokedAccess = true;
+  newLinkOpen = false;
+  savingMember = false;
+  savingLink = false;
+  permissionsBusy = false;
+  private loadedAccessEvent = '';
+  teamQuery = '';
+  linkQuery = '';
+  teamFilter: 'all' | 'active' | 'invited' | 'disabled' = 'all';
+  linkFilter: 'active' | 'expired' | 'revoked' | 'all' = 'active';
+  membersState: 'loading' | 'ready' | 'error' = 'loading';
+  linksState: 'loading' | 'ready' | 'error' = 'loading';
+
+  readonly accessRoles: { key: EventAccessRole; label: string; detail: string }[] = [
+    {key:'check_in', label:'Check-in', detail:'Registro de entrada con QR.'},
+    {key:'guest_portal', label:'Portal del invitado', detail:'Fotos, álbum, canciones y pase según las secciones habilitadas.'},
+    {key:'photographer', label:'Fotografía', detail:'Subir y consultar sus propias fotos.'},
+    {key:'album_review', label:'Moderación del álbum', detail:'Revisión de fotos antes de publicarlas.'},
+    {key:'album_view', label:'Galería', detail:'Solo fotos aprobadas.'},
+    {key:'client_view', label:'Cliente o anfitrión', detail:'Vista del evento para el anfitrión.'},
+    {key:'guest_ops', label:'Operación de invitados', detail:'Acceso a los módulos que selecciones.'},
+    {key:'dj', label:'DJ', detail:'Gestión de peticiones de canciones.'},
+    {key:'integration_api', label:'Integración API', detail:'Token privado para conectar una aplicación externa.'}
+  ];
+
+  accessRoleLabel(role: EventAccessRole): string {
+    return this.accessRoles.find(item => item.key === role)?.label || role;
+  }
+
+  linkState(link: EventAccessLinkModel): 'active' | 'expired' | 'revoked' {
+    if (link.revokedAt) return 'revoked';
+    return link.expiresAt && Date.parse(link.expiresAt) <= Date.now() ? 'expired' : 'active';
+  }
+
+  get expiredLinksCount(): number {
+    return this.eventAccessLinks.filter(link => this.linkState(link) === 'expired').length;
+  }
+
+  get invitedCount(): number {
+    return this.eventMembers.filter(member => member.status === 'invited').length;
+  }
+
+  get visibleMembers(): EventMemberModel[] {
+    const query = this.teamQuery.trim().toLowerCase();
+    return this.eventMembers.filter(member =>
+      (this.teamFilter === 'all' || this.teamFilter === member.status) &&
+      [member.email, member.name, this.memberRoleLabel(member.role)].some(value => value?.toLowerCase().includes(query))
+    );
+  }
+
+  get visibleLinks(): EventAccessLinkModel[] {
+    const query = this.linkQuery.trim().toLowerCase();
+    return this.eventAccessLinks.filter(link =>
+      (this.linkFilter === 'all' || this.linkFilter === this.linkState(link)) &&
+      [link.label, this.accessRoleLabel(link.role)].some(value => value?.toLowerCase().includes(query))
+    );
+  }
   visibleTokens: Record<string, boolean> = {};
 
   editingMemberId: string | null = null;
@@ -298,9 +351,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     this.collapsedTeamInvite = !this.collapsedTeamInvite;
   }
 
-  toggleTeamList(): void {
-    this.collapsedTeamList = !this.collapsedTeamList;
-  }
+
 
   accessLinkForm = {
     role: 'check_in' as EventAccessRole,
@@ -353,6 +404,12 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     if (changes['focusSection'] && Object.prototype.hasOwnProperty.call(this.collapsedCards, this.focusSection)) {
       if (this.focusSection==='plans' && this.eventIdValue && !changes['focusSection'].firstChange) this.reloadPayments();
       this.collapsedCards[this.focusSection] = false;
+      this.visibleTokens = {};
+      this.expandedAccessLinkId = '';
+      this.editingMemberId = null;
+      this.newLinkOpen = false;
+      this.linkQuery = this.teamQuery = '';
+      this.collapsedTeamInvite = true;
     }
     if (changes['event'] && !changes['event'].firstChange && (this.event?._id || this.event?.id)) {
       this.loadTabData();
@@ -389,21 +446,36 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       error: () => { this.invitationsFailed=true; }
     });
 
+    this.membersState = this.linksState = 'loading';
+    if (this.eventIdValue !== this.loadedAccessEvent) {
+      this.loadedAccessEvent = this.eventIdValue;
+      this.memberForm = {email:'', name:'', emailConsent:false, role:'staff', permissions:[]};
+      this.linkQuery = this.teamQuery = '';
+      this.teamFilter = 'all';
+      this.linkFilter = 'active';
+      this.eventMembers = [];
+      this.eventAccessLinks = [];
+    }
+    this.visibleTokens = {};
     if (this.isOwner()) this.apiService.listEventMembers(id).subscribe({
       next: res => {
+        if (id !== this.eventIdValue) return;
+        this.membersState = 'ready';
         this.eventMembers = res.members || [];
         this.eventPermissions = res.permissions || [];
         this.rolePermissions = res.rolePermissions || {};
-        if (!this.memberForm.permissions.length && this.rolePermissions['staff']) {
-          this.memberForm.permissions = [...this.rolePermissions['staff']];
-        }
+        if (!this.memberForm.permissions.length && this.collapsedTeamInvite) this.onMemberRoleChange();
       },
-      error: () => {}
+      error: () => { this.membersState = 'error'; }
     });
 
     if (this.isOwner()) this.apiService.listEventAccessLinks(id).subscribe({
-      next: res => { this.eventAccessLinks = res.links || []; },
-      error: () => {}
+      next: res => {
+        if (id !== this.eventIdValue) return;
+        this.eventAccessLinks = res.links || [];
+        this.linksState = 'ready';
+      },
+      error: () => { this.linksState = 'error'; }
     });
 
     this.reloadPayments();
@@ -808,9 +880,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   }
 
   onMemberRoleChange(): void {
-    if (this.rolePermissions[this.memberForm.role]) {
-      this.memberForm.permissions = [...this.rolePermissions[this.memberForm.role]];
-    }
+    this.memberForm.permissions = [...(this.rolePermissions[this.memberForm.role] || [])];
   }
 
   permissionLabel(perm: EventPermission): string {
@@ -862,6 +932,8 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       return;
     }
     if (!this.memberForm.email.trim()) return;
+    if (this.savingMember) return;
+    this.savingMember = true;
     this.apiService.createEventMember(id, {
       email: this.memberForm.email.trim(),
       emailConsent: this.memberForm.emailConsent,
@@ -870,10 +942,15 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       permissions: this.memberForm.permissions
     }).subscribe({
       next: res => {
-        this.eventMembers.push(res.member);
+        this.savingMember = false;
+        this.collapsedTeamInvite = true;
+        this.teamQuery = '';
+        this.teamFilter = 'all';
+        this.eventMembers.unshift(res.member);
         this.memberForm.email = '';
         this.memberForm.emailConsent = false;
         this.memberForm.name = '';
+        this.onMemberRoleChange();
         if (res.inviteEmailSent) {
           this.showSuccess('Miembro invitado y correo enviado correctamente');
         } else {
@@ -881,6 +958,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
         }
       },
       error: err => {
+        this.savingMember = false;
         this.showError(err?.error?.message || 'Error al agregar miembro');
       }
     });
@@ -900,25 +978,20 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
   }
 
   toggleExistingMemberPermission(member: EventMemberModel, perm: EventPermission, checked: boolean): void {
-    if (!member.permissions) {
-      member.permissions = [];
-    }
-    if (checked) {
-      if (!member.permissions.includes(perm)) {
-        member.permissions.push(perm);
-      }
-    } else {
-      member.permissions = member.permissions.filter(p => p !== perm);
-    }
-
+    if (this.permissionsBusy) return;
+    const current = member.permissions || [];
+    const permissions = checked ? [...new Set([...current, perm])] : current.filter(p => p !== perm);
+    this.permissionsBusy = true;
     const id = (this.event._id || this.event.id)!;
     const mId = (member._id || member.id)!;
-    this.apiService.updateEventMember(id, mId, { permissions: member.permissions }).subscribe({
+    this.apiService.updateEventMember(id, mId, { permissions }).subscribe({
       next: res => {
+        this.permissionsBusy = false;
         member.permissions = res.member.permissions;
         this.showSuccess('Permisos actualizados');
       },
       error: err => {
+        this.permissionsBusy = false;
         this.showError(err?.error?.message || 'Error al actualizar permisos');
       }
     });
@@ -1080,11 +1153,11 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       });
       return;
     }
-    if (this.activeLinksCount >= this.maxExternalAccessLimit) {
+    if (this.unrevokedCount >= this.maxExternalAccessLimit) {
       this.planPermissions.openUpgradeModal({
         featureKey: 'external_access',
         featureLabel: 'Accesos externos activos',
-        customMessage: `Tu plan ${this.currentPlan?.name || 'actual'} permite hasta ${this.maxExternalAccessLimit} acceso(s) externo(s) activo(s). Cambia de plan para crear más enlaces simultáneos.`,
+        customMessage: `Tu plan ${this.currentPlan?.name || 'actual'} permite hasta ${this.maxExternalAccessLimit} acceso(s) externo(s) sin revocar. Revoca un enlace que ya no uses o cambia de plan.`,
         currentPlan: this.currentPlan,
         eventId: id,
         eventTitle: this.event?.title
@@ -1099,6 +1172,12 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       }
     }
 
+    if (!Number.isInteger(this.accessLinkForm.days) || this.accessLinkForm.days < 1 || this.accessLinkForm.days > 90) {
+      this.showError('Elige una vigencia de 1 a 90 días completos.');
+      return;
+    }
+    if (this.savingLink) return;
+    this.savingLink = true;
     this.apiService.createEventAccessLink(id, {
       role: this.accessLinkForm.role,
       label: this.accessLinkForm.label || undefined,
@@ -1106,22 +1185,34 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
       ...(sectionsPayload ? { sections: sectionsPayload } : {})
     }).subscribe({
       next: res => {
+        this.savingLink = false;
+        this.newLinkOpen = false;
+        this.linkQuery = '';
+        this.linkFilter = 'active';
         this.eventAccessLinks.unshift(res.link);
         this.accessLinkForm.label = '';
         this.showSuccess('Enlace de acceso externo creado');
       },
       error: err => {
+        this.savingLink = false;
         this.showError(err?.error?.message || 'Error al generar enlace');
       }
     });
   }
 
-  revokeAccessLink(link: EventAccessLinkModel): void {
+  async revokeAccessLink(link: EventAccessLinkModel): Promise<void> {
+    if (link.revokedAt || !await this.confirmDialogService.confirm({
+      title: 'Revocar acceso',
+      message: 'El enlace de ' + (link.label || this.accessRoleLabel(link.role)) + ' dejará de funcionar. Para volver a compartirlo tendrás que crear otro.',
+      confirmText: 'Revocar acceso', cancelText: 'Cancelar', type: 'danger'
+    })) return;
     const id = (this.event._id || this.event.id)!;
     const lId = (link._id || link.id)!;
     this.apiService.revokeEventAccessLink(id, lId).subscribe({
       next: () => {
         link.revokedAt = new Date().toISOString();
+        this.expandedAccessLinkId = '';
+        delete this.visibleTokens[lId];
         this.showSuccess('Enlace revocado correctamente');
       },
       error: err => {
@@ -1136,11 +1227,16 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     if (url.includes('/external-access/') && !url.includes('/new/external-access/')) {
       url = url.replace('/external-access/', '/new/external-access/');
     }
-    return url;
+    try {
+      const parsed = new URL(url, window.location.origin);
+      return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+    } catch {
+      return '';
+    }
   }
 
   copyAccessToken(link: EventAccessLinkModel): void {
-    if (!link.accessToken) return;
+    if (!link.accessToken || this.linkState(link) !== 'active') return;
     navigator.clipboard.writeText(link.accessToken).then(() => {
       this.showSuccess('Token de integracion copiado.');
     }).catch(() => {
@@ -1166,32 +1262,26 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     return this.eventMembers.filter(m => m.status === 'disabled').length;
   }
 
+  // Los vencidos dejan de dar acceso, pero mantienen su lugar hasta revocarse.
+  get unrevokedCount(): number {
+    return this.eventAccessLinks.filter(link => !link.revokedAt).length;
+  }
+
   get activeLinksCount(): number {
-    return this.eventAccessLinks.filter(l => !l.revokedAt).length;
+    return this.eventAccessLinks.filter(link => this.linkState(link) === 'active').length;
   }
 
   get revokedLinksCount(): number {
     return this.eventAccessLinks.filter(l => l.revokedAt).length;
   }
 
-  hasDisabledMembers(): boolean {
-    return this.eventMembers.some(m => m.status === 'disabled');
-  }
-
-  hasActiveMembers(): boolean {
-    return this.eventMembers.some(m => m.status !== 'disabled');
-  }
-
-  hasRevokedLinks(): boolean {
-    return this.eventAccessLinks.some(l => l.revokedAt);
-  }
-
-  hasActiveLinks(): boolean {
-    return this.eventAccessLinks.some(l => !l.revokedAt);
-  }
 
   copyAccessLinkUrl(link: EventAccessLinkModel): void {
     const url = this.getNewAccessUrl(link);
+    if (!url || this.linkState(link) !== 'active') {
+      this.showError('Este enlace ya no está disponible.');
+      return;
+    }
     navigator.clipboard.writeText(url).then(() => {
       this.showSuccess('Enlace de acceso copiado al portapapeles');
     }).catch(() => {
