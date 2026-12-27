@@ -3,6 +3,7 @@
 @import 'animate.css/animate.min.css';
 @import './app/features/new-invitation-editor/new-invitation-editor.component.css';
 @import './app/features/new-invitation-editor/tabs/plans/editor-plans-tab.component.css';
+@import './styles/event-workspace.css';
 
 html,
 body {

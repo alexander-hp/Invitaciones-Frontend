@@ -1,4 +1,5 @@
 import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
+import { invitationGroups, invitationChoices } from '../../shared/invitation-choices';
 import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -12,7 +13,7 @@ import { applyPaletteToVisualDesign, InvitationPaletteColors, paletteFromVisualD
 @Component({
   selector: 'app-new-invitation-editor',
   templateUrl: './new-invitation-editor.component.html',
-  styleUrls: ['./invitation-steps.css']
+  styleUrls: ['./invitation-steps.css', '../../shared/invitation-choices.css', './invitation-flow.css']
 })
 export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   @ViewChild(EditorPlansTabComponent) plansTab?: EditorPlansTabComponent;
@@ -190,6 +191,31 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   activeSectionsCollapsed = false;
   inactiveSectionsCollapsed = true;
   sectionsNavigatorCollapsed = true;
+  readonly choices = invitationChoices;
+  readonly sectionGroups = [{title:'Diseño y acceso',keys:['content','style','access']}, ...invitationGroups];
+  switchModule(key: string): void {
+    const previous = this.isSectionActive(key);
+    this.toggleSectionActive(key,!previous);
+    if (previous !== this.isSectionActive(key)) this.scheduleAutoSave();
+  }
+
+  sectionGroup = 0;
+  get sectionOptions() {
+    const keys = this.sectionGroups[this.sectionGroup].keys;
+    return this.categorizedSections.flatMap(group=>group.items).filter(item=>keys.includes(item.key)).sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key));
+  }
+
+  editModule(key:string, required=false): void {
+    if (!required && key!=='access' && this.isSectionLockedByPlan(key)) { this.toggleSectionActive(key,true); return; }
+    if (!required && !this.isSectionActive(key)) {
+      this.toggleSectionActive(key, true);
+      this.scheduleAutoSave();
+      if (!this.isSectionActive(key)) return;
+    }
+    this.collapsedSections[key] = false;
+    this.setActiveTab(key,true);
+  }
+
   get designStep(): number {
     if (!this.sectionsNavigatorCollapsed) return 3;
     if (this.activeTab === 'plans') return 1;
@@ -203,6 +229,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   openSectionMenu(): void {
     if (!this.sectionsNavigatorCollapsed) return;
+    const group = this.sectionGroups.findIndex(g=>g.keys.includes(this.activeTab));
+    this.sectionGroup = Math.max(0,group);
     this.sectionsNavigatorCollapsed = false;
     setTimeout(() => document.getElementById('sectionsGridHeader')?.scrollIntoView({block:'start'}));
   }
@@ -825,7 +853,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    if (target.closest('.inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, a')) return;
+    if (target.closest('.inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
 

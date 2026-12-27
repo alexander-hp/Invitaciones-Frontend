@@ -1,0 +1,32 @@
+.editor-path,.editor-path a,.section-picker header,.module-edit span,.edit-paper .section-trail button,.edit-paper .data-next{display:flex;align-items:center;gap:10px}
+.editor-path{margin-bottom:15px;min-width:0;font-size:14px}
+.editor-path a{color:#833d48;text-decoration:none;font-weight:650;min-height:44px}
+.editor-path span{color:#766461;border-left:1px solid #ded0c8;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edit-paper .inv-editor-toolbar{border-bottom:1px solid #eadfd8;margin-bottom:20px}
+.edit-paper .inv-editor-heading strong,.section-picker h2{font:normal 30px/1.2 Georgia,serif;color:#38272a;overflow-wrap:anywhere;margin:4px 0}
+.edit-paper #invitationSteps{margin:0;width:min(100%,610px)}
+.edit-paper #invitationSteps button{padding:6px 10px;border-radius:7px}
+.edit-paper #invitationSteps button[aria-current]{background:#faeeed}
+.edit-paper .section-picker{padding:0;background:transparent;border:none;box-shadow:none;max-width:100%;margin:14px 0 25px}
+.section-picker header,.edit-paper .data-next{justify-content:space-between}
+.section-picker header small{color:#843e48;font-size:13px;font-weight:600}
+.section-picker .close-sections{min-height:44px;color:#843e48;font-size:14px;font-weight:600;padding-inline:14px;border-radius:7px;border:1px solid #e6d9d3}
+.section-picker .choice-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.edit-paper .section-trail{padding-bottom:8px}
+.edit-paper .section-trail strong{color:#853b46}
+.edit-paper .section-trail button:last-child lucide-icon{display:flex;transform:rotate(180deg)}
+.edit-paper .data-next{margin:12px 0;flex-wrap:wrap}
+@media(max-width:740px){
+ .editor-path{padding-left:46px;margin-bottom:6px}
+ .edit-paper #invitationSteps{width:100%;margin-top:6px}
+ .edit-paper #invitationSteps button{padding:4px 6px;gap:4px;font-size:13px}
+ .edit-paper .inv-editor-toolbar{padding-bottom:8px}
+ .edit-paper .inv-editor-save-actions button{min-height:42px}
+ .edit-paper .section-trail{gap:4px;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ .edit-paper .section-trail strong{text-align:center;font-size:13px;overflow-wrap:anywhere}
+ .edit-paper .section-trail button{font-size:13px;gap:3px;padding:4px}
+ .section-picker h2{font-size:23px}
+ .section-picker .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .edit-paper .data-next button{min-height:44px;flex:auto;height:auto;white-space:normal}
+}
+@media(max-width:380px){.edit-paper #invitationSteps span{width:18px;height:18px}.edit-paper #invitationSteps button{padding:4px 2px;font-size:12px}.edit-paper .section-trail lucide-icon{display:none}}

@@ -1,9 +1,7 @@
 <section class="communication-workspace">
   <header class="communication-heading" data-tour="comms-header">
     <div>
-      <p class="communication-eyebrow">EVENTO / COMUNICACIÓN</p>
       <h2>Invitaciones y mensajes</h2>
-      <p class="communication-intro">Prepara el mensaje, revisa destinatarios y elige el canal de envío.</p>
     </div>
     <div class="communication-channel-status" role="status">
       <span class="communication-status-dot" [class.is-ready]="whatsappReady"></span>
@@ -43,6 +41,7 @@
   </div>
 
   <app-plan-locked-section
+    [showUpgradeBanner]="false"
     *ngIf="!hasPlanFeature('orchestrator')"
     featureKey="orchestrator"
     [currentPlan]="currentPlan"
@@ -779,7 +778,7 @@
           </span>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:12px;">
           <!-- Opción 1: Pase Genérico (Estándar) -->
           <div (click)="setPassType('generic')"
             [style.borderColor]="passType === 'generic' ? 'var(--nw-accent, #c9a87c)' : 'var(--nw-border)'"
@@ -890,7 +889,7 @@
 
       <div style="display:grid; gap:14px;">
         <!-- Selector de Modo de Entrega con Tarjetas Visuales -->
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:10px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:10px;">
           <!-- Opción 1: Enlace Normal -->
           <div (click)="setDeliveryModeWithImage(false)"
             [style.borderColor]="!deliveryModeWithImage ? 'var(--nw-accent)' : 'var(--nw-border)'"
@@ -1000,7 +999,7 @@
 
           <!-- Grid de Grupos Especiales (Nombres completos sin recorte) -->
           <div
-            style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px; margin-top:4px;">
+            style="display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:12px; margin-top:4px;">
             <div *ngFor="let role of dynamicSpecialRoles"
               style="background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:var(--nw-radius-sm); padding:12px; display:flex; flex-direction:column; gap:8px; box-sizing:border-box;">
               <div
@@ -1263,7 +1262,7 @@
     </div>
 
     <div class="nw-table-wrap" *ngIf="filteredGuests.length > 0">
-      <div class="nw-table-responsive"
+      <div class="nw-table-responsive message-recipients"
         style="overflow-x: auto; max-width: 100%; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc);">
         <table class="nw-table" style="width: 100%; min-width: 760px; margin: 0;">
           <thead>
@@ -1280,17 +1279,17 @@
           <tbody>
             <tr *ngFor="let g of paginatedGuests" [style.opacity]="isExcluded(g) ? '0.5' : '1'"
               [style.background]="isExcluded(g) ? 'rgba(239, 68, 68, 0.04)' : 'transparent'">
-              <td style="text-align:center; white-space:nowrap; padding: 12px 14px;">
+              <td data-field="Enviar" style="text-align:center; white-space:nowrap; padding: 12px 14px;">
                 <input type="checkbox" [checked]="!isExcluded(g)" (change)="toggleException(g)"
                   title="Desmarcar para excluir">
               </td>
-              <td style="white-space:nowrap; padding: 12px 14px;">
+              <td data-field="Invitado" style="white-space:nowrap; padding: 12px 14px;">
                 <strong>{{ g.name }}</strong>
                 <span class="nw-pill danger" *ngIf="isExcluded(g)"
                   style="margin-left:6px; font-size:10px;">Excepción</span>
                 <span class="nw-pill" *ngIf="g.group" style="margin-left:4px; font-size:11px;">{{ g.group }}</span>
               </td>
-              <td style="font-size:12.5px; color:var(--nw-text-2); padding:10px 14px; white-space:nowrap;">
+              <td data-field="Contacto" style="font-size:12.5px; color:var(--nw-text-2); padding:10px 14px; white-space:nowrap;">
                 <div style="display:flex; flex-direction:column; gap:3px;">
                   <div *ngIf="g.email" style="display:inline-flex; align-items:center; gap:4px;">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
@@ -1311,12 +1310,12 @@
                   <span *ngIf="!g.email && !g.phone" style="color:var(--nw-text-3)">Sin contacto</span>
                 </div>
               </td>
-              <td style="font-size:13px; white-space:nowrap; padding: 12px 14px;">
+              <td data-field="Mesa" style="font-size:13px; white-space:nowrap; padding: 12px 14px;">
                 <span *ngIf="g.tableName" class="nw-pill accent">{{ g.tableName }} <small *ngIf="g.seatLabel">/ {{
                     g.seatLabel }}</small></span>
                 <span *ngIf="!g.tableName" style="color:var(--nw-text-3)">—</span>
               </td>
-              <td style="white-space:nowrap; padding: 12px 14px;">
+              <td data-field="Pase VIP" style="white-space:nowrap; padding: 12px 14px;">
                 <button class="nw-btn nw-btn-ghost nw-btn-sm"
                   style="min-height:28px; padding:2px 8px; font-size:11.5px; display: inline-flex; align-items: center; gap: 4px;"
                   (click)="downloadGuestPass(g)" [disabled]="downloadingPass === getGuestId(g)"
@@ -1330,7 +1329,7 @@
                   {{ downloadingPass === getGuestId(g) ? 'Generando' : 'Pase' }}
                 </button>
               </td>
-              <td style="white-space:nowrap; padding: 12px 14px;">
+              <td data-field="Seguimiento" style="white-space:nowrap; padding: 12px 14px;">
                 <span class="nw-pill" [class.success]="getCommunicationStatus(g) === 'confirmed'"
                   [class.danger]="getCommunicationStatus(g) === 'failed'"
                   [class.warning]="getCommunicationStatus(g) === 'pending'"
@@ -1339,7 +1338,7 @@
                   {{ communicationLabel(getCommunicationStatus(g)) }}
                 </span>
               </td>
-              <td style="text-align:right; white-space:nowrap; padding: 12px 14px;">
+              <td data-field="Acciones individuales" style="text-align:right; white-space:nowrap; padding: 12px 14px;">
                 <div style="display:flex; align-items:center; justify-content:flex-end; gap:3px; white-space:nowrap;">
                   <button *ngIf="canEmailGuest(g)" class="nw-btn nw-btn-ghost nw-btn-sm"
                     style="min-height:28px; padding:2px 6px; font-size:12px; display: inline-flex; align-items: center; gap: 4px;"

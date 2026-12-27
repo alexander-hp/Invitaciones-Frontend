@@ -183,12 +183,12 @@
       <tbody>
         <tr *ngFor="let r of paginatedRsvps">
           <!-- Nombre Invitado -->
-          <td style="white-space: nowrap; padding: 12px 14px;">
+          <td data-field="Invitado" style="white-space: nowrap; padding: 12px 14px;">
             <strong style="color: var(--nw-text); font-size: 14px;">{{ r.name }}</strong>
           </td>
 
           <!-- Contacto en 2 Líneas Apiladas -->
-          <td style="font-size: 12.5px; color: var(--nw-text-2); padding: 10px 14px; white-space: nowrap;">
+          <td data-field="Contacto" style="font-size: 12.5px; color: var(--nw-text-2); padding: 10px 14px; white-space: nowrap;">
             <div style="display: flex; flex-direction: column; gap: 3px;">
               <div *ngIf="r.phone || r.phoneE164" style="display: flex; align-items: center; gap: 6px; font-weight: 500;">
                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent); flex-shrink: 0;">
@@ -209,14 +209,14 @@
           </td>
 
           <!-- Estado RSVP -->
-          <td style="white-space: nowrap; padding: 12px 14px;">
+          <td data-field="Estado" style="white-space: nowrap; padding: 12px 14px;">
             <span class="nw-pill" [ngClass]="statusPillClass(r.response)" style="font-weight: 600;">
               {{ statusLabel(r.response) }}
             </span>
           </td>
 
           <!-- Acompañantes -->
-          <td style="white-space: nowrap; padding: 12px 14px;">
+          <td data-field="Acompañantes" style="white-space: nowrap; padding: 12px 14px;">
             <div style="display: flex; flex-direction: column; gap: 2px;">
               <span style="font-weight: 700; font-size: 13px;">
                 {{ r.companions || 0 }} {{ (r.companions || 0) === 1 ? 'persona' : 'personas' }}
@@ -234,7 +234,7 @@
           </td>
 
           <!-- Menú y Preguntas Personalizadas -->
-          <td style="padding: 10px 14px;">
+          <td data-field="Menú / Respuestas" style="padding: 10px 14px;">
             <div *ngIf="getCustomAnswersList(r).length > 0" style="display: flex; flex-direction: column; gap: 4px; max-width: 320px;">
               <span *ngFor="let qa of getCustomAnswersList(r)" class="nw-pill" style="font-size: 11.5px; padding: 3px 8px; line-height: 1.3; text-align: left; background: var(--nw-surface-2, #f5f1ea); border: 1px solid var(--nw-border, #eadecc); display: inline-block; word-break: break-word;">
                 <strong style="color: var(--nw-accent, #c9a96e);">{{ qa.label }}:</strong> {{ qa.value }}
@@ -244,13 +244,13 @@
           </td>
 
           <!-- Mensaje -->
-          <td style="max-width: 240px; color: var(--nw-text-2); font-size: 13px; padding: 12px 14px;">
+          <td data-field="Mensaje" style="max-width: 240px; color: var(--nw-text-2); font-size: 13px; padding: 12px 14px;">
             <span *ngIf="r.message" style="font-style: italic;">“{{ r.message }}”</span>
             <span *ngIf="!r.message" style="color: var(--nw-text-3);">—</span>
           </td>
 
           <!-- Fecha -->
-          <td style="color: var(--nw-text-3); font-size: 12px; white-space: nowrap; padding: 12px 14px; text-align: right;">
+          <td data-field="Fecha" style="color: var(--nw-text-3); font-size: 12px; white-space: nowrap; padding: 12px 14px; text-align: right;">
             {{ formatShortDate(r.createdAt || '') || '—' }}
           </td>
         </tr>

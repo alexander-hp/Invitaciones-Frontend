@@ -46,9 +46,7 @@
           {{ guests.length }} / {{ maxGuestsLimit }} invitados
         </span>
       </h2>
-      <p style="margin: 4px 0 0; font-size: 13px; color: var(--nw-text-2, #6e6157);">
-        Administra la lista de tus invitados, asignación de mesas, pases y confirma asistencias RSVP.
-      </p>
+
     </div>
 
     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -164,17 +162,18 @@
   <app-plan-locked-section
     *ngIf="!hasPlanFeature('qr_checkin')"
     featureKey="qr_checkin"
+    [showUpgradeBanner]="false"
     [currentPlan]="currentPlan"
     [eventId]="eventId"
     [compact]="true"
-    [showUpgradeBanner]="guests.length < maxGuestsLimit"
+
     title="Check-in QR, NIP individual y Pases VIP disponibles desde Essential"
     description="Tu lista e importación/exportación Excel y CSV están activas. Cambia de plan para activar Check-in QR, NIP individual y pases VIP personalizados.">
   </app-plan-locked-section>
 
   <!-- Barra de Filtros -->
   <div data-tour="guests-filters"
-    style="display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; margin-bottom: 20px; background: var(--nw-surface-2, #f5f1ea); padding: 10px 14px; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc); overflow-x: auto;">
+    style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; background: var(--nw-surface-2, #f5f1ea); padding: 10px 14px; border-radius: var(--nw-radius-sm, 12px); border: 1px solid var(--nw-border, #eadecc); ">
     <div style="flex: 1; min-width: 220px; position: relative;">
       <input class="nw-input" [(ngModel)]="guestSearch" (ngModelChange)="guestPage = 1"
         placeholder="Buscar por nombre, email, teléfono o grupo..."
@@ -358,27 +357,27 @@
       </thead>
       <tbody>
         <tr *ngFor="let g of paginatedGuests">
-          <td style="white-space:nowrap; padding: 12px 14px;">
+          <td data-field="Nombre" style="white-space:nowrap; padding: 12px 14px;">
             <strong>{{ g.name }}</strong>
             <span *ngIf="g.checkedIn || g.checkedInAt" class="nw-pill success"
               style="margin-left:6px; font-size:10px;">Check-in</span>
           </td>
-          <td style="white-space:nowrap; padding: 12px 14px;">
+          <td data-field="Grupo" style="white-space:nowrap; padding: 12px 14px;">
             <span *ngIf="g.group" class="nw-pill">{{ g.group }}</span>
             <span *ngIf="!g.group" style="color:var(--nw-text-3)">—</span>
           </td>
-          <td style="white-space:nowrap; padding: 12px 14px;">
+          <td data-field="Mesa" style="white-space:nowrap; padding: 12px 14px;">
             <span *ngIf="g.tableName" class="nw-pill accent">{{ g.tableName }}</span>
             <span *ngIf="!g.tableName" style="color:var(--nw-text-3)">—</span>
           </td>
-          <td style="white-space:nowrap; padding: 12px 14px;">
+          <td data-field="Confirmación" style="white-space:nowrap; padding: 12px 14px;">
             <span class="nw-pill" [class.success]="g.status === 'confirmed'" [class.warning]="g.status === 'pending'"
               [class.danger]="g.status === 'declined'">
               {{ g.status === 'confirmed' ? 'Confirmado' : (g.status === 'declined' ? 'Rechazado' : 'Pendiente') }}
             </span>
           </td>
-          <td style="white-space:nowrap; padding: 12px 14px;">{{ (g.allowedCompanions || 0) + 1 }} personas</td>
-          <td style="white-space:nowrap; padding: 12px 14px; text-align:center;">
+          <td data-field="Pases" style="white-space:nowrap; padding: 12px 14px;">{{ (g.allowedCompanions || 0) + 1 }} personas</td>
+          <td data-field="NIP" style="white-space:nowrap; padding: 12px 14px; text-align:center;">
             <ng-container *ngIf="isEventPinMode; else individualGuestPin">
               <span title="NIP único del evento (misma clave para todos los invitados)"
                 style="font-family:monospace; font-weight:700; font-size:12px; letter-spacing:1.5px; background:rgba(197, 155, 108, 0.16); color:var(--nw-accent, #c09c78); padding:3px 7px; border-radius:6px; border:1px solid rgba(197, 155, 108, 0.45);">
@@ -395,7 +394,7 @@
           </td>
 
           <!-- Contacto Dividido en 2 Líneas (Teléfono arriba, Email abajo) -->
-          <td style="font-size:12.5px; color:var(--nw-text-2); padding: 10px 14px; white-space:nowrap;">
+          <td data-field="Contacto" style="font-size:12.5px; color:var(--nw-text-2); padding: 10px 14px; white-space:nowrap;">
             <div style="display:flex; flex-direction:column; gap:3px;">
               <div *ngIf="g.phone" style="display:flex; align-items:center; gap:6px; font-weight:500;">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
@@ -420,7 +419,7 @@
             </div>
           </td>
 
-          <td style="text-align:right; white-space:nowrap; padding: 12px 14px;">
+          <td data-field="Acciones" style="text-align:right; white-space:nowrap; padding: 12px 14px;">
             <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openGuestForm(g)"
               style="display: inline-flex; align-items: center; gap: 4px;">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"

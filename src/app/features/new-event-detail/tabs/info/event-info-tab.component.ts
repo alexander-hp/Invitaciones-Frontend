@@ -146,7 +146,7 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     return this.plans.find(p=>p.key===code)?.name || ({essential:'Essential',signature:'Signature',experience:'Experience'} as Record<string,string>)[code] || code || 'Plan del evento';
   }
   private paymentRequest = 0;
-  get demoPayments():boolean {return window.location.hostname==='127.0.0.1' && window.location.port==='4294';}
+  get demoPayments():boolean {return window.location.hostname==='127.0.0.1' && ['4294','4295','4296'].includes(window.location.port);}
   reloadPayments(): void {
     if (!this.canViewPlan) return;
     const id=this.eventIdValue;

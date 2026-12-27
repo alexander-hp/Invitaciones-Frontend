@@ -2,8 +2,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '../dist/evento-local');
-const port = Number(process.env.DEMO_PORT || 4294);
+const root = path.resolve(__dirname, '../dist/recorrido-local');
+const port = Number(process.env.DEMO_PORT || 4296);
 const eventId = '111111111111111111111111', id = '222222222222222222222222';
 let revision = Date.now();
 const nextRevision = () => new Date(++revision).toISOString();
@@ -53,7 +53,7 @@ function reply(url,method,body){
  if(url==='/auth/me')return {user};
  if(url==='/invitations')return {invitations:[...invitations.values()]};
  if(url==='/events')return {events:[...events.values()]};
- if(url==='/dashboard' || url.startsWith('/dashboard/event/'))return {metrics:{events:events.size,guests:0,confirmed:0,declined:0,pending:0}};
+ if(url==='/dashboard' || url.startsWith('/dashboard/event/'))return {metrics:{events:events.size,guests:url.endsWith(eventId)?3:0,confirmed:url.endsWith(eventId)?1:0,declined:url.endsWith(eventId)?1:0,pending:url.endsWith(eventId)?1:0}};
  if(url==='/invitations/'+key && method==='PATCH' && invitation){
    if(body.content)invitation.content={...invitation.content,...body.content};
    for(const field of ['slug','template','rsvpSettings']){
@@ -77,6 +77,21 @@ function reply(url,method,body){
      event.updatedAt=nextRevision();
    }else if(method!=='GET')return null;
    return {event};
+ }
+ // Keep the examples local to the seeded event; newly created events start empty.
+ if(url==='/guests/event/'+eventId || url==='/rsvps/event/'+eventId) {
+   const guests = ['Ana Torres','Luis García','Mariana López'].map((name,index)=>({
+     _id:'33333333333333333333333'+index, name, event:eventId,
+     email:'invitado'+index+'@example.test', group:index===0?'Familia':'Amigos',
+     tableName:index===0?'Jardín':'', allowedCompanions:index===0?1:0,
+     phone:'', status:['confirmed','pending','declined'][index], extraFields:{}
+   }));
+   if(url.startsWith('/guests/'))return {guests};
+   return {rsvps:[0,2].map(index=>({
+     _id:'44444444444444444444444'+index,name:guests[index].name,email:guests[index].email,
+     response:index===0?'confirmed':'declined',companions:index===0?1:0,createdAt:events.get(eventId).updatedAt,
+     message:index===0?'¡Nos vemos en la hacienda!':'Gracias por invitarnos.'
+   }))};
  }
  if(url==='/payments/status'){
    const pending=body.demoEventId===eventId;

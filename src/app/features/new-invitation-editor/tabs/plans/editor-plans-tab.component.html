@@ -19,15 +19,15 @@
   <div class="design-choices">
     <button type="button" class="method" (click)="focusTemplateCatalog()" [attr.aria-pressed]="showCatalog">
       <img src="assets/template-previews/boda-jardin-imperial.jpg" alt="">
-      <span><b>Plantillas</b><small>Elige y personaliza</small></span>
+      <span><b><lucide-icon name="layers" [size]="18"></lucide-icon>Plantillas</b><small>Elige y personaliza</small></span>
     </button>
     <button type="button" class="method" (click)="showVisualOptions=!showVisualOptions" [attr.aria-expanded]="showVisualOptions">
       <img src="assets/template-previews/boda-desktop-first.jpg" alt="">
-      <span><b>Editor visual</b><small>Biblioteca o lienzo en blanco</small></span>
+      <span><b><lucide-icon name="palette" [size]="18"></lucide-icon>Editor visual</b><small>Biblioteca o lienzo en blanco</small></span>
     </button>
     <button type="button" class="method" (click)="onCreateWithAiClick()">
       <img src="assets/template-previews/boda-teatro.jpg" alt="">
-      <span><b>Crear con IA</b><small>{{canUseAiGenerations() ? remainingAiGenerations + ' disponibles' : 'Consultar acceso'}}</small></span>
+      <span><b><lucide-icon name="sparkles" [size]="18"></lucide-icon>Crear con IA</b><small>{{canUseAiGenerations() ? remainingAiGenerations + ' disponibles' : 'Consultar acceso'}}</small></span>
     </button>
   </div>
 

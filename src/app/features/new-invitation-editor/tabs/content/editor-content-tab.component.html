@@ -5,15 +5,43 @@
       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
     </svg>
-    <h3 style="margin:0;">Contenido Principal</h3>
+    <h3 style="margin:0">El mensaje de tu invitación</h3>
   </div>
   <div class="nw-card-body" style="padding-top:16px;">
-    <div class="nw-form-grid" style="gap:16px;">
+    <div class="nw-form-grid" style="gap:16px">
+      <label class="nw-label">Titular
+        <input class="nw-input" [(ngModel)]="invitation.content.headline" placeholder="Boda Ana & Carlos">
+      </label>
+      <label class="nw-label">Subtítulo
+        <input class="nw-input" [(ngModel)]="invitation.content.subheadline"
+          placeholder="Nos encantaría que nos acompañes">
+      </label>
+    </div>
+    <!-- Variantes de texto -->
+    <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:center;">
+      <span style="font-size:13px; color:var(--nw-text-3); font-weight:600;">Variantes rápidas:</span>
+      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="onApplyVariant('formal')">Texto
+        formal</button>
+      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="onApplyVariant('warm')">Texto cálido</button>
+      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="onApplyVariant('brief')">Texto breve</button>
+    </div>
+    <details class="content-fold">
+      <summary><lucide-icon name="key-round" [size]="19"></lucide-icon>Acceso y enlace</summary>
+      <div class="nw-form-grid">
+      <label class="nw-label">Acceso y Confirmación
+        <select class="nw-select" [ngModel]="invitation.accessMode" (ngModelChange)="onAccessModeChange($event)">
+          <option value="public">Pública: todos pueden verla y confirmar</option>
+          <option value="guest_list">Lista cerrada: solo invitados registrados (Essential+)</option>
+          <option value="specific_users">Por rol específico o grupo (Essential+)</option>
+          <option value="open">Abierta: cualquiera con el enlace</option>
+        </select>
+      </label>
       <div class="nw-form-wide">
-        <label class="nw-label">Slug (URL personalizada)
+        <label class="nw-label">Enlace personalizado
           <input class="nw-input" [(ngModel)]="invitation.slug" [readonly]="!canUseCustomSlug" (click)="onCustomSlugAttempt()" required placeholder="mi-boda">
         </label>
         <app-plan-locked-section
+          [showUpgradeBanner]="false"
           *ngIf="!canUseCustomSlug"
           featureKey="custom_slug"
           [currentPlan]="currentPlan"
@@ -24,122 +52,16 @@
           description="En el plan Free se asigna un enlace automático. Cambia a Essential ($99 MXN) para personalizar tu URL.">
         </app-plan-locked-section>
       </div>
-      <label class="nw-label">Acceso y Confirmación
-        <select class="nw-select" [ngModel]="invitation.accessMode" (ngModelChange)="onAccessModeChange($event)">
-          <option value="public">Pública: todos pueden verla y confirmar</option>
-          <option value="guest_list">Lista cerrada: solo invitados registrados (Essential+)</option>
-          <option value="specific_users">Por rol específico o grupo (Essential+)</option>
-          <option value="open">Abierta: cualquiera con el enlace</option>
-        </select>
-      </label>
-      <label class="nw-label">Titular
-        <input class="nw-input" [(ngModel)]="invitation.content.headline" placeholder="Boda Ana & Carlos">
-      </label>
-      <label class="nw-label">Subtítulo
-        <input class="nw-input" [(ngModel)]="invitation.content.subheadline"
-          placeholder="Nos encantaría que nos acompañes">
-      </label>
-      <div class="nw-form-wide"
-        style="padding:18px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:var(--nw-radius-md);">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
-          <div>
-            <strong style="display:block; font-size:14px; color:var(--nw-text);">Identidad visual del anfitrión</strong>
-            <span style="display:block; margin-top:3px; font-size:12px; color:var(--nw-text-3); line-height:1.45;">
-              Sube cada formato por separado para que se vea correctamente en su ubicación. PNG o WebP transparente, máximo 5 MB por archivo.
-            </span>
-          </div>
-          <span class="nw-pill" [class.success]="invitation.content.brandLogoUrl || invitation.content.brandMonogramUrl || invitation.content.passLogoUrl">
-            {{ (invitation.content.brandLogoUrl || invitation.content.brandMonogramUrl || invitation.content.passLogoUrl) ? 'Identidad configurada' : 'Opcional' }}
-          </span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px;">
-          <section>
-            <strong style="display:block; font-size:13px; color:var(--nw-text);">1. Logo horizontal</strong>
-            <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
-              800 × 400 px. Se usa en encabezados y portadas editoriales. También es el respaldo de los otros formatos.
-            </span>
-            <app-image-dropzone
-              label="Logo horizontal"
-              hint="Arrastra, pega o selecciona el archivo"
-              [currentImageUrl]="invitation.content.brandLogoUrl"
-              [loading]="assetUploading"
-              [disabled]="assetUploading"
-              [canRemove]="true"
-              [compact]="true"
-              iconType="image"
-              (filesSelected)="onBrandAssetSelected('horizontal', $event)"
-              (removeImage)="onRemoveBrandAsset('horizontal')">
-            </app-image-dropzone>
-          </section>
-
-          <section>
-            <strong style="display:block; font-size:13px; color:var(--nw-text);">2. Monograma cuadrado</strong>
-            <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
-              600 × 600 px. Aparece en emblemas circulares o cuadrados de las portadas temáticas.
-            </span>
-            <app-image-dropzone
-              label="Monograma"
-              hint="Arrastra, pega o selecciona el archivo"
-              [currentImageUrl]="invitation.content.brandMonogramUrl"
-              [loading]="assetUploading"
-              [disabled]="assetUploading"
-              [canRemove]="true"
-              [compact]="true"
-              iconType="image"
-              (filesSelected)="onBrandAssetSelected('monogram', $event)"
-              (removeImage)="onRemoveBrandAsset('monogram')">
-            </app-image-dropzone>
-          </section>
-
-          <section>
-            <strong style="display:block; font-size:13px; color:var(--nw-text);">3. Logo para pase VIP</strong>
-            <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
-              1000 × 300 px. Aparece arriba del pase descargable y en la imagen enviada por WhatsApp.
-            </span>
-            <app-image-dropzone
-              label="Logo del pase"
-              hint="Arrastra, pega o selecciona el archivo"
-              [currentImageUrl]="invitation.content.passLogoUrl"
-              [loading]="assetUploading"
-              [disabled]="assetUploading"
-              [canRemove]="true"
-              [compact]="true"
-              iconType="image"
-              (filesSelected)="onBrandAssetSelected('pass', $event)"
-              (removeImage)="onRemoveBrandAsset('pass')">
-            </app-image-dropzone>
-          </section>
-        </div>
-
-        <div style="margin-top:14px;">
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="toggleExternalLogoInput()">
-            {{ showExternalLogoInput ? 'Cancelar enlace externo' : 'Usar un enlace externo' }}
-          </button>
-          <div *ngIf="showExternalLogoInput" style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:10px;">
-            <label class="nw-label" style="flex:1 1 260px;">Enlace externo del logo
-              <input class="nw-input" type="url" [(ngModel)]="externalBrandLogoUrl"
-                placeholder="https://ejemplo.com/logo.png" autocomplete="off">
-            </label>
-            <button type="button" class="nw-btn nw-btn-secondary" (click)="applyExternalBrandLogoUrl()">
-              Aplicar enlace
-            </button>
-          </div>
-          <p *ngIf="externalLogoError" style="margin:8px 0 0; color:var(--nw-danger); font-size:12px;">
-            {{ externalLogoError }}
-          </p>
-          <p *ngIf="showExternalLogoInput" style="margin:8px 0 0; color:var(--nw-text-3); font-size:12px;">
-            Solo usa esta opción si el archivo está alojado fuera de Velisse. La dirección interna de los archivos subidos no se muestra.
-          </p>
-        </div>
-
-        <div style="margin-top:12px; padding:12px 14px; background:var(--nw-surface-2); border-left:3px solid var(--nw-accent); border-radius:6px; font-size:12px; color:var(--nw-text-2); line-height:1.5;">
-          <strong style="color:var(--nw-text);">Compatibilidad automática:</strong>
-          si no subes monograma o logo del pase, se reutilizará el logo horizontal. Los archivos internos se mantienen ocultos y las imágenes conservan su proporción.
-        </div>
+    <p *ngIf="invitation.accessMode === 'guest_list'" style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">
+      En lista cerrada, la persona debe validar su
+      correo o teléfono antes de confirmar asistencia.</p>
+    <p *ngIf="invitation.accessMode === 'specific_users'"
+      style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">Usa roles, grupos, correos o teléfonos para
+      una invitación segmentada: padrinos, damas, VIP o familia.</p>
+    <p *ngIf="invitation.accessMode === 'open' || invitation.accessMode === 'public'"
+      style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">En modo público, cualquiera con el enlace puede
+      ver la invitación y responder o confirmar asistencia.</p>
       </div>
-
-      <!-- Selector de Invitados cuando AccessMode === 'guest_list' -->
       <div *ngIf="invitation.accessMode === 'guest_list'" class="nw-form-wide"
         style="padding:18px; background:var(--nw-surface); border:1px solid var(--nw-accent); border-radius:var(--nw-radius-md); box-shadow:var(--nw-shadow-sm);">
 
@@ -315,6 +237,7 @@
       </div>
       <div class="nw-form-wide" *ngIf="!canUseWhiteLabel">
         <app-plan-locked-section
+          [showUpgradeBanner]="false"
           featureKey="white_label"
           [currentPlan]="currentPlan"
           [eventId]="eventId"
@@ -324,24 +247,108 @@
           description="Cambia a Signature ($249 MXN), Experience ($449 MXN) o Planner Studio para publicar sin la firma de Velisse.">
         </app-plan-locked-section>
       </div>
-    </div>
-    <p *ngIf="invitation.accessMode === 'guest_list'" style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">
-      En lista cerrada, la persona debe validar su
-      correo o teléfono antes de confirmar asistencia.</p>
-    <p *ngIf="invitation.accessMode === 'specific_users'"
-      style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">Usa roles, grupos, correos o teléfonos para
-      una invitación segmentada: padrinos, damas, VIP o familia.</p>
-    <p *ngIf="invitation.accessMode === 'open' || invitation.accessMode === 'public'"
-      style="font-size:13px; color:var(--nw-text-3); margin:12px 0 0;">En modo público, cualquiera con el enlace puede
-      ver la invitación y responder o confirmar asistencia.</p>
+    </details>
+    <details class="content-fold">
+      <summary><lucide-icon name="image" [size]="19"></lucide-icon>Logos y marca</summary>
+      <div class="nw-form-wide"
+        style="padding:18px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:var(--nw-radius-md);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <strong style="display:block; font-size:14px; color:var(--nw-text);">Identidad visual del anfitrión</strong>
+            <span style="display:block; margin-top:3px; font-size:12px; color:var(--nw-text-3); line-height:1.45;">
+              Sube cada formato por separado para que se vea correctamente en su ubicación. PNG o WebP transparente, máximo 5 MB por archivo.
+            </span>
+          </div>
+          <span class="nw-pill" [class.success]="invitation.content.brandLogoUrl || invitation.content.brandMonogramUrl || invitation.content.passLogoUrl">
+            {{ (invitation.content.brandLogoUrl || invitation.content.brandMonogramUrl || invitation.content.passLogoUrl) ? 'Identidad configurada' : 'Opcional' }}
+          </span>
+        </div>
 
-    <!-- Variantes de texto -->
-    <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:center;">
-      <span style="font-size:13px; color:var(--nw-text-3); font-weight:600;">Variantes rápidas:</span>
-      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="onApplyVariant('formal')">Texto
-        formal</button>
-      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="onApplyVariant('warm')">Texto cálido</button>
-      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="onApplyVariant('brief')">Texto breve</button>
-    </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px;">
+          <section>
+            <strong style="display:block; font-size:13px; color:var(--nw-text);">1. Logo horizontal</strong>
+            <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
+              800 × 400 px. Se usa en encabezados y portadas editoriales. También es el respaldo de los otros formatos.
+            </span>
+            <app-image-dropzone
+              label="Logo horizontal"
+              hint="Arrastra, pega o selecciona el archivo"
+              [currentImageUrl]="invitation.content.brandLogoUrl"
+              [loading]="assetUploading"
+              [disabled]="assetUploading"
+              [canRemove]="true"
+              [compact]="true"
+              iconType="image"
+              (filesSelected)="onBrandAssetSelected('horizontal', $event)"
+              (removeImage)="onRemoveBrandAsset('horizontal')">
+            </app-image-dropzone>
+          </section>
+
+          <section>
+            <strong style="display:block; font-size:13px; color:var(--nw-text);">2. Monograma cuadrado</strong>
+            <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
+              600 × 600 px. Aparece en emblemas circulares o cuadrados de las portadas temáticas.
+            </span>
+            <app-image-dropzone
+              label="Monograma"
+              hint="Arrastra, pega o selecciona el archivo"
+              [currentImageUrl]="invitation.content.brandMonogramUrl"
+              [loading]="assetUploading"
+              [disabled]="assetUploading"
+              [canRemove]="true"
+              [compact]="true"
+              iconType="image"
+              (filesSelected)="onBrandAssetSelected('monogram', $event)"
+              (removeImage)="onRemoveBrandAsset('monogram')">
+            </app-image-dropzone>
+          </section>
+
+          <section>
+            <strong style="display:block; font-size:13px; color:var(--nw-text);">3. Logo para pase VIP</strong>
+            <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
+              1000 × 300 px. Aparece arriba del pase descargable y en la imagen enviada por WhatsApp.
+            </span>
+            <app-image-dropzone
+              label="Logo del pase"
+              hint="Arrastra, pega o selecciona el archivo"
+              [currentImageUrl]="invitation.content.passLogoUrl"
+              [loading]="assetUploading"
+              [disabled]="assetUploading"
+              [canRemove]="true"
+              [compact]="true"
+              iconType="image"
+              (filesSelected)="onBrandAssetSelected('pass', $event)"
+              (removeImage)="onRemoveBrandAsset('pass')">
+            </app-image-dropzone>
+          </section>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="toggleExternalLogoInput()">
+            {{ showExternalLogoInput ? 'Cancelar enlace externo' : 'Usar un enlace externo' }}
+          </button>
+          <div *ngIf="showExternalLogoInput" style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:10px;">
+            <label class="nw-label" style="flex:1 1 260px;">Enlace externo del logo
+              <input class="nw-input" type="url" [(ngModel)]="externalBrandLogoUrl"
+                placeholder="https://ejemplo.com/logo.png" autocomplete="off">
+            </label>
+            <button type="button" class="nw-btn nw-btn-secondary" (click)="applyExternalBrandLogoUrl()">
+              Aplicar enlace
+            </button>
+          </div>
+          <p *ngIf="externalLogoError" style="margin:8px 0 0; color:var(--nw-danger); font-size:12px;">
+            {{ externalLogoError }}
+          </p>
+          <p *ngIf="showExternalLogoInput" style="margin:8px 0 0; color:var(--nw-text-3); font-size:12px;">
+            Solo usa esta opción si el archivo está alojado fuera de Velisse. La dirección interna de los archivos subidos no se muestra.
+          </p>
+        </div>
+
+        <div style="margin-top:12px; padding:12px 14px; background:var(--nw-surface-2); border-left:3px solid var(--nw-accent); border-radius:6px; font-size:12px; color:var(--nw-text-2); line-height:1.5;">
+          <strong style="color:var(--nw-text);">Compatibilidad automática:</strong>
+          si no subes monograma o logo del pase, se reutilizará el logo horizontal. Los archivos internos se mantienen ocultos y las imágenes conservan su proporción.
+        </div>
+      </div>
+    </details>
   </div>
 </div>

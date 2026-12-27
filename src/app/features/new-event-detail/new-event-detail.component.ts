@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, Optional, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { invitationGroups, invitationChoices } from '../../shared/invitation-choices';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/api.service';
@@ -51,7 +52,7 @@ interface EventGuideStep {
 @Component({
   selector: 'app-new-event-detail',
   templateUrl: './new-event-detail.component.html',
-  styleUrls: ['./overview-nav.css']
+  styleUrls: ['./overview-nav.css', './event-path.css', '../../shared/invitation-choices.css']
 })
 export class NewEventDetailComponent implements OnInit, OnDestroy {
   sidebarOpen = false;
@@ -89,6 +90,42 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
 
   personalizeSections = false;
   showCreateWizardModal = false;
+  readonly choices = invitationChoices;
+  wizardGroup = 0;
+  readonly sectionGroups = invitationGroups;
+  get wizardOptions() {
+    const keys=this.sectionGroups[this.wizardGroup].keys;
+    return this.wizardSectionDefinitions.filter(sec=>keys.includes(sec.key)).sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key));
+  }
+
+  readonly actionIcons:Record<string,string> = {
+    'table-create':'circle-plus',
+    'table-map':'map','table-assign':'users','table-auto-assign':'sliders-horizontal','rsvp-filters':'sliders-horizontal','rsvp-export':'download',
+    'album-review':'images','album-access':'qr-code','album-filters':'sliders-horizontal'
+  };
+  backToEventHome(): void {
+    this.selectTab('info','',false);
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+
+  get tabShortcuts(): EventQuickLink[] {
+    if (!this.planResolved || !this.event || ['info','guests','communication'].includes(this.activeTab)
+      || this.isTabLockedByPlan(this.activeTab)) return [];
+    return this.quickLinks.filter(link => link.tab===this.activeTab && !!this.actionIcons[link.key]);
+  }
+
+  readonly destinations: {key:Tab; label:string; icon:string}[] = [
+    {key:'info',label:'Resumen',icon:'layers'},
+    {key:'guests',label:'Invitados',icon:'users'},
+    {key:'tables',label:'Mesas',icon:'utensils'},
+    {key:'rsvps',label:'Confirmaciones',icon:'clipboard'},
+    {key:'album',label:'Álbum',icon:'images'},
+    {key:'communication',label:'Comunicación',icon:'send'},
+    {key:'dj',label:'Peticiones al DJ',icon:'music'},
+    {key:'dedications',label:'Dedicatorias',icon:'heart'},
+    {key:'guest-portal',label:'Portal del invitado',icon:'qr-code'},
+    {key:'integration',label:'Integración',icon:'link'}
+  ];
   wizardSections: Record<string, boolean> = {
     guestAlbum: false,
     gallery: true,
@@ -224,7 +261,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
         if (this.selectedSection && !this.isSectionForTab(this.activeTab,this.selectedSection)) this.selectedSection='';
         this.syncTutorialContext();
         this.loadMetricsAndCounts();
-        if (this.selectedSection) this.scrollToSelectedSection(this.selectedSection);
+        if (this.selectedSection && this.activeTab!=='info') this.scrollToSelectedSection(this.selectedSection);
         if (this.pendingAutoTutorial) {
           this.pendingAutoTutorial = false;
           this.consumeTutorialQueryParamAndRun();
@@ -326,6 +363,10 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  closeSwitcher(event: FocusEvent, menu: HTMLDetailsElement): void {
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open=false;
+  }
+
   selectTab(tab: Tab, section = '', replaceUrl = true): void {
     if (!this.canOpenTab(tab)) tab = this.defaultTabForEvent;
     const tabChanged = this.activeTab !== tab;
@@ -334,6 +375,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     this.showQuickSearch = false;
     this.sidebarOpen = false;
     if (tabChanged) {
+      if (!this.selectedSection) window.scrollTo({top:0,behavior:"auto"});
       this.tutorialService?.stopTour();
     }
     this.syncTutorialContext();
@@ -346,7 +388,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
       queryParamsHandling: 'merge',
       replaceUrl
     });
-    if (this.selectedSection) this.scrollToSelectedSection(this.selectedSection);
+    if (this.selectedSection && this.activeTab!=='info') this.scrollToSelectedSection(this.selectedSection);
   }
 
   private getAllowedTutorialSections(): TutorialSectionKey[] {
@@ -410,7 +452,10 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   private scrollToSelectedSection(section: string): void {
     setTimeout(() => {
       if (this.selectedSection !== section) return;
-      document.querySelector(`[data-event-section="${section}"]`)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      if (this.activeTab==='info') { window.scrollTo({top:0,behavior:'auto'}); return; }
+      const target=document.querySelector(`[data-event-section="${section}"]`);
+      if (target && target.getClientRects().length) target.scrollIntoView({behavior:'auto',block:'start'});
+      else document.querySelector('.event-path')?.scrollIntoView({block:'start'});
     }, 80);
   }
 
@@ -488,14 +533,11 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   }
 
   get currentLocationLabel(): string {
-    if (this.selectedSection) return this.quickLinks.find(link => link.tab === this.activeTab && link.section === this.selectedSection)?.label || 'Información';
-    const labels: Partial<Record<Tab, string>> = {
-      guests: 'Invitados', tables: 'Mesas', rsvps: 'Confirmaciones', album: 'Álbum',
-      communication: 'Comunicación', dj: 'DJ', dedications: 'Dedicatorias',
-      'guest-portal': 'Portal del invitado',
-      integration: 'Integración externa', logs: 'Historial', guide: 'Guía'
-    };
-    return labels[this.activeTab] || 'Información';
+    if (this.activeTab==='info') {
+      if (this.selectedSection==='plans') return 'Plan y pagos';
+      return this.quickLinks.find(link=>link.tab==='info' && link.section===this.selectedSection)?.label || 'Información';
+    }
+    return this.destinations.find(d=>d.key===this.activeTab)?.label || (this.activeTab==='logs'?'Historial':'Guía');
   }
 
   trackQuickLink(_index: number, link: EventQuickLink): string {
@@ -511,7 +553,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     this.quickSearch = '';
     this.showQuickSearch = false;
     this.selectTab(link.tab, link.section || '', false);
-    if (!link.section) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!link.section || link.tab==='info') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   openQuickSearch(): void {
@@ -869,14 +911,33 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     };
   }
 
+  private creatorTrigger?: HTMLElement;
+
   openCreateInvitationWizard(): void {
+    if (document.activeElement instanceof HTMLElement) this.creatorTrigger = document.activeElement;
     this.personalizeSections = false;
+    this.wizardGroup = 0;
     this.resetWizardSectionsToDefault();
     this.showCreateWizardModal = true;
+    setTimeout(()=>document.querySelector<HTMLElement>('.create-paper')?.focus());
+  }
+
+  keepWizardFocus(event: Event): void {
+    if (!(event instanceof KeyboardEvent)) return;
+    const dialog = event.currentTarget as HTMLElement;
+    const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (!first) return;
+    if (event.target === dialog || event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
   }
 
   closeCreateInvitationWizard(): void {
+    if (this.saving) return;
     this.showCreateWizardModal = false;
+    this.creatorTrigger?.focus({preventScroll:true});
   }
 
   hasPlanFeature(featureKey: string): boolean {
