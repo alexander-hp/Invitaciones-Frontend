@@ -122,7 +122,20 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.textEditorSubmission = event.submission;
       this.textEditorCleanBase = event.clean ?? (!event.submission);
     }
+    if (!this.textEditorSubmission) {
+      if (!this.canOpenSections || this.textEditorTemplateKey !== this.invitation?.content?.template) {
+        this.message = 'Selecciona la plantilla y espera a que termine el guardado.';
+        return;
+      }
+      if (this.hasChanges(this.snapshot())) { this.save(); return; }
+    }
     this.showTextEditorModal = true;
+  }
+
+  textDraftUpdated(revision: string): void {
+    if (!this.invitation) return;
+    this.invitation.updatedAt = revision;
+    this.plansTab?.refreshPreview();
   }
 
   onTextEditSubmitted(): void {

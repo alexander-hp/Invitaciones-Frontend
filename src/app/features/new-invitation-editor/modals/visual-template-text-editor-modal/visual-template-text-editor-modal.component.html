@@ -1,5 +1,5 @@
 <!-- MODAL OVERLAY -->
-<div class="vte-overlay" (click)="onClose()">
+<div class="vte-overlay" (click)="leaveTexts()">
   <div class="vte-modal" (click)="$event.stopPropagation()">
 
     <!-- TOP TOOLBAR -->
@@ -16,7 +16,7 @@
             <h2 class="vte-title">Editar Textos — {{ templateDisplayName }}</h2>
             <span class="vte-pill-tag">Modo Edición Directa</span>
           </div>
-          <p class="vte-subtitle">Haz clic sobre cualquier título o texto directamente en la invitación para modificarlo como en Word.</p>
+          <p class="vte-subtitle">{{live?'Los invitados solo verán los cambios cuando publiques.':'Esta versión personalizada se envía a revisión.'}}</p>
         </div>
       </div>
 
@@ -43,11 +43,11 @@
           </button>
         </div>
 
-        <button type="button" class="vte-btn vte-btn-ghost" (click)="onClose()" [disabled]="saving">
+        <button type="button" class="vte-btn vte-btn-ghost" (click)="leaveTexts()" [disabled]="saving || syncing">
           Cerrar
         </button>
 
-        <button type="button" class="vte-btn vte-btn-primary" (click)="submitForReview()" [disabled]="saving || !iframeLoaded || conflict || recoverable">
+        <button type="button" class="vte-btn vte-btn-primary" *ngIf="!live" (click)="submitForReview()" [disabled]="saving || !iframeLoaded || conflict || recoverable">
           <svg *ngIf="!saving" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 2L11 13"></path>
             <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
@@ -56,7 +56,9 @@
           <span *ngIf="saving">Guardando...</span>
         </button>
 
-        <button type="button" class="vte-close-btn" [disabled]="saving" (click)="onClose()" title="Cerrar">
+        <button *ngIf="live" type="button" class="vte-btn vte-btn-primary" [disabled]="syncing || recoverable || conflict || !iframeLoaded"
+          (click)="historyOpen=!historyOpen" [attr.aria-expanded]="historyOpen">Versiones · {{state?.versions?.length || 0}}</button>
+        <button type="button" class="vte-close-btn" [disabled]="saving || syncing" (click)="leaveTexts()" title="Cerrar">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -65,9 +67,26 @@
       </div>
     </div>
 
+    <div *ngIf="live" class="text-path">
+      <span role="status">{{statusLabel}}</span>
+      <button type="button" *ngIf="!syncing && !conflict && !recoverable && (!state || hasPendingTexts)" (click)="retryTexts()">{{state ? 'Guardar ahora' : 'Reintentar'}}</button>
+      <button type="button" (click)="leaveTexts(true)" [disabled]="!state || syncing || conflict || recoverable">Configurar secciones</button>
+    </div>
+    <section class="text-history" *ngIf="live && historyOpen && state">
+      <div class="text-path">
+        <input type="text" maxlength="60" placeholder="Nombre de la versión" aria-label="Nombre de la versión" [(ngModel)]="label">
+        <button type="button" [disabled]="syncing || conflict || recoverable" (click)="syncTexts(true)">Guardar versión</button>
+        <button type="button" (click)="historyOpen=false">Volver al texto</button>
+      </div>
+      <p *ngIf="!state.versions.length">Todavía no hay versiones. Tu borrador se guarda sin publicar.</p>
+      <div *ngFor="let version of state.versions" class="version-line">
+        <div><strong>{{version.label}}</strong><small>{{version.time | date:'dd/MM/yyyy · HH:mm:ss'}}</small></div>
+        <button type="button" (click)="restoreVersion(version)" [disabled]="syncing || conflict || recoverable || hasPendingTexts">Restaurar</button>
+      </div>
+    </section>
     <div class="vte-hint-bar" *ngIf="draftNotice" role="status">
       <span>{{ draftNotice }}</span>
-      <div *ngIf="recoverable || conflict">
+      <div *ngIf="recoverable || conflict || (live && hasPendingTexts)">
         <button type="button" *ngIf="recoverable && !conflict" (click)="restoreTexts()">Recuperar textos</button>
         <button type="button" (click)="downloadTexts()">Descargar copia</button>
         <button type="button" *ngIf="recoverable" (click)="discardTexts()">Descartar</button>
@@ -76,7 +95,7 @@
 
     <!-- FULL CANVAS BODY -->
     <div class="vte-canvas-body">
-      <div class="vte-iframe-wrapper" [attr.inert]="saving ? '' : null" [class.viewport-mobile]="previewViewport === 'mobile'">
+      <div class="vte-iframe-wrapper" [attr.inert]="saving || recoverable ? '' : null" [class.viewport-mobile]="previewViewport === 'mobile'">
         <div [class.vte-phone-frame]="previewViewport === 'mobile'" [class.vte-wide]="previewViewport === 'desktop'">
           <div *ngIf="previewViewport === 'mobile'" class="vte-phone-speaker"></div>
           <iframe #iframeElement *ngIf="previewUrl" [src]="previewUrl" class="vte-iframe"

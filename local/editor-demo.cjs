@@ -102,6 +102,8 @@ event.owner=invitation.owner=user.id;
 events.set(eventId,event);
 invitations.set(id,invitation);
 const demoInvitationId=id;
+// Exercise the same history rules in the loopback demo, without a database.
+const textApi = require('./text-demo.cjs');
 function reply(url,method,body){
  if(eventDemo && url==='/analytics/ingest')return {ok:true};
  if(eventDemo && url.startsWith('/events/'+eventId+'/')){
@@ -184,6 +186,12 @@ function reply(url,method,body){
  const event=resource==='events' ? events.get(key) : undefined;
  const invitation=resource==='invitations' ? invitations.get(key) : undefined;
  const draftPath='/invitations/'+key+'/draft';
+ if(invitation && url.split('/')[3]==='text-drafts')return textApi.handle(invitation,method,url.split('/')[4],body,nextRevision);
+ if(invitation && url==='/invitations/'+key+'/publish' && method==='POST'){
+   textApi.publish(invitation);
+   invitation.updatedAt=nextRevision();
+   return {invitation,publicUrl:'/new/i/'+invitation.slug};
+ }
  if(url==='/auth/me')return {user};
  if(url==='/invitations')return {invitations:[...invitations.values()]};
  if(url==='/events')return {events:[...events.values()]};
@@ -199,7 +207,7 @@ function reply(url,method,body){
  if(url.startsWith('/invitations/public/') && url.endsWith('/dedications'))return {dedications:[]};
  if(url.startsWith('/invitations/preview/') || url.startsWith('/invitations/public/')){
    const found=[...invitations.values()].find(item=>item.slug===url.split('/')[3]);
-   return found ? {invitation:found} : null;
+   return found ? {invitation:textApi.view(found,url.startsWith('/invitations/preview/'))} : null;
  }
  if(resource==='invitations' && !invitation)return null;
  if(url==='/invitations/'+key && method==='GET')return {invitation};
@@ -316,7 +324,7 @@ http.createServer(async(req,res)=>{
     if(route==='/api/payments/status')payload.demoEventId=url.searchParams.get('eventId');
     if(eventDemo && route==='/api/events/'+eventId+'/logs')Object.assign(payload,Object.fromEntries(url.searchParams));
     const data=reply(route.slice(4),req.method,payload);
-    res.writeHead(data?200:409,{'Content-Type':'application/json'});
+    res.writeHead(data?.demoStatus || (data?200:409),{'Content-Type':'application/json'});
     res.end(JSON.stringify(data||{message:'Prueba local sin pagos, generación ni publicación.'}));return
   }
   if(route==='/editor'){res.writeHead(302,{Location:'/new/invitations/'+id+'/editor?tab=plans'});res.end();return}

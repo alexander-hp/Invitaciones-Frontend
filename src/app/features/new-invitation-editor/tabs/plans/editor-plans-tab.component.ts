@@ -20,6 +20,18 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   @Input() checkoutLoading = '';
   @Input() payments: any[] = [];
   @Input() hasSelectedDesign = false;
+  @Input() textsReady = false;
+
+  get textModeAvailable(): boolean {
+    return this.hasSelectedDesign && !!this.invitation?.content?.template &&
+      !this.activeCustomSubmissionId && this.builtinTemplates.some(t => this.isBuiltinActive(t.id));
+  }
+
+  editActiveTexts(): void {
+    if (this.textModeAvailable && this.textsReady) {
+      this.openTextEditor.emit({ templateKey: this.currentTemplateKey, clean: true });
+    }
+  }
 
   @Output() applyTemplate = new EventEmitter<TemplateModel>();
   @Output() checkout = new EventEmitter<PaymentPackage>();
@@ -27,10 +39,11 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   @Output() saveChanges = new EventEmitter<void>();
   @Output() openAiWizard = new EventEmitter<void>();
   @Output() openVisualEditor = new EventEmitter<void>();
-  @Output() openSection = new EventEmitter<string>();
+  @Output() configure = new EventEmitter<void>();
   @Output() openLibrary = new EventEmitter<void>();
   @Output() newCanvas = new EventEmitter<void>();
   showVisualOptions = false;
+  choosingMethod = false;
   showCatalog = false;
   get coverKey(): string {
     if (!this.builtinTemplates.length) return '';
@@ -38,6 +51,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   showMethods(): void {
+    this.choosingMethod = true;
     this.showVisualOptions = false;
     this.expanded = false;
     this.showCatalog = false;
@@ -309,7 +323,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   private lastLoadedEntityKey = '';
 
   ngOnInit(): void {
-    this.showCatalog = this.hasSelectedDesign && !!this.invitation?.slug;
+    this.showCatalog = false;
 
     const currentKey = `${this.invitation?.id || this.invitation?._id || this.invitation?.slug || ''}_${this.event?.id || this.event?._id || ''}`;
     this.lastLoadedEntityKey = currentKey;
@@ -543,6 +557,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.exploring = undefined; this.expanded = false;
+    this.choosingMethod = this.showCatalog = false;
     this.selectTemplateKey.emit(key);
     this.saveChanges.emit();
     const isPub = this.invitation?.status === 'published';
@@ -776,7 +791,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   editCleanBuiltin(key: string): void {
-    this.openTextEditor.emit({ templateKey: key, clean: true });
+    if (this.isBuiltinActive(key)) this.editActiveTexts();
   }
 
   editCustomSubmission(sub: CustomTemplateSubmission): void {

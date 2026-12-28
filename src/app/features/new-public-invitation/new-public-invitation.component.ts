@@ -65,6 +65,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   private observer?: IntersectionObserver;
   private timerInterval?: any;
   private editedTextsApplied = false;
+  private plainTexts?: Map<string, string>;
   private pendingEditedTexts?: Record<string, string>;
   private textOverlayMutationObserver?: MutationObserver;
   private detectedSourceTemplate?: string;
@@ -292,7 +293,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       const foundEl = rootEl?.querySelector('[data-section-key], .nw-pub-headline, .nw-pub-subheadline, h1, h2, .env-title');
       if (rootEl && foundEl && !this.editedTextsApplied) {
         console.log('test edit: [PublicInv] ngAfterViewChecked - first full render detected, applying texts now!');
-        this.textOverlay.applyTexts(rootEl, this.pendingEditedTexts);
+        this.paintInvitationTexts(rootEl);
         this.editedTextsApplied = true;
       }
     }
@@ -800,7 +801,21 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     this.initAudio();
     this.setupFirstInteractionPlayback();
     this.setupSectionObserver();
-    this.loadEditedTexts(slug);
+    const layer = (invitation.content as any)?.textLayer;
+    this.plainTexts = undefined;
+    this.pendingEditedTexts = undefined;
+    this.textOverlayMutationObserver?.disconnect();
+    if (layer?.template === this.currentTemplate && Array.isArray(layer?.entries)) {
+      // A server snapshot (even an empty one) supersedes browser-only overlays.
+      if (!isCleanRequested && this.route.snapshot.queryParamMap.get('editMode') !== 'true') {
+        this.plainTexts = new Map<string,string>(layer.entries);
+        this.pendingEditedTexts = Object.fromEntries(this.plainTexts);
+        this.editedTextsApplied = false;
+        if (this.plainTexts.size) this.setupTextOverlayObserver();
+      }
+    } else {
+      this.loadEditedTexts(slug);
+    }
     this.updateAllAlbumAssets();
     this.loading = false;
     this.cdr?.markForCheck();
@@ -3538,6 +3553,21 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
    * Sets up a MutationObserver on the container to dynamically apply edited texts
    * whenever cards open, tabs change, or child components render.
    */
+  private paintInvitationTexts(root: HTMLElement): void {
+    if (!this.plainTexts) {
+      this.textOverlay.applyTexts(root, this.pendingEditedTexts!);
+      return;
+    }
+    this.textOverlay.tagEditableElements(root);
+    for (const field of Array.from(root.querySelectorAll<HTMLElement>('[data-text-key]'))) {
+      const value = this.plainTexts.get(field.getAttribute('data-text-key')!);
+      if (typeof value === 'string' && field.textContent !== value && !field.closest('button,svg,form,audio,video,[aria-live],[role=timer]') &&
+          !field.querySelector('input,select,button,textarea,a,img,svg,[data-text-key]')) {
+        field.textContent = value;
+      }
+    }
+  }
+
   private setupTextOverlayObserver(): void {
     if (typeof window === 'undefined' || !('MutationObserver' in window)) return;
     if (this.textOverlayMutationObserver) {
@@ -3550,7 +3580,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
       // Initial apply
       if (this.pendingEditedTexts && Object.keys(this.pendingEditedTexts).length > 0) {
-        this.textOverlay.applyTexts(rootEl, this.pendingEditedTexts);
+        this.paintInvitationTexts(rootEl);
       }
 
       let debounceTimer: any = null;
@@ -3560,7 +3590,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
           if (this.pendingEditedTexts && Object.keys(this.pendingEditedTexts).length > 0) {
             // Desconectar observer antes de modificar el DOM para evitar recursión infinita
             this.textOverlayMutationObserver?.disconnect();
-            this.textOverlay.applyTexts(rootEl, this.pendingEditedTexts);
+            this.paintInvitationTexts(rootEl);
             // Reconectar después de que el DOM se haya estabilizado
             setTimeout(() => {
               if (this.textOverlayMutationObserver && rootEl) {

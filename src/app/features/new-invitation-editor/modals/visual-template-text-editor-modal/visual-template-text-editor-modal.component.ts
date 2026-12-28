@@ -1,6 +1,6 @@
 import { NgZone, SecurityContext, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ApiService } from '../../../../core/api.service';
+import { ApiService, TextEntry, TextDraftState } from '../../../../core/api.service';
 import { TemplateTextOverlayService } from '../../../../core/template-text-overlay.service';
 import { InvitationModel, EventModel, CustomTemplateSubmission } from '../../../../core/models';
 
@@ -42,11 +42,13 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['invitation'] || changes['templateKey'] || changes['editingSubmission'] || changes['cleanBase']) {
-      this.setupPreviewUrl();
+      this.loadTextState();
     }
   }
 
   ngOnDestroy(): void {
+    this.stopped = true;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
     this.releaseDocument();
   }
@@ -63,6 +65,185 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
     };
     return names[this.templateKey] || this.templateKey || 'Plantilla';
   }
+
+  @Output() draftSaved = new EventEmitter<string>();
+  @Output() configure = new EventEmitter<void>();
+
+  get live(): boolean { return !this.editingSubmission && !!this.templateKey; }
+  get invitationId(): string { return this.invitation?._id || this.invitation?.id || ''; }
+  state?: TextDraftState;
+  syncing = false;
+  historyOpen = false;
+  label = '';
+  statusLabel = 'Cargando borrador…';
+  private saveTimer?: ReturnType<typeof setTimeout>;
+  private stopped = false;
+  private dirty = false;
+  private lastSaved = '';
+  private fields = new Map<string, HTMLElement>();
+  private fieldDefaults = new Map<string, string>();
+  private remote = new Map<string, string>();
+
+  private loadTextState(): void {
+    if (!this.live) { this.setupPreviewUrl(); return; }
+    if (!this.invitationId || !this.invitation?.slug || this.state || this.syncing) return;
+    this.syncing = true;
+    this.apiService.textDraft(this.invitationId, this.templateKey).subscribe({
+      next: state => {
+        if (this.stopped) return;
+        this.syncing = false;
+        if (!this.invitation || state.template !== this.templateKey || state.revision !== this.invitation.updatedAt) {
+          this.conflict = true;
+          this.statusLabel = 'La invitación cambió. Recarga antes de editar.';
+          return;
+        }
+        this.setSavedState(state);
+        this.setupPreviewUrl();
+      },
+      error: err => {
+        this.syncing = false;
+        this.statusLabel = err.status === 409 ? 'La plantilla cambió. Recarga antes de editar.'
+          : 'Sin conexión al borrador de tu cuenta.';
+      }
+    });
+  }
+
+  private setSavedState(state: TextDraftState): void {
+    this.state = state;
+    this.remote = new Map(state.entries);
+    this.lastSaved = JSON.stringify(state.entries);
+    this.statusLabel = state.entries.length ? 'Guardado en tu cuenta' : 'Sin cambios de texto';
+  }
+
+  private registerFields(doc: Document): void {
+    for (const field of Array.from(doc.querySelectorAll<HTMLElement>('[data-text-key]'))) {
+      const key = field.dataset['textKey']!;
+      if (this.fields.get(key) === field) continue;
+      if (field.closest('button,svg,form,audio,video,[aria-live],[role=timer]') ||
+          field.querySelector('input,select,button,textarea,a,img,svg,[data-text-key]')) continue;
+      this.fields.set(key,field);
+      this.fieldDefaults.set(key,field.textContent || '');
+      const saved = this.pendingText.get(key) ?? this.remote.get(key);
+      if (saved !== undefined && field.textContent !== saved) field.textContent = saved;
+    }
+  }
+
+  private replaceDraft(entries: TextEntry[]): void {
+    const next = new Map(entries);
+    const keys = new Set([...this.pendingText.keys(), ...this.remote.keys(), ...next.keys()]);
+    this.pendingText.clear();
+    for (const key of keys) {
+      const value = next.get(key) ?? this.fieldDefaults.get(key) ?? '';
+      const field = this.fields.get(key);
+      if (field) field.textContent = value;
+      this.pendingText.set(key, value);
+    }
+    this.remote = next;
+    this.dirty = true;
+    this.cacheDraft();
+  }
+
+  private scheduleSync(): void {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.dirty = true;
+    if (!this.conflict) this.statusLabel = 'Cambios pendientes';
+    this.saveTimer = setTimeout(() => this.syncTexts(), 900);
+  }
+
+  syncTexts(checkpoint = false): void {
+    if (!this.live || !this.state || this.syncing || this.conflict || this.recoverable || this.stopped) return;
+    if (this.pendingText.size) this.cacheDraft();
+    if (this.conflict) return;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    const entries = Array.from(this.remote.entries()).sort(([a],[b]) => a.localeCompare(b));
+    const sent = JSON.stringify(entries);
+    if (!checkpoint && this.lastSaved === sent) {
+      this.dirty = false;
+      this.clearDraft();
+      this.pendingText.clear();
+      this.draftNotice = '';
+      this.statusLabel = 'Guardado en tu cuenta';
+      if (this.exitToSettings) this.configure.emit();
+      else if (this.exitAfterSave) this.close.emit();
+      return;
+    }
+    this.syncing = true;
+    this.dirty = false;
+    this.statusLabel = checkpoint ? 'Guardando versión…' : 'Guardando…';
+    const base = this.state.revision;
+    this.apiService.storeTextDraft(this.invitationId, {
+      template:this.templateKey, revision:base, entries, checkpoint, label:checkpoint ? this.label.trim() : ''
+    }).subscribe({
+      next: result => {
+        this.syncing = false;
+        if (!result.revision || result.template !== this.templateKey || result.revision === base) {
+          this.dirty = true;
+          this.exitToSettings = this.exitAfterSave = false;
+          this.statusLabel = 'Sin confirmación del servidor';
+          return;
+        }
+        this.lastSaved = sent;
+        this.state = result;
+        this.baselineVersion = JSON.stringify([result.revision, this.editingSubmission?.submittedAt]);
+        if (this.invitation) this.invitation.updatedAt = result.revision;
+        this.draftSaved.emit(result.revision);
+        if (checkpoint) this.label = '';
+        if (this.dirty) {
+          this.cacheDraft();
+          if (!this.stopped) this.scheduleSync();
+        } else {
+          this.clearDraft();
+          this.pendingText.clear();
+          this.draftNotice = '';
+          this.statusLabel = checkpoint ? 'Versión guardada' : 'Guardado en tu cuenta';
+          if (this.exitToSettings && !this.stopped) this.configure.emit();
+          else if (this.exitAfterSave && !this.stopped) this.close.emit();
+        }
+      },
+      error: err => {
+        this.syncing = this.exitToSettings = this.exitAfterSave = false;
+        this.dirty = true;
+        this.conflict = err.status === 409;
+        if (this.conflict) this.draftNotice = 'Tu copia sigue disponible para descargar.';
+        if (!this.conflict && this.draftVersion) this.draftNotice = 'Copia local pendiente. Puedes reintentar o descargarla.';
+        this.statusLabel = this.conflict ? 'Otra sesión guardó antes. Descarga tus cambios antes de recargar.'
+          : err.status === 413 ? 'Los textos superan el límite. Acorta el contenido o descarga tu copia.'
+          : 'No se guardó en tu cuenta';
+      }
+    });
+  }
+
+  private exitAfterSave = false;
+  private exitToSettings = false;
+
+  leaveTexts(settings = false): void {
+    if (this.syncing || this.saving) return;
+    if (this.live && this.dirty && !this.conflict) {
+      this.exitToSettings = settings;
+      this.exitAfterSave = !settings;
+      this.syncTexts();
+      return;
+    }
+    if (this.exitAfterSave || this.exitToSettings) this.exitAfterSave = this.exitToSettings = false;
+    if (settings && !this.conflict && !this.recoverable) this.configure.emit();
+    else this.onClose();
+  }
+
+  restoreVersion(version: TextDraftState['versions'][number]): void {
+    if (this.syncing || this.recoverable || this.conflict || !this.iframeLoaded || this.dirty) return;
+    if ([...this.remote.keys(),...version.entries.map(([key])=>key)].some(key=>!this.fields.get(key)?.isConnected)) {
+      this.draftNotice = 'Faltan secciones por cargar. Abre la invitación antes de restaurar.';
+      return;
+    }
+    if (!window.confirm('¿Recuperar esta versión? Conservaremos el borrador actual en el historial.')) return;
+    this.replaceDraft(version.entries);
+    this.historyOpen = false;
+    this.label = 'Restaurada: ' + version.label.slice(0, 46);
+    this.syncTexts(true);
+  }
+
+  get hasPendingTexts(): boolean { return this.dirty; }
+  retryTexts(): void { if (!this.state) this.loadTextState(); else this.syncTexts(); }
 
   private frameUrl = '';
   private draftKey = '';
@@ -81,6 +262,16 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
     const el = (event.target as HTMLElement)?.closest?.('[data-text-key]');
     if (!el || this.saving || this.recoverable) return;
     const key = el.getAttribute('data-text-key')!;
+    if (this.live) {
+      if (this.fields.get(key) !== el) return;
+      const value = el.textContent || '';
+      if (value === this.fieldDefaults.get(key)) this.remote.delete(key);
+      else this.remote.set(key, value);
+      this.pendingText.set(key, value);
+      this.cacheDraft();
+      this.scheduleSync();
+      return;
+    }
     if (!this.draftKey) {
       this.draftNotice = 'Sin copia local. Mantén abierta la edición hasta enviarla.';
       return;
@@ -101,6 +292,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
     try {
       const latest = localStorage.getItem(this.draftKey) || '';
       if (latest !== this.draftVersion) {
+        this.exitToSettings = this.exitAfterSave = false;
         this.conflict = true;
         this.draftNotice = 'Hay otra versión en este navegador. Copia tus cambios antes de volver a abrir.';
         return;
@@ -113,7 +305,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
       const json = JSON.stringify({ version: this.baselineVersion, time: Date.now(), edits: [...this.pendingText] });
       localStorage.setItem(this.draftKey, json);
       this.draftVersion = json;
-      this.draftNotice = 'Borrador en este navegador';
+      this.draftNotice = this.live ? '' : 'Borrador en este navegador';
     } catch {
       this.draftNotice = 'No se pudo guardar la copia local. Mantén abierto el editor.';
     }
@@ -151,8 +343,13 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
         Array.isArray(row) && row.length === 2 && row.every(value => typeof value === 'string'))) {
         throw new Error('Copia de textos no válida');
       }
+      if (this.live && draft.edits.every(([key,value]: TextEntry) => this.remote.get(key) === value)) {
+        this.clearDraft();
+        return;
+      }
       this.recoverable = true;
       this.conflict = draft.version !== this.baselineVersion;
+      if (this.live) this.statusLabel = 'Copia local pendiente';
       this.draftNotice = this.conflict ? 'La versión cambió. Revisa tu copia antes de descartarla.' : 'Hay textos sin enviar en este navegador.';
     } catch {
       this.recoverable = this.conflict = !!this.draftVersion;
@@ -161,7 +358,9 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
   }
 
   private enableEditing(): void {
-    this.draftDoc?.querySelectorAll('[contenteditable="false"][data-text-key]').forEach(el => el.setAttribute('contenteditable','true'));
+    this.draftDoc?.querySelectorAll<HTMLElement>('[contenteditable="false"][data-text-key]').forEach(el => {
+      if (!this.live || this.fields.get(el.dataset['textKey']!) === el) el.setAttribute('contenteditable','true');
+    });
   }
 
   restoreTexts(): void {
@@ -173,6 +372,22 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
     const entries = Array.from(changes, ([key, html]) => ({ el: byKey.get(key), html }));
     if (entries.some(({el,html}) => !el || typeof html !== 'string')) {
       this.draftNotice = 'Faltan secciones por cargar. Intenta recuperar de nuevo o descarga la copia.';
+      return;
+    }
+    if (this.live) {
+      if (Array.from(changes.keys()).some(key => !this.fields.has(key))) {
+        this.draftNotice = 'El diseño cambió. Descarga tu copia para revisar los textos.';
+        return;
+      }
+      this.recoverable = false;
+      this.enableEditing();
+      const recovered = new Map(this.remote);
+      for (const [key, value] of changes) {
+        if (value === this.fieldDefaults.get(key)) recovered.delete(key);
+        else recovered.set(key, value);
+      }
+      this.replaceDraft(Array.from(recovered));
+      this.scheduleSync();
       return;
     }
     for (const {el,html} of entries) {
@@ -197,14 +412,18 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
     if (!this.recoverable || !window.confirm('¿Descartar la copia de texto de este navegador?')) return;
     this.clearDraft();
     this.checkDraft();
-    if (!this.recoverable) this.enableEditing();
+    if (!this.recoverable) {
+      this.enableEditing();
+      if (this.live && this.state) this.setSavedState(this.state);
+    }
   }
 
 
   private setupPreviewUrl(): void {
     if (this.invitation?.slug) {
       let url = `${window.location.origin}/new/i/${encodeURIComponent(this.invitation.slug)}?tpl=${encodeURIComponent(this.templateKey)}&editMode=true&preview=true`;
-      if (this.cleanBase) {
+      if (this.live) url += '&clean=1';
+      else if (this.cleanBase) {
         url += '&clean=1';
       } else if (this.editingSubmission?.id || this.editingSubmission?._id) {
         url += `&subId=${this.editingSubmission.id || this.editingSubmission._id}`;
@@ -240,6 +459,8 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
       const doc = iframe.contentDocument || iframe.contentWindow?.document;
       if (!doc) return;
       this.draftDoc = doc;
+      this.fields.clear();
+      this.fieldDefaults.clear();
       this.checkDraft();
       doc.addEventListener('input', this.captureInput, true);
 
@@ -273,6 +494,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
       const makeTextsEditable = () => {
         // First tag elements with stable keys using the overlay service
         this.textOverlay.tagEditableElements(doc);
+        if (this.live) this.registerFields(doc);
 
         const selectors = [
           'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
@@ -286,9 +508,10 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
           '.timeline-content h4', '.timeline-content p'
         ].join(', ');
 
-        const elements = doc.querySelectorAll(selectors);
+        const elements = this.live ? Array.from(this.fields.values()) : Array.from(doc.querySelectorAll(selectors));
         elements.forEach(el => {
           if (
+            (!this.live || this.fields.get(el.getAttribute('data-text-key')!) === el) &&
             el.tagName !== 'BUTTON' &&
             el.tagName !== 'INPUT' &&
             el.tagName !== 'SELECT' &&
@@ -342,6 +565,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
   }
 
   submitForReview(): void {
+    if (this.live) return;
     if (!this.invitation || this.saving || !this.iframeLoaded || this.recoverable || this.conflict) return;
     if (this.pendingText.size) this.cacheDraft();
     if (this.conflict) return;

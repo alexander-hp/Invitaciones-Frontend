@@ -10,13 +10,24 @@
   </div>
 </div>
 
+<section class="text-workflow" *ngIf="hasSelectedDesign && !exploring">
+  <img *ngIf="textModeAvailable" [src]="'assets/template-previews/'+coverKey+'.jpg'" alt="">
+  <div><small>Diseño actual</small><strong>{{appliedName}}</strong></div>
+  <div class="text-actions">
+    <button type="button" *ngIf="textModeAvailable" class="nw-btn nw-btn-primary" [disabled]="!textsReady" (click)="editActiveTexts()">Editar textos</button>
+    <button *ngIf="currentTemplateKey==='visual-builder'" type="button" class="nw-btn nw-btn-primary" (click)="openVisualEditor.emit()">Editar diseño visual</button>
+    <button type="button" class="nw-btn nw-btn-ghost" (click)="configure.emit()" [disabled]="!textsReady">Configurar secciones</button>
+    <button type="button" class="nw-btn nw-btn-ghost" (click)="focusTemplateCatalog()">Cambiar plantilla</button>
+  </div>
+</section>
 <section id="designMethodChooser" class="inv-design-methods" [class.is-choosing]="!showCatalog" [class.in-catalog]="showCatalog" [class.has-design]="hasSelectedDesign">
   <ng-container *ngIf="!showCatalog">
   <div class="design-intro">
-    <h2>¿Cómo quieres empezar?</h2>
+    <h2 *ngIf="!hasSelectedDesign || choosingMethod; else currentActions">¿Cómo quieres empezar?</h2>
+    <ng-template #currentActions><button type="button" (click)="choosingMethod=true">Otro método de diseño</button></ng-template>
     <button type="button" (click)="showPanel('plan')">Mi plan</button>
   </div>
-  <div class="design-choices">
+  <div class="design-choices" *ngIf="!hasSelectedDesign || choosingMethod">
     <button type="button" class="method" (click)="focusTemplateCatalog()" [attr.aria-pressed]="showCatalog">
       <img src="assets/template-previews/boda-jardin-imperial.jpg" alt="">
       <span><b><lucide-icon name="layers" [size]="18"></lucide-icon>Plantillas</b><small>Elige y personaliza</small></span>
@@ -36,7 +47,7 @@
     <button type="button" (click)="newCanvas.emit()"><b>Empezar desde cero</b><small>Preparar un lienzo en blanco</small></button>
     <button type="button" (click)="openVisualEditor.emit()"><b>Abrir editor visual</b><small>Retomar tu trabajo</small></button>
   </div>
-  <button type="button" class="continue-design" *ngIf="hasSelectedDesign" (click)="openSection.emit('content')">Continuar a datos →</button>
+
   </ng-container>
 </section>
 
@@ -46,7 +57,6 @@
   <div class="catalog-top">
     <button type="button" class="back-design" (click)="showPanel('plan')">Mi plan</button>
     <button type="button" class="back-design" (click)="showMethods()">‹ Cambiar método</button>
-    <button type="button" class="continue-design" *ngIf="hasSelectedDesign && (!exploring || (!exploring.subId && isBuiltinActive(exploring.key)))" (click)="openSection.emit('content')">Continuar a datos →</button>
     <button type="button" class="back-design" *ngIf="exploring && hasSelectedDesign && (exploring.subId || !isBuiltinActive(exploring.key))" (click)="closeInspection()">Ver diseño actual</button>
 
   </div>
@@ -96,9 +106,7 @@
 
           </details>
         </div>
-        <div class="card-edit" *ngIf="(exploring?.key===tpl.id && !exploring?.subId) || (!exploring && isBuiltinActive(tpl.id))">
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="editCleanBuiltin(tpl.id)">Editar textos</button>
-        </div>
+
 
       </div>
     </ng-container>
@@ -207,10 +215,6 @@
     </ng-container>
 
   </div>
-  <div class="test-actions" *ngIf="expanded && hasSelectedDesign && !exploring">
-    <button type="button" class="continue-design" (click)="openSection.emit('content')">Continuar a datos →</button>
-  </div>
-
   <!-- ESTADO VACÍO CUANDO NO HAY VERSIONES PERSONALIZADAS Y SE FILTRA POR ELLAS -->
   <div *ngIf="activeFilterTab === 'custom' && customSubmissions.length === 0 && !loadingSubmissions && !templateSearch" class="nw-empty"
     style="padding: 40px 20px; text-align: center; color: var(--nw-text-3, #9e9083); background: var(--nw-surface-2, #f5f1ea); border-radius: var(--nw-radius-sm, 12px); border: 1px dashed var(--nw-border, #eadecc); margin-bottom: 20px;">

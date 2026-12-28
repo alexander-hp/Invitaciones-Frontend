@@ -850,11 +850,11 @@
       <!-- Plantillas / Plan del evento -->
       <app-editor-plans-tab *ngIf="activeTab === 'plans' || activeTab === 'all'" [invitation]="invitation"
         [event]="event" [templates]="templates" [plans]="plans" [currentPlan]="currentPlan"
-        [checkoutLoading]="checkoutLoading" [payments]="payments" [hasSelectedDesign]="hasSelectedDesign"
+        [checkoutLoading]="checkoutLoading" [payments]="payments" [hasSelectedDesign]="hasSelectedDesign" [textsReady]="canOpenSections"
         (selectTemplateKey)="onSelectTemplateKey($event)"
         (applyTemplate)="applyTemplate($event)" (saveChanges)="save()" (checkout)="checkout($event)"
         (openAiWizard)="openAiWizard()" (openVisualEditor)="openVisualEditor()"
-        (openSection)="setActiveTab($event,true)" (openLibrary)="openVisualEditor('library')" (newCanvas)="openVisualEditor('blank')"
+        (configure)="openConfiguration()" (openLibrary)="openVisualEditor('library')" (newCanvas)="openVisualEditor('blank')"
         (openTextEditor)="openTextEditor($event)">
       </app-editor-plans-tab>
 
@@ -884,6 +884,8 @@
   [templateKey]="textEditorTemplateKey"
   [editingSubmission]="textEditorSubmission"
   [cleanBase]="textEditorCleanBase"
+  (draftSaved)="textDraftUpdated($event)"
+  (configure)="showTextEditorModal=false; openConfiguration()"
   (close)="showTextEditorModal = false"
   (submitted)="onTextEditSubmitted()">
 </app-visual-template-text-editor-modal>

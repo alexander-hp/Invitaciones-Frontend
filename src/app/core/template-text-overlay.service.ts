@@ -189,7 +189,7 @@ export class TemplateTextOverlayService {
     // Get stable classes (filter out Angular dynamic classes and utility noise)
     const stableClasses = Array.from(el.classList)
       .filter(cls =>
-        !cls.startsWith('ng-') &&
+        !cls.startsWith('aos-') && !cls.startsWith('ng-') &&
         !cls.startsWith('_ng') &&
         !cls.startsWith('cdk-') &&
         cls !== 'ng-star-inserted'
@@ -235,7 +235,7 @@ export class TemplateTextOverlayService {
       // Get stable class identifier
       const cls = Array.from(current.classList)
         .filter(c =>
-          !c.startsWith('ng-') &&
+          !c.startsWith('aos-') && !c.startsWith('ng-') &&
           !c.startsWith('_ng') &&
           c !== 'ng-star-inserted'
         )

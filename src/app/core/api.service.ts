@@ -95,6 +95,14 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
+  textDraft(id: string, template: string) {
+    return this.http.get<TextDraftState>(`${this.apiUrl}/invitations/${id}/text-drafts/${encodeURIComponent(template)}`);
+  }
+
+  storeTextDraft(id: string, payload: Pick<TextDraftState,'template'|'revision'|'entries'> & { checkpoint: boolean; label: string }) {
+    return this.http.put<TextDraftState>(`${this.apiUrl}/invitations/${id}/text-drafts`, payload);
+  }
+
   readonly apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) { }
@@ -1522,5 +1530,13 @@ export class ApiService {
   }> {
     return this.http.post<any>(`${this.apiUrl}/admin/storage/events/${eventId}/extend`, { days });
   }
+}
+
+export type TextEntry = [string, string];
+export interface TextDraftState {
+  template: string;
+  revision: string;
+  entries: TextEntry[];
+  versions: {time: string; label: string; entries: TextEntry[]}[];
 }
 

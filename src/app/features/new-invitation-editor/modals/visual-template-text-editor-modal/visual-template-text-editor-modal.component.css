@@ -10,6 +10,28 @@
   justify-content: center;
   animation: vte-fadeIn 0.2s ease-out;
 }
+.text-path, .version-line {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+  padding:8px 18px; color:#41302b; background:#fffaf5; font:14px/1.4 Arial,sans-serif;
+  border-bottom:1px solid #e8dcd6;
+}
+.text-path span,.version-line div { flex:1 1 155px; min-width:0; overflow-wrap:anywhere; }
+.text-path button,.version-line button,.text-path input {
+  background:white; color:#643244; padding:8px 12px; font:inherit; font-weight:600;
+  min-height:42px; border:1px solid #d6bfb4; border-radius:6px; cursor:pointer;
+}
+.text-path input { flex:1 1 180px; min-width:0; cursor:text; }
+.text-path button:disabled,.version-line button:disabled { opacity:.55; cursor:default }
+.text-history { background:white; max-height:40dvh; overflow:auto; flex:none; color:#39252c; }
+.text-history p { padding:0 18px; font-size:14px }
+.version-line small { display:block; color:#67514d; }
+@media(max-width:600px) {
+  .text-path,.version-line { padding:6px 10px; font-size:13px; gap:6px; }
+  .text-path span { flex-basis:125px; }
+  .vte-header-left>div { min-width:0; }
+  .vte-title { white-space:normal; }
+}
+
 
 @keyframes vte-fadeIn {
   from { opacity: 0; }

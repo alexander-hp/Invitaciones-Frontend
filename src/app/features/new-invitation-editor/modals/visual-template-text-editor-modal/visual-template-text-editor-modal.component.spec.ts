@@ -1,5 +1,5 @@
 import { ElementRef } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { ApiService } from '../../../../core/api.service';
 import { TemplateTextOverlayService } from '../../../../core/template-text-overlay.service';
 import { VisualTemplateTextEditorModalComponent } from './visual-template-text-editor-modal.component';
@@ -26,6 +26,7 @@ describe('Edición de textos en vivo', () => {
   afterEach(() => {
     editor.ngOnDestroy();
     localStorage.removeItem('velisse:live:v1:vel04-spec:prueba::base');
+    localStorage.removeItem('velisse:live:v1:vel04-spec:prueba:demo:base');
     iframe.remove();
   });
 
@@ -34,6 +35,56 @@ describe('Edición de textos en vivo', () => {
     field.textContent = value;
     field.dispatchEvent(new Event('input', {bubbles: true}));
   }
+
+  function liveDraft() {
+    editor.templateKey = 'demo';
+    editor.state = {template:'demo', revision:'v1', entries:[], versions:[]};
+    editor.onIframeLoad(iframe);
+    const store = jasmine.createSpy('storeTextDraft');
+    (editor as any).apiService.storeTextDraft = store;
+    return store;
+  }
+
+  it('no pierde la segunda edición cuando llega la respuesta de la primera', () => {
+    const store = liveDraft();
+    const first = new Subject<any>();
+    store.and.returnValues(first, of({...editor.state, revision:'v3'}));
+    change(0, 'Nuevo');
+    editor.syncTexts();
+    change(1, '');
+    first.next({...editor.state, revision:'v2'});
+    expect(editor.hasPendingTexts).toBeTrue();
+    editor.syncTexts();
+    expect(store.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({
+      revision:'v2', entries:[['p__1','Nuevo'],['p__2','']]
+    }));
+    expect(editor.hasPendingTexts).toBeFalse();
+    expect(editor.invitation!.updatedAt).toBe('v3');
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('mantiene la copia si se corta la red y frena el reintento ante otra sesión', () => {
+    const store = liveDraft();
+    store.and.returnValues(throwError(() => ({status:0})), throwError(() => ({status:409})));
+    change(0, 'Sin conexión');
+    editor.syncTexts();
+    expect(editor.hasPendingTexts).toBeTrue();
+    editor.retryTexts();
+    expect(editor.conflict).toBeTrue();
+    editor.retryTexts();
+    expect(store).toHaveBeenCalledTimes(2);
+    expect(localStorage.getItem('velisse:live:v1:vel04-spec:prueba:demo:base')).toContain('Sin conexión');
+  });
+
+  it('mantiene las claves al activar la animación de entrada', () => {
+    const overlay = new TemplateTextOverlayService();
+    doc.body.innerHTML = '<div class="cabecera"><p>Nombre</p></div>';
+    overlay.tagEditableElements(doc);
+    const key = doc.querySelector('p')!.dataset['textKey'];
+    doc.body.innerHTML = '<div class="aos-init cabecera aos-animate"><p>Nombre</p></div>';
+    overlay.tagEditableElements(doc);
+    expect(doc.querySelector('p')!.dataset['textKey']).toBe(key);
+  });
 
   it('recupera ambas ediciones tras reabrir y conserva una cadena vacía', () => {
     change(0, 'Primera');
