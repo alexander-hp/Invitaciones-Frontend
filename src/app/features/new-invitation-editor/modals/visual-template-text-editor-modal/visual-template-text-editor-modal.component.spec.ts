@@ -12,9 +12,9 @@ describe('Edición de textos en vivo', () => {
 
   beforeEach(() => {
     submit = jasmine.createSpy('submitCustomTemplate').and.returnValue(of({ submission: { id: 'texto' } }));
-    editor = new VisualTemplateTextEditorModalComponent({} as any, { submitCustomTemplate: submit } as any,
-      new TemplateTextOverlayService());
-    editor.invitation = { id: 'prueba', slug: 'demo' } as any;
+    editor = new VisualTemplateTextEditorModalComponent({sanitize: (_ctx: number, value: string) => value} as any, { submitCustomTemplate: submit } as any,
+      new TemplateTextOverlayService(), {run: (fn: () => void) => fn()} as any);
+    editor.invitation = { id: 'prueba', slug: 'demo', owner:'vel04-spec', updatedAt:'v1' } as any;
     iframe = document.createElement('iframe');
     document.body.appendChild(iframe);
     editor.iframeElement = new ElementRef(iframe);
@@ -25,7 +25,55 @@ describe('Edición de textos en vivo', () => {
 
   afterEach(() => {
     editor.ngOnDestroy();
+    localStorage.removeItem('velisse:live:v1:vel04-spec:prueba::base');
     iframe.remove();
+  });
+
+  function change(index: number, value: string): void {
+    const field = doc.querySelectorAll('p')[index];
+    field.textContent = value;
+    field.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  it('recupera ambas ediciones tras reabrir y conserva una cadena vacía', () => {
+    change(0, 'Primera');
+    change(1, '');
+    doc.body.innerHTML = '<p>Antes</p><p>Segundo</p>';
+    editor.onIframeLoad(iframe);
+    expect(editor.recoverable).toBeTrue();
+    editor.submitForReview();
+    expect(submit).not.toHaveBeenCalled();
+    editor.restoreTexts();
+    expect(doc.querySelector('p')!.textContent).toBe('Primera');
+    expect(doc.querySelectorAll('p')[1].textContent).toBe('');
+    editor.submitForReview();
+    expect(submit.calls.mostRecent().args[0].editedTexts).toEqual({p__1:'Primera', p__2:''});
+    expect(localStorage.getItem('velisse:live:v1:vel04-spec:prueba::base')).toBeNull();
+  });
+
+  it('bloquea una copia vieja si cambió la invitación y permite conservarla', () => {
+    change(0, 'Primera');
+    editor.invitation!.updatedAt = 'v2';
+    doc.body.innerHTML = '<p>Reciente</p>';
+    editor.onIframeLoad(iframe);
+    editor.restoreTexts();
+    editor.submitForReview();
+    expect(editor.conflict).toBeTrue();
+    expect(doc.querySelector('p')!.textContent).toBe('Reciente');
+    expect(submit).not.toHaveBeenCalled();
+    expect(localStorage.getItem('velisse:live:v1:vel04-spec:prueba::base')).toContain('Primera');
+  });
+
+  it('no reemplaza ni borra una copia que cambió en otra pestaña', () => {
+    change(0, 'Primera');
+    const key = 'velisse:live:v1:vel04-spec:prueba::base';
+    const other = localStorage.getItem(key)!.replace('Primera', 'Otra sesión');
+    localStorage.setItem(key, other);
+    change(1, 'Segunda');
+    editor.submitForReview();
+    expect(editor.conflict).toBeTrue();
+    expect(submit).not.toHaveBeenCalled();
+    expect(localStorage.getItem(key)).toBe(other);
   });
 
   it('combina dos textos con los previos, incluso si se vacía uno', () => {

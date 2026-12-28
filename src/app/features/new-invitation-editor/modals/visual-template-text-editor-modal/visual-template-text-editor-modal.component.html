@@ -25,13 +25,13 @@
         <!-- Viewport Switcher -->
         <div class="vte-device-toggle">
           <button type="button" class="vte-device-btn" [class.active]="previewViewport === 'desktop'"
-            (click)="previewViewport = 'desktop'" title="Vista Desktop">
+            (click)="previewViewport = 'desktop'" title="Vista de escritorio">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
               <line x1="8" y1="21" x2="16" y2="21"></line>
               <line x1="12" y1="17" x2="12" y2="21"></line>
             </svg>
-            <span>Desktop</span>
+            <span>Escritorio</span>
           </button>
           <button type="button" class="vte-device-btn" [class.active]="previewViewport === 'mobile'"
             (click)="previewViewport = 'mobile'" title="Vista Móvil">
@@ -44,15 +44,15 @@
         </div>
 
         <button type="button" class="vte-btn vte-btn-ghost" (click)="onClose()" [disabled]="saving">
-          Cancelar
+          Cerrar
         </button>
 
-        <button type="button" class="vte-btn vte-btn-primary" (click)="submitForReview()" [disabled]="saving || !iframeLoaded">
+        <button type="button" class="vte-btn vte-btn-primary" (click)="submitForReview()" [disabled]="saving || !iframeLoaded || conflict || recoverable">
           <svg *ngIf="!saving" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 2L11 13"></path>
             <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
           </svg>
-          <span *ngIf="!saving">Guardar y Enviar a Revisión</span>
+          <span *ngIf="!saving">Enviar a revisión</span>
           <span *ngIf="saving">Guardando...</span>
         </button>
 
@@ -65,21 +65,22 @@
       </div>
     </div>
 
-    <!-- INSTRUCTION BANNER -->
-    <div class="vte-hint-bar">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 16px;">💡</span>
-        <span><strong>Edición en vivo:</strong> Puedes hacer clic y escribir directamente en los títulos, párrafos y mensajes de la invitación. Al terminar, pulsa <strong>Guardar y Enviar a Revisión</strong>.</span>
+    <div class="vte-hint-bar" *ngIf="draftNotice" role="status">
+      <span>{{ draftNotice }}</span>
+      <div *ngIf="recoverable || conflict">
+        <button type="button" *ngIf="recoverable && !conflict" (click)="restoreTexts()">Recuperar textos</button>
+        <button type="button" (click)="downloadTexts()">Descargar copia</button>
+        <button type="button" *ngIf="recoverable" (click)="discardTexts()">Descartar</button>
       </div>
     </div>
 
     <!-- FULL CANVAS BODY -->
     <div class="vte-canvas-body">
-      <div class="vte-iframe-wrapper" [class.viewport-mobile]="previewViewport === 'mobile'">
+      <div class="vte-iframe-wrapper" [attr.inert]="saving ? '' : null" [class.viewport-mobile]="previewViewport === 'mobile'">
         <div [class.vte-phone-frame]="previewViewport === 'mobile'" [class.vte-wide]="previewViewport === 'desktop'">
           <div *ngIf="previewViewport === 'mobile'" class="vte-phone-speaker"></div>
           <iframe #iframeElement *ngIf="previewUrl" [src]="previewUrl" class="vte-iframe"
-            (load)="onIframeLoad(iframeElement)" title="Invitación editable"
+            (load)="onFrameReady(iframeElement)" title="Invitación editable"
             allow="camera; clipboard-write; encrypted-media" allowfullscreen></iframe>
         </div>
       </div>

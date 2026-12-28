@@ -159,15 +159,20 @@
 
 /* ===== HINT BANNER ===== */
 .vte-hint-bar {
-  background: linear-gradient(90deg, rgba(182, 123, 75, 0.15), rgba(30, 41, 59, 0.6));
-  border-bottom: 1px solid rgba(182, 123, 75, 0.25);
-  padding: 8px 24px;
-  font-size: 12.5px;
-  color: #e2e8f0;
+  background: #fcf4e9;
+  color: #583828;
+  padding: 10px 20px;
+  font-size: 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-shrink: 0;
+  gap: 6px;
+}
+.vte-hint-bar div { display:flex; flex-wrap:wrap; gap:6px; }
+.vte-hint-bar button {
+  background: white; color: #66322b; border: 1px solid #cdafa2; border-radius: 6px;
+  padding: 6px 10px; min-height: 42px; font: inherit; cursor: pointer;
 }
 
 /* ===== FULL CANVAS BODY ===== */
@@ -323,8 +328,14 @@
   .vte-header {
     padding: 10px 14px;
   }
-  .vte-hint-bar {
-    padding: 6px 14px;
-    font-size: 11px;
-  }
+  .vte-header { flex-direction:column; align-items:stretch; gap:8px; }
+  .vte-header-controls { flex-wrap:wrap; gap:6px; }
+  .vte-title { white-space:normal; overflow-wrap:anywhere; font-size:16px; }
+  .vte-header .vte-pill-tag, .vte-header .vte-icon-box, .vte-header .vte-btn-ghost { display:none; }
+  .vte-header .vte-btn-primary { flex:1; min-height:42px; }
+  .vte-device-btn span { display:none; }
+  .vte-device-btn, .vte-close-btn { width:40px; height:42px; padding:0; justify-content:center; }
+  .vte-hint-bar { padding:8px 14px; }
+  .vte-iframe-wrapper { padding:4px; box-sizing:border-box; }
+  .vte-toast { width:90%; box-sizing:border-box; }
 }
