@@ -94,7 +94,7 @@
 
   <!-- ==================== 4. SECCIÓN HERO ==================== -->
   <section class="md-hero-section" id="hero">
-    <img [src]="assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-bg" draggable="false" />
+    <img [src]="invitation?.content?.coverImageUrl || assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-bg" draggable="false" />
 
     <div class="md-hero-content" [style.opacity]="heroTextVisible ? '1' : '0'">
       <img [src]="assetBaseUrl + 'monogram-Dd4GSvtc.png'" alt="Monograma" class="md-monogram" />

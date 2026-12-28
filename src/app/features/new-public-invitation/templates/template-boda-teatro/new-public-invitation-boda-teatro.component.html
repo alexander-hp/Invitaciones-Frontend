@@ -91,7 +91,7 @@
 
     <!-- 4. PORTADA HERO DE TEATRO & CUENTA REGRESIVA -->
     <header *ngIf="isSectionActive('hero')" class="teatro-hero-section">
-      <div class="teatro-hero-stage-bg" style="background-image: url('assets/boda-teatro/curtain-open.jpg');"></div>
+      <div class="teatro-hero-stage-bg" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : 'url(assets/boda-teatro/curtain-open.jpg)'"></div>
       <div class="teatro-stage-glow"></div>
 
       <div class="teatro-hero-content" data-aos="fade-up">

@@ -24,6 +24,7 @@ export class ImageDropzoneComponent {
   @Input() loadingText: string = 'Subiendo foto...';
   @Input() compact: boolean = false;
   @Input() currentImageUrl?: string | null;
+  @Input() previewLabel = 'Foto actual activa';
   @Input() badgeText: string = 'JPG, PNG, WEBP, GIF (máx. 5MB)';
   @Input() iconType: 'image' | 'gallery' | 'qr' = 'image';
   @Input() maxSizeMb: number = 5;

@@ -12,6 +12,7 @@ import { InvitationModel, AssetFolder, MusicCueSettings, MusicPlaybackSettings, 
 export class EditorAssetsTabComponent implements OnChanges {
   @Input() invitation!: InvitationModel;
   @Input() activeTab = 'all';
+  @Input() defaultCover = '';
   @Input() assetUploading = false;
   @Input() musicError = false;
   @Input() lodgingSearchResults: Record<number, PlaceSearchResult[]> = {};

@@ -100,7 +100,8 @@
     <header *ngIf="isSectionActive('hero')" class="rosas-hero-section">
       <!-- Video hero o fondo sutil de pétalos -->
       <div class="rosas-hero-video-bg">
-        <video src="assets/boda-rosas/plantilla-floral-hero.mp4" autoplay loop muted playsinline></video>
+        <img *ngIf="invitation?.content?.coverImageUrl as photo; else motionCover" [src]="photo" alt="" style="width:100%;height:100%;object-fit:cover">
+        <ng-template #motionCover><video src="assets/boda-rosas/plantilla-floral-hero.mp4" autoplay loop muted playsinline></video></ng-template>
         <div class="rosas-hero-backdrop"></div>
       </div>
 

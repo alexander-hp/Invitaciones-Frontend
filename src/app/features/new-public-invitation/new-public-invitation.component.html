@@ -793,7 +793,7 @@
         </app-visual-invitation-renderer>
 
         <!-- PLANTILLA 1: CLÁSICA VERTICAL EDITORIAL -->
-        <app-new-public-invitation-classic-vertical *ngIf="isClassicVerticalTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-classic-vertical *ngIf="isClassicVerticalTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -816,7 +816,7 @@
         </app-new-public-invitation-classic-vertical>
 
         <!-- PLANTILLA 2: SOBRE INTERACTIVO & CARDS -->
-        <app-new-public-invitation-envelope-cards *ngIf="isEnvelopeCardsTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-envelope-cards *ngIf="isEnvelopeCardsTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [sending]="sending" [checkingGuest]="checkingGuest"
@@ -835,7 +835,7 @@
         </app-new-public-invitation-envelope-cards>
 
         <!-- PLANTILLA 3: MODERNA / MINIMALISTA -->
-        <app-new-public-invitation-template3 *ngIf="isTemplate3()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-template3 *ngIf="isTemplate3()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [sending]="sending" [checkingGuest]="checkingGuest"
@@ -848,7 +848,7 @@
         </app-new-public-invitation-template3>
 
         <!-- PLANTILLA BODA MOBILE-FIRST -->
-        <app-new-public-invitation-boda-mobile-first *ngIf="isBodaMobileFirstTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-mobile-first *ngIf="isBodaMobileFirstTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -871,7 +871,7 @@
         </app-new-public-invitation-boda-mobile-first>
 
         <!-- PLANTILLA BODA DESKTOP-FIRST -->
-        <app-new-public-invitation-boda-desktop-first *ngIf="isBodaDesktopFirstTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-desktop-first *ngIf="isBodaDesktopFirstTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -894,7 +894,7 @@
         </app-new-public-invitation-boda-desktop-first>
 
         <!-- PLANTILLA BODA CARDS LATERAL -->
-        <app-new-public-invitation-boda-cards-lateral *ngIf="isBodaCardsLateralTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-cards-lateral *ngIf="isBodaCardsLateralTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -918,7 +918,7 @@
 
         <!-- PLANTILLA BODA CREATIVA PREMIUM -->
         <app-new-public-invitation-boda-creativa-premium *ngIf="isBodaCreativaPremiumTemplate()"
-          [invitation]="invitation" [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest"
+          [invitation]="templateInvitation!" [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest"
           [publicAlbumAssets]="allAlbumAssets" [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
           [sending]="sending" [checkingGuest]="checkingGuest" [uploadingAlbum]="uploadingAlbum" [error]="error"
@@ -940,7 +940,7 @@
         </app-new-public-invitation-boda-creativa-premium>
 
         <!-- PLANTILLA TEMÁTICA: BODA -->
-        <app-new-public-invitation-template-boda *ngIf="isTemplateBoda()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-template-boda *ngIf="isTemplateBoda()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -963,7 +963,7 @@
         </app-new-public-invitation-template-boda>
 
         <!-- PLANTILLA TEMÁTICA: XV AÑOS -->
-        <app-new-public-invitation-template-xv *ngIf="isTemplateXv()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-template-xv *ngIf="isTemplateXv()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -986,7 +986,7 @@
         </app-new-public-invitation-template-xv>
 
         <!-- PLANTILLA TEMÁTICA: GRADUACIÓN -->
-        <app-new-public-invitation-template-graduacion *ngIf="isTemplateGraduacion()" [invitation]="invitation"
+        <app-new-public-invitation-template-graduacion *ngIf="isTemplateGraduacion()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1009,7 +1009,7 @@
         </app-new-public-invitation-template-graduacion>
 
         <!-- PLANTILLA TEMÁTICA: CUMPLEAÑOS -->
-        <app-new-public-invitation-template-cumpleanos *ngIf="isTemplateCumpleanos()" [invitation]="invitation"
+        <app-new-public-invitation-template-cumpleanos *ngIf="isTemplateCumpleanos()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1032,7 +1032,7 @@
         </app-new-public-invitation-template-cumpleanos>
 
         <!-- PLANTILLA TEMÁTICA: BAUTIZO -->
-        <app-new-public-invitation-template-bautizo *ngIf="isTemplateBautizo()" [invitation]="invitation"
+        <app-new-public-invitation-template-bautizo *ngIf="isTemplateBautizo()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1055,7 +1055,7 @@
         </app-new-public-invitation-template-bautizo>
 
         <!-- PLANTILLA TEMÁTICA: OTRO / GENERAL -->
-        <app-new-public-invitation-template-otro *ngIf="isTemplateOtro()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-template-otro *ngIf="isTemplateOtro()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1078,7 +1078,7 @@
         </app-new-public-invitation-template-otro>
 
         <!-- PLANTILLA TEMÁTICA: LA MAISON DORÉE (ALTA COSTURA EDITORIAL) -->
-        <app-new-public-invitation-maison-dore *ngIf="isMaisonDoreTemplate()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-maison-dore *ngIf="isMaisonDoreTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1101,7 +1101,7 @@
         </app-new-public-invitation-maison-dore>
 
         <!-- PLANTILLA TEMÁTICA: BODA VILLA PERLE -->
-        <app-new-public-invitation-boda-villa-perle *ngIf="isBodaVillaPerleTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-villa-perle *ngIf="isBodaVillaPerleTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1124,7 +1124,7 @@
         </app-new-public-invitation-boda-villa-perle>
 
         <!-- PLANTILLA TEMÁTICA: BODA TEATRO -->
-        <app-new-public-invitation-boda-teatro *ngIf="isBodaTeatroTemplate()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-boda-teatro *ngIf="isBodaTeatroTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1147,7 +1147,7 @@
         </app-new-public-invitation-boda-teatro>
 
         <!-- PLANTILLA TEMÁTICA: BODA ELEGANZA -->
-        <app-new-public-invitation-boda-eleganza *ngIf="isBodaEleganzaTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-eleganza *ngIf="isBodaEleganzaTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1170,7 +1170,7 @@
         </app-new-public-invitation-boda-eleganza>
 
         <!-- PLANTILLA TEMÁTICA: BODA ROSAS -->
-        <app-new-public-invitation-boda-rosas *ngIf="isBodaRosasTemplate()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-boda-rosas *ngIf="isBodaRosasTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1193,7 +1193,7 @@
         </app-new-public-invitation-boda-rosas>
 
         <!-- PLANTILLA TEMÁTICA: BODA GIRASOLES -->
-        <app-new-public-invitation-boda-girasoles *ngIf="isBodaGirasolesTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-girasoles *ngIf="isBodaGirasolesTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1216,7 +1216,7 @@
         </app-new-public-invitation-boda-girasoles>
 
         <!-- PLANTILLA TEMÁTICA: BODA NAVY BLUE -->
-        <app-new-public-invitation-boda-navy-blue *ngIf="isBodaNavyBlueTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-navy-blue *ngIf="isBodaNavyBlueTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1239,7 +1239,7 @@
         </app-new-public-invitation-boda-navy-blue>
 
         <!-- PLANTILLA TEMÁTICA: MIS XV BORGOÑA REAL -->
-        <app-new-public-invitation-xv-burgundy *ngIf="isXvBurgundyTemplate()" [invitation]="invitation" [event]="event"
+        <app-new-public-invitation-xv-burgundy *ngIf="isXvBurgundyTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1262,7 +1262,7 @@
         </app-new-public-invitation-xv-burgundy>
 
         <!-- PLANTILLA TEMÁTICA #20: JARDÍN IMPERIAL · L’ORANGERIE -->
-        <app-new-public-invitation-boda-jardin-imperial *ngIf="isBodaJardinImperialTemplate()" [invitation]="invitation"
+        <app-new-public-invitation-boda-jardin-imperial *ngIf="isBodaJardinImperialTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"

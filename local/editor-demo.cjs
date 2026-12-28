@@ -196,6 +196,7 @@ function reply(url,method,body){
    invitation.updatedAt=nextRevision();
    return {invitation};
  }
+ if(url.startsWith('/invitations/public/') && url.endsWith('/dedications'))return {dedications:[]};
  if(url.startsWith('/invitations/preview/') || url.startsWith('/invitations/public/')){
    const found=[...invitations.values()].find(item=>item.slug===url.split('/')[3]);
    return found ? {invitation:found} : null;

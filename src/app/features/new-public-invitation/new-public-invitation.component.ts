@@ -1,3 +1,4 @@
+import { invitationWithCover } from '../../shared/template-cover';
 import { Component, OnDestroy, OnInit, AfterViewChecked, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -2426,7 +2427,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   loadDedications(): void {
     if (this.invitation?.content.dedicationSettings?.enabled === false || this.isLandingDraftSlug(this.invitation?.slug)) return;
     this.api.listPublicInvitationDedications(this.invitation?.slug || '', this.guestSessionToken).subscribe({
-      next: ({ dedications }) => this.dedications = dedications,
+      next: ({ dedications }) => this.dedications = dedications || [],
       error: () => this.dedications = []
     });
   }
@@ -2583,6 +2584,18 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   private cachedCurrentTemplate?: string;
   private lastTemplateInvitationRef?: InvitationModel;
+
+  // Solo la vista de las plantillas nativas recibe la foto de muestra.
+  private renderedCover?: {source: InvitationModel; key: string; view: InvitationModel};
+  get templateInvitation(): InvitationModel | undefined {
+    const source = this.invitation;
+    if (!source) return undefined;
+    const key = this.currentTemplate;
+    if (this.renderedCover?.source !== source || this.renderedCover.key !== key) {
+      this.renderedCover = {source, key, view: invitationWithCover(source, key)};
+    }
+    return this.renderedCover.view;
+  }
 
   get currentTemplate(): string {
     if (this.cachedCurrentTemplate && this.lastTemplateInvitationRef === this.invitation) {

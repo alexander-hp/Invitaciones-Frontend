@@ -183,13 +183,13 @@
       </app-editor-content-tab>
         <aside class="copy-sample" *ngIf="activeTab==='content'" aria-label="Mensaje de portada">
           <div class="copy-cover">
-            <img *ngIf="invitation.content.coverImageUrl as photo; else designSample" #cover [src]="photo" alt="" (error)="cover.hidden=true">
-            <ng-template #designSample><img *ngIf="templateArtwork as art" #cover [src]="art" alt="" (error)="cover.hidden=true"></ng-template>
+            <img *ngIf="invitation.content.coverImageUrl || templateArtwork as photo" #cover [src]="photo" alt="" (load)="cover.hidden=false" (error)="cover.hidden=true">
           </div>
           <div class="copy-caption">
             <small>{{ event?.date | date:'d MMM y' }}{{event?.date && event?.venue?.name?' · ':''}}{{event?.venue?.name}}</small>
             <h2>{{invitation.content.headline || event?.title}}</h2>
             <p>{{invitation.content.subheadline}}</p>
+            <button type="button" (click)="editModule('gallery',true)"><lucide-icon name="image" [size]="17"></lucide-icon> {{invitation.content.coverImageUrl ? 'Cambiar foto' : 'Añadir mi foto'}}</button>
             <button type="button" *ngIf="invitation.slug" (click)="viewPreview()"><lucide-icon name="eye" [size]="17"></lucide-icon> Vista previa completa</button>
           </div>
         </aside>
@@ -848,7 +848,7 @@
       <!-- 13, 14 & 15. Archivos, Galería, Hospedaje y Música de Fondo -->
       <app-editor-assets-tab
         *ngIf="activeTab === 'assets' || activeTab === 'gallery' || activeTab === 'lodging' || activeTab === 'backgroundMusic' || activeTab === 'all'"
-        [invitation]="invitation" [activeTab]="activeTab" [assetUploading]="assetUploading" [musicError]="musicError"
+        [invitation]="invitation" [defaultCover]="templateArtwork" [activeTab]="activeTab" [assetUploading]="assetUploading" [musicError]="musicError"
         [lodgingSearchResults]="lodgingSearchResults" [lodgingSearchLoading]="lodgingSearchLoading"
         [lodgingExtractLoading]="lodgingExtractLoading"
         (selectAsset)="selectAsset($event, $event.folder)" (removeCover)="removeCover()"

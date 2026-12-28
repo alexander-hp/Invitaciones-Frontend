@@ -48,7 +48,7 @@
 
     <!-- 3. PORTADA HERO AZUL NOCHE & ORO -->
     <header *ngIf="isSectionActive('hero')" class="navy-hero-section">
-      <div class="navy-hero-bg" style="background-image: url('assets/boda-navy-blue/watercolor-navy-bg.jpg');"></div>
+      <div class="navy-hero-bg" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : 'url(assets/boda-navy-blue/watercolor-navy-bg.jpg)'"></div>
       <div class="navy-hero-overlay"></div>
 
       <div class="navy-hero-content" data-aos="fade-up">

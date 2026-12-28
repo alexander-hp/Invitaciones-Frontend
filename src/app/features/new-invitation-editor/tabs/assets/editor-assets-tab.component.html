@@ -35,16 +35,17 @@
         <strong style="font-size:15px;">Foto de Portada Principal</strong>
       </div>
       <p style="font-size:12.5px; color:var(--nw-text-3); margin:0 0 12px 0;">
-        Imagen destacada que se muestra en la apertura y cabecera de la invitación digital.
+        {{ defaultCover && !invitation.content.coverImageUrl ? 'Sin foto personal se usa el diseño original.' : 'La foto se muestra en la portada de la invitación.' }}
       </p>
 
       <app-image-dropzone
         label="Foto de Portada Principal"
         hint="Arrastra tu foto de portada aquí o presiona"
-        [currentImageUrl]="invitation.content.coverImageUrl"
+        [currentImageUrl]="invitation.content.coverImageUrl || defaultCover"
+        [previewLabel]="invitation.content.coverImageUrl ? 'Tu foto' : 'Portada de la plantilla'"
         [loading]="assetUploading"
         [disabled]="assetUploading"
-        [canRemove]="true"
+        [canRemove]="!!invitation.content.coverImageUrl"
         iconType="image"
         (filesSelected)="onCoverFilesSelected($event)"
         (removeImage)="removeCover.emit()">

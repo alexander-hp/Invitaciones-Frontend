@@ -1,3 +1,4 @@
+import { coverSample } from '../../shared/template-cover';
 import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
 import { invitationGroups, invitationChoices } from '../../shared/invitation-choices';
 import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
@@ -204,8 +205,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   };
 
   get templateArtwork(): string {
-    const key = this.invitation?.content?.visualDesign?.active ? undefined : this.invitation?.content?.template;
-    return key && /^[a-z0-9-]+$/i.test(key) ? 'assets/template-previews/' + key + '.jpg' : '';
+    return this.invitation?.content ? coverSample(this.invitation.content) : '';
   }
 
   readonly sectionGroups = [{title:'Diseño y acceso',keys:['content','style','access']}, ...invitationGroups];
@@ -2147,7 +2147,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   removeCover(): void {
     if (!this.invitation) return;
     this.invitation.content.coverImageUrl = '';
-    this.assetMessage = 'Portada quitada. Guarda la invitación para confirmar.';
+    this.scheduleAutoSave(0);
+    this.assetMessage = this.templateArtwork ? 'Se restauró la portada del diseño.' : 'Foto de portada eliminada.';
     this.clearMessageAfterDelay();
   }
 
