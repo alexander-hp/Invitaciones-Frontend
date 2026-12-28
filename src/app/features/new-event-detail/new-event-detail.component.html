@@ -149,18 +149,7 @@
 
     <ng-container *ngIf="event">
       <!-- Standard Page Header when viewing Historial de cambios or Guía de usuario -->
-      <div *ngIf="activeTab === 'logs' || activeTab === 'guide'" class="nw-page-header">
-        <div *ngIf="activeTab === 'logs'" data-tour="logs-header">
-          <h1 style="display: flex; align-items: center; gap: 10px;">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-              <polyline points="12 8 12 12 14 14"></polyline>
-              <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"></path>
-            </svg>
-            Historial de Cambios
-          </h1>
-          <p>Consulta en tiempo real la actividad y modificaciones realizadas en <strong>{{ event.title }}</strong>.</p>
-        </div>
-
+      <div *ngIf="activeTab === 'guide'" class="nw-page-header">
         <div *ngIf="activeTab === 'guide'">
           <h1 style="display: flex; align-items: center; gap: 10px;">
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
@@ -175,7 +164,7 @@
         </div>
       </div>
 
-      <ng-container *ngIf="activeTab !== 'logs' && activeTab !== 'guide'">
+      <ng-container *ngIf="activeTab !== 'guide'">
         <header *ngIf="activeTab!=='info' || selectedSection" data-tour="event-header" class="event-path">
           <nav class="overview-bar">
             <button type="button" *ngIf="canOpenTab('info');else allEvents" (click)="backToEventHome()">
@@ -201,7 +190,7 @@
             </button>
           </div>
           </nav>
-          <div class="path-title">
+          <div class="path-title" [attr.data-tour]="activeTab==='logs' ? 'logs-header' : null">
             <div><small>{{event.title}}</small><h1>{{currentSubtitle}}</h1></div>
             <details #switcher data-tour="event-tabs" (keydown.escape)="switcher.open=false" (focusout)="closeSwitcher($event,switcher)">
               <summary><lucide-icon name="layers" [size]="17"></lucide-icon> Secciones <lucide-icon name="chevron-down" [size]="16"></lucide-icon></summary>

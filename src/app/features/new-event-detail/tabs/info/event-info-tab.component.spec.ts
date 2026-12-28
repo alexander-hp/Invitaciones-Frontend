@@ -15,6 +15,51 @@ describe('EventInfoTabComponent overview', () => {
     return page;
   };
 
+  it('separa los movimientos por evento y ordena los más recientes primero', () => {
+    const page = create();
+    page.payments = [
+      {event:'event-1', package:'essential',status:'paid',createdAt:'2026-10-12'},
+      {event:'otro',package:'signature',status:'failed',createdAt:'2026-12-02'},
+      {event:'event-1',package:'signature',status:'pending',createdAt:'2026-10-20'}
+    ];
+    expect(page.eventTransactions.map(row => row.status)).toEqual(['pending','paid']);
+    expect(page.hasPendingPayment('signature')).toBeTrue();
+    page.paymentFilter='paid';
+    expect(page.matchingTransactions.length).toBe(1);
+    expect(page.latestTransaction?.status).toBe('pending');
+  });
+
+  it('toma la tarifa y el periodo del catálogo sin convertir un pago único en suscripción', () => {
+    const page = create();
+    const plan = page.definitionFor('essential');
+    expect(page.billingLabel(plan)).toBe('Pago único');
+    expect(page.planValidity({...plan,durationMonths:9})).toBe('9 meses');
+    page.plans=[{...plan,amount:12050}];
+    expect(page.getPlanPrice('essential')).toContain('120.5');
+    expect(page.paymentAmount({amount:12050,currency:'mxn'} as any)).toBe('120.50 MXN');
+    expect(page.paymentAmount({amount:0} as any)).toBe('0.00 MXN');
+    expect(page.paymentAmount({} as any)).toBe('Sin importe');
+  });
+
+  it('no inicia cobro con permiso de lectura, consulta incompleta, doble clic o pago en curso',()=>{
+    const page=create();
+    (page as any).apiService={createCheckout:jasmine.createSpy()};
+    page.currentPlan=page.definitionFor('free');
+    page.paymentState='unavailable';
+    page.checkoutPlan('essential');
+    page.paymentState='ready';
+    page.checkoutLoading='essential';
+    page.checkoutPlan('essential');
+    page.checkoutLoading='';
+    page.payments=[{event:'event-1',package:'essential',status:'pending'}];
+    page.checkoutPlan('essential');
+    page.payments=[];
+    page.event.access={owner:false,permissions:['view_payments']};
+    expect(page.canViewPlan).toBeTrue();
+    page.checkoutPlan('essential');
+    expect((page as any).apiService.createCheckout).not.toHaveBeenCalled();
+  });
+
   it('keeps the invitation action visible and secondary settings collapsed', () => {
     const page = create();
 

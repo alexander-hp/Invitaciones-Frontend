@@ -727,206 +727,155 @@
       </div>
     </ng-template>
   </section>
-  <!-- Planes y Pagos -->
-  <div *ngIf="focusSection==='plans' && canViewPlan" class="nw-card" data-event-section="plans" [class.is-collapsed]="collapsedCards['plans']" style="margin-top:16px;">
-    <div class="nw-card-header"
-      style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"
-      aria-label="Plan y pagos">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; min-width:0;">
-        <h3>Planes y Pagos</h3>
-        <span class="nw-pill accent" *ngIf="currentPlan">{{ currentPlan.name }}</span>
-        <span class="nw-pill warning" *ngIf="!currentPlan && !premiumActive">Plan Gratuito</span>
-        <span class="nw-pill success" *ngIf="premiumActive"
-          style="display: inline-flex; align-items: center; gap: 6px;">
-          <span>{{ subscriptionActive ? 'Suscripción activa' : 'Plan del evento activo' }}</span>
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </span>
+  <section class="people workspace billing" *ngIf="focusSection==='plans' && canViewPlan" data-event-section="plans">
+    <header class="people-header">
+      <div class="signature"><span class="emblem"><lucide-icon name="layers" [size]="21"></lucide-icon></span>
+        <div><strong>Plan del evento</strong><small *ngIf="demoPayments">Simulación local · Sin cargos reales</small></div>
       </div>
-
+      <button (click)="reloadPayments()" [disabled]="paymentState==='loading' || !!checkoutLoading">
+        <lucide-icon name="redo-2" [size]="17"></lucide-icon> {{ paymentState==='loading' ? 'Consultando…' : 'Actualizar estado' }}
+      </button>
+    </header>
+    <div class="people-pane empty" *ngIf="paymentState==='loading'" role="status">Consultando el plan y los pagos…</div>
+    <div class="people-pane empty" *ngIf="paymentState==='unavailable'" role="alert">
+      <lucide-icon name="clock" [size]="25"></lucide-icon><strong>No pudimos consultar el estado del pago</strong>
+      <span>Actualiza el estado antes de volver a pagar.</span>
+      <button (click)="reloadPayments()">Reintentar</button>
     </div>
-
-    <div *ngIf="!collapsedCards['plans']" style="padding: 16px 20px 24px;">
-      <section class="payment-ledger">
-        <small *ngIf="demoPayments">Simulación local · Sin cargos reales</small>
-        <div><h3>Movimientos del evento</h3>
-          <button type="button" (click)="reloadPayments()" [disabled]="paymentState==='loading'"><lucide-icon name="redo-2" [size]="16"></lucide-icon> Actualizar estado</button>
+    <ng-container *ngIf="paymentState==='ready'">
+      <section class="people-pane plan-overview" *ngIf="currentPlan as plan">
+        <div class="bar">
+          <div class="plan-title">
+            <h2>{{ plan.name }}</h2>
+            <span class="flag" [class.success]="premiumActive && !planExpired" [class.danger]="planExpired">
+              {{ planExpired ? 'Vencido' : event.plannerCovered ? 'Incluido por tu organizador' :
+                eventPlanActive ? 'Plan activo' : subscriptionActive ? 'Suscripción activa' :
+                plan.key==='free' ? 'Sin costo' : 'Sin activar' }}
+            </span>
+          </div>
+          <button *ngIf="isOwner()" class="primary" [disabled]="!!checkoutLoading" (click)="openUpgradePopup()">
+            <lucide-icon name="layers" [size]="17"></lucide-icon> Comparar planes
+          </button>
         </div>
-        <p *ngIf="paymentState==='loading'" role="status">Consultando pagos…</p>
-        <p *ngIf="paymentState==='unavailable'" role="alert">No se pudo consultar el estado. Actualiza antes de intentar otro pago.</p>
-        <ng-container *ngIf="paymentState==='ready'">
-          <p *ngIf="needsPaymentReview" role="status">{{ latestTransaction?.status==='pending' ? 'El pago aún no está confirmado. Si ya pagaste, actualiza el estado antes de intentar otro cobro.' : 'El último pago no se completó. Revisa el estado antes de elegir otro plan.' }}</p>
-          <p *ngIf="!eventTransactions.length">No hay pagos registrados para este evento.</p>
-          <div class="payment-item" *ngFor="let payment of eventTransactions">
-            <span><strong>{{paymentLabel(payment.package)}}</strong><small>{{formatShortDate(payment.paidAt || payment.createdAt)}}</small></span>
-            <b>{{paymentLabels[payment.status] || 'En revisión'}}</b>
-            <strong *ngIf="payment.amount!=null">{{(payment.amount || 0) / 100 | number:'1.2-2'}} {{payment.currency || 'MXN'}}</strong>
+        <dl class="allowances">
+          <div><dt><lucide-icon name="users" [size]="17"></lucide-icon> Invitados</dt><dd>{{ plan.limits.guests ?? 25 }}</dd></div>
+          <div><dt><lucide-icon name="images" [size]="17"></lucide-icon> Fotos oficiales</dt><dd>{{ plan.limits.gallery_photos ?? plan.limits.galleryImages ?? 20 }}</dd></div>
+          <div><dt><lucide-icon name="clock" [size]="17"></lucide-icon> Vigencia</dt><dd>{{ planValidity(plan) }}</dd></div>
+          <div *ngIf="eventPlanExpiresAt; else billingCycle">
+            <dt><lucide-icon name="calendar-days" [size]="17"></lucide-icon> {{ planExpired ? 'Venció el' : 'Vence el' }}</dt><dd>{{ formatShortDate(eventPlanExpiresAt) }}</dd>
+          </div>
+          <ng-template #billingCycle>
+            <div><dt><lucide-icon name="ticket" [size]="17"></lucide-icon> Cobro</dt><dd>{{ billingLabel(plan) || 'Sin especificar' }}</dd></div>
+          </ng-template>
+        </dl>
+      </section>
+      <aside class="payment-callout" *ngIf="needsPaymentReview" role="status">
+        <lucide-icon name="clock" [size]="20"></lucide-icon>
+        <div>
+          <strong>{{ paymentLabels[latestTransaction!.status] }} · {{ paymentLabel(latestTransaction!.package) }}</strong>
+          <p>{{ latestTransaction?.status==='pending' ?
+            'Si ya pagaste, actualiza el estado antes de intentar otro cobro.' :
+            'El último intento no se completó. Revisa los movimientos antes de intentar de nuevo.' }}</p>
+        </div>
+        <button *ngIf="paymentPanel!=='history'" (click)="paymentPanel='history';paymentFilter='all'">Ver movimientos</button>
+      </aside>
+
+      <div class="people-pane bill-body">
+        <div class="bill-switch" *ngIf="isOwner()" role="group" aria-label="Opciones de facturación">
+          <button [attr.aria-pressed]="paymentPanel==='history'" (click)="paymentPanel='history'"><lucide-icon name="clock" [size]="17"></lucide-icon> Movimientos</button>
+          <button [attr.aria-pressed]="paymentPanel==='offers'" (click)="paymentPanel='offers'"><lucide-icon name="layers" [size]="17"></lucide-icon> Planes</button>
+          <button [attr.aria-pressed]="paymentPanel==='extras'" (click)="paymentPanel='extras'"><lucide-icon name="circle-plus" [size]="17"></lucide-icon> Extras</button>
+        </div>
+
+        <div *ngIf="paymentPanel==='history' || !isOwner()" class="payments">
+          <div class="bar">
+            <h2>Movimientos del evento</h2>
+            <select *ngIf="eventTransactions.length" aria-label="Estado del pago" [(ngModel)]="paymentFilter" (ngModelChange)="historyLimit=6">
+              <option value="all">Todos los estados</option>
+              <option *ngFor="let status of paymentLabels | keyvalue" [value]="status.key">{{ status.value }}</option>
+            </select>
+          </div>
+          <div *ngIf="!eventTransactions.length" class="empty"><lucide-icon name="ticket" [size]="26"></lucide-icon><strong>Aún no hay pagos registrados</strong>
+            <button *ngIf="isOwner()" (click)="paymentPanel='offers'">Ver precios por plan</button>
+          </div>
+          <ng-container *ngIf="matchingTransactions as matches">
+            <div class="empty" *ngIf="!matches.length && eventTransactions.length">
+              Sin movimientos con este estado.
+              <button (click)="paymentFilter='all'">Ver todos</button>
+            </div>
+            <article class="transaction line" *ngFor="let payment of matches | slice:0:historyLimit">
+              <div class="signature">
+                <span class="emblem" [attr.data-status]="payment.status"><lucide-icon
+                  [name]="payment.status==='paid' ? 'check' : payment.status==='failed' ? 'x' : payment.status==='refunded' ? 'arrow-left' : 'clock'" [size]="18"></lucide-icon></span>
+                <div><h3>{{ paymentLabel(payment.package) }}</h3>
+                  <small>{{ formatShortDate(payment.paidAt || payment.createdAt) || 'Sin fecha' }}</small>
+                </div>
+              </div>
+              <span class="flag" [attr.data-status]="payment.status">{{ paymentLabels[payment.status] || 'En revisión' }}</span>
+              <strong class="amount">{{ paymentAmount(payment) }}</strong>
+            </article>
+            <footer class="foot" *ngIf="matches.length>6">
+              <small>{{ historyLimit < matches.length ? historyLimit : matches.length }} de {{ matches.length }} movimientos</small>
+              <button *ngIf="historyLimit<matches.length" (click)="historyLimit=historyLimit+6">Ver más</button>
+              <button *ngIf="historyLimit>=matches.length" (click)="historyLimit=6">Ver menos</button>
+            </footer>
+          </ng-container>
+        </div>
+
+        <ng-container *ngIf="isOwner() && paymentPanel==='offers'">
+          <div class="bar"><h2>Planes para este evento</h2>
+            <button (click)="openUpgradePopup()" [disabled]="!!checkoutLoading"><lucide-icon name="layers" [size]="17"></lucide-icon> Comparar funciones</button>
+          </div>
+          <div class="catalog">
+            <article class="offer" *ngFor="let plan of offers; trackBy: offerKey" [class.current]="plan.key===currentPlan?.key">
+              <div class="bar"><h3>{{ plan.name }}</h3><span *ngIf="plan.key===currentPlan?.key" class="flag">Actual</span></div>
+              <div class="price"><strong>{{ getPlanPrice(plan.key) }}</strong><small>{{ billingLabel(plan) }} · {{ planValidity(plan) }}</small></div>
+              <p *ngIf="plan.description">{{ plan.description }}</p>
+              <div class="benefits" *ngIf="plan.key!=='external_dashboard_12m'">
+                <span><lucide-icon name="users" [size]="17"></lucide-icon> {{ plan.limits.guests | number }} invitados</span>
+                <span><lucide-icon name="images" [size]="17"></lucide-icon> {{ plan.limits.album_photos | number }} fotos en el álbum</span>
+                <span *ngIf="plan.limits.ai_generations"><lucide-icon name="sparkles" [size]="17"></lucide-icon> {{ plan.limits.ai_generations }} generaciones con IA</span>
+                <span *ngIf="plan.limits.dj"><lucide-icon name="music" [size]="17"></lucide-icon> Cabina DJ</span>
+                <span *ngIf="plan.limits.tables"><lucide-icon name="utensils" [size]="17"></lucide-icon> Gestión de mesas</span>
+                <span *ngIf="plan.limits.qr_checkin"><lucide-icon name="qr-code" [size]="17"></lucide-icon> Acceso con QR</span>
+              </div>
+              <button class="primary" *ngIf="canUpgradeToPlan(plan.key);else existingTier"
+                [disabled]="!!checkoutLoading || hasPendingPayment(plan.key) || !(plan.amount>=0)"
+                (click)="checkoutPlan(plan.key)">
+                {{ checkoutLoading===plan.key ? 'Preparando pago…' : hasPendingPayment(plan.key) ? 'Pago pendiente' :
+                  plan.key==='external_dashboard_12m' ? 'Activar dashboard' : 'Cambiar a ' + plan.name }}
+              </button>
+              <ng-template #existingTier><small *ngIf="plan.key!==currentPlan?.key">No disponible para este plan</small></ng-template>
+            </article>
+          </div>
+          <article class="planner bar line">
+            <div><h3>Planes para organizadores</h3>
+              <small>Studio {{ getPlanPrice('planner_studio_monthly') }}/mes · Pro {{ getPlanPrice('planner_pro_monthly') }}/mes</small>
+            </div>
+            <button (click)="openPlanner()" [disabled]="!!checkoutLoading">Ver Studio y Pro</button>
+          </article>
+        </ng-container>
+
+        <ng-container *ngIf="isOwner() && paymentPanel==='extras'">
+          <div class="bar"><h2>Complementos y servicios</h2>
+            <button (click)="openExtrasPopup()" [disabled]="!!checkoutLoading">Ver todos los extras <lucide-icon name="external-link" [size]="17"></lucide-icon></button>
+          </div>
+          <div class="addon-list">
+            <button *ngFor="let addon of addons" (click)="openExtrasPopup(addon.id)"
+              [disabled]="isAddonIncluded(addon) || !!checkoutLoading">
+              <div><strong>{{ addon.name }}</strong><small>{{ addon.description }}</small></div>
+              <span class="tag" *ngIf="isAddonIncluded(addon); else addonPrice"><lucide-icon name="check" [size]="17"></lucide-icon> Incluido</span>
+              <ng-template #addonPrice><span class="tag">${{ addon.price }} MXN · Agregar</span></ng-template>
+            </button>
+            <button *ngIf="concierge" (click)="openExtrasPopup()" [disabled]="!!checkoutLoading">
+              <div><strong>{{ concierge.name }}</strong><small>Servicio personalizado</small></div>
+              <span class="tag">${{ concierge.price }} MXN · Solicitar</span>
+            </button>
           </div>
         </ng-container>
-      </section>
-      <ng-container *ngIf="paymentState==='ready'">
-      <!-- Resumen del Plan Actual -->
-      <div style="background: var(--nw-accent-glow); border: 1.5px solid var(--nw-accent); border-radius: var(--nw-radius); padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <div class="card-icon-badge badge-boda"
-            style="width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; background: var(--nw-accent); color: white; display: flex; align-items: center; justify-content: center;">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-          </div>
-          <div>
-            <strong style="font-size: 16px; color: var(--nw-text); display: block; font-family: var(--nw-font-display);">
-              Plan actual: {{ currentPlan?.name || 'Free' }}
-            </strong>
-            <p style="margin: 3px 0 0; font-size: 13px; color: var(--nw-text-2);">
-              Hasta <strong>{{ currentPlan?.limits?.guests || 25 }} invitados</strong> ·
-              <strong>{{ currentPlan?.limits?.gallery_photos || currentPlan?.limits?.galleryImages || 20 }} fotos oficiales</strong> ·
-              Vigencia {{ currentPlan?.limits?.validity || '30 días' }}
-              <span *ngIf="eventPlanExpiresAt"> · Vence: <strong>{{ formatShortDate(eventPlanExpiresAt) }}</strong></span>
-            </p>
-          </div>
-        </div>
-        <div *ngIf="isOwner()" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="openExtrasPopup()">
-            Complementos aparte
-          </button>
-          <button type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="openUpgradePopup()">
-            Comparar planes y cambiar
-          </button>
-        </div>
       </div>
-
-      <details class="commercial-details" *ngIf="isOwner() && (canUpgradeToPlan('essential') || canUpgradeToPlan('signature') || canUpgradeToPlan('experience') || canUpgradeToPlan('planner_pro_monthly'))">
-        <summary>Ver precios por plan</summary>
-      <div *ngIf="isOwner() && (canUpgradeToPlan('essential') || canUpgradeToPlan('signature') || canUpgradeToPlan('experience') || canUpgradeToPlan('planner_pro_monthly'))">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
-          <!-- Essential -->
-          <div *ngIf="event.mode !== 'external_dashboard'" class="nw-card"
-            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
-            <div>
-              <strong style="font-size: 15px; color: var(--nw-text);">Essential</strong>
-              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Celebraciones pequeñas · 100 invitados · Mesas, QR, Álbum y Mensajería</p>
-              <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{ getPlanPrice('essential') }}</span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago mensual · En servidores: 6 meses</span>
-            </div>
-            <button *ngIf="canUpgradeToPlan('essential')" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="checkoutPlan('essential')" [disabled]="checkoutLoading !== '' || hasPendingPayment('essential')">
-              {{ checkoutLoading === 'essential' ? 'Cargando...' : (hasPendingPayment('essential') ? 'Pendiente' : 'Cambiar a Essential') }}
-            </button>
-            <span *ngIf="!canUpgradeToPlan('essential')" style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Incluido en tu nivel actual</span>
-          </div>
-
-          <!-- Signature / Dashboard Externo -->
-          <div class="nw-card"
-            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1.5px solid var(--nw-accent); border-radius: var(--nw-radius);">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <strong style="font-size: 15px; color: var(--nw-text);">{{ event.mode === 'external_dashboard' ? 'Dashboard Externo' : 'Signature' }}</strong>
-                <span class="nw-pill accent" style="font-size:10px;">Recomendado</span>
-              </div>
-              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">300 invitados · Sin marca Velisse · Cabina DJ · 2 gen. IA · Multinivel</p>
-              <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">
-                {{ getPlanPrice(event.mode === 'external_dashboard' ? 'external_dashboard_12m' : 'signature') }}
-              </span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago mensual · En servidores: 12 meses</span>
-            </div>
-            <button *ngIf="event.mode !== 'external_dashboard' && canUpgradeToPlan('signature')" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="checkoutPlan('signature')" [disabled]="checkoutLoading !== '' || hasPendingPayment('signature')">
-              {{ checkoutLoading === 'signature' ? 'Cargando...' : (hasPendingPayment('signature') ? 'Pendiente' : 'Cambiar a Signature') }}
-            </button>
-            <button *ngIf="event.mode === 'external_dashboard' && canUpgradeToPlan('external_dashboard_12m')" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="checkoutPlan('external_dashboard_12m')" [disabled]="checkoutLoading !== '' || hasPendingPayment('external_dashboard_12m')">
-              {{ checkoutLoading === 'external_dashboard_12m' ? 'Cargando...' : (hasPendingPayment('external_dashboard_12m') ? 'Pendiente' : 'Activar Dashboard') }}
-            </button>
-            <span *ngIf="!canUpgradeToPlan(event.mode === 'external_dashboard' ? 'external_dashboard_12m' : 'signature')" style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Incluido en tu nivel actual</span>
-          </div>
-
-          <!-- Experience -->
-          <div class="nw-card"
-            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
-            <div>
-              <strong style="font-size: 15px; color: var(--nw-text);">Experience</strong>
-              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Eventos de mayor magnitud · 1,000 invitados · 2,500 fotos · 5 gen. IA</p>
-              <span style="font-size:22px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">{{ getPlanPrice('experience') }}</span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Pago mensual · En servidores: 12 meses</span>
-            </div>
-            <button *ngIf="canUpgradeToPlan('experience')" class="nw-btn nw-btn-primary nw-btn-sm"
-              (click)="checkoutPlan('experience')" [disabled]="checkoutLoading !== '' || hasPendingPayment('experience')">
-              {{ checkoutLoading === 'experience' ? 'Cargando...' : (hasPendingPayment('experience') ? 'Pendiente' : 'Cambiar a Experience') }}
-            </button>
-            <span *ngIf="!canUpgradeToPlan('experience')" style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Nivel máximo activo</span>
-          </div>
-
-          <!-- Planner Studio / Pro -->
-          <div class="nw-card"
-            style="background:var(--nw-surface-2); padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; border: 1px solid var(--nw-border); border-radius: var(--nw-radius);">
-            <div>
-              <strong style="font-size: 15px; color: var(--nw-text);">Planes Wedding Planner</strong>
-              <p style="margin:2px 0 6px; font-size:12px; color:var(--nw-text-2);">Studio ($399/mes · 10 eventos) o Pro ($799/mes · 25 eventos)</p>
-              <span style="font-size:20px; font-weight:800; color:var(--nw-accent); font-family: var(--nw-font-display);">Desde $399 MXN</span>
-              <span style="display:block; font-size:12px; color:var(--nw-text-3);">Suscripción mensual o anual</span>
-            </div>
-            <button type="button" class="nw-btn nw-btn-secondary nw-btn-sm" (click)="planPermissions.openUpgradeModal({ currentPlan: currentPlan, eventId: eventIdValue, eventTitle: event.title, initialTab: 'planner' })">
-              Ver Studio y Pro
-            </button>
-          </div>
-        </div>
-      </div>
-      </details>
-
-      <!-- Complementos individuales y servicios por separado para este evento -->
-      <details class="commercial-details" *ngIf="isOwner()">
-        <summary>Complementos y servicios</summary>
-      <div *ngIf="isOwner()" style="margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--nw-border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div>
-            <strong style="font-size: 14.5px; color: var(--nw-text); display:block;">Complementos y servicios por separado</strong>
-            <span style="font-size: 12.5px; color: var(--nw-text-2);">Agrega cupo extra de invitados, fotografías, colaboradores, vigencia o solicita Velisse Concierge sin cambiar de plan.</span>
-          </div>
-          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openExtrasPopup()">
-            Ver todos los extras y otros productos →
-          </button>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:10px;">
-          <button *ngFor="let addon of addons" type="button"
-            (click)="openExtrasPopup(addon.id)"
-            [disabled]="isAddonIncluded(addon)"
-            [style.opacity]="isAddonIncluded(addon) ? 0.65 : 1"
-            style="text-align:left; background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:10px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; width:100%;">
-              <strong style="font-size:13px; color:var(--nw-text);">{{ addon.name }}</strong>
-              <span *ngIf="isAddonIncluded(addon)" class="nw-pill success" style="font-size:9.5px;">Incluido</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:baseline; width:100%;">
-              <span style="font-size:15px; font-weight:800; color:var(--nw-accent);">${{ addon.price }} MXN</span>
-              <span style="font-size:11px; color:var(--nw-text-3);">{{ isAddonIncluded(addon) ? 'Activo' : 'Agregar →' }}</span>
-            </div>
-          </button>
-
-          <button type="button"
-            (click)="openExtrasPopup()"
-            style="text-align:left; background:linear-gradient(135deg, rgba(192, 156, 120, 0.14), var(--nw-surface-2)); border:1px solid var(--nw-accent); border-radius:10px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
-              <strong style="font-size:13px; color:var(--nw-text);">{{ concierge.name }}</strong>
-              <span class="nw-pill accent" style="font-size:9.5px;">Servicio</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:baseline; width:100%;">
-              <span style="font-size:15px; font-weight:800; color:var(--nw-accent);">${{ concierge.price }} MXN</span>
-              <span style="font-size:11px; color:var(--nw-text-2); font-weight:600;">Solicitar →</span>
-            </div>
-          </button>
-        </div>
-      </div>
-      </details>
-      </ng-container>
-    </div>
-  </div>
+    </ng-container>
+  </section>
   </ng-template>
   <!-- Modal Lightbox de Foto Principal -->
   <div class="nw-modal-backdrop" *ngIf="previewCoverModal" (click)="previewCoverModal = false">

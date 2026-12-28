@@ -124,7 +124,8 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     {key:'dj',label:'Peticiones al DJ',icon:'music'},
     {key:'dedications',label:'Dedicatorias',icon:'heart'},
     {key:'guest-portal',label:'Portal del invitado',icon:'qr-code'},
-    {key:'integration',label:'Integración',icon:'link'}
+    {key:'integration',label:'Integración',icon:'link'},
+    {key:'logs',label:'Historial de cambios',icon:'clock'}
   ];
   wizardSections: Record<string, boolean> = {
     guestAlbum: false,
@@ -503,6 +504,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     if (this.event.mode === 'external_dashboard') {
       tabs.push({ key: 'integration', label: 'Integración externa', description: 'Portal, widgets y API para tu página externa.', group: 'Diseño', keywords: 'pagina web código embed iframe token', tab: 'integration' });
     }
+    tabs.push({key:'logs',label:'Historial de cambios',description:'Consultar movimientos y responsables del evento.',group:'Administración',keywords:'historial actividad bitácora auditoría cambios',tab:'logs'});
     return links.concat(tabs.filter(link => this.canOpenTab(link.tab)));
   }
 

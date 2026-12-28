@@ -15,7 +15,7 @@ import {
 @Component({
   selector: 'app-event-info-tab',
   templateUrl: './event-info-tab.component.html',
-  styleUrls: ['./overview.css', '../people.css', '../keepsakes.css', '../controls.css', './access.css']
+  styleUrls: ['./overview.css', '../people.css', '../keepsakes.css', '../controls.css', './access.css', './billing.css']
 })
 export class EventInfoTabComponent implements OnInit, OnChanges {
   @Input() event!: EventModel;
@@ -152,10 +152,16 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     return this.paymentState==='ready' && ['pending','failed'].includes(this.latestTransaction?.status || '');
   }
   paymentLabel(code: string): string {
-    return this.plans.find(p=>p.key===code)?.name || ({essential:'Essential',signature:'Signature',experience:'Experience'} as Record<string,string>)[code] || code || 'Plan del evento';
+    const addon = this.addons.find(a => a.packageKey === code);
+    const standard = this.plans.find(p => p.key === code) || this.offers.find(p => p.key === code);
+    return standard?.name || addon?.name || (code?.startsWith('planner_') ?
+      this.planPermissions.resolvePlanDefinition(code)?.name : '') || code || 'Plan del evento';
   }
   private paymentRequest = 0;
-  get demoPayments():boolean {return window.location.hostname==='127.0.0.1' && ['4294','4295','4296'].includes(window.location.port);}
+  get demoPayments(): boolean {
+    return window.location.hostname==='127.0.0.1' &&
+      (document.body?.hasAttribute('data-local-demo') || ['4294','4295','4296'].includes(window.location.port));
+  }
   reloadPayments(): void {
     if (!this.canViewPlan) return;
     const id=this.eventIdValue;
@@ -164,7 +170,8 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     this.apiService.getPaymentStatus(id).subscribe({
       next: res => {
         if (request!==this.paymentRequest || this.eventIdValue!==id) return;
-        this.currentPlan=this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition,id);
+        this.currentPlan=this.planPermissions.resolvePlanDefinition(res.eventPlanDefinition || res.planDefinition ||
+          res.eventPlan || res.plan || this.event?.plan || 'free',id);
         this.eventPlanActive=!!res.eventPlanActive;
         this.eventPlanExpiresAt=res.eventPlanExpiresAt || '';
         this.subscriptionActive=!!res.subscriptionActive;
@@ -402,6 +409,9 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['focusSection'] && Object.prototype.hasOwnProperty.call(this.collapsedCards, this.focusSection)) {
+      this.paymentPanel = 'history';
+      this.paymentFilter = 'all';
+      this.historyLimit = 6;
       if (this.focusSection==='plans' && this.eventIdValue && !changes['focusSection'].firstChange) this.reloadPayments();
       this.collapsedCards[this.focusSection] = false;
       this.visibleTokens = {};
@@ -787,9 +797,61 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     });
   }
 
-  getPlanPrice(key: string): string {
-    const p = this.plans.find(x => x.key === key) || this.planPermissions.resolvePlanDefinition(key);
-    return p && p.amount ? `$${Math.round(p.amount / 100).toLocaleString('es-MX')} MXN` : 'Gratis';
+  paymentPanel: 'history' | 'offers' | 'extras' = 'history';
+  paymentFilter = 'all';
+  historyLimit = 6;
+
+  get matchingTransactions(): PaymentModel[] {
+    return this.eventTransactions.filter(p => this.paymentFilter==='all' || p.status===this.paymentFilter);
+  }
+
+  get planExpired(): boolean {
+    return !!this.eventPlanExpiresAt && Date.parse(this.eventPlanExpiresAt) < Date.now();
+  }
+
+  definitionFor(key: PaymentPackage): PlanDefinition {
+    return this.planPermissions.resolvePlanDefinition(this.plans.find(plan => plan.key===key) || key);
+  }
+
+  readonly offerKey = (_: number, plan: PlanDefinition) => plan.key;
+  private readonly paymentNumber = new Intl.NumberFormat('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+  paymentAmount(payment: PaymentModel): string {
+    if (payment.amount == null || !Number.isFinite(payment.amount)) return 'Sin importe';
+    return this.paymentNumber.format(payment.amount / 100) + ' ' + (payment.currency || 'MXN').toUpperCase();
+  }
+
+  get offers(): PlanDefinition[] {
+    const codes: PaymentPackage[] = this.event.mode==='external_dashboard'
+      ? ['external_dashboard_12m','experience'] : ['essential','signature','experience'];
+    return codes.map(code => this.definitionFor(code));
+  }
+
+  getPlanPrice(key: PaymentPackage): string {
+    const amount = this.definitionFor(key).amount;
+    if (amount === 0) return 'Gratis';
+    if (!Number.isFinite(amount) || amount < 0) return 'Precio no disponible';
+    return '$' + (amount / 100).toLocaleString('es-MX',{maximumFractionDigits:2}) + ' MXN';
+  }
+
+  billingLabel(plan: PlanDefinition): string {
+    if (plan.billingType==='free' || plan.amount===0) return 'Sin costo';
+    if (plan.billingType==='subscription') {
+      return plan.billingCycle==='yearly' ? 'Suscripción anual' : 'Suscripción mensual';
+    }
+    return plan.billingType==='one_time' ? 'Pago único' : '';
+  }
+
+  planValidity(plan: PlanDefinition): string {
+    if (plan.durationMonths) return plan.durationMonths + (plan.durationMonths === 1 ? ' mes' : ' meses');
+    if (plan.durationDays) return plan.durationDays + (plan.durationDays === 1 ? ' día' : ' días');
+    return plan.limits.validity || 'Sin especificar';
+  }
+
+  openPlanner(): void {
+    this.planPermissions.openUpgradeModal({
+      currentPlan:this.currentPlan, eventId:this.eventIdValue, eventTitle:this.event.title, initialTab:'planner'
+    });
   }
 
   get eventIdValue(): string {
@@ -857,10 +919,18 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     });
   }
 
-  checkoutPlan(planCode: string): void {
-    const id = (this.event._id || this.event.id)!;
+  checkoutPlan(planCode: PaymentPackage): void {
+    const id = this.eventIdValue;
+    if (planCode === 'free') return;
+    if (!id || !this.isOwner() || this.paymentState!=='ready' || this.checkoutLoading ||
+        this.hasPendingPayment(planCode) || !this.offers.some(offer => offer.key === planCode && Number.isFinite(offer.amount) && offer.amount >= 0) ||
+        !this.canUpgradeToPlan(planCode)) return;
+    if (this.demoPayments) {
+      this.showSuccess('Simulación local: no se inició ningún cobro.');
+      return;
+    }
     this.checkoutLoading = planCode;
-    this.apiService.createCheckout({ package: planCode as any, event: id }).subscribe({
+    this.apiService.createCheckout({ package: planCode, event: id }).subscribe({
       next: res => {
         this.checkoutLoading = '';
         if (res.checkoutUrl) {

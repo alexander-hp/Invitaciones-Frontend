@@ -1,0 +1,98 @@
+.billing {min-width:0;padding:6px 0 20px}
+.billing .people-header .signature>div {display:grid;gap:3px}
+.billing .people-header strong {font-size:16px}
+.billing :is(h2,h3,p,dl,dd) {overflow-wrap:anywhere}
+.billing h2,.billing h3,.billing p,.billing dd {margin:0}
+.billing .people-pane {min-width:0}
+.billing .plan-overview {padding:20px 22px 18px;border-top:3px solid var(--wine)}
+.billing .plan-title,.billing dt,.billing .tag,.billing .benefits span {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.billing .plan-title h2 {font:600 27px/1.25 var(--nw-font-display,serif)}
+.billing .plan-title .flag {font-size:13px}
+.billing .signature .emblem[data-status=paid] {color:#25634c;background:#e6f4ec}
+.billing [data-status=pending] {color:#84521e;background:#fff3dc}
+.billing [data-status=failed] {color:#993143;background:#ffecee}
+.billing [data-status=refunded] {color:#615276;background:#f0edf8}
+.billing .allowances {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:18px;margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.billing .allowances div+div {border-left:1px solid var(--line);padding-left:18px}
+.billing dt {color:var(--muted);font-weight:500;font-size:14px;gap:6px}
+.billing dt lucide-icon {color:var(--wine)}
+.billing dd {font-weight:650;font-size:18px;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.billing .payment-callout {display:flex;align-items:center;flex-wrap:wrap;gap:12px;border:1px solid #edd2a2;background:#fff7e9;border-radius:8px;padding:14px 18px;margin-top:14px;color:#77401b}
+.billing .payment-callout div {flex:1 1 230px}
+.billing .payment-callout p {margin-top:3px}
+.billing .bill-body {margin-top:16px;overflow:hidden}
+.billing .bill-switch {display:flex;gap:10px;border-bottom:1px solid var(--line);padding:0 18px}
+.billing .bill-switch button {min-height:53px;justify-content:center;flex:0 0 auto;position:relative;color:var(--muted);background:transparent;border:0;padding:8px 12px;border-radius:0}
+.billing .bill-switch button[aria-pressed=true] {color:var(--wine)}
+.billing .bill-switch button[aria-pressed=true]::after {content:"";height:3px;background:var(--wine);position:absolute;bottom:0;left:0;right:0}
+.billing .bill-switch button:focus-visible {outline-offset:-4px}
+.billing .bill-body > .bar,.billing .payments > .bar {padding:16px 20px}
+.billing .bill-body .payments select {width:auto;max-width:100%;font-size:14px;min-width:0}
+.billing .bill-body .payments .bar {display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.billing .payments .bar h2 {font-size:17px}
+.billing article.transaction {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(130px,auto);align-items:center;gap:16px;padding:15px 20px}
+.billing article h3 {font-size:15px;line-height:1.4}
+.billing .amount {font-variant-numeric:tabular-nums;font-size:15px;text-align:right;white-space:nowrap}
+.billing .catalog {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:12px;padding:0 18px 18px}
+.billing .offer {padding:16px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.billing .offer.current {border-color:#b37279;background:#fffafa}
+.billing .offer .price strong {font-size:20px;display:block}
+.billing .offer .price small,.billing .planner small,.billing .addon-list small {display:block;margin-top:4px}
+.billing .offer p {font-size:14px;color:var(--muted)}
+.billing .benefits {display:grid;gap:8px;margin-bottom:8px}
+.billing .benefits span {gap:7px;flex-wrap:nowrap}
+.billing .benefits lucide-icon {color:var(--wine)}
+.billing .offer > :is(button,small) {margin-top:auto}
+.billing .planner {padding:18px 20px;background:#fdfaf8}
+.billing .addon-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;padding:0 18px 18px}
+.billing .addon-list button {display:grid;grid-template-rows:1fr auto;gap:15px;text-align:left;justify-content:stretch;padding:14px}
+.billing .addon-list small {font-weight:400}
+.billing .addon-list button:disabled {opacity:1;background:#faf9f8}
+.billing .tag {justify-self:start;font-size:13px;color:var(--wine);gap:4px}
+.billing button:disabled .tag {color:#23644a}
+@media (max-width:810px) {
+  .billing .plan-overview .allowances {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  .billing .plan-overview .allowances div:nth-child(odd) {border-left:none;padding-left:0}
+  .billing .plan-overview {padding:14px}
+  .billing :is(.bill-body,.payments) > .bar {padding:14px}
+  .billing .bill-body .bill-switch {gap:0;padding:0 4px}
+  .billing .bill-body .bill-switch button {flex:1 1 auto;font-size:14px;padding:8px 5px}
+  .billing .bill-body .payments article.transaction {grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:13px}
+  .billing .payments .transaction .flag {grid-column:1;grid-row:2}
+  .billing .bill-body .payments .transaction .amount {grid-column:2;grid-row:1}
+  .billing .payments .transaction .emblem {display:none}
+  .billing .foot {justify-content:center;margin:0}
+}
+@media (max-width:566px) {
+  .billing .people-header,.billing .plan-overview .bar {gap:10px}
+  .billing .people-header .signature {flex-basis:auto}
+  .billing .people-header button {width:100%}
+  .billing .bill-body .bill-switch button {white-space:nowrap;min-height:46px;min-width:0;font-size:13px;padding:6px 4px}
+  .billing .plan-title {gap:7px}
+  .billing .plan-overview .allowances {margin:14px 0 0;padding-top:14px}
+  .billing .plan-overview .allowances dd {margin:4px 0 0}
+  .billing .payments article.transaction .flag {white-space:normal;word-break:normal;max-width:100%;overflow-wrap:break-word}
+  .billing .plan-overview .allowances dt {flex-wrap:nowrap}
+  .billing .bar > button,.billing .bill-body .payments select,.billing .payment-callout button {width:100%}
+  .billing .catalog,.billing .addon-list {grid-template-columns:minmax(0,1fr);padding:0 12px 12px}
+  .billing .bill-body .bill-switch lucide-icon {display:none}
+  .billing .plan-title h2 {font-size:23px}
+  .billing .planner {padding:14px}
+  .billing .plan-overview .allowances dt {font-size:13px}
+  .billing .plan-overview .allowances dd {font-size:16px}
+  .billing .foot {justify-content:center}
+  .billing .foot button {width:100%}
+}
+@media (max-width:470px) {
+  .billing .plan-overview .allowances dt lucide-icon {display:none}
+  .billing .plan-overview .allowances {gap:12px}
+  .billing .plan-overview .allowances dt {overflow-wrap:normal}
+  .billing .plan-overview .allowances div:nth-child(odd) {padding:0;border:0}
+  .billing .bill-body .bill-switch {display:grid;grid-template-columns:1.46fr 1fr 1fr;padding:0 2px;gap:0}
+  .billing .bill-body .bill-switch button {white-space:nowrap}
+  .billing .bill-body .payments .transaction .amount {white-space:normal;overflow-wrap:anywhere}
+  .billing .bill-body .payments .transaction .amount {font-size:14px;grid-row:2}
+  .billing .bill-body .payments .transaction .signature {grid-column:1/-1}
+  .billing .plan-overview .allowances div:nth-child(even) {padding-left:8px}
+  .billing .bill-body .bill-switch button {font-size:13px}
+}

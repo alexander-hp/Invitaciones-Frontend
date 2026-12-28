@@ -25,6 +25,34 @@ const planDefinition={key:'free',name:'Gratis',limits:{guests:25}};
 const seatingDemo = process.env.DEMO_TABLES === '1';
 const seatingPlan = { ...planDefinition, key:'essential', name:'Essential', limits:{guests:100,tables:true} };
 const eventDemo = process.env.DEMO_EVENT === '1';
+const adminDemo=eventDemo && process.env.DEMO_ADMIN==='1';
+const demoDate = (hours) => new Date(Date.now()-hours*3600000).toISOString();
+const changes = [
+  ['rsvp','guest','Ana Torres','Confirmó su asistencia con un acompañante.',{respuesta:'Confirmada',acompañantes:1}],
+  ['guest','user','Sofía','Agregó a Mariana López al grupo Familia.',{grupo:'Familia',pases:2}],
+  ['table','user','Mateo','Cambió la asignación de la mesa de recepción.',{antes:'Terraza',ahora:'Jardín'}],
+  ['access','staff','Luis García','Registró la entrada de un invitado por QR.',{puerta:'Jardín'}],
+  ['communication','system','','Programó recordatorios de confirmación.',{canal:'Correo',pendientes:5}],
+  ['event','user','Mateo','Ajustó la hora de la ceremonia.',{antes:'16:30',ahora:'17:00'}],
+  ['music','guest','Ana Torres','Envió una petición al DJ.'],
+  ['album','guest','Mariana López','Compartió una foto en el álbum.',{estado:'En revisión'}],
+  ['dedication','guest','Luis García','Dejó una dedicatoria para los anfitriones.']
+];
+function demoHistory(filters) {
+  const source=Array.from({length:46},(_,index)=>{
+    const [category,actorType,name,description,metadata]=changes[index%changes.length];
+    return {_id:String(index+1).padStart(24,'0'),event:eventId,category,actorType,actor:{name},action:category,
+      description,metadata,createdAt:demoDate(index*3+0.03)};
+  });
+  const query=(filters.search || '').toLowerCase();
+  const found=source.filter(log=>!query||[log.actor.name,log.description,log.action].some(s=>s.toLowerCase().includes(query)));
+  const matches=found.filter(log=>!filters.category || filters.category==='all' || filters.category===log.category);
+  const page=Number(filters.page)||1,limit=Number(filters.limit)||20;
+  const byCategory={};
+  for(const log of found)byCategory[log.category]=(byCategory[log.category]||0)+1;
+  return {logs:matches.slice((page-1)*limit,page*limit),pagination:{page,limit,total:matches.length,pages:Math.ceil(matches.length/limit)},
+    summary:{total:found.length,today:found.filter(s=>new Date(s.createdAt).toDateString()===new Date().toDateString()).length,byCategory}};
+}
 const eventPlan = { ...seatingPlan, key:'experience', name:'Experience', limits:{
   ...seatingPlan.limits, dedications:true, external_portal:true, collective_album:true,
   album_photos:500, album_storage:'5 GB', albumStorageBytes:5368709120,
@@ -78,6 +106,7 @@ function reply(url,method,body){
  if(eventDemo && url==='/analytics/ingest')return {ok:true};
  if(eventDemo && url.startsWith('/events/'+eventId+'/')){
    const [,section,id,action]=url.slice(('/events/'+eventId).length).split('/');
+   if(section==='logs' && method==='GET')return demoHistory(body);
    const example=invitations.get(demoInvitationId);
    if(section==='members'){
      if(method==='GET')return {members:demoMembers,permissions:demoPermissions,rolePermissions:demoRoles};
@@ -210,6 +239,16 @@ function reply(url,method,body){
    const pending=body.demoEventId===eventId;
    const sample=events.get(eventId);
    if (eventDemo && pending) {
+     if(adminDemo){
+       const level={...seatingPlan,amount:9900,billingType:'one_time',durationMonths:6,
+         limits:{...seatingPlan.limits,guests:100,validity:'6 meses',gallery_photos:50,album_photos:100,audit_log:true}};
+       const payments=['pending','failed','refunded','paid','paid','paid','paid','paid'].map((status,n)=>({
+         _id:newId(),event:eventId,status,package:n<3?'signature':'essential',amount:n<3?24900:9900,
+         currency:'MXN',createdAt:demoDate(n*26+1)
+       }));
+       return {planDefinition:level,eventPlanDefinition:level,plan:'essential',eventPlan:'essential',
+         eventPlanActive:true,eventPlanExpiresAt:'2029-10-16T12:00:00Z',payments};
+     }
      return {planDefinition:eventPlan,eventPlanDefinition:eventPlan,plan:'experience',eventPlan:'experience',eventPlanActive:true,payments:[]};
    }
    if (seatingDemo && pending) {
@@ -274,6 +313,7 @@ http.createServer(async(req,res)=>{
     let body='';for await(const chunk of req){body+=chunk;if(body.length>2500000)throw Error()}
     const payload=body?JSON.parse(body):{};
     if(route==='/api/payments/status')payload.demoEventId=url.searchParams.get('eventId');
+    if(eventDemo && route==='/api/events/'+eventId+'/logs')Object.assign(payload,Object.fromEntries(url.searchParams));
     const data=reply(route.slice(4),req.method,payload);
     res.writeHead(data?200:409,{'Content-Type':'application/json'});
     res.end(JSON.stringify(data||{message:'Prueba local sin pagos, generación ni publicación.'}));return
@@ -284,6 +324,7 @@ http.createServer(async(req,res)=>{
     const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
      .replace(/<script[^>]*src="https:[^>]*><\/script>/g,'')
      .replace('<head>','<head><script>localStorage.setItem("invitaciones_token","solo-prueba-local");localStorage.setItem("velisse_api_url",location.origin+"/api");</script>')
+     .replace('<body>', '<body data-local-demo>')
      .replace('</body>',route.startsWith('/new/i/') ? '</body>' : '<div style="position:fixed;bottom:0;left:0;background:#30231f;color:white;font:11px Arial;padding:4px 9px;z-index:110">DEMO LOCAL · Sin publicación</div></body>');
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"connect-src 'self' data: blob:; frame-src 'self' blob: data:; form-action 'self'; object-src 'none'"});res.end(html);return
   }
