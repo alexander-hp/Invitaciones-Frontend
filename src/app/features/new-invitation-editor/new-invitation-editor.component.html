@@ -119,7 +119,7 @@
             <button type="button" *ngIf="invitation.slug && invitation.status==='published'" (click)="viewPublic()">Ver pública ↗</button>
             <button type="button" (click)="setActiveTab('all',true)">Ver todo</button>
             <a [routerLink]="['/new/invitations', invitation._id || invitation.id, 'visual-editor']">Editor visual</a>
-            <a [routerLink]="['/new/invitations', invitation._id || invitation.id, 'sections']">Configurar secciones</a>
+            <button type="button" (click)="openConfiguration()" [disabled]="!canOpenSections">Configurar secciones</button>
             <button type="button" (click)="openPlanDetails()">Plan y pagos</button>
           </div>
         </details>
@@ -131,25 +131,12 @@
           <h2>Personaliza tu invitación</h2></div>
           <button type="button" class="close-sections" (click)="toggleSectionsNavigator()">Cerrar</button>
         </header>
-        <nav class="choice-tabs" aria-label="Grupos de la invitación">
-          <button type="button" *ngFor="let group of sectionGroups;let i=index" [attr.aria-pressed]="sectionGroup===i" (click)="sectionGroup=i"><lucide-icon [name]="groupIcons[i]" [size]="17"></lucide-icon>{{group.title}}</button>
-        </nav>
-        <div class="choice-grid" [attr.aria-label]="sectionGroups[sectionGroup].title" role="group">
-          <article *ngFor="let sec of sectionOptions; trackBy: moduleKey" [class.chosen]="isSectionActive(sec.key)" [class.open-section]="activeTab===sec.key">
-            <button type="button" class="module-edit" [attr.aria-current]="activeTab===sec.key?'step':null" [attr.title]="isSectionLockedByPlan(sec.key) && sec.key!=='access' ? 'Consultar plan' : null" (click)="editModule(sec.key,!!sec.isMandatory)">
-              <span class="module-art"><lucide-icon [name]="choices[sec.key].icon" [size]="22"></lucide-icon></span>
-              <b>{{choices[sec.key].label}}</b>
-              <small>{{moduleHints[sec.key] || sec.description}}</small>
-              <span class="module-action">{{(sec.key!=='access' && isSectionLockedByPlan(sec.key)) ? sectionRequiredPlanLabel(sec.key) : isSectionActive(sec.key)?'Editar':'Activar y editar'}}
-                <lucide-icon [name]="(sec.key!=='access' && isSectionLockedByPlan(sec.key))?'lock':'arrow-left'" [size]="15"></lucide-icon>
-              </span>
-            </button>
-            <button *ngIf="!sec.isMandatory && sec.key!=='access'" class="module-toggle" [disabled]="isSectionLockedByPlan(sec.key) && !isSectionActive(sec.key)" type="button" role="switch"
-              [attr.aria-checked]="isSectionActive(sec.key)" [attr.aria-label]="choices[sec.key].label+(isSectionLockedByPlan(sec.key)?' · '+sectionRequiredPlanLabel(sec.key):'')"
-              (click)="switchModule(sec.key)"><span></span></button>
-          </article>
-        </div>
-        <div class="picker-end"><button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('content',true)">Volver a datos</button>
+        <app-invitation-section-panel [rows]="pickerRows" [current]="activeTab"
+          [accessLabel]="invitation.accessMode==='guest_list'||invitation.accessMode==='specific_users'?'Cerrada':'Pública'"
+          (editSection)="editModule($event,$event==='content'||$event==='style')" (changeSection)="switchModule($event)">
+        </app-invitation-section-panel>
+        <div class="picker-end">
+          <button type="button" class="nw-btn nw-btn-ghost" (click)="openConfiguration()" [disabled]="!canOpenSections" [title]="canOpenSections?'Cambiar varias secciones':'Espera a que se guarden los cambios'"><lucide-icon name="sliders-horizontal" [size]="17"></lucide-icon> Configurar secciones</button><button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('content',true)">Volver a datos</button>
         <button type="button" class="nw-btn nw-btn-primary" (click)="toggleSectionsNavigator();viewPreview()" *ngIf="invitation.slug">Vista previa <lucide-icon name="eye" [size]="16"></lucide-icon></button>
         </div>
       </section>

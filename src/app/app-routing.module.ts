@@ -30,7 +30,7 @@ import { NewCheckInStaffComponent } from './features/new-check-in-staff/new-chec
 import { NewExternalEmbedComponent } from './features/new-external-embed/new-external-embed.component';
 import { NewExternalPortalComponent } from './features/new-external-portal/new-external-portal.component';
 import { NewPublicInvitationComponent } from './features/new-public-invitation/new-public-invitation.component';
-import { NewInvitationSectionsComponent } from './features/new-invitation-sections/new-invitation-sections.component';
+import { NewInvitationSectionsComponent, PendingSectionsGuard } from './features/new-invitation-sections/new-invitation-sections.component';
 import { NewMemberInviteComponent } from './features/new-member-invite/new-member-invite.component';
 import { NewPasswordResetComponent } from './features/new-password-reset/new-password-reset.component';
 import { NewPasswordResetConfirmComponent } from './features/new-password-reset-confirm/new-password-reset-confirm.component';
@@ -101,7 +101,7 @@ const routes: Routes = [
     canActivate: [AuthGuard],
     loadChildren: () => import('./features/visual-pass-editor/visual-pass-editor.module').then((module) => module.VisualPassEditorModule)
   },
-  { path: 'new/invitations/:id/sections', component: NewInvitationSectionsComponent, canActivate: [AuthGuard] },
+  { path: 'new/invitations/:id/sections', component: NewInvitationSectionsComponent, canDeactivate:[PendingSectionsGuard], canActivate: [AuthGuard] },
   { path: 'new/external-access/:token', component: NewEventAccessComponent },
   { path: 'new/dj/:token', component: NewEventAccessComponent },
   { path: 'new/dj', component: NewEventAccessComponent },

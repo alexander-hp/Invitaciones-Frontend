@@ -1,0 +1,70 @@
+:host{display:block;--ink:#34292a;--wine:#893747;--line:#e9ded8;color:var(--ink);font-size:14px;line-height:1.35}
+:host *{box-sizing:border-box}
+button,input{background:none;border:0;font:inherit;color:inherit;margin:0}
+button{cursor:pointer;min-height:44px;transition:background .2s,color .2s}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,label:focus-within{outline:3px solid #bb7985;outline-offset:2px}
+lucide-icon{display:inline-flex;flex:none}
+[data-tone="0"]{--accent:#854257;--wash:#faedf0}
+[data-tone="1"]{--accent:#905332;--wash:#fbefe4}
+[data-tone="2"]{--accent:#286655;--wash:#e5f3ec}
+[data-tone="3"]{--accent:#475d91;--wash:#ebeffa}
+.choice-tabs,.tiles{display:grid;gap:12px}
+.choice-tabs{grid-template-columns:repeat(4,1fr)}
+.choice-tabs button,.tools,label,.filters,.action,.module-toggle,.symbol{display:flex;align-items:center}
+.choice-tabs button{background:var(--wash);color:var(--accent);font-size:14px;line-height:1.2;border-radius:7px;gap:9px;justify-content:center;padding:7px;font-weight:600}
+.choice-tabs button[aria-pressed=true],.choice-tabs button:hover{background:var(--accent);color:white}
+.tools{gap:12px;justify-content:space-between;margin:20px 0 16px}
+label{min-width:0;gap:10px;border:1px solid #dfd4cf;border-radius:8px;background:white;padding:0 12px;color:#776561;margin:0;flex:1;max-width:450px}
+input{min-width:0;width:100%;height:44px;font-size:16px;padding:0;outline:none}
+.filters{border-bottom:1px solid var(--line)}
+.filters button{border-bottom:2px solid transparent;font-size:14px;font-weight:600;color:#726463;padding:0 15px}
+.filters [aria-pressed=true]{color:var(--wine);border-color:currentColor}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr))}
+article{scroll-margin-block:85px 110px;position:relative;display:flex;border:1px solid var(--line);border-radius:8px;background:white;transition:border-color .2s}
+article:hover,article.current{border-color:var(--accent)}
+.module-edit{display:flex;align-items:flex-start;gap:12px;padding:17px;width:100%;min-width:0;overflow-wrap:anywhere;text-align:left;border-radius:7px}
+.symbol{background:var(--wash);color:var(--accent);width:42px;height:42px;justify-content:center;border-radius:8px;flex:none}
+.copy{display:flex;flex-direction:column;gap:4px;flex:1;align-self:stretch;align-items:start}
+strong{font-weight:650;font-size:16px;line-height:1.35}
+.hint{font-size:14px;color:#6d6060;line-height:1.4;margin-bottom:15px}
+.action{gap:6px;margin-top:auto;font-size:13px;font-weight:600;color:var(--wine);min-height:24px}
+.module-toggle,.label{position:absolute;bottom:7px;right:5px;color:#26624e;font-weight:600;font-size:13px;gap:9px;padding:0 6px}
+.label{bottom:20px}
+.module-toggle i{width:42px;height:24px;background:#28705a;border-radius:20px;padding:3px}
+.module-toggle i:before{display:block;content:'';width:18px;height:18px;background:white;border-radius:50%;transform:translateX(18px);transition:transform .22s}
+.module-toggle[aria-checked=false]{color:#746867}
+.module-toggle[aria-checked=false] i{background:#938784}
+.module-toggle[aria-checked=false] i:before{transform:none}
+.off .symbol{background:#f4f2f0;color:#756b67}
+.empty{text-align:center;padding:28px 0}
+.empty button{color:var(--wine);text-decoration:underline}
+
+@media (max-width:790px), (min-width:1025px) and (max-width:1100px){
+  .choice-tabs{grid-template-columns:1fr 1fr;gap:7px}
+  .choice-tabs button{font-size:13px;justify-content:flex-start;padding:8px 10px}
+  .tools{display:grid;grid-template-columns:1fr;gap:5px;margin:14px 0 10px}
+  label{max-width:none}
+  .filters{display:flex}
+  .filters button{flex:1}
+  .tiles{grid-template-columns:1fr;gap:8px}
+  .module-edit{padding:13px 76px 13px 12px;gap:10px}
+  .symbol{width:36px;height:36px}
+  .hint{margin:0;font-size:13px}
+  .module-toggle,.label{top:50%;bottom:auto;transform:translateY(-50%);right:5px}
+  .module-toggle{flex-direction:column-reverse;gap:3px;font-size:12px;min-width:62px}
+  .action{min-height:20px}
+}
+@media (max-width:380px){
+ .choice-tabs button{gap:5px;padding:6px}
+ .symbol{width:30px;height:32px}
+ .module-edit{gap:6px;padding-left:7px}
+ strong{font-size:15px}
+ .hint{font-size:12px}
+ .filters button{padding:0 4px}
+}
+@media(max-width:350px){
+ .symbol{display:none}
+ .choice-tabs button{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){button,article,.module-toggle i:before{transition:none}}

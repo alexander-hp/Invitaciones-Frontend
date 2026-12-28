@@ -95,6 +95,7 @@ import { NewPublicInvitationBodaJardinImperialComponent } from './features/new-p
 import { NewCustomTemplatesComponent } from './features/new-custom-templates/new-custom-templates.component';
 import { NewAdminAnalyticsComponent } from './features/new-admin-analytics/new-admin-analytics.component';
 import { NewAdminStorageComponent } from './features/new-admin-storage/new-admin-storage.component';
+import { InvitationSectionPanelComponent } from './shared/invitation-section-panel.component';
 import { NewInvitationSectionsComponent } from './features/new-invitation-sections/new-invitation-sections.component';
 import { NewMemberInviteComponent } from './features/new-member-invite/new-member-invite.component';
 import { NewUserGuideComponent } from './features/new-user-guide/new-user-guide.component';
@@ -164,6 +165,7 @@ import { environment } from '../environments/environment';
     VisualTemplateTextEditorModalComponent,
     VisualTemplateCustomizerModalComponent,
     NewInvitationSectionsComponent,
+    InvitationSectionPanelComponent,
     NewMemberInviteComponent,
     NewUserGuideComponent,
     NewCustomTemplatesComponent,

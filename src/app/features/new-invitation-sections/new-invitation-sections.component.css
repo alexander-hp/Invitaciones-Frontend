@@ -1,0 +1,52 @@
+:host{display:block}
+:host .nw-main{overflow:visible;min-width:0}
+:host .workspace{padding-top:0}
+:host .nw-main .workspace footer{background:#faf7f3}
+:host .nw-main .workspace footer button{display:flex;gap:8px;align-items:center;justify-content:center}
+.summary .details{min-width:0}
+.workspace{max-width:1500px;margin:0 auto;padding:18px 30px 0;min-width:0;color:#35292b}
+.back,.summary button,footer{display:flex;gap:9px;align-items:center}
+.back,.summary button{background:none;border:none;color:#863643;font-size:14px;font-weight:600;min-height:44px;padding:0;cursor:pointer}
+header{padding:22px 0}
+small{font:600 12px/1.4 Arial;color:#873746;letter-spacing:0}
+h1{font:normal 36px/1.15 Georgia,serif;margin:5px 0}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start;gap:28px}
+.summary{position:sticky;top:12px;background:#f5ece6;border-radius:8px;overflow:hidden}
+.summary img{width:100%;aspect-ratio:5/4;object-fit:cover;display:block}
+.details{min-width:0;padding:17px 16px 8px;display:grid;gap:10px}
+strong{font:normal 24px/1.18 Georgia,serif;overflow-wrap:anywhere}
+.details span,footer span{font-size:14px;color:#655555}
+.meter{background:#ddcfca;height:6px;border-radius:4px}
+.meter i{display:block;background:#37725d;height:100%;border-radius:inherit}
+footer{position:sticky;bottom:0;z-index:4;justify-content:flex-end;gap:20px;background:#fffcfa;border-top:1px solid #e7dad3;padding:12px 0 max(12px,env(safe-area-inset-bottom));margin-top:20px}
+footer .problem{color:#9b293b}
+footer button{min-height:46px;flex:none}
+footer button:disabled{opacity:.62}
+@media(max-width:1350px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .summary{position:static;display:flex;align-items:center}
+ .summary img{width:102px;height:108px}
+ .details{flex:1;padding:9px 14px;gap:4px}
+ strong{font-size:21px}
+ .meter{display:none}
+ .details button{min-height:40px}
+}
+@media(max-width:850px){
+ :host .nw-main{padding:0}
+ .workspace{padding:0 15px}
+ .back{margin-top:10px}
+ footer{flex-wrap:wrap}
+ footer span{flex:1;min-width:96px}
+ footer button{max-width:100%}
+ .back{margin-left:50px}
+ header{padding:12px 0 16px}
+ h1{font-size:27px}
+ footer{gap:8px;justify-content:space-between}
+ footer span{font-size:13px}
+ footer button{font-size:14px;padding:10px}
+ footer:has(.problem){flex-wrap:wrap}
+ .summary img{width:78px}
+ .details button{min-height:40px;font-size:13px}
+ .details{overflow-wrap:anywhere}
+}
+@media(max-width:360px){footer button{padding:8px;font-size:13px}footer span{font-size:12px;min-width:60px}}

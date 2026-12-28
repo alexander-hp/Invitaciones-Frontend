@@ -825,9 +825,9 @@ export class EventTutorialService {
             align: 'start',
             badge: 'ARQUITECTURA DE INVITACIÓN',
             title: 'Resumen de secciones activas y ocultas',
-            howItWorks: 'Muestra cuántas secciones componen hoy tu invitación pública y cuántas permanecen desactivadas.',
+            howItWorks: 'La portada indica cuántas secciones opcionales están activas y el tipo de acceso.',
             whatCanYouDo: [
-              'Identificar de un vistazo las secciones obligatorias (Contenido y Estilo) y los módulos opcionales habilitados.'
+              'Busca por nombre o por categoría. Datos, Estilo y Acceso se pueden editar siempre.'
             ]
           },
           {
@@ -837,9 +837,9 @@ export class EventTutorialService {
             align: 'start',
             badge: 'VISIBLES AL INVITADO',
             title: '1. Secciones activas en la invitación',
-            howItWorks: 'Lista todos los bloques que tus invitados verán al abrir su enlace (Historia, Ubicaciones, Itinerario, Vestimenta, Regalos, Álbum, DJ, RSVP, etc.).',
+            howItWorks: 'Filtra las secciones activas para editar su contenido o desactivarlas sin borrar los datos.',
             whatCanYouDo: [
-              'Apagar con un clic cualquier sección que no necesites mostrar todavía sin borrar la información capturada.'
+              'Guarda los cambios de visibilidad con el botón inferior. Editar también guarda los cambios pendientes.'
             ]
           },
           {
@@ -849,9 +849,9 @@ export class EventTutorialService {
             align: 'start',
             badge: 'MÓDULOS DISPONIBLES',
             title: '2. Secciones ocultas listas para activar',
-            howItWorks: 'Agrupa las funcionalidades adicionales que puedes encender en cualquier momento según el estilo de tu celebración.',
+            howItWorks: 'Muestra las secciones disponibles que todavía están ocultas.',
             whatCanYouDo: [
-              'Activar Sobre Digital, Hospedaje, Álbum Colaborativo, Peticiones al DJ o Libro de Dedicatorias y volver al editor para configurar sus detalles.'
+              'Usa el interruptor para activar una sección o elige Activar y editar para completar sus datos. En Todas también puedes consultar las opciones de otros planes.'
             ]
           }
         ];

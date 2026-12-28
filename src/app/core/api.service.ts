@@ -37,6 +37,7 @@ import {
   EventLogModel,
   EventLogResponse,
   EventPayload,
+  SongRequestSettings,
   EventTableModel,
   EventType,
   EmbedManifestResponse,
@@ -751,7 +752,7 @@ export class ApiService {
     return sendDraft(this.http, `${this.apiUrl}/invitations/${id}/draft`, delta);
   }
 
-  updateEditorSchedule(id: string, payload: Partial<EventPayload>): Observable<{ event: EventModel }> {
+  updateEditorSchedule(id: string, payload: Pick<Partial<EventPayload>, 'date' | 'time'> & { revision?: string; songRequestSettings?: SongRequestSettings }): Observable<{ event: EventModel }> {
     return this.http.patch<{ event: EventModel }>(`${this.apiUrl}/events/${id}/invitation-schedule`, payload);
   }
 

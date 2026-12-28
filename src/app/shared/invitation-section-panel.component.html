@@ -1,0 +1,45 @@
+<div class="choice-tabs" aria-label="Categorías">
+  <button type="button" *ngFor="let item of groups;index as i" [attr.aria-pressed]="group===i"
+    (click)="group=group===i?-1:i;filter='Todas';query=''" [attr.data-tone]="i">
+    <lucide-icon [name]="icons[i]" [size]="18"></lucide-icon>{{item.title}}
+  </button>
+</div>
+<div class="tools">
+  <label><lucide-icon name="search" [size]="17"></lucide-icon>
+    <input type="search" aria-label="Buscar sección" placeholder="Buscar sección" [(ngModel)]="query" [ngModelOptions]="{standalone:true}">
+  </label>
+  <div class="filters">
+    <button type="button" *ngFor="let f of filters;index as i" [attr.aria-pressed]="filter===f && (i!==0 || group===-1)"
+      [attr.data-tour]="i===1?'inv-sections-active':i===2?'inv-sections-inactive':null"
+      (click)="i===0?reset():filter=f">{{f}}</button>
+  </div>
+</div>
+<ng-container *ngIf="visible as results">
+  <div class="tiles" *ngIf="results.length;else empty">
+    <article *ngFor="let row of results;trackBy:byKey" [attr.data-tone]="row.groupIndex" [class.current]="current===row.key"
+      [class.off]="!row.active">
+      <button type="button" class="module-edit" [attr.data-section]="row.key" [disabled]="busy" (click)="editSection.emit(row.key)">
+        <span class="symbol"><lucide-icon [name]="row.icon" [size]="21"></lucide-icon></span>
+        <span class="copy">
+          <strong>{{row.label}}</strong>
+          <span class="hint">{{row.hint}}</span>
+          <span class="action"><lucide-icon [name]="row.locked?'lock':'sliders-horizontal'" [size]="14"></lucide-icon>
+            {{row.locked?'Ver plan · '+row.plan:row.active?'Editar':'Activar y editar'}}</span>
+        </span>
+      </button>
+      <ng-container *ngIf="row.key==='access' && allowAccessSwitch;else regular">
+        <button type="button" role="switch" aria-label="Lista cerrada" class="module-toggle" [attr.aria-checked]="closedAccess"
+          [disabled]="busy" (click)="changeSection.emit(row.key)">{{accessLabel}}<i></i></button>
+      </ng-container>
+      <ng-template #regular>
+        <button *ngIf="!row.mandatory && !row.locked" type="button" role="switch" class="module-toggle"
+          [attr.aria-label]="row.label" [attr.aria-checked]="row.active" [disabled]="busy"
+          (click)="changeSection.emit(row.key)">{{row.active?'Activa':'Oculta'}}<i></i></button>
+        <span *ngIf="row.key==='access'" class="label">{{accessLabel}}</span>
+      </ng-template>
+    </article>
+  </div>
+  <ng-template #empty>
+    <div class="empty" role="status">No hay secciones con estos filtros. <button type="button" (click)="reset()">Ver todas</button></div>
+  </ng-template>
+</ng-container>

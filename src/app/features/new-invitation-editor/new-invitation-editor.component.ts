@@ -1,6 +1,7 @@
 import { coverSample } from '../../shared/template-cover';
 import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
-import { invitationGroups, invitationChoices } from '../../shared/invitation-choices';
+import { invitationChoices } from '../../shared/invitation-choices';
+import { moduleActive, moduleLocked, moduleRows, changeModule, features, optionalKey } from '../../shared/invitation-modules';
 import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -189,36 +190,33 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     }
   }
 
-  activeSectionsCollapsed = false;
-  inactiveSectionsCollapsed = true;
   sectionsNavigatorCollapsed = true;
   readonly choices = invitationChoices;
-  readonly groupIcons = ['palette','map-pin','users','images'];
-  readonly moduleKey = (_:number, item:{key:string}) => item.key;
-  readonly moduleHints: Record<string,string> = {
-    content:'Título, mensaje, enlace y logos', style:'Colores y tipografía', access:'NIP y registro de invitados',
-    story:'Tu historia y fotografías', locations:'Direcciones, rutas y mapas', itinerary:'Actividades, horas y lugares',
-    dressCode:'Vestimenta y colores', lodging:'Hoteles y reservaciones', rsvp:'Asistencia, pases y preguntas',
-    giftRegistry:'Tiendas y enlaces de regalos', digitalEnvelope:'Transferencias y código QR',
-    dedications:'Mensajes de tus invitados', gallery:'Fotos del evento', guestAlbum:'Fotos de los invitados',
-    backgroundMusic:'Audio general o por sección', songRequests:'Sugerencias para el DJ'
-  };
+  get pickerRows() {
+    if (!this.invitation?.content) return [];
+    const plan = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan,this.getEventId());
+    return moduleRows(this.invitation.content, this.event, plan, this.planPermissions);
+  }
+  get canOpenSections(): boolean {
+    return this.editorReady && !this.recovery && !this.recoveryBlocked && !this.saving && !this.publishing &&
+      !this.assetUploading && !this.autoSaveInFlight && ['idle','saved'].includes(this.autoSaveStatus);
+  }
+
+  openConfiguration(): void {
+    if (this.invitation && this.canOpenSections) {
+      if (this.hasChanges(this.snapshot())) { this.save(); return; }
+      this.router.navigate(['/new/invitations', this.getInvitationId(this.invitation), 'sections']);
+    }
+  }
 
   get templateArtwork(): string {
     return this.invitation?.content ? coverSample(this.invitation.content) : '';
   }
 
-  readonly sectionGroups = [{title:'Diseño y acceso',keys:['content','style','access']}, ...invitationGroups];
   switchModule(key: string): void {
     const previous = this.isSectionActive(key);
     this.toggleSectionActive(key,!previous);
     if (previous !== this.isSectionActive(key)) this.scheduleAutoSave();
-  }
-
-  sectionGroup = 0;
-  get sectionOptions() {
-    const keys = this.sectionGroups[this.sectionGroup].keys;
-    return this.categorizedSections.flatMap(group=>group.items).filter(item=>keys.includes(item.key)).sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key));
   }
 
   editModule(key:string, required=false): void {
@@ -245,22 +243,13 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   openSectionMenu(): void {
     if (!this.sectionsNavigatorCollapsed) return;
-    const group = this.sectionGroups.findIndex(g=>g.keys.includes(this.activeTab));
-    this.sectionGroup = Math.max(0,group);
+
     this.sectionsNavigatorCollapsed = false;
     setTimeout(() => document.getElementById('designToolbar')?.scrollIntoView({block:'start'}));
   }
 
   toggleSectionsNavigator(): void {
     this.sectionsNavigatorCollapsed = !this.sectionsNavigatorCollapsed;
-  }
-
-  toggleActiveSections(): void {
-    this.activeSectionsCollapsed = !this.activeSectionsCollapsed;
-  }
-
-  toggleInactiveSections(): void {
-    this.inactiveSectionsCollapsed = !this.inactiveSectionsCollapsed;
   }
 
   setActiveTab(tab: string, scrollToEditor = false): void {
@@ -357,79 +346,6 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     keys.forEach(k => this.collapsedSections[k] = true);
   }
 
-  readonly configurableSectionsList = [
-    { key: 'story', title: 'Nuestra Historia', description: 'Mensaje especial, reseña o historia de los festejados.' },
-    { key: 'locations', title: 'Ubicaciones & Cómo Llegar', description: 'Direcciones con enlaces directos a Google Maps o Waze.' },
-    { key: 'itinerary', title: 'Itinerario del Evento', description: 'Agenda y horarios de las actividades del evento.' },
-    { key: 'dressCode', title: 'Código de Vestimenta (Dress Code)', description: 'Instrucciones de etiqueta y vestuario sugerido.' },
-    { key: 'rsvp', title: 'Respuesta a tu Evento (Confirmación)', description: 'Formulario, pases, reglas y preguntas personalizadas para los invitados.' },
-    { key: 'giftRegistry', title: 'Mesa de Regalos', description: 'Catálogo y enlaces a tiendas de regalos externas (Amazon, Liverpool, etc.).' },
-    { key: 'digitalEnvelope', title: 'Sobre Digital & Transferencias', description: 'Datos bancarios, CLABE y QR para obsequios en efectivo.' },
-    { key: 'lodging', title: 'Hospedaje Recomendado', description: 'Recomendaciones de alojamiento y hoteles cercanos.' },
-    { key: 'gallery', title: 'Galería de Fotos', description: 'Galería oficial de fotografías de los festejados.' },
-    { key: 'guestAlbum', title: 'Álbum Colectivo de Invitados', description: 'Permite a los invitados subir sus fotos en tiempo real.' },
-    { key: 'dedications', title: 'Muro de Dedicatorias & Libros de Deseos', description: 'Muro de firmas, felicitaciones y mensajes de los invitados.' },
-    { key: 'songRequests', title: 'Música & Peticiones al DJ', description: 'Permite a los invitados sugerir canciones para la fiesta.' },
-    { key: 'backgroundMusic', title: 'Música de Fondo', description: 'Audio principal que suena al navegar por la invitación.' }
-  ];
-
-  readonly categorizedSections: Array<{
-    category: string;
-    description: string;
-    items: Array<{ key: string; title: string; description: string; isMandatory?: boolean }>;
-  }> = [
-      {
-        category: 'Esenciales y Estilo',
-        description: 'Información principal y diseño visual de la invitación',
-        items: [
-          { key: 'content', title: 'Contenido Principal', description: 'Nombres, fecha, mensaje principal e imagen de portada.', isMandatory: true },
-          { key: 'style', title: 'Estilo y Colores', description: 'Paleta de colores, tipografía y estética visual.', isMandatory: true },
-          { key: 'access', title: 'Pantalla de Acceso & Auto-registro', description: 'Seguridad, validación con NIP y auto-registro de invitados.', isMandatory: false }
-        ]
-      },
-      {
-        category: 'Interacción y Confirmación',
-        description: 'Módulos interactivos y gestión de invitados',
-        items: [
-          { key: 'rsvp', title: 'Respuesta al Evento', description: 'Formulario de pases, confirmación y preguntas personalizadas.', isMandatory: false },
-          { key: 'guestAlbum', title: 'Álbum Colectivo', description: 'Permite a los invitados subir fotos en vivo durante el evento.', isMandatory: false },
-          { key: 'songRequests', title: 'Música / DJ', description: 'Sugerencias de canciones de los invitados para la fiesta.', isMandatory: false },
-          { key: 'dedications', title: 'Libro de Firmas', description: 'Muro de mensajes, felicidades y buenos deseos.', isMandatory: false },
-          { key: 'backgroundMusic', title: 'Música de Fondo', description: 'Audio ambiental que suena al recorrer la invitación.', isMandatory: false }
-        ]
-      },
-      {
-        category: 'Detalles del Evento',
-        description: 'Ubicaciones, tiempos e información para los asistentes',
-        items: [
-          { key: 'story', title: 'Nuestra Historia', description: 'Mensaje especial de bienvenida, historia o reseña para los invitados.', isMandatory: false },
-          { key: 'locations', title: 'Ubicaciones & Cómo Llegar', description: 'Direcciones directas con Waze y Google Maps.', isMandatory: false },
-          { key: 'itinerary', title: 'Itinerario del Evento', description: 'Agenda y horarios de las actividades del evento.', isMandatory: false },
-          { key: 'dressCode', title: 'Código de Vestimenta', description: 'Instrucciones de etiqueta y estilo recomendado.', isMandatory: false },
-          { key: 'lodging', title: 'Hospedaje Recomendado', description: 'Recomendaciones de hoteles cercanos y hospedaje.', isMandatory: false }
-        ]
-      },
-      {
-        category: 'Regalos y Galería',
-        description: 'Mesa de regalos, datos de obsequios y fotos oficiales',
-        items: [
-          { key: 'giftRegistry', title: 'Mesa de Regalos', description: 'Enlaces a mesas de regalos externas (Amazon, Liverpool, etc.).', isMandatory: false },
-          { key: 'digitalEnvelope', title: 'Sobre Digital & Transferencias', description: 'Datos bancarios y CLABE para obsequios en efectivo.', isMandatory: false },
-          { key: 'gallery', title: 'Galería de Fotos', description: 'Fotografías oficiales de los festejados o del evento.', isMandatory: false }
-        ]
-      }
-    ];
-
-  getActiveCountForCategory(cat: any): number {
-    if (!cat?.items) return 0;
-    return cat.items.filter((item: any) => this.isSectionActive(item.key)).length;
-  }
-
-  onToggleSectionClick(key: string, event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.toggleSectionActive(key, Boolean(target?.checked));
-  }
-
   readonly dressCodePresets = [
     'Formal / Etiqueta Rigurosa',
     'Formal / Traje Oscuro',
@@ -484,11 +400,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   get activeConfigurableSections() {
-    return this.configurableSectionsList.filter(sec => this.isSectionActive(sec.key));
-  }
-
-  get inactiveConfigurableSections() {
-    return this.configurableSectionsList.filter(sec => !this.isSectionActive(sec.key));
+    return this.pickerRows.filter(row=>!row.mandatory && row.active);
   }
 
   readonly allEditorSections: Array<{ key: string; title: string; shortTitle: string; icon: string }> = [
@@ -627,96 +539,24 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   isSectionActive(key: string): boolean {
-    if (!this.invitation?.content) return true;
-    const settings = this.invitation.content.sectionSettings || {};
-
-    if (key === 'content' || key === 'style' || key === 'access') return true;
-    if (key === 'songRequests') {
-      if (settings.songRequests !== undefined) {
-        return Boolean(settings.songRequests);
-      }
-      return Boolean(this.event?.externalContent?.songRequestSettings?.enabled !== false);
-    }
-    if (key === 'guestAlbum' || key === 'guest_album') {
-      return Boolean(settings.guestAlbum !== false && this.invitation.content.privateAlbumEnabled !== false);
-    }
-    if (key === 'dedications') {
-      return Boolean(settings.dedications !== false && this.invitation.content.dedicationSettings?.enabled !== false);
-    }
-    if (key === 'giftRegistry' || key === 'gifts') {
-      return Boolean(settings.giftRegistry !== false && this.invitation.content.giftSettings?.showRegistry !== false);
-    }
-    if (key === 'digitalEnvelope') {
-      return Boolean(settings.digitalEnvelope !== false && this.invitation.content.giftSettings?.showEnvelope !== false);
-    }
-    if (key === 'backgroundMusic') {
-      return Boolean(settings.backgroundMusic !== false);
-    }
-    if (key === 'rsvp' || key === 'rsvp_rules') {
-      return settings.rsvp !== false;
-    }
-
-    return (settings as any)[key] !== false;
+    return moduleActive(key,this.invitation?.content,this.event);
   }
 
   toggleSectionActive(key: string, active: boolean, event?: Event): void {
     if (event) event.stopPropagation();
     if (!this.invitation) return;
     if (active && this.isSectionLockedByPlan(key)) {
-      const featureMap: Record<string, string> = {
-        guestAlbum: 'collective_album',
-        guest_album: 'collective_album',
-        dedications: 'dedications',
-        songRequests: 'song_requests'
-      };
-      this.openUpgradeForFeature(featureMap[key] || key);
+      this.openUpgradeForFeature(features[optionalKey(key)] || key);
       return;
     }
     this.ensureContentCollections();
     if (!this.invitation.content.sectionSettings) {
       this.invitation.content.sectionSettings = {};
     }
-    const settings = this.invitation.content.sectionSettings as any;
-
-    if (key === 'songRequests') {
-      settings.songRequests = active;
-      if (this.event) {
-        if (!this.event.externalContent) this.event.externalContent = {};
-        if (!this.event.externalContent.songRequestSettings) {
-          this.event.externalContent.songRequestSettings = {};
-        }
-        this.event.externalContent.songRequestSettings.enabled = active;
-      }
-    } else if (key === 'guestAlbum' || key === 'guest_album') {
-      this.invitation.content.privateAlbumEnabled = active;
-      settings.guestAlbum = active;
-    } else if (key === 'dedications') {
-      if (!this.invitation.content.dedicationSettings) {
-        this.invitation.content.dedicationSettings = { enabled: active };
-      } else {
-        this.invitation.content.dedicationSettings.enabled = active;
-      }
-      settings.dedications = active;
-    } else if (key === 'giftRegistry' || key === 'gifts') {
-      if (!this.invitation.content.giftSettings) {
-        this.invitation.content.giftSettings = { enabled: active, showRegistry: active };
-      } else {
-        this.invitation.content.giftSettings.showRegistry = active;
-      }
-      settings.giftRegistry = active;
-    } else if (key === 'digitalEnvelope') {
-      if (!this.invitation.content.giftSettings) {
-        this.invitation.content.giftSettings = { enabled: active, showEnvelope: active };
-      } else {
-        this.invitation.content.giftSettings.showEnvelope = active;
-      }
-      settings.digitalEnvelope = active;
-    } else if (key === 'backgroundMusic') {
-      settings.backgroundMusic = active;
-    } else if (key === 'rsvp' || key === 'rsvp_rules') {
-      settings.rsvp = active;
-    } else {
-      settings[key] = active;
+    changeModule(this.invitation.content, optionalKey(key),active);
+    if(key==='songRequests' && this.event){
+      const external = this.event.externalContent ||= {};
+      external.songRequestSettings = {...external.songRequestSettings, enabled:active};
     }
 
     if (!active) {
@@ -757,20 +597,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   isSectionLockedByPlan(key: string): boolean {
-    if (key === 'guestAlbum' || key === 'guest_album') {
-      const resolved = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan, this.getEventId());
-      return !(this.planPermissions.hasFeature(resolved, 'collective_album') || this.planPermissions.getNumericLimit(resolved, 'album_photos', 20) > 0);
-    }
-    if (key === 'dedications') return !this.hasPlanFeature('dedications');
-    if (key === 'songRequests') return !this.hasPlanFeature('song_requests');
-    if (key === 'access') return !this.hasPlanFeature('private_access');
-    return false;
-  }
-
-  sectionRequiredPlanLabel(key: string): string {
-    if (key === 'songRequests') return 'Signature+';
-    if (key === 'guestAlbum' || key === 'guest_album' || key === 'dedications' || key === 'access') return 'Essential+';
-    return '';
+    const plan = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan,this.getEventId());
+    return moduleLocked(optionalKey(key), plan, this.planPermissions);
   }
 
   openUpgradeForFeature(featureKey: string, featureLabel?: string): void {
@@ -869,7 +697,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    if (target.closest('.inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
+    if (target.closest('app-invitation-section-panel, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
 
@@ -952,6 +780,12 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         const queryTab = this.route.snapshot.queryParamMap.get('tab');
         if (queryTab) {
           this.activeTab = queryTab === 'content' && !this.hasSelectedDesign ? 'plans' : queryTab;
+          if (queryTab==='sections') {
+            this.activeTab='content';
+            this.sectionsNavigatorCollapsed=false;
+          } else if (this.allEditorSections.some(sec=>sec.key===queryTab)) {
+            this.collapsedSections[queryTab]=false;
+          }
         } else {
           this.activeTab = 'plans';
         }
