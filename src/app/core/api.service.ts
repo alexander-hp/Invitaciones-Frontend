@@ -1028,30 +1028,22 @@ export class ApiService {
     );
   }
 
-  submitCustomTemplate(payload: Partial<CustomTemplateSubmission>): Observable<{ submission: CustomTemplateSubmission }> {
+  submitCustomTemplate(payload: Partial<CustomTemplateSubmission>, options: { requireServer?: boolean } = {}): Observable<{ submission: CustomTemplateSubmission }> {
     const cleanPayload = { ...payload };
     const generatedId = cleanPayload.id || (cleanPayload as any)._id || `custom_tpl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     cleanPayload.id = generatedId;
 
-    console.log('test edit: [API] submitCustomTemplate called with payload:', {
-      id: generatedId,
-      eventSlug: payload.eventSlug,
-      sourceTemplateKey: payload.sourceTemplateKey,
-      editedTextsCount: payload.editedTexts ? Object.keys(payload.editedTexts).length : 0,
-      name: payload.name
-    });
-
-    // Cache working copy keyed by submission ID to avoid polluting the base template
-    if (payload.eventSlug && payload.editedTexts && payload.sourceTemplateKey) {
-      localStorage.setItem(`inv_edited_texts_${payload.eventSlug}_${generatedId}`, JSON.stringify(payload.editedTexts));
-      localStorage.setItem(`inv_source_tpl_${payload.eventSlug}_${generatedId}`, payload.sourceTemplateKey);
-      console.log('test edit: [API] submitCustomTemplate: cached working copy for sub ID:', generatedId);
-    }
-
     return this.http.post<{ submission: CustomTemplateSubmission }>(`${this.apiUrl}/templates/custom-submissions`, cleanPayload).pipe(
       tap(res => {
-        const list = this.getLocalCustomSubmissions();
+        if (!res.submission?._id && !res.submission?.id && options.requireServer) throw new Error('Falta confirmación del servidor.');
         const subId = res.submission?._id || res.submission?.id || generatedId;
+        const list = this.getLocalCustomSubmissions();
+        if (payload.eventSlug && payload.editedTexts && payload.sourceTemplateKey) {
+          try {
+            localStorage.setItem(`inv_edited_texts_${payload.eventSlug}_${subId}`, JSON.stringify(payload.editedTexts));
+            localStorage.setItem(`inv_source_tpl_${payload.eventSlug}_${subId}`, payload.sourceTemplateKey);
+          } catch { /* The server already accepted this submission. */ }
+        }
         const mergedSub: CustomTemplateSubmission = {
           ...cleanPayload,
           ...(res.submission || {}),
@@ -1070,7 +1062,7 @@ export class ApiService {
         console.log('test edit: [API] submitCustomTemplate tap: saved merged submission to localStorage list, ID:', subId);
       }),
       catchError(err => {
-        console.warn('test edit: [API] submitCustomTemplate HTTP error, using local fallback:', err);
+        if (options.requireServer || err.status === 409) return throwError(() => err);
         const fallbackSub: CustomTemplateSubmission = {
           id: generatedId,
           eventId: payload.eventId,

@@ -48,11 +48,9 @@ export class TemplateTextOverlayService {
         return;
       }
 
-      // Skip elements that already have a key
-      if (el.getAttribute('data-text-key')) return;
-
+      // Already tagged siblings still occupy their ordinal on the next render.
       const key = this.generateKeyForElement(el as HTMLElement, keyCounter);
-      el.setAttribute('data-text-key', key);
+      if (!el.hasAttribute('data-text-key')) el.setAttribute('data-text-key', key);
     });
 
     const taggedCount = root.querySelectorAll('[data-text-key]').length;
@@ -95,10 +93,6 @@ export class TemplateTextOverlayService {
       }
     }
 
-    console.log('test edit: [OverlayService] diffTexts() found', Object.keys(diff).length, 'changes out of', Object.keys(current).length, 'total elements');
-    if (Object.keys(diff).length > 0) {
-      console.log('test edit: [OverlayService] diffTexts() changed keys & values:', diff);
-    }
     return diff;
   }
 

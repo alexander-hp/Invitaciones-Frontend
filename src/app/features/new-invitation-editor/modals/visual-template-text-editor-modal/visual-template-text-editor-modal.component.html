@@ -47,7 +47,7 @@
           Cancelar
         </button>
 
-        <button type="button" class="vte-btn vte-btn-primary" (click)="submitForReview()" [disabled]="saving">
+        <button type="button" class="vte-btn vte-btn-primary" (click)="submitForReview()" [disabled]="saving || !iframeLoaded">
           <svg *ngIf="!saving" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 2L11 13"></path>
             <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
@@ -56,7 +56,7 @@
           <span *ngIf="saving">Guardando...</span>
         </button>
 
-        <button type="button" class="vte-close-btn" (click)="onClose()" title="Cerrar">
+        <button type="button" class="vte-close-btn" [disabled]="saving" (click)="onClose()" title="Cerrar">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -76,15 +76,12 @@
     <!-- FULL CANVAS BODY -->
     <div class="vte-canvas-body">
       <div class="vte-iframe-wrapper" [class.viewport-mobile]="previewViewport === 'mobile'">
-        <div class="vte-phone-frame" *ngIf="previewViewport === 'mobile'">
-          <div class="vte-phone-speaker"></div>
-          <iframe #mobileFrame *ngIf="previewUrl" [src]="previewUrl" class="vte-iframe"
-            (load)="onIframeLoad(mobileFrame)"
+        <div [class.vte-phone-frame]="previewViewport === 'mobile'" [class.vte-wide]="previewViewport === 'desktop'">
+          <div *ngIf="previewViewport === 'mobile'" class="vte-phone-speaker"></div>
+          <iframe #iframeElement *ngIf="previewUrl" [src]="previewUrl" class="vte-iframe"
+            (load)="onIframeLoad(iframeElement)" title="Invitación editable"
             allow="camera; clipboard-write; encrypted-media" allowfullscreen></iframe>
         </div>
-        <iframe #desktopFrame *ngIf="previewViewport === 'desktop' && previewUrl" [src]="previewUrl" class="vte-iframe"
-          (load)="onIframeLoad(desktopFrame)"
-          allow="camera; clipboard-write; encrypted-media" allowfullscreen></iframe>
       </div>
     </div>
 

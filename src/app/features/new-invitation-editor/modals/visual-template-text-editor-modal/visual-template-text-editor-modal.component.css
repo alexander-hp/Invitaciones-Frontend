@@ -202,7 +202,10 @@
 }
 
 /* Phone Frame Mockup */
+.vte-wide { width: 100%; height: 100%; }
 .vte-phone-frame {
+  max-width: 100%;
+  box-sizing: border-box;
   width: 390px;
   height: 780px;
   max-height: 96%;

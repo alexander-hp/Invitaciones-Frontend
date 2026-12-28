@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ApiService } from '../../../../core/api.service';
 import { TemplateTextOverlayService } from '../../../../core/template-text-overlay.service';
@@ -9,7 +9,7 @@ import { InvitationModel, EventModel, CustomTemplateSubmission } from '../../../
   templateUrl: './visual-template-text-editor-modal.component.html',
   styleUrls: ['./visual-template-text-editor-modal.component.css']
 })
-export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges, OnDestroy {
+export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDestroy {
   @Input() invitation?: InvitationModel;
   @Input() event?: EventModel;
   @Input() templateKey = '';
@@ -39,10 +39,6 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
     private textOverlay: TemplateTextOverlayService
   ) {}
 
-  ngOnInit(): void {
-    this.setupPreviewUrl();
-  }
-
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['invitation'] || changes['templateKey'] || changes['editingSubmission'] || changes['cleanBase']) {
       this.setupPreviewUrl();
@@ -69,6 +65,8 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
     return names[this.templateKey] || this.templateKey || 'Plantilla';
   }
 
+  private frameUrl = '';
+
   private setupPreviewUrl(): void {
     if (this.invitation?.slug) {
       let url = `${window.location.origin}/new/i/${this.invitation.slug}?tpl=${this.templateKey}&editMode=true`;
@@ -77,6 +75,9 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
       } else if (this.editingSubmission?.id || this.editingSubmission?._id) {
         url += `&subId=${this.editingSubmission.id || this.editingSubmission._id}`;
       }
+      if (url === this.frameUrl) return;
+      this.frameUrl = url;
+      this.iframeLoaded = false;
       this.previewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
     }
   }
@@ -87,7 +88,7 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
    * Also tags elements with data-text-key for tracking changes.
    */
   onIframeLoad(iframe: HTMLIFrameElement): void {
-    this.iframeLoaded = true;
+    this.iframeLoaded = false;
     try {
       const doc = iframe.contentDocument || iframe.contentWindow?.document;
       if (!doc) return;
@@ -155,11 +156,9 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
 
       makeTextsEditable();
 
-      // Capture original texts after tagging (for diffing later)
-      setTimeout(() => {
-        this.originalTexts = this.textOverlay.extractTexts(doc);
-        console.log('test edit: [TextEditor] captured originalTexts:', Object.keys(this.originalTexts).length, 'keys');
-      }, 200);
+      // Establish the baseline before the first keystroke, including async sections.
+      this.originalTexts = this.textOverlay.extractTexts(doc);
+      this.iframeLoaded = true;
 
       // Prevent link navigation on editable text click
       doc.addEventListener('click', (e: MouseEvent) => {
@@ -175,6 +174,10 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
       }
       this.mutationObserver = new MutationObserver(() => {
         makeTextsEditable();
+        const current = this.textOverlay.extractTexts(doc);
+        for (const key of Object.keys(current)) {
+          if (!(key in this.originalTexts)) this.originalTexts[key] = current[key];
+        }
       });
       if (doc.body) {
         this.mutationObserver.observe(doc.body, { childList: true, subtree: true });
@@ -186,35 +189,28 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
   }
 
   onClose(): void {
-    this.close.emit();
+    if (!this.saving) this.close.emit();
   }
 
-  /**
-   * Extracts only the edited texts (not the full HTML) and sends for review.
-   * This preserves the original Angular template with all its interactivity.
-   */
   submitForReview(): void {
-    if (!this.invitation) return;
+    if (!this.invitation || this.saving || !this.iframeLoaded) return;
     this.saving = true;
 
     let editedTexts: Record<string, string> = {};
     let htmlCode = '';
-    let cssCode = '';
+    const cssCode = this.editingSubmission?.cssCode || '';
 
     try {
-      const iframe = document.querySelector('.vte-iframe') as HTMLIFrameElement;
+      const iframe = this.iframeElement?.nativeElement;
       const doc = iframe?.contentDocument || iframe?.contentWindow?.document;
       if (doc) {
         // Extract current texts from tagged elements
         const currentTexts = this.textOverlay.extractTexts(doc);
-        console.log('test edit: [TextEditor] submitForReview - currentTexts count:', Object.keys(currentTexts).length);
-        console.log('test edit: [TextEditor] submitForReview - originalTexts count:', Object.keys(this.originalTexts).length);
+        if (!Object.keys(currentTexts).length) throw new Error('No hay textos disponibles.');
+        const previous = this.cleanBase ? {} : this.editingSubmission?.editedTexts;
+        editedTexts = { ...previous, ...this.textOverlay.diffTexts(this.originalTexts, currentTexts) };
 
-        // Diff against original to get only changes
-        editedTexts = this.textOverlay.diffTexts(this.originalTexts, currentTexts);
-        console.log('test edit: [TextEditor] submitForReview - editedTexts diff:', Object.keys(editedTexts).length, editedTexts);
-
-        // Also capture full HTML as fallback (for preview in admin panel)
+        // The review service also needs an HTML snapshot.
         const clone = doc.documentElement.cloneNode(true) as HTMLElement;
         const editStyle = clone.querySelector('#vte-inline-edit-styles');
         if (editStyle) editStyle.remove();
@@ -230,12 +226,14 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
         htmlCode = (clone.outerHTML || '')
           .replace(/unsafe:data:image\/svg\+xml/gi, 'data:image/svg+xml');
       }
-    } catch (e) {
-      console.warn('test edit: [TextEditor] Could not extract iframe snapshot:', e);
+    } catch {
+      htmlCode = '';
     }
 
     if (!htmlCode) {
-      htmlCode = `<!-- Edición de textos en vivo: ${this.templateDisplayName} -->`;
+      this.saving = false;
+      this.showToast('No se pudo leer la invitación. No se envió a revisión.', 'error');
+      return;
     }
 
     const invId = this.invitation._id || this.invitation.id || '';
@@ -261,31 +259,20 @@ export class VisualTemplateTextEditorModalComponent implements OnInit, OnChanges
       cssCode,
       notes: `Plantilla base: ${this.templateKey}. Editada en modo Word interactivo.`,
       sourceTemplateKey: this.templateKey,
-      editedTexts: Object.keys(editedTexts).length > 0 ? editedTexts : (this.editingSubmission?.editedTexts || undefined),
+      editedTexts,
       status: 'pending'
     };
 
-    console.log('test edit: [TextEditor] submitForReview - FULL PAYLOAD:', JSON.stringify({
-      id: payload.id,
-      name: payload.name,
-      sourceTemplateKey: payload.sourceTemplateKey,
-      editedTextsCount: payload.editedTexts ? Object.keys(payload.editedTexts).length : 0,
-      editedTexts: payload.editedTexts,
-      htmlCodeLength: payload.htmlCode?.length
-    }, null, 2));
-
-    this.apiService.submitCustomTemplate(payload).subscribe({
+    this.apiService.submitCustomTemplate(payload, { requireServer: true }).subscribe({
       next: () => {
-        this.saving = false;
-        this.showToast('¡Edición guardada y enviada a revisión con éxito!');
-        setTimeout(() => {
-          this.submitted.emit();
-          this.close.emit();
-        }, 1800);
+        this.submitted.emit();
+        this.close.emit();
       },
       error: (err) => {
         this.saving = false;
-        this.showToast(err?.message || 'Error al enviar la edición a revisión.', 'error');
+        this.showToast(err?.status === 409
+          ? 'Otra sesión guardó antes. Conserva tus cambios y revisa la versión nueva antes de enviar.'
+          : 'No se envió a revisión. Tus cambios siguen aquí. Vuelve a intentarlo.', 'error');
       }
     });
   }
