@@ -18,7 +18,7 @@
 </button>
 
 <!-- Feedback Toast Notification -->
-<div *ngIf="toastMessage" class="nw-pub-toast-notification" role="alert">
+<div *ngIf="toastMessage" class="nw-pub-toast-notification" [class.nw-preview-toast]="showPreviewDeviceToolbar" role="alert">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
     stroke-linecap="round" stroke-linejoin="round" class="toast-svg-icon">
     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -629,9 +629,9 @@
       <!-- GRUPO CENTRAL: Selector de Pantalla / Sección + Selector de Dispositivo -->
       <div class="nw-draft-preview-center">
         <!-- Selector de Pantalla / Sección -->
-        <div class="nw-draft-preview-section-switch" role="tablist" aria-label="Sección a visualizar">
+        <div class="nw-draft-preview-section-switch" role="group" aria-label="Sección a visualizar">
           <button type="button" class="nw-section-btn"
-            [class.active]="previewSection === 'invitation'"
+            [class.active]="previewSection === 'invitation'" [attr.aria-pressed]="previewSection === 'invitation'"
             (click)="setPreviewSection('invitation')"
             title="Ver invitación digital completa">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -644,18 +644,18 @@
           </button>
 
           <button type="button" class="nw-section-btn"
-            [class.active]="previewSection === 'access'"
+            [class.active]="previewSection === 'access'" [attr.aria-pressed]="previewSection === 'access'"
             (click)="setPreviewSection('access')"
             title="Ver pantalla de acceso y validación NIP">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <span>Pantalla de Acceso</span>
+            <span>Acceso</span>
           </button>
 
           <button type="button" class="nw-section-btn"
-            [class.active]="previewSection === 'register'"
+            [class.active]="previewSection === 'register'" [attr.aria-pressed]="previewSection === 'register'"
             (click)="setPreviewSection('register')"
             title="Ver pantalla de auto-registro">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -664,14 +664,14 @@
               <line x1="20" y1="8" x2="20" y2="14"></line>
               <line x1="23" y1="11" x2="17" y2="11"></line>
             </svg>
-            <span>Auto-registro</span>
+            <span>Registro</span>
           </button>
         </div>
 
         <!-- Selector de Dispositivos -->
         <div class="nw-draft-preview-device-switch" role="group" aria-label="Simular tamaño de pantalla">
-          <button type="button" class="nw-device-btn" [class.active]="previewDevice === 'mobile'"
-            (click)="setPreviewDevice('mobile')" title="Simular Celular (390px)">
+          <button type="button" class="nw-device-btn" [class.active]="previewDevice === 'mobile'" [attr.aria-pressed]="previewDevice === 'mobile'"
+            (click)="setPreviewDevice('mobile')" aria-label="Celular" title="Simular Celular (390px)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
@@ -680,8 +680,8 @@
             <span>Celular</span>
           </button>
 
-          <button type="button" class="nw-device-btn" [class.active]="previewDevice === 'tablet'"
-            (click)="setPreviewDevice('tablet')" title="Simular Tablet (768px)">
+          <button type="button" class="nw-device-btn" [class.active]="previewDevice === 'tablet'" [attr.aria-pressed]="previewDevice === 'tablet'"
+            (click)="setPreviewDevice('tablet')" aria-label="Tablet" title="Simular Tablet (768px)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
@@ -690,8 +690,8 @@
             <span>Tablet</span>
           </button>
 
-          <button type="button" class="nw-device-btn" [class.active]="previewDevice === 'desktop'"
-            (click)="setPreviewDevice('desktop')" title="Pantalla Completa Web">
+          <button type="button" class="nw-device-btn" [class.active]="previewDevice === 'desktop'" [attr.aria-pressed]="previewDevice === 'desktop'"
+            (click)="setPreviewDevice('desktop')" aria-label="Web" title="Pantalla Completa Web">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -707,7 +707,7 @@
       <div class="nw-draft-preview-right">
         <!-- Simulación de Estado del Invitado -->
         <button type="button" class="nw-guest-sim-btn" [class.active]="isSimulatingGuest"
-          (click)="toggleGuestSimulation()"
+          (click)="toggleGuestSimulation()" [attr.aria-pressed]="isSimulatingGuest" [attr.aria-label]="isSimulatingGuest ? 'Pase VIP identificado' : 'Probar pase ejemplo'"
           [title]="isSimulatingGuest ? 'Cambiar a formulario inicial sin identificar' : 'Simular vista con pase y actividad'">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -715,22 +715,27 @@
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
           <span>{{ isSimulatingGuest ? 'Pase VIP identificado' : 'Probar pase ejemplo' }}</span>
+          <span class="nw-preview-short">{{ isSimulatingGuest ? 'Pase VIP' : 'Pase' }}</span>
         </button>
 
         <div class="nw-draft-preview-vdivider" aria-hidden="true"></div>
 
         <div class="nw-draft-preview-actions">
           <button type="button" class="nw-preview-btn-ghost" (click)="closePreviewWindow()"
-            title="Cerrar vista previa y volver al editor">
+            aria-label="Volver al editor" title="Cerrar vista previa y volver al editor">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="19" y1="12" x2="5" y2="12"></line>
               <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
             <span>Volver al editor</span>
+            <span class="nw-preview-short">Editor</span>
           </button>
           <button type="button" class="nw-preview-btn-toggle" (click)="togglePreviewBar()"
-            [title]="previewBarCollapsed ? 'Mostrar barra' : 'Ocultar barra'">
-            {{ previewBarCollapsed ? '▼' : '▲' }}
+            [attr.aria-expanded]="!previewBarCollapsed"
+            [attr.aria-label]="previewBarCollapsed ? 'Mostrar controles de vista previa' : 'Ocultar controles de vista previa'"
+            [title]="previewBarCollapsed ? 'Mostrar controles' : 'Ocultar controles'">
+            <lucide-icon name="chevron-down" [size]="18" aria-hidden="true"></lucide-icon>
+            <span *ngIf="previewBarCollapsed">Controles</span>
           </button>
         </div>
       </div>
@@ -746,13 +751,6 @@
     [style.--preview-ambient-bg]="ambientThemeColor">
 
     <div class="nw-preview-device-stage">
-      <!-- Notch superior en modo celular -->
-      <div *ngIf="showPreviewDeviceToolbar && previewDevice === 'mobile'" class="nw-preview-phone-notch"
-        aria-hidden="true">
-        <div class="nw-preview-phone-speaker"></div>
-        <div class="nw-preview-phone-camera"></div>
-      </div>
-
       <div class="nw-preview-content-surface">
 
         <!-- MODO PREVIEW: PANTALLA DE ACCESO O AUTO-REGISTRO -->

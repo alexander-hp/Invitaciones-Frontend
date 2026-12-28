@@ -145,6 +145,12 @@
   animation: slideInDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.nw-pub-toast-notification.nw-preview-toast {
+  top: auto;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
 .toast-svg-icon {
   color: var(--theme-accent, #c59b6c);
   flex-shrink: 0;
@@ -276,14 +282,19 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #faf6f0;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-.nw-draft-preview-bar.is-collapsed {
-  transform: translateY(-84%);
+.nw-draft-preview-bar button:focus-visible {
+  outline: 2px solid #f3e5ab;
+  outline-offset: 2px;
 }
+
+.nw-preview-short { display: none; }
 
 .nw-draft-preview-bar-inner {
+  box-sizing: border-box;
+  flex-wrap: wrap;
   max-width: 1440px;
   margin: 0 auto;
   padding: 8px 20px;
@@ -521,17 +532,29 @@
 }
 
 .nw-preview-btn-toggle {
-  width: 28px;
-  height: 28px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 9px;
   border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #baa799;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #faf6f0;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  font-size: 10px;
-  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nw-preview-btn-toggle lucide-icon { display: flex; }
+.nw-preview-btn-toggle[aria-expanded="true"] lucide-icon { transform: rotate(180deg); }
+
+.nw-draft-preview-bar :is(.nw-guest-sim-btn, .nw-preview-btn-ghost, .nw-section-btn, .nw-device-btn) {
+  min-height: 34px;
+  justify-content: center;
 }
 
 .nw-preview-btn-toggle:hover {
@@ -621,42 +644,6 @@
   outline: none;
   box-shadow: none;
   background: transparent;
-}
-
-/* Phone Notch / Dynamic Island */
-.nw-preview-phone-notch {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  width: 116px;
-  height: 25px;
-  border-radius: 20px;
-  background: #000000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 2px rgba(255, 255, 255, 0.2);
-  pointer-events: none;
-  user-select: none;
-}
-
-.nw-preview-phone-speaker {
-  width: 44px;
-  height: 3.5px;
-  border-radius: 3px;
-  background: #1c1c1c;
-}
-
-.nw-preview-phone-camera {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #0f1c29;
-  border: 1px solid #1a2a3a;
-  box-shadow: inset 0 0 2px rgba(0, 160, 255, 0.3);
 }
 
 .nw-preview-content-surface {
@@ -932,7 +919,7 @@
   margin: 0 auto 10px !important;
 }
 
-/* 7. Botón flotante de audio reposicionado para no chocar con el notch */
+/* Mantener el audio dentro del marco simulado. */
 .nw-preview-viewport-wrapper.is-preview-mode:not(.device-mode-desktop) ::ng-deep aside[class*="-audio-floating"],
 .nw-preview-viewport-wrapper.is-preview-mode:not(.device-mode-desktop) ::ng-deep .teatro-audio-floating,
 .nw-preview-viewport-wrapper.is-preview-mode:not(.device-mode-desktop) ::ng-deep .rosas-audio-floating,
@@ -945,26 +932,76 @@
   z-index: 80 !important;
 }
 
-/* Real mobile devices optimization */
-@media (max-width: 600px) {
+@media (max-width: 1350px) {
+  .nw-draft-preview-title, .nw-draft-preview-status-pill { display: none; }
+  .nw-draft-preview-bar-inner { padding: 6px 12px; gap: 8px; }
+  .nw-section-btn, .nw-device-btn { padding: 5px 8px; }
+}
+
+@media (max-width: 1100px) {
+  .nw-draft-preview-left, .nw-device-btn span { display: none; }
+  .nw-device-btn { width: 42px; }
+  .nw-draft-preview-bar svg { width: 16px; height: 16px; }
+}
+
+@media (max-width: 900px) {
+  .nw-draft-preview-vdivider, .nw-guest-sim-btn span, .nw-preview-btn-ghost span { display: none; }
+  .nw-draft-preview-right .nw-preview-short { display: inline; }
+  .nw-draft-preview-right, .nw-draft-preview-center { gap: 6px; }
+  .nw-draft-preview-bar :is(.nw-guest-sim-btn, .nw-preview-btn-ghost, .nw-section-btn, .nw-device-btn) {
+    min-height: 40px;
+    padding: 5px 8px;
+  }
+}
+
+/* Use two rows on phones, with the collapse control always in the top corner. */
+@media (max-width: 740px) {
   .nw-draft-preview-bar-inner {
-    padding: 8px 12px;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding: 6px 8px;
   }
+  .nw-draft-preview-center, .nw-draft-preview-right, .nw-draft-preview-actions { display: contents; }
+  .nw-draft-preview-section-switch { grid-row: 1; grid-column: 1 / 3; }
+  .nw-preview-btn-toggle { grid-row: 1; grid-column: 3; min-height: 44px; }
+  .nw-draft-preview-device-switch { grid-row: 2; }
+  .nw-section-btn, .nw-device-btn { flex: 1 1 0; min-width: 0; }
+  .nw-draft-preview-bar .nw-device-btn { width: auto; }
+  .nw-draft-preview-bar :is(.nw-preview-btn-ghost, .nw-guest-sim-btn) { min-height: 44px; align-self: stretch; }
+}
 
-  .nw-draft-preview-title,
-  .nw-draft-preview-status-pill {
-    display: none;
-  }
+@media (max-width: 480px) {
+  .nw-section-btn svg { display: none; }
+  .nw-draft-preview-bar .nw-section-btn { padding-inline: 2px; }
+}
 
-  .nw-device-btn span {
-    display: none;
-  }
+@media (max-width: 359px) {
+  .nw-draft-preview-right .nw-preview-btn-ghost span { display: none; }
+  .nw-preview-btn-ghost { min-width: 44px; }
+}
 
-  .nw-device-btn {
-    padding: 6px 10px;
-  }
+/* Keep the same keyboard-focusable button in view while the controls are folded. */
+.nw-draft-preview-bar.is-collapsed {
+  width: fit-content;
+  margin-left: auto;
+  border-bottom-left-radius: 10px;
+}
 
+.is-collapsed .nw-draft-preview-bar-inner {
+  display: flex;
+  min-height: 0;
+  padding: 5px;
+}
+
+.is-collapsed :is(.nw-draft-preview-left, .nw-draft-preview-center, .nw-guest-sim-btn,
+  .nw-draft-preview-vdivider, .nw-preview-btn-ghost) {
+  display: none;
+}
+
+.is-collapsed .nw-preview-btn-toggle { width: auto; }
+
+@media (max-width: 600px) {
   .nw-preview-viewport-wrapper.is-preview-mode.device-mode-mobile,
   .nw-preview-viewport-wrapper.is-preview-mode.device-mode-tablet {
     padding: 0;
@@ -979,9 +1016,6 @@
     box-shadow: none !important;
   }
 
-  .nw-preview-phone-notch {
-    display: none !important;
-  }
 }
 
 /* ═════════════════════════════════════════════════════════════════════
