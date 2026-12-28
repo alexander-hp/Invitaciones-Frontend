@@ -2,6 +2,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { InvitationModel, PlanDefinition } from '../../../../core/models';
 import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 
+import { moduleActive } from '../../../../shared/invitation-modules';
+
 @Component({
   selector: 'app-editor-dedications-tab',
   templateUrl: './editor-dedications-tab.component.html'
@@ -20,10 +22,6 @@ export class EditorDedicationsTabComponent {
   }
 
   isSectionActive(key: string): boolean {
-    if (!this.invitation?.content.sectionSettings) return true;
-    const settings = this.invitation.content.sectionSettings as any;
-    if (key === 'guest_album' || key === 'guestAlbum') return Boolean(this.invitation.content.privateAlbumEnabled);
-    if (key === 'dedications') return Boolean(this.invitation.content.dedicationSettings?.enabled && settings.dedications !== false);
-    return settings[key] !== false;
+    return moduleActive(key, this.invitation?.content);
   }
 }

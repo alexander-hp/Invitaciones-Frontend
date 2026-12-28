@@ -1,7 +1,7 @@
 import { coverSample } from '../../shared/template-cover';
 import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
 import { invitationChoices } from '../../shared/invitation-choices';
-import { moduleActive, moduleLocked, moduleRows, changeModule, features, optionalKey } from '../../shared/invitation-modules';
+import { moduleGroups, moduleActive, moduleLocked, moduleRows, changeModule, features, optionalKey } from '../../shared/invitation-modules';
 import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -191,10 +191,66 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   sectionsNavigatorCollapsed = true;
+  readonly formGroups = moduleGroups;
   readonly choices = invitationChoices;
+  get editingForm(): boolean {
+    return this.sectionsNavigatorCollapsed && !!this.choices[this.activeTab];
+  }
+
+  get formSection() {
+    if (!this.invitation?.content) return;
+    return this.pickerRows.find(row=>row.key===this.activeTab);
+  }
+
+  get guidedSteps() {
+    return this.navigableSections.filter(row=>row.key!=='plans');
+  }
+
+  get stepNumber() {
+    return this.guidedSteps.findIndex(row=>row.key===this.activeTab)+1;
+  }
+
+  get activeMusicCount() {
+    return Object.values(this.invitation?.content.sectionMusic || {}).filter(Boolean).length;
+  }
+
+  get sampleColors():string[] {
+    const palette=this.invitation?.content.palette;
+    return [palette?.primary || '#1f2a44',palette?.secondary || '#f7f2ea',palette?.accent || '#b67b4b'];
+  }
+
+  get formImage():string {
+    const c=this.invitation?.content;
+    if (!c) return '';
+    if (this.activeTab==='dressCode') return c.dressCodeImageUrl || '';
+    if (this.activeTab==='gallery') return c.coverImageUrl || c.gallery?.[0] || this.templateArtwork;
+    return c.coverImageUrl || this.templateArtwork;
+  }
+
+  get formSummary():string {
+    const c=this.invitation?.content;
+    if (!c) return '';
+    switch(this.activeTab) {
+      case 'story': return c.storyTitle || 'Nuestra historia';
+      case 'access':
+        if (c.accessScreen?.requirePin) return 'Acceso con NIP';
+        if (c.accessScreen?.allowSelfRegistration) return 'Registro de invitados';
+        return ['specific_users','guest_list'].includes(this.invitation?.accessMode || '')?'Lista cerrada':'Acceso con enlace';
+      case 'dressCode': return c.dressCode || 'Vestimenta sugerida';
+      case 'rsvp': return this.customQuestionsList.length===1?'1 pregunta personalizada':this.customQuestionsList.length+' preguntas personalizadas';
+      case 'digitalEnvelope': return c.digitalEnvelope?.bank || 'Datos de transferencia';
+      case 'dedications': return c.dedicationSettings?.requireApproval===false?'Sin moderación':'Con aprobación';
+      case 'guestAlbum': return 'Álbum de tus invitados';
+      case 'songRequests': return (this.event?.externalContent?.songRequestSettings?.maxRequestsPerGuest || 3)+' peticiones por invitado';
+      case 'backgroundMusic': return (c.musicUrl?'Audio general':'Sin audio general')+' · '+this.activeMusicCount+' por sección';
+      case 'gallery': return c.gallery?.length ? (c.gallery.length === 1 ? '1 foto en la galería' : c.gallery.length+' fotos en la galería') : 'Portada de tu invitación';
+      default: return c.headline || this.event?.title || 'Invitación';
+    }
+  }
+
   get pickerRows() {
     if (!this.invitation?.content) return [];
-    const plan = this.planPermissions.resolvePlanDefinition(this.currentPlan || this.event?.plan,this.getEventId());
+    const plan = this.currentPlan || this.planPermissions.resolvePlanDefinition(this.event?.plan,this.getEventId());
     return moduleRows(this.invitation.content, this.event, plan, this.planPermissions);
   }
   get canOpenSections(): boolean {
@@ -214,6 +270,10 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   switchModule(key: string): void {
+    if (this.isSectionLockedByPlan(key)) {
+      this.toggleSectionActive(key, true);
+      return;
+    }
     const previous = this.isSectionActive(key);
     this.toggleSectionActive(key,!previous);
     if (previous !== this.isSectionActive(key)) this.scheduleAutoSave();
@@ -258,6 +318,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.scheduleAutoSave(0);
     }
     this.activeTab = tab;
+    this.collapsedSections[tab]=false;
     this.sectionsNavigatorCollapsed = true;
     if (tab === 'plans') {
       setTimeout(() => {
@@ -429,7 +490,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       sec.key === 'style' ||
       sec.key === 'access' ||
       sec.key === 'plans' ||
-      this.isSectionActive(sec.key) ||
+      (this.isSectionActive(sec.key) && !this.isSectionLockedByPlan(sec.key)) ||
       this.activeTab === sec.key
     );
   }
@@ -697,7 +758,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    if (target.closest('app-invitation-section-panel, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
+    if (target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
 
@@ -1784,10 +1845,22 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     return this.event?._id || this.event?.id || '';
   }
 
+  private focusNewRecord(section: 'itinerary' | 'locations' | 'giftRegistry' | 'lodging'): void {
+    // Wait for ngFor to render the new row without stealing focus after a tab change.
+    setTimeout(() => {
+      if (this.activeTab !== section && this.activeTab !== 'all') return;
+      const records = document.querySelectorAll<HTMLElement>('.record-' + section);
+      const record = records.item(records.length - 1);
+      record?.querySelector<HTMLInputElement>('input:not([type=hidden]):not([disabled])')?.focus({preventScroll:true});
+      record?.scrollIntoView({block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    });
+  }
+
   addItineraryItem(): void {
     if (!this.invitation) return;
     this.ensureContentCollections();
     this.invitation.content.itinerary!.push({ time: '', title: '', description: '' });
+    this.focusNewRecord('itinerary');
   }
 
   removeItineraryItem(index: number): void {
@@ -1808,6 +1881,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (!this.invitation) return;
     this.ensureContentCollections();
     this.invitation.content.locations!.push({ type: 'recepción', name: '', address: '', mapUrl: '', wazeUrl: '', notes: '', schedule: [], priority: this.invitation.content.locations!.length });
+    this.focusNewRecord('locations');
   }
 
   removeLocation(index: number): void {
@@ -1954,6 +2028,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (!this.invitation) return;
     this.ensureContentCollections();
     this.invitation.content.giftRegistry!.push({ store: '', title: '', label: '', url: '', imageUrl: '', note: '', priority: this.invitation.content.giftRegistry!.length });
+    this.focusNewRecord('giftRegistry');
   }
 
   removeGiftRegistryItem(index: number): void {
@@ -2190,15 +2265,11 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     };
   }
 
-  sectionMusicOptions = [
-    { key: 'rsvp', label: '💌 Respuesta a tu Evento / Confirmación' },
-    { key: 'dressCode', label: '👔 Código de Vestimenta' },
-    { key: 'locations', label: '📍 Ubicaciones / Lugares' },
-    { key: 'itinerary', label: '🗓️ Itinerario del Evento' },
-    { key: 'gallery', label: '📸 Galería de Fotos' },
-    { key: 'giftRegistry', label: '🎁 Mesa de Regalos / Sobres' },
-    { key: 'dedications', label: '💬 Dedicatorias de Invitados' },
-    { key: 'lodging', label: '🏨 Recomendaciones de Hospedaje' }
+  readonly sectionMusicOptions = [
+    {key:'rsvp', label:'Confirmación'}, {key:'dressCode', label:'Vestimenta'},
+    {key:'locations', label:'Ubicaciones'}, {key:'itinerary', label:'Itinerario'},
+    {key:'gallery', label:'Galería'}, {key:'giftRegistry', label:'Mesa de regalos'},
+    {key:'dedications', label:'Dedicatorias'}, {key:'lodging', label:'Hospedaje'}
   ];
 
   setSectionMusicUrl(sectionKey: string, url: string): void {
@@ -2655,6 +2726,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       agreementLabel: '', discountCode: '', discountDescription: '', priceLabel: '', services: [], notes: '',
       priority: this.invitation.content.lodging.length
     });
+    this.focusNewRecord('lodging');
   }
 
   removeLodgingItem(index: number): void {

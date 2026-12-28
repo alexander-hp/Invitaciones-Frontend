@@ -3,50 +3,28 @@
   <!-- 1. MESA DE REGALOS (GIFT REGISTRY) CARD -->
   <div class="nw-card" style="margin-bottom:16px;"
     *ngIf="activeTab === 'giftRegistry' || activeTab === 'gifts' || activeTab === 'all'">
-    <div class="nw-card-header"
-      style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
-          <polyline points="20 12 20 22 4 22 4 12"></polyline>
-          <rect x="2" y="7" width="20" height="5"></rect>
-          <line x1="12" y1="22" x2="12" y2="7"></line>
-          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
-        </svg>
-        <h3 style="margin:0;">Mesa de Regalos</h3>
-        <span class="nw-pill" [class.success]="isSectionActive('giftRegistry')"
+    <div class="nw-card-header form-legacy" *ngIf="activeTab==='all' || activeTab==='gifts'">
+      <h3>Mesa de Regalos</h3>
+      <span class="nw-pill" [class.success]="isSectionActive('giftRegistry')"
           [class.warning]="!isSectionActive('giftRegistry')">
           {{ isSectionActive('giftRegistry') ? 'Activo' : 'Inactivo' }}
         </span>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <label class="nw-switch" title="Activar / Desactivar mesa de regalos">
+      <label class="nw-switch" title="Activar / Desactivar mesa de regalos">
           <input type="checkbox" [checked]="isSectionActive('giftRegistry')"
             (change)="toggleSectionActive.emit({ key: 'giftRegistry', active: $any($event.target).checked })">
           <span class="nw-slider"></span>
         </label>
-        <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="showStoreGuide = !showStoreGuide"
-          style="display:inline-flex; align-items:center; gap:6px;">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-          <span>{{ showStoreGuide ? 'Ocultar Guía de Tiendas' : 'Ver Guía y Tiendas' }}</span>
-        </button>
-        <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addGiftItem.emit()"
-          style="display:inline-flex; align-items:center; gap:6px;">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>Agregar mesa</span>
-        </button>
-      </div>
     </div>
+    <div class="form-tools" data-list="giftRegistry"><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="showStoreGuide = !showStoreGuide"
+          style="display:inline-flex; align-items:center; gap:6px;">
+          <lucide-icon name="circle-help" [size]="17"></lucide-icon>
+          <span>{{ showStoreGuide ? 'Cerrar guía' : 'Guía de tiendas' }}</span>
+        </button>
+      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addGiftItem.emit()"
+          style="display:inline-flex; align-items:center; gap:6px;">
+          <lucide-icon name="circle-plus" [size]="17"></lucide-icon>
+          <span>Agregar mesa</span>
+        </button></div>
     <div class="nw-card-body" style="padding-top:16px;">
       <div class="nw-form-grid" style="gap:12px; margin-bottom:16px;"
         *ngIf="invitation.content.giftSettings as giftSettings">
@@ -112,8 +90,8 @@
           No has agregado mesas de regalos. Usa la <strong>Guía de Tiendas</strong> o haz clic en <strong>Agregar
             mesa</strong>.
         </div>
-        <div *ngFor="let gift of invitation.content.giftRegistry; let i = index"
-          style="padding:14px; background:var(--nw-surface-2); border-radius:var(--nw-radius-sm); border:1px solid var(--nw-border);">
+      <div *ngFor="let gift of invitation.content.giftRegistry; let i = index" class="form-record record-giftRegistry">
+        <div class="record-title"><span>{{i+1}}</span><strong>{{gift.store || gift.title || 'Mesa '+(i+1)}}</strong></div>
           <div class="nw-form-grid" style="gap:10px;">
             <label class="nw-label">Tienda Sugerida / Catálogo
               <select class="nw-select" (change)="onSelectPresetForGift(gift, $any($event.target).value)">
@@ -207,27 +185,17 @@
   <!-- 2. SOBRE DIGITAL (DIGITAL ENVELOPE) CARD -->
   <div class="nw-card" style="margin-bottom:16px;"
     *ngIf="(activeTab === 'digitalEnvelope' || activeTab === 'gifts' || activeTab === 'all') && invitation.content.digitalEnvelope as envelope">
-    <div class="nw-card-header"
-      style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
-          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-          <line x1="1" y1="10" x2="23" y2="10"></line>
-        </svg>
-        <h3 style="margin:0;">Sobre Digital & Datos de Transferencia</h3>
-        <span class="nw-pill" [class.success]="isSectionActive('digitalEnvelope')"
+    <div class="nw-card-header form-legacy" *ngIf="activeTab==='all' || activeTab==='gifts'">
+      <h3>Sobre Digital & Datos de Transferencia</h3>
+      <span class="nw-pill" [class.success]="isSectionActive('digitalEnvelope')"
           [class.warning]="!isSectionActive('digitalEnvelope')">
           {{ isSectionActive('digitalEnvelope') ? 'Activo' : 'Inactivo' }}
         </span>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <label class="nw-switch" title="Activar / Desactivar sobre digital">
+      <label class="nw-switch" title="Activar / Desactivar sobre digital">
           <input type="checkbox" [checked]="isSectionActive('digitalEnvelope')"
             (change)="toggleSectionActive.emit({ key: 'digitalEnvelope', active: $any($event.target).checked })">
           <span class="nw-slider"></span>
         </label>
-      </div>
     </div>
     <div class="nw-card-body" style="padding-top:16px;">
       <div class="nw-form-grid" style="gap:12px;">

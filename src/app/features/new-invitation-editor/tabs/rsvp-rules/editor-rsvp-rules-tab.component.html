@@ -1,5 +1,5 @@
 <div class="nw-card" style="margin-bottom:16px;" *ngIf="invitation">
-  <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="nw-card-header form-legacy" style="display:flex; justify-content:space-between; align-items:center;">
     <div style="display:flex; align-items:center; gap:10px;">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
@@ -20,7 +20,7 @@
       </label>
     </div>
   </div>
-  <div class="nw-card-body" style="padding-top:16px;">
+    <div class="nw-card-body" style="padding-top:16px;">
     <div class="nw-form-grid" style="gap:16px; align-items:start;" *ngIf="invitation.rsvpSettings as rsvpSettings">
       <!-- 0. Fecha y hora del evento -->
       <section class="event-date-panel nw-form-wide" [class.event-date-panel-warning]="isEventInPast">
@@ -137,6 +137,7 @@
           {{ reminderNotice.detail }}
         </div>
       </div>
+      <h4 class="form-kicker nw-form-wide">Respuestas y acompañantes</h4>
       <div class="nw-toggle-row">
         <div class="nw-toggle-info">
           <strong>Permitir "No estoy seguro"</strong>
@@ -378,10 +379,11 @@
       </ng-container>
 
       <!-- Preguntas Personalizadas Visual Editor -->
-      <div class="nw-form-wide" style="margin-top:16px; border-top:1px solid var(--nw-border); padding-top:16px;">
+      <details class="form-fold nw-form-wide">
+        <summary>Preguntas personalizadas <small>{{customQuestionsList.length}}</small></summary>
         <div
           style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-          <strong style="font-size:15px; color:var(--nw-text);">Preguntas personalizadas para tus invitados</strong>
+          <strong style="font-size:15px; color:var(--nw-text);">Preguntas para los invitados</strong>
           <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addCustomQuestion.emit()"
             style="display:inline-flex; align-items:center; gap:6px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
@@ -533,7 +535,7 @@
             </button>
           </div>
         </div>
-      </div>
+      </details>
     </div>
   </div>
 </div>

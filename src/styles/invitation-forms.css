@@ -1,0 +1,213 @@
+/* Section forms share these rules across Angular tab components, not the public invitation. */
+.editing-form .form-route,.form-route button,.form-aside header,.form-symbol,.form-aside button,.sample-line,.swatches,.mini-gallery,.form-tools,.record-title{display:flex;align-items:center;gap:10px}
+.editing-form .form-route{justify-content:space-between;gap:12px;margin:4px 0 14px;scroll-margin-block-start:12px}
+.form-route button,.form-aside button{border:0;background:none;font:600 14px/1.3 Arial;color:#88394a;min-height:44px;padding:4px 0;cursor:pointer;justify-content:center}
+.form-route lucide-icon.forward{transform:rotate(180deg);display:flex}
+.form-route span{flex:1;max-width:340px;display:flex;gap:12px;align-items:center;font-size:13px;color:#6c5959}
+.form-route i,.form-route b{display:block;height:5px;border-radius:4px;background:#e8dbd6;flex:1}
+.form-route b{background:#984557;transition:width .28s}
+.form-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,29%);grid-template-areas:"sheet sample";align-items:start;gap:clamp(16px,2%,30px)}
+.form-sheet{grid-area:sheet;min-width:0}
+.form-aside{grid-area:sample;min-width:0;position:sticky;top:20px;--tone:#834158;--wash:#faedf0;color:#372a2c}
+.form-aside[data-tone="1"]{--tone:#8e5232;--wash:#fbefe4}
+.form-aside[data-tone="2"]{--tone:#296553;--wash:#e5f3ec}
+.form-aside[data-tone="3"]{--tone:#485e8e;--wash:#ebeffa}
+.form-aside header{flex-wrap:wrap;padding-bottom:16px}
+.form-symbol{color:var(--tone);background:var(--wash);height:48px;width:48px;border-radius:8px;justify-content:center;flex:none}
+.form-aside header>div{flex:1 1 155px;min-width:0}
+.form-aside h2{margin:3px 0 0;font:normal 26px/1.12 Georgia,serif;overflow-wrap:break-word}
+.form-aside small{display:block;color:var(--tone);font:600 13px/1.4 Arial}
+.form-aside button.visibility{flex:none;margin-left:auto;color:#255f50;gap:7px}
+.form-aside button.visibility.off{color:#705c5d}
+.visibility i{display:block;width:44px;height:26px;border-radius:18px;background:#2b725a;padding:3px;box-sizing:border-box}
+.visibility i:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:white;transform:translateX(18px);transition:transform .2s}
+.visibility.off i{background:#908583}
+.visibility.off i:before{transform:none}
+.form-sample{padding:20px;border-top:3px solid var(--tone);background:var(--wash);color:#3e2e2e;border-radius:0 0 8px 8px;overflow-wrap:anywhere;max-height:48vh;overflow:auto}
+.form-sample strong{font:normal 22px/1.15 Georgia,serif;display:block}
+.form-sample>img{width:100%;object-fit:cover;aspect-ratio:1.8;display:block;margin-bottom:16px;border-radius:5px}
+.form-sample p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;margin:10px 0 0;font:15px/1.5 Georgia,serif}
+.mini-gallery img{width:21%;aspect-ratio:1;object-fit:cover;border-radius:4px;margin-top:10px}
+.sample-line{align-items:flex-start;padding:12px 0}
+.sample-line+.sample-line{border-top:1px solid #0002}
+.sample-line:first-child{padding-top:0}
+.sample-line:last-child{padding-bottom:0}
+.sample-line b,.sample-line time{font-weight:600;color:var(--tone)}
+.sample-line strong{font:600 16px/1.3 Arial}
+.sample-line small{font:14px/1.4 Arial;color:#584a46;margin-top:4px}
+.swatches{gap:0;border-radius:6px;overflow:hidden;margin:0 0 16px}
+.swatches i{height:48px;flex:1}
+.form-aside .form-note{display:block;font-size:14px;margin-top:10px;color:#804136}
+.form-aside .preview-form{margin-top:12px}
+.form-sheet>.nw-card,.form-sheet>*>.nw-card{box-shadow:none!important;border:1px solid #e7dad4!important;background:white;border-radius:8px!important;overflow:visible}
+
+.form-sheet .form-legacy{display:none!important}
+.form-sheet .access-title{padding:14px 20px!important}
+.form-sheet .access-title svg,.form-sheet .access-title h3{display:none!important}
+
+.form-sheet .nw-card-body{padding:22px!important;min-width:0}
+.form-sheet .form-tools+.nw-card-body{padding-top:14px!important}
+.form-sheet .nw-card-body>p:first-child{margin-top:0}
+.form-sheet .nw-card-body :is(.nw-label,.nw-input,.nw-form-grid,.nw-form-wide,.nw-toggle-info){min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.form-sheet .nw-card-body .nw-label{font-size:14px!important;font-weight:600!important;line-height:1.45;color:#433336}
+.form-sheet .nw-card-body .nw-form-grid{gap:18px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-sheet .nw-card-body .nw-form-wide{grid-column:1/-1}
+.form-sheet .nw-card-body .nw-input:not([type=color]):not([type=range]){min-height:46px;padding:10px 12px;border-radius:7px!important;border:1px solid #d9cdc8!important;background:white;color:#30252a;font:400 16px/1.4 Arial!important}
+.form-sheet .nw-card-body .nw-input:focus{outline:2px solid #a45c6c;outline-offset:1px}
+.form-sheet .nw-card-body .nw-input:disabled{background:#f5f2ef}
+.form-sheet textarea.nw-input{min-height:102px;resize:vertical}
+.form-sheet .nw-card-body .nw-toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px!important;border-radius:7px!important;background:#fcf9f7!important;border:1px solid #ece3df!important}
+.form-sheet .nw-toggle-row .nw-switch{flex:none}
+.form-sheet .nw-toggle-info strong{font-size:15px!important}
+.form-sheet .nw-toggle-info span{color:#665c5c!important;line-height:1.4;font-size:13px!important}
+.form-sheet .nw-btn,.form-route button,.form-aside button,.form-fold summary{min-height:44px;box-sizing:border-box;border-radius:7px;white-space:normal}
+.form-sheet .nw-btn{font-weight:600;line-height:1.3;justify-content:center;min-width:40px}
+.form-sheet :is(.nw-input,.nw-btn,.nw-label){max-width:100%}
+.form-sheet :is(.nw-btn,summary,button,input):focus-visible,.form-aside button:focus-visible,.form-route button:focus-visible{outline:3px solid #b5707d;outline-offset:2px}
+.form-sheet .nw-switch:focus-within{outline:3px solid #bd7884;outline-offset:3px;border-radius:18px}
+.form-sheet .form-tools{padding:14px 22px;justify-content:flex-end;flex-wrap:wrap;border-bottom:1px solid #eee5df}
+.form-sheet .form-tools button{color:#84394a;background:#fff9f9;border:1px solid #e9d0d4;font-size:14px!important;padding:10px 14px}
+.form-sheet .form-tools button:last-child{background:#873b4b;color:white;border-color:#873b4b}
+.form-sheet .form-tools button:hover{filter:brightness(.94)}
+.form-sheet .form-record{background:white;padding:0 0 20px;min-width:0}
+.form-record+.form-record{border-top:1px solid #e7dad3;padding-top:16px}
+.record-title{width:100%;margin-bottom:15px;color:#442f31;font-size:17px;overflow-wrap:anywhere}
+.record-title>span{display:grid;place-items:center;min-width:32px;height:32px;background:#f9ede7;color:#853948;border-radius:8px;font-weight:600}
+.form-sheet .record-itinerary{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding-left:18px;border-left:2px solid #ead6ce}
+.record-itinerary .record-title{margin:0 0 0 -34px}
+.record-itinerary .record-title span{background:#f6e6dd}
+.form-sheet .record-itinerary>div:last-child{margin-left:auto}
+.form-sheet .form-fold{box-sizing:border-box;border:1px solid #e4d8d3;background:white;border-radius:7px;padding:0 14px;min-width:0}
+.form-fold summary{display:flex;align-items:center;gap:10px;color:#814353;font-size:15px;font-weight:600;cursor:pointer;min-height:50px}
+.form-fold summary::-webkit-details-marker{display:none}
+.form-fold summary:after{content:'';height:7px;width:7px;flex:none;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto;margin-right:4px}
+.form-fold[open]>summary:after{transform:rotate(225deg)}
+.form-fold[open]{padding-bottom:16px}
+.form-fold[open]>summary{border-bottom:1px solid #eadfda;margin-bottom:14px}
+.form-fold small{font-size:12px;color:#625555;font-weight:500}
+.form-fold.music-fold>div:first-of-type{justify-content:flex-end!important}
+.form-fold.music-fold>div:first-of-type>div{flex-wrap:wrap}
+.form-sheet .music-fold .nw-btn{font-size:13px!important;padding:7px 11px!important}
+.form-sheet .form-kicker{font:600 17px/1.4 Arial;color:#392d2b;margin:10px 0 0}
+.form-sheet .nw-card-body :is(small,p,span){overflow-wrap:anywhere}
+.form-sheet .nw-card-body .nw-toggle-row:has(input:checked){background:#f5faf7!important;border-color:#cfe2d8!important}
+.form-sheet .nw-form-grid:has(>.deadline-panel){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.editing-form .inv-editor-heading strong{font:600 18px/1.25 Arial,sans-serif;overflow-wrap:anywhere}
+.editing-form .form-route-end{margin:14px 0 24px}
+.editing-form .form-route-end button:last-of-type{margin-left:auto}
+@media(max-width:1240px){
+ .form-stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"sample" "sheet";gap:12px}
+ .form-aside{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+ .form-aside header{padding:0;flex:1 1 320px}
+ .form-aside h2{font-size:24px}
+ .form-sample{flex:1 1 240px;padding:12px 15px;border-top:0;border-left:3px solid var(--tone);border-radius:6px}
+ .form-sample>img{height:55px;width:58px;float:left;margin:0 12px 0 0}
+ .form-sample strong{font:600 15px/1.35 Arial}
+ .form-sample p{margin:2px 0 0;font:14px/1.3 Arial;-webkit-line-clamp:2}
+ .form-sample .sample-line:not(:first-child){display:none}
+ .form-sample .sample-line:first-child:has(~.sample-line){padding-bottom:0}
+ .form-sample .sample-line:first-child:has(~.sample-line):after{content:'+' attr(data-more);font-weight:600;color:var(--tone);margin-left:auto}
+ .mini-gallery{display:none}
+ .form-aside .full-form-preview{display:none}
+}
+@media(max-width:760px){
+ .editing-form .editor-path{display:none!important}
+ .editing-form .inv-editor-toolbar{margin:0 0 8px!important}
+ .editing-form .inv-editor-toolbar-main{padding-top:6px!important}
+ .editing-form .inv-editor-heading{min-height:42px}
+ .editing-form .inv-editor-heading strong{font-size:15px!important}
+ .editing-form .inv-editor-heading .nw-pill{display:none!important}
+ .editing-form .inv-editor-save-actions button{font-size:14px!important}
+
+ .editing-form .inv-editor-save-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .editing-form .inv-editor-autosave{align-self:center}
+ .form-sheet .nw-dropzone-actions{flex-wrap:wrap}
+ .form-sheet .nw-dropzone-actions .nw-btn{flex:1 0 auto;white-space:nowrap}
+ .editing-form .form-route{gap:4px;margin:0 0 10px}
+ .form-route span{flex:1;flex-direction:column;gap:5px;text-align:center;font-size:12px}
+ .form-route i{width:76%;flex:none}
+ .form-route button{font-size:13px;gap:6px;min-width:0}
+ .form-aside{gap:9px}
+ .form-aside header{width:100%;gap:9px;flex-wrap:nowrap}
+ .form-aside header>div{min-width:0;flex:1}
+ .form-aside h2{font-size:22px}
+ .form-aside small{font-size:12px}
+ .form-aside button.visibility{flex-direction:column;gap:4px;font-size:12px;min-width:56px}
+ .form-symbol{width:40px;height:40px}
+ .form-sheet .nw-card .nw-card-body{padding:14px!important}
+ .form-sheet .form-tools{padding:12px 16px}
+  .form-sheet .form-tools button{flex:1}
+ .form-sheet .nw-card-body .nw-btn{min-height:43px;font-size:14px!important}
+ .form-sheet .nw-card-body :is(.nw-form-grid,.nw-form-grid:has(>.deadline-panel)){grid-template-columns:1fr!important;gap:14px!important}
+ .form-sheet .nw-card-body :is(.nw-label,.nw-form-wide,.nw-toggle-row){min-width:0}
+ .form-sheet .nw-card-body .nw-input{font-size:16px!important}
+ .form-sheet .nw-card-body div:has(>input.nw-input+button.nw-btn){flex-wrap:wrap}
+ .form-sheet .nw-card-body div:has(>input.nw-input+button.nw-btn)>input.nw-input{flex-basis:100%!important}
+ .form-sheet .nw-card-body .nw-toggle-row{gap:10px;padding:12px!important}
+ .form-sheet .nw-card-body .nw-toggle-row .nw-switch{margin-left:auto}
+ .form-fold{padding:0 12px}
+ .form-sheet .record-itinerary{padding-left:12px}
+ .record-itinerary .record-title{margin-left:-15px}
+ .form-route-end{display:grid!important;grid-template-columns:1fr 1fr}
+ .form-route-end .nw-btn-primary{grid-column:1/-1;width:100%;order:-1}
+}
+.form-sheet .access-title>div{flex-wrap:wrap}
+
+.form-aside .form-sample strong{overflow-wrap:anywhere}
+.form-symbol{align-self:center}
+.form-sheet .message-title{display:none}
+.form-sheet .music-fold summary small{color:#215a49;white-space:nowrap}
+.form-sheet .section-audio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;align-items:start}
+.form-sheet .form-fold .nw-form-grid{margin-top:8px}
+.form-sheet :is(button,input,summary,textarea,select){scroll-margin-block:64px 85px}
+.form-sheet .nw-card-body button[title]:has(svg:only-child){min-width:42px;min-height:42px}
+.form-sheet .nw-card-body .nw-select,.form-sheet textarea.nw-textarea{font-size:16px;min-width:0}
+.form-sheet .nw-card-body .nw-input[type=color]{height:46px}
+.form-sheet .nw-card-body .nw-lodging-map-row,.form-sheet .record-locations .route-entry{display:flex!important;gap:8px;flex-wrap:wrap}
+.form-sheet .nw-card-body :is(.nw-lodging-map-row,.route-entry)>input.nw-input{flex:1 1 200px!important;min-width:0!important;width:100%!important;height:46px!important}
+.form-sheet .nw-lodging-map-row .nw-btn{height:auto!important;min-width:0!important;white-space:normal!important}
+.form-sheet .record-lodging .nw-form-grid>label,.sample-line div{min-width:0}
+.form-sheet .nw-card-body .nw-lodging-results li:focus-visible{outline:2px solid #984557;background:#fff7f1}
+.form-sheet .nw-card-body select.nw-input{padding-right:23px!important;text-overflow:ellipsis}
+.form-aside header button.visibility{flex:none}
+.form-aside .form-sample{min-width:0}
+.form-sheet .record-title strong{overflow-wrap:anywhere}
+.form-sheet .nw-card-body>.form-kicker:first-child{margin:0 0 14px}
+@media(min-width:1241px){
+ .form-aside header{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px}
+ .form-aside header button.visibility{grid-column:1/-1;justify-content:space-between;background:#fff;border:1px solid #e6d9d3;padding:9px 14px;color:#352c2a;margin:6px 0 0}
+ .form-aside header button.visibility[role=switch]:before{content:"Mostrar sección";margin-right:auto}
+ .form-aside button.visibility i{order:1}
+ .form-aside h2{font-size:24px;word-break:normal}
+ .form-aside .form-sample{max-height:44vh}
+ .form-aside .preview-form{width:100%;justify-content:flex-start}
+}
+@media(max-width:760px){
+ .editing-form #designToolbar .inv-editor-heading strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px!important;max-width:164px}
+ .editing-form .inv-editor-toolbar .inv-editor-heading strong{font:normal 16px/1.4 Georgia,serif!important;max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .form-sheet .nw-card-body .nw-lodging-map-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ .form-sheet .nw-card-body .nw-lodging-map-row button,.form-sheet .route-entry button{width:100%;justify-content:center}
+ .form-sheet .nw-card-body .nw-lodging-map-row input.nw-input{flex-basis:100%!important}
+ .editing-form .form-aside .preview-form:not(.full-form-preview){margin:0}
+ .editing-form .form-aside .form-sample{flex:1 1 100%}
+ .editing-form .form-aside header{padding:0}
+ .form-sheet .record-title{font-size:15px}
+ .form-sheet .form-tools button{width:100%}
+ .form-sheet .section-audio-list{grid-template-columns:minmax(0,1fr)}
+ .form-sheet .form-fold summary{font-size:14px;line-height:1.35;gap:6px}
+ .form-sheet .music-fold summary{flex-wrap:wrap}
+ .form-aside .form-symbol{align-self:center}
+ .form-aside button.visibility{align-self:center}
+ .editing-form .form-route-end{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+ .editing-form .form-aside h2{font-size:20px;overflow-wrap:anywhere}
+ .editing-form .form-aside .form-symbol{width:33px;height:37px}
+ .editing-form .form-aside header{gap:6px}
+ .editing-form .form-aside header button.visibility{min-width:47px}
+ .editing-form .form-route button,.editing-form .form-route span{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .form-sheet>.nw-card,.form-sheet>*>.nw-card,.form-aside{animation:form-enter .26s ease-out}
+ @keyframes form-enter{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

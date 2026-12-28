@@ -1,5 +1,5 @@
 <div class="nw-card" style="margin-bottom:16px;" *ngIf="invitation">
-  <div class="nw-card-header" style="display:flex; align-items:center; gap:10px;">
+  <div class="nw-card-header form-legacy" style="display:flex; align-items:center; gap:10px;">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
       <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
       <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
@@ -9,17 +9,15 @@
     </svg>
     <h3 style="margin:0;">Estilo y Paletas de Colores</h3>
   </div>
-  <div class="nw-card-body" style="padding-top:16px;">
-    <p style="font-size: 13px; color: var(--nw-text-2); margin-bottom: 18px;">
-      Personaliza la atmósfera visual de tu invitación. Puedes hacer clic en los recuadros de color para abrir el selector visual, escribir un código hexadecimal o elegir una de las combinaciones recomendadas.
-    </p>
+    <div class="nw-card-body" style="padding-top:16px;">
+    <h4 class="form-kicker">Colores de la invitación</h4>
     <p *ngIf="invitation?.content?.template === 'visual-builder'" style="font-size:13px; color:var(--nw-text-2); margin-bottom:18px;">
       En el diseño visual, esta paleta cambia el tema y los elementos que usan sus colores actuales. Los colores personalizados de cada elemento se conservan y puedes cambiarlos en el editor visual.
     </p>
 
     <div *ngIf="palette">
       <!-- Grid de Configuración de Colores con Explicación -->
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:24px;">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,220px), 1fr)); gap:16px; margin-bottom:24px;">
         
         <!-- 1. Color Principal -->
         <div style="background:var(--nw-surface-2); border:1px solid var(--nw-border); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;">
@@ -151,7 +149,7 @@
       <!-- Presets recomendados -->
       <div style="padding-top:16px; border-top:1px dashed var(--nw-border);">
         <label class="nw-label" style="margin-bottom:12px; display:block; font-weight:700;">Paletas recomendadas y temáticas</label>
-        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%,200px), 1fr)); gap:10px;">
           <button *ngFor="let preset of palettePresets" class="nw-btn nw-btn-ghost nw-btn-sm" type="button"
             (click)="onApplyPalette(preset)" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border:1px solid var(--nw-border); border-radius:8px; text-align:left; white-space:normal; height:auto; flex-wrap:wrap; background:var(--nw-surface-2);">
             <span style="font-size:13px; overflow-wrap:anywhere; min-width:0; font-weight:600; color:var(--nw-text);">{{ preset.name }}</span>

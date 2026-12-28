@@ -4,6 +4,7 @@
 @import './app/features/new-invitation-editor/new-invitation-editor.component.css';
 @import './app/features/new-invitation-editor/tabs/plans/editor-plans-tab.component.css';
 @import './styles/event-workspace.css';
+@import './styles/invitation-forms.css';
 
 html,
 body {

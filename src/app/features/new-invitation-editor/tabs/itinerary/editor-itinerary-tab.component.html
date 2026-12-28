@@ -1,5 +1,5 @@
 <div class="nw-card" style="margin-bottom:16px;" *ngIf="invitation">
-  <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="nw-card-header form-legacy" style="display:flex; justify-content:space-between; align-items:center;">
     <div style="display:flex; align-items:center; gap:10px;">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
         <circle cx="12" cy="12" r="10"></circle>
@@ -15,22 +15,20 @@
         <input type="checkbox" [checked]="isSectionActive('itinerary')" (change)="toggleSectionActive.emit({ key: 'itinerary', active: $any($event.target).checked })">
         <span class="nw-slider"></span>
       </label>
-      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addItineraryItem.emit()" style="display:inline-flex; align-items:center; gap:6px;">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        <span>Agregar horario</span>
-      </button>
+
     </div>
   </div>
-  <div class="nw-card-body" style="padding-top:16px;">
+    <div class="form-tools" data-list="itinerary"><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addItineraryItem.emit()" style="display:inline-flex; align-items:center; gap:6px;">
+        <lucide-icon name="circle-plus" [size]="17"></lucide-icon>
+        <span>Agregar actividad</span>
+      </button></div>
+    <div class="nw-card-body timeline-fields" style="padding-top:16px;">
     <p *ngIf="!invitation.content.itinerary?.length" style="font-size:14px; color:var(--nw-text-3);">
-      Sin horarios configurados. Agrega momentos del evento (Recepción, Ceremonia, Baile, etc.).
+      Agrega la primera actividad, por ejemplo, la ceremonia o la recepción.
     </p>
     <div style="display:grid; gap:12px;">
-      <div *ngFor="let item of invitation.content.itinerary; let i = index"
-        style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; padding:14px; background:var(--nw-surface-2); border-radius:var(--nw-radius-sm); border:1px solid var(--nw-border);">
+      <div *ngFor="let item of invitation.content.itinerary; let i = index" class="form-record record-itinerary">
+        <div class="record-title"><span>{{i+1}}</span><strong>{{item.title || 'Actividad '+(i+1)}}</strong></div>
         <div style="flex:1 1 270px; min-width:0; display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:16px;">
           <label class="nw-label" style="font-size:11.5px; width:100%;">Hora
             <div style="position: relative; display: flex; align-items: center; margin-top:2px;">
@@ -46,10 +44,10 @@
               </button>
             </div>
           </label>
-          <label class="nw-label" style="font-size:11.5px; width:100%;">Título de actividad
+          <label class="nw-label" style="font-size:11.5px; width:100%;">Actividad
             <input class="nw-input" [(ngModel)]="item.title" placeholder="Ceremonia / Recepción / Brindis" style="margin-top:2px; width:100%; box-sizing:border-box;">
           </label>
-          <label class="nw-label" style="grid-column: 1 / -1; font-size:11.5px; width:100%;">Descripción / Ubicación específica
+          <label class="nw-label" style="grid-column: 1 / -1; font-size:11.5px; width:100%;">Lugar o indicaciones
             <input class="nw-input" [(ngModel)]="item.description" placeholder="Jardín principal / Salón de eventos" style="margin-top:2px; width:100%; box-sizing:border-box;">
           </label>
         </div>

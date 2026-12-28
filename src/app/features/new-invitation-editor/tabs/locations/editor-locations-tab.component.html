@@ -1,5 +1,5 @@
 <div class="nw-card" style="margin-bottom:16px;" *ngIf="invitation">
-  <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="nw-card-header form-legacy" style="display:flex; justify-content:space-between; align-items:center;">
     <div style="display:flex; align-items:center; gap:10px;">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -15,29 +15,27 @@
         <input type="checkbox" [checked]="isSectionActive('locations')" (change)="toggleSectionActive.emit({ key: 'locations', active: $any($event.target).checked })">
         <span class="nw-slider"></span>
       </label>
-      <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addLocation.emit()" style="display:inline-flex; align-items:center; gap:6px;">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        <span>Agregar ubicación</span>
-      </button>
+
     </div>
   </div>
-  <div class="nw-card-body" style="padding-top:16px;">
+    <div class="form-tools" data-list="locations"><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addLocation.emit()" style="display:inline-flex; align-items:center; gap:6px;">
+        <lucide-icon name="circle-plus" [size]="17"></lucide-icon>
+        <span>Agregar ubicación</span>
+      </button></div>
+    <div class="nw-card-body" style="padding-top:16px;">
     <p *ngIf="!invitation.content.locations?.length" style="font-size:14px; color:var(--nw-text-3);">
-      Sin ubicaciones configuradas. Agrega los mapas y lugares de tu evento.
+      Agrega un lugar para mostrar la dirección y el mapa.
     </p>
     <div style="display:grid; gap:12px;">
-      <div *ngFor="let location of invitation.content.locations; let i = index"
-        style="padding:16px; background:var(--nw-surface-2); border-radius:var(--nw-radius-sm); border:1px solid var(--nw-border);">
+      <div *ngFor="let location of invitation.content.locations; let i = index" class="form-record record-locations">
+        <div class="record-title"><span>{{i+1}}</span><strong>{{location.name || 'Ubicación '+(i+1)}}</strong></div>
         <div class="nw-form-grid" style="gap:12px;">
           <label class="nw-label">Tipo de lugar
             <input class="nw-input" [(ngModel)]="location.type" placeholder="Iglesia, recepción, hotel">
           </label>
 
           <label class="nw-label" style="position: relative;">
-            Nombre / Buscar lugar
+            Nombre del lugar
             <input class="nw-input" [(ngModel)]="location.name" (input)="searchLocation.emit({ index: i, query: location.name || '' })"
               placeholder="Ej. Parroquia / Salón / Hacienda">
             <span *ngIf="locationSearchLoading[i]"
@@ -45,7 +43,7 @@
 
             <ul *ngIf="locationSearchResults[i]?.length"
               style="position: absolute; top: 100%; left: 0; right: 0; z-index: 1000; background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #cbd5e1); border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); list-style: none; padding: 4px 0; margin: 4px 0 0 0; max-height: 220px; overflow-y: auto;">
-              <li *ngFor="let res of locationSearchResults[i]" (click)="selectSearchResult.emit({ index: i, result: res })"
+              <li *ngFor="let res of locationSearchResults[i]" tabindex="0" role="button" (click)="selectSearchResult.emit({ index: i, result: res })" (keydown.enter)="selectSearchResult.emit({ index: i, result: res })" (keydown.space)="$event.preventDefault(); selectSearchResult.emit({ index: i, result: res })"
                 style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--nw-border-subtle, #f1f5f9); display: flex; flex-direction: column; text-align: left;">
                 <strong style="font-size: 13px; color: var(--nw-text-1, #1e293b);">{{ res.name }}</strong>
                 <small *ngIf="res.address"
@@ -58,11 +56,11 @@
             <input class="nw-input" [(ngModel)]="location.address" placeholder="Calle, número, colonia, ciudad">
           </label>
 
-          <label class="nw-label nw-form-wide">
-            Enlace de Google Maps
+          <div class="nw-label nw-form-wide">
+            <label [attr.for]="'map-address-'+i">Google Maps</label>
             <span style="font-weight: normal; font-size: 12px; color: var(--nw-text-3); margin-left: 4px;">(Escribe o pega el enlace)</span>
-            <div style="display: flex; gap: 8px; margin-top: 4px;">
-              <input class="nw-input" [(ngModel)]="location.mapUrl"
+            <div class="route-entry">
+              <input class="nw-input" type="url" inputmode="url" [id]="'map-address-'+i" [(ngModel)]="location.mapUrl"
                 placeholder="https://maps.app.goo.gl/... o https://google.com/maps/..." style="flex: 1;">
               <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="extractMapInfo.emit(i)"
                 [disabled]="!location.mapUrl || locationExtractLoading[i]" style="white-space: nowrap; display:inline-flex; align-items:center; gap:6px;">
@@ -72,47 +70,52 @@
                 <span>{{ locationExtractLoading[i] ? 'Extrayendo...' : 'Extraer datos' }}</span>
               </button>
             </div>
-          </label>
+          </div>
 
-          <label class="nw-label">Enlace de Waze
-            <input class="nw-input" [(ngModel)]="location.wazeUrl" placeholder="https://waze.com/...">
-          </label>
+          <details class="form-fold nw-form-wide">
+            <summary>Contacto, horarios y cómo llegar</summary>
+            <div class="nw-form-grid">
+              <label class="nw-label">Enlace de Waze
+                <input class="nw-input" [(ngModel)]="location.wazeUrl" placeholder="https://waze.com/...">
+              </label>
 
-          <label class="nw-label">Teléfono del lugar
-            <input class="nw-input" [(ngModel)]="location.phone" type="tel" placeholder="+52 55 1234 5678">
-          </label>
+              <label class="nw-label">Teléfono del lugar
+                <input class="nw-input" [(ngModel)]="location.phone" type="tel" placeholder="+52 55 1234 5678">
+              </label>
 
-          <label class="nw-label">Sitio web
-            <input class="nw-input" [(ngModel)]="location.websiteUrl" type="url" placeholder="https://lugar.com">
-          </label>
+              <label class="nw-label">Sitio web
+                <input class="nw-input" [(ngModel)]="location.websiteUrl" type="url" placeholder="https://lugar.com">
+              </label>
 
-          <section class="nw-repeat-editor nw-form-wide">
-            <header><div><strong>Horarios</strong><small>Agrega una indicación por campo.</small></div><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addSchedule(i)">+ Añadir horario</button></header>
-            <div *ngIf="location.schedule?.length; else noLocationSchedule" class="nw-repeat-list">
-              <div *ngFor="let schedule of location.schedule; let scheduleIndex = index; trackBy: trackByIndex" class="nw-repeat-row">
-                <span class="nw-repeat-number">{{ scheduleIndex + 1 }}</span>
-                <input class="nw-input" [ngModel]="schedule" (ngModelChange)="updateSchedule(i, scheduleIndex, $event)" placeholder="Ej. Ceremonia: 18:00">
-                <div class="nw-repeat-actions"><button type="button" (click)="moveSchedule(i, scheduleIndex, -1)" [disabled]="scheduleIndex === 0" title="Subir">↑</button><button type="button" (click)="moveSchedule(i, scheduleIndex, 1)" [disabled]="scheduleIndex === (location.schedule?.length || 0) - 1" title="Bajar">↓</button><button type="button" class="danger" (click)="removeSchedule(i, scheduleIndex)" title="Quitar horario">×</button></div>
-              </div>
+              <section class="nw-repeat-editor nw-form-wide">
+                <header><div><strong>Horarios</strong><small>Agrega una indicación por campo.</small></div><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addSchedule(i)">+ Añadir horario</button></header>
+                <div *ngIf="location.schedule?.length; else noLocationSchedule" class="nw-repeat-list">
+                  <div *ngFor="let schedule of location.schedule; let scheduleIndex = index; trackBy: trackByIndex" class="nw-repeat-row">
+                    <span class="nw-repeat-number">{{ scheduleIndex + 1 }}</span>
+                    <input class="nw-input" [ngModel]="schedule" (ngModelChange)="updateSchedule(i, scheduleIndex, $event)" placeholder="Ej. Ceremonia: 18:00">
+                    <div class="nw-repeat-actions"><button type="button" (click)="moveSchedule(i, scheduleIndex, -1)" [disabled]="scheduleIndex === 0" title="Subir">↑</button><button type="button" (click)="moveSchedule(i, scheduleIndex, 1)" [disabled]="scheduleIndex === (location.schedule?.length || 0) - 1" title="Bajar">↓</button><button type="button" class="danger" (click)="removeSchedule(i, scheduleIndex)" title="Quitar horario">×</button></div>
+                  </div>
+                </div>
+                <ng-template #noLocationSchedule><p class="nw-repeat-empty">Sin horarios. Agrega acceso, ceremonia, recepción u otra indicación.</p></ng-template>
+              </section>
+
+              <label class="nw-label">Estacionamiento
+                <input class="nw-input" [(ngModel)]="location.parking" placeholder="Valet parking y estacionamiento gratuito">
+              </label>
+
+              <label class="nw-label">Transporte
+                <input class="nw-input" [(ngModel)]="location.transport" placeholder="Salida del hotel a las 17:00">
+              </label>
+
+              <label class="nw-label nw-form-wide">Accesibilidad
+                <input class="nw-input" [(ngModel)]="location.accessibility" placeholder="Acceso para silla de ruedas, elevador...">
+              </label>
+
+              <label class="nw-label nw-form-wide">Notas e indicaciones
+                <input class="nw-input" [(ngModel)]="location.notes" placeholder="Entrada por avenida principal / Estacionamiento disponible">
+              </label>
             </div>
-            <ng-template #noLocationSchedule><p class="nw-repeat-empty">Sin horarios. Agrega acceso, ceremonia, recepción u otra indicación.</p></ng-template>
-          </section>
-
-          <label class="nw-label">Estacionamiento
-            <input class="nw-input" [(ngModel)]="location.parking" placeholder="Valet parking y estacionamiento gratuito">
-          </label>
-
-          <label class="nw-label">Transporte
-            <input class="nw-input" [(ngModel)]="location.transport" placeholder="Salida del hotel a las 17:00">
-          </label>
-
-          <label class="nw-label nw-form-wide">Accesibilidad
-            <input class="nw-input" [(ngModel)]="location.accessibility" placeholder="Acceso para silla de ruedas, elevador...">
-          </label>
-
-          <label class="nw-label nw-form-wide">Notas e indicaciones
-            <input class="nw-input" [(ngModel)]="location.notes" placeholder="Entrada por avenida principal / Estacionamiento disponible">
-          </label>
+          </details>
         </div>
 
         <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px dashed var(--nw-border); padding-top: 10px;">

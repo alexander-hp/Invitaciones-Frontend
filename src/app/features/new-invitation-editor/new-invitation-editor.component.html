@@ -16,7 +16,7 @@
 
   <aside class="nw-sidebar" [class.open]="sidebarOpen" app-new-sidebar></aside>
 
-  <main class="nw-main edit-paper invitation-studio" (input)="scheduleAutoSave()" (change)="scheduleAutoSave()"
+  <main class="nw-main edit-paper invitation-studio" [class.editing-form]="editingForm" (input)="scheduleAutoSave()" (change)="scheduleAutoSave()"
     (click)="onEditorInteraction($event)">
     <!-- Floating Toast Notifications (Top Right, non-blocking) -->
     <div class="nw-toast-container" *ngIf="loading || error || message || assetMessage">
@@ -61,7 +61,7 @@
     <ng-container *ngIf="invitation">
       <div class="editor-path" *ngIf="event">
         <a [routerLink]="['/new/events',getEventId()]" [queryParams]="{tab:'info',section:'invitations'}"><lucide-icon name="arrow-left" [size]="17"></lucide-icon> Invitaciones</a>
-        <span>{{event.title}}</span>
+        <span *ngIf="!editingForm">{{event.title}}</span>
       </div>
 
       <section *ngIf="recovery || localWarning || autoSaveStatus === 'error'" role="status"
@@ -77,8 +77,8 @@
       </section>
       <div id="designToolbar" class="inv-editor-toolbar" (keydown.escape)="moreMenu.open=false">
         <div class="inv-editor-toolbar-main" data-tour="inv-editor-toolbar">
-          <div class="inv-editor-heading">
-            <strong>{{ !sectionsNavigatorCollapsed ? 'Secciones' : activeTab==='plans' ? 'Diseño' : activeTab==='all' ? 'Todas las secciones' : activeTab==='content'?'Datos':choices[activeTab]?.label || currentSectionInfo?.shortTitle }}</strong>
+          <div class="inv-editor-heading"><strong *ngIf="editingForm" [title]="invitation.content.headline || event?.title || ''">{{invitation.content.headline || event?.title}}</strong>
+            <strong *ngIf="!editingForm">{{ !sectionsNavigatorCollapsed ? 'Secciones' : activeTab==='plans' ? 'Diseño' : activeTab==='all' ? 'Todas las secciones' : activeTab==='content'?'Datos':choices[activeTab]?.label || currentSectionInfo?.shortTitle }}</strong>
             <span class="nw-pill" [class.success]="invitation.status === 'published'"
               [class.warning]="invitation.status !== 'published'">
               {{ invitation.status === 'published' ? 'Publicada' : 'Borrador' }}
@@ -142,10 +142,10 @@
       </section>
 
       <!-- Stepper / Barra de Navegación Paso a Paso entre Secciones -->
-      <nav id="activeSectionEditor" *ngIf="sectionsNavigatorCollapsed && !['plans','content','all'].includes(activeTab)" class="section-trail" aria-label="Edición de sección">
+      <nav id="activeSectionEditor" *ngIf="editingForm" class="form-route" aria-label="Edición de sección">
         <button type="button" (click)="openSectionMenu()"><lucide-icon name="layers" [size]="17"></lucide-icon> Secciones</button>
-        <strong>{{choices[activeTab]?.label || currentSectionInfo?.shortTitle}}<small *ngIf="currentSectionIndex>=0">{{currentSectionIndex+1}} de {{navigableSections.length-1}}</small></strong>
-        <button type="button" *ngIf="nextSection && nextSection.key !== 'plans'; else review" (click)="goToNextSection()">Siguiente <lucide-icon name="arrow-left" [size]="15"></lucide-icon></button>
+        <span *ngIf="stepNumber as n" aria-label="Progreso de edición">{{n}} de {{guidedSteps.length}}<i><b [style.width.%]="100*n/guidedSteps.length"></b></i></span>
+        <button type="button" *ngIf="nextSection && nextSection.key !== 'plans'; else review" (click)="goToNextSection()">Siguiente <lucide-icon class="forward" name="arrow-left" [size]="16"></lucide-icon></button>
         <ng-template #review><button type="button" (click)="viewPreview()" *ngIf="invitation.slug">Vista previa</button></ng-template>
       </nav>
       <!-- Banner Informativo en Modo "Ver todo" -->
@@ -156,9 +156,66 @@
 
       <!-- CARDS DE CONTENIDO -->
       <div class="settings-space" [hidden]="!sectionsNavigatorCollapsed" data-tour="inv-editor-workspace">
+      <div [class.form-stage]="editingForm">
+        <aside *ngIf="editingForm && formSection as row" class="form-aside" [attr.data-tone]="row.groupIndex">
+          <header>
+            <span class="form-symbol"><lucide-icon [name]="row.icon" [size]="22"></lucide-icon></span>
+            <div><small>{{formGroups[row.groupIndex].title}}</small><h2>{{row.label}}</h2></div>
+            <button type="button" *ngIf="row.locked" class="visibility off" (click)="switchModule(row.key)">Ver plan</button>
+            <button type="button" *ngIf="!row.mandatory && !row.locked" class="visibility" [class.off]="!row.active"
+              role="switch" [attr.aria-label]="'Mostrar '+row.label" [attr.aria-checked]="row.active" (click)="switchModule(row.key)">
+              <i></i>{{row.active?'Activa':'Oculta'}}</button>
+          </header>
+          <div class="form-sample" *ngIf="!row.locked" [ngSwitch]="activeTab">
+            <ng-container *ngSwitchCase="'content'">
+              <img *ngIf="invitation.content.coverImageUrl || templateArtwork as cover" [src]="cover" alt="">
+              <strong>{{invitation.content.headline || event?.title}}</strong>
+              <p>{{invitation.content.subheadline}}</p>
+            </ng-container>
+            <ng-container *ngSwitchCase="'itinerary'">
+              <div class="sample-line" [attr.data-more]="total-1" *ngFor="let item of invitation.content.itinerary; index as i;count as total"><time>{{item.time || '––:––'}}</time>
+                <div><strong>{{item.title || 'Actividad '+(i+1)}}</strong><small>{{item.description}}</small></div></div>
+              <span *ngIf="!invitation.content.itinerary?.length">Aún no hay horarios.</span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'locations'">
+              <div class="sample-line" [attr.data-more]="total-1" *ngFor="let place of invitation.content.locations;index as i;count as total"><b>{{i+1}}</b>
+                <div><strong>{{place.name || place.type || 'Lugar '+(i+1)}}</strong><small>{{place.address}}</small></div></div>
+              <span *ngIf="!invitation.content.locations?.length">Sin ubicaciones</span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'lodging'">
+              <div class="sample-line" [attr.data-more]="total-1" *ngFor="let hotel of invitation.content.lodging; index as i;count as total"><b>{{i+1}}</b><div><strong>{{hotel.name || 'Hotel '+(i+1)}}</strong><small>{{hotel.priceLabel || hotel.address}}</small></div></div>
+              <span *ngIf="!invitation.content.lodging?.length">Sin hoteles</span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'giftRegistry'">
+              <div class="sample-line" [attr.data-more]="total-1" *ngFor="let gift of invitation.content.giftRegistry;index as i;count as total"><b>{{i+1}}</b><div><strong>{{gift.store || gift.title || 'Mesa '+(i+1)}}</strong><small *ngIf="gift.store">{{gift.title}}</small></div></div>
+              <span *ngIf="!invitation.content.giftRegistry?.length">Sin mesas de regalos</span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'style'">
+              <div class="swatches"><i *ngFor="let color of sampleColors" [style.backgroundColor]="color" [title]="color"></i></div>
+              <strong>{{invitation.content.headline || event?.title}}</strong>
+            </ng-container>
+            <ng-container *ngSwitchCase="'rsvp'">
+              <div class="sample-line"><lucide-icon name="calendar-days" [size]="20"></lucide-icon>
+                <div><strong>{{event?.date | date:'dd/MM/yyyy'}}</strong><small>{{formSummary}}</small></div></div>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <img *ngIf="['story','gallery','dressCode','access'].includes(activeTab) && formImage" [src]="formImage" alt="" (error)="$any($event.target).hidden=true" (load)="$any($event.target).hidden=false">
+              <strong>{{formSummary}}</strong>
+              <p *ngIf="activeTab==='story' && invitation.content.storyBody">{{invitation.content.storyBody}}</p>
+              <p *ngIf="activeTab==='dressCode'">{{invitation.content.dressCodeDescription}}</p>
+              <p *ngIf="activeTab==='dedications'">{{invitation.content.dedicationSettings?.introText}}</p>
+
+              <div *ngIf="activeTab==='gallery'" class="mini-gallery"><img *ngFor="let thumb of invitation.content.gallery | slice:0:4" [src]="thumb" alt="" loading="lazy"></div>
+            </ng-container>
+          </div>
+          <span class="form-note" *ngIf="!row.mandatory && !row.active && !row.locked">Oculta en la invitación. Tus datos se conservan.</span>
+          <button type="button" class="preview-form" *ngIf="activeTab==='content'" (click)="editModule('gallery',true)"><lucide-icon name="image" [size]="16"></lucide-icon> {{invitation.content.coverImageUrl?'Cambiar foto':'Añadir mi foto'}}</button>
+          <button class="preview-form full-form-preview" type="button" (click)="viewPreview()" *ngIf="invitation.slug"><lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa completa</button>
+        </aside>
+        <div [class.form-sheet]="editingForm">
 
       <!-- 1. Contenido Principal (Mandatorio) -->
-      <div class="copy-stage" *ngIf="activeTab==='content' || activeTab==='all'"><app-editor-content-tab [invitation]="invitation"
+      <div *ngIf="activeTab==='content' || activeTab==='all'"><app-editor-content-tab [invitation]="invitation"
         [currentPlan]="currentPlan" [eventId]="getEventId()"
         [loadedGuests]="loadedGuests" [canUseWhiteLabel]="canUseWhiteLabel()" [canUseCustomSlug]="canUseCustomSlug()" [assetUploading]="assetUploading" [allowedRolesText]="allowedRolesText"
         [allowedGroupsText]="allowedGroupsText" [allowedEmailsText]="allowedEmailsText"
@@ -168,22 +225,6 @@
         (uploadBrandAsset)="uploadBrandAsset($event.target, $event.files)"
         (removeBrandAsset)="removeBrandAsset($event)">
       </app-editor-content-tab>
-        <aside class="copy-sample" *ngIf="activeTab==='content'" aria-label="Mensaje de portada">
-          <div class="copy-cover">
-            <img *ngIf="invitation.content.coverImageUrl || templateArtwork as photo" #cover [src]="photo" alt="" (load)="cover.hidden=false" (error)="cover.hidden=true">
-          </div>
-          <div class="copy-caption">
-            <small>{{ event?.date | date:'d MMM y' }}{{event?.date && event?.venue?.name?' · ':''}}{{event?.venue?.name}}</small>
-            <h2>{{invitation.content.headline || event?.title}}</h2>
-            <p>{{invitation.content.subheadline}}</p>
-            <button type="button" (click)="editModule('gallery',true)"><lucide-icon name="image" [size]="17"></lucide-icon> {{invitation.content.coverImageUrl ? 'Cambiar foto' : 'Añadir mi foto'}}</button>
-            <button type="button" *ngIf="invitation.slug" (click)="viewPreview()"><lucide-icon name="eye" [size]="17"></lucide-icon> Vista previa completa</button>
-          </div>
-        </aside>
-      </div>
-      <div class="data-next" *ngIf="sectionsNavigatorCollapsed && activeTab==='content'">
-        <button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('plans',true)">Volver a diseño</button>
-        <button type="button" class="nw-btn nw-btn-primary" (click)="openSectionMenu()">Elegir secciones →</button>
       </div>
 
       <!-- 2. Estilo y Paleta (Mandatorio) -->
@@ -194,14 +235,10 @@
       <!-- 2.5. Pantalla de Acceso, Seguridad NIP & Auto-registro -->
       <div class="nw-card" style="margin-bottom:16px;"
         *ngIf="invitation && (activeTab === 'access' || activeTab === 'all')">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="nw-card-header access-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <h3 style="margin:0;">Pantalla de Acceso & Auto-registro</h3>
+
+            <h3 *ngIf="activeTab==='all'">Acceso y NIP</h3>
             <span class="nw-pill" [class.success]="invitation.accessMode === 'guest_list' || invitation.accessMode === 'specific_users' || accessScreen.allowSelfRegistration"
               [class.warning]="invitation.accessMode !== 'guest_list' && invitation.accessMode !== 'specific_users' && !accessScreen.allowSelfRegistration">
               {{ (invitation.accessMode === 'guest_list' || invitation.accessMode === 'specific_users') ? 'Lista Cerrada' : (accessScreen.allowSelfRegistration ? 'Auto-registro Activo' : 'Pública') }}
@@ -211,8 +248,7 @@
             </span>
           </div>
         </div>
-
-        <div class="nw-card-body" style="padding-top:16px;">
+    <div class="nw-card-body" style="padding-top:16px;">
           <app-plan-locked-section
             [showUpgradeBanner]="false"
             *ngIf="!hasPlanFeature('private_access')"
@@ -484,39 +520,27 @@
         </div>
       </div>
 
-      <!-- 3. Mensaje & Nuestra Historia (story) -->
+      <!-- 3. Nuestra historia (story) -->
       <div class="nw-card" style="margin-bottom:16px;"
         *ngIf="invitation && (activeTab === 'story' || activeTab === 'all')">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-            </svg>
-            <h3 style="margin:0;">Mensaje & Nuestra Historia</h3>
-            <span class="nw-pill" [class.success]="isSectionActive('story')"
+        <div class="nw-card-header form-legacy" *ngIf="activeTab==='all'">
+      <h3>Mensaje & Nuestra Historia</h3>
+      <span class="nw-pill" [class.success]="isSectionActive('story')"
               [class.warning]="!isSectionActive('story')">
               {{ isSectionActive('story') ? 'Activo' : 'Inactivo' }}
             </span>
-          </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <label class="nw-switch" title="Activar / Desactivar Mensaje & Nuestra Historia">
+      <label class="nw-switch" title="Activar / Desactivar Mensaje & Nuestra Historia">
               <input type="checkbox" [checked]="isSectionActive('story')"
                 (change)="toggleSectionActive('story', $any($event.target).checked)">
               <span class="nw-slider"></span>
             </label>
-          </div>
-        </div>
-        <div class="nw-card-body" style="padding-top:16px;">
-          <p style="font-size:13px; color:var(--nw-text-3); margin-bottom:12px;">
-            Redacta un mensaje especial de bienvenida, la historia del evento o palabras de agradecimiento para tus
-            invitados.
-          </p>
+    </div>
+    <div class="nw-card-body" style="padding-top:16px;">
+          <h4 class="form-kicker">Empieza con un ejemplo</h4>
 
           <!-- Botones de Autollenar / Ejemplos -->
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
-            <span style="font-size:12px; color:var(--nw-text-3); font-weight:600;">Ejemplos para autollenar:</span>
+            <span style="font-size:12px; color:var(--nw-text-3); font-weight:600;"></span>
 
             <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="applyStoryPreset('story')"
               style="display:inline-flex; align-items:center; gap:6px;">
@@ -546,7 +570,7 @@
                   points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
                 </polygon>
               </svg>
-              <span>Reflexión & Agradecimiento</span>
+              <span>Agradecimiento</span>
             </button>
           </div>
 
@@ -555,7 +579,7 @@
               <input class="nw-input" [(ngModel)]="invitation.content.storyTitle"
                 placeholder="Nuestra Historia / Mensaje de Bienvenida">
             </label>
-            <label class="nw-label nw-form-wide">Texto del mensaje / historia
+            <label class="nw-label nw-form-wide">Mensaje
               <textarea class="nw-input" [(ngModel)]="invitation.content.storyBody" rows="4"
                 placeholder="Escribe aquí tu mensaje o historia..."></textarea>
             </label>
@@ -566,35 +590,19 @@
       <!-- 4. Código de Vestimenta (dressCode) -->
       <div class="nw-card" style="margin-bottom:16px;"
         *ngIf="invitation && (activeTab === 'dressCode' || activeTab === 'all')">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
-              <path d="M4 4l4-1.5 4 4 4-4L20 4v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"></path>
-              <path d="M8 2.5l4 4.5 4-4.5"></path>
-              <path d="M9.5 8l2.5 1.2 2.5-1.2v1.5l-2.5-1.2-2.5 1.2V8z" fill="currentColor"></path>
-              <circle cx="12" cy="8.6" r="0.8" fill="currentColor"></circle>
-              <path d="M8 7l-2 5 2 9"></path>
-              <path d="M16 7l2 5-2 9"></path>
-              <path d="M15 13.5h2.5"></path>
-              <circle cx="12" cy="14.5" r="0.6" fill="currentColor"></circle>
-              <circle cx="12" cy="17.5" r="0.6" fill="currentColor"></circle>
-            </svg>
-            <h3 style="margin:0;">Código de Vestimenta</h3>
-            <span class="nw-pill" [class.success]="isSectionActive('dressCode')"
+        <div class="nw-card-header form-legacy" *ngIf="activeTab==='all'">
+      <h3>Código de Vestimenta</h3>
+      <span class="nw-pill" [class.success]="isSectionActive('dressCode')"
               [class.warning]="!isSectionActive('dressCode')">
               {{ isSectionActive('dressCode') ? 'Activo' : 'Inactivo' }}
             </span>
-          </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <label class="nw-switch" title="Activar / Desactivar Código de Vestimenta">
+      <label class="nw-switch" title="Activar / Desactivar Código de Vestimenta">
               <input type="checkbox" [checked]="isSectionActive('dressCode')"
                 (change)="toggleSectionActive('dressCode', $any($event.target).checked)">
               <span class="nw-slider"></span>
             </label>
-          </div>
-        </div>
-        <div class="nw-card-body" style="padding-top:16px;">
+    </div>
+    <div class="nw-card-body" style="padding-top:16px;">
           <!-- 1. Etiqueta / Nombre General -->
           <div class="nw-form-grid" style="gap:14px;">
             <label class="nw-label">Seleccionar opción de Etiqueta / Vestimenta
@@ -714,29 +722,19 @@
       <!-- 5. Música / Pedir Canciones al DJ (songRequests) -->
       <div class="nw-card" style="margin-bottom:16px;"
         *ngIf="invitation && (activeTab === 'songRequests' || activeTab === 'all')">
-        <div class="nw-card-header" style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="color:var(--nw-accent);">
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-            <h3 style="margin:0;">Música y Peticiones de Canciones (DJ)</h3>
-            <span class="nw-pill" [class.success]="isSectionActive('songRequests')"
+        <div class="nw-card-header form-legacy" *ngIf="activeTab==='all'">
+      <h3>Música y Peticiones de Canciones (DJ)</h3>
+      <span class="nw-pill" [class.success]="isSectionActive('songRequests')"
               [class.warning]="!isSectionActive('songRequests')">
               {{ isSectionActive('songRequests') ? 'Activo' : 'Inactivo' }}
             </span>
-          </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <label class="nw-switch" title="Activar / Desactivar peticiones de DJ">
+      <label class="nw-switch" title="Activar / Desactivar peticiones de DJ">
               <input type="checkbox" [checked]="isSectionActive('songRequests')"
                 (change)="toggleSectionActive('songRequests', $any($event.target).checked)">
               <span class="nw-slider"></span>
             </label>
-          </div>
-        </div>
-        <div class="nw-card-body" style="padding-top:16px;" *ngIf="event">
+    </div>
+    <div class="nw-card-body" style="padding-top:16px;" *ngIf="event">
           <app-plan-locked-section
             [showUpgradeBanner]="false"
             *ngIf="!hasPlanFeature('song_requests')"
@@ -860,10 +858,12 @@
         (openTextEditor)="openTextEditor($event)">
       </app-editor-plans-tab>
 
-        <div class="data-next" *ngIf="sectionsNavigatorCollapsed && !['plans','content','all'].includes(activeTab)">
+        </div>
+      </div>
+        <div class="data-next form-route-end" *ngIf="editingForm">
           <button type="button" class="nw-btn nw-btn-ghost" *ngIf="previousSection && previousSection.key!=='plans'" (click)="goToPreviousSection()">Anterior</button>
           <button type="button" class="nw-btn nw-btn-ghost" (click)="openSectionMenu()">Secciones</button>
-          <button type="button" class="nw-btn nw-btn-primary" *ngIf="nextSection && nextSection.key!=='plans';else finish" (click)="goToNextSection()">Siguiente: {{nextSection.shortTitle}}</button>
+          <button type="button" class="nw-btn nw-btn-primary" *ngIf="nextSection && nextSection.key!=='plans';else finish" (click)="goToNextSection()">Siguiente: {{choices[nextSection.key]?.label || nextSection.shortTitle}}</button>
           <ng-template #finish><button type="button" class="nw-btn nw-btn-primary" *ngIf="invitation.slug" (click)="viewPreview()">Vista previa</button></ng-template>
         </div>
       </div>
