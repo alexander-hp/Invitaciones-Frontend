@@ -29,4 +29,140 @@
  .section-picker .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .edit-paper .data-next button{min-height:44px;flex:auto;height:auto;white-space:normal}
 }
+
+@media(max-width:660px){
+ .invitation-studio .settings-space .nw-card-header {gap:10px;padding:16px}
+ .invitation-studio .settings-space .nw-card-header > div{flex-wrap:wrap;min-width:0}
+ .invitation-studio .settings-space .nw-card-header > div h3{min-width:0}
+}
+
 @media(max-width:380px){.edit-paper #invitationSteps span{width:18px;height:18px}.edit-paper #invitationSteps button{padding:4px 2px;font-size:12px}.edit-paper .section-trail lucide-icon{display:none}}
+/* Cabecera y recorrido */
+.invitation-studio .editor-path{margin:0 0 10px;min-height:44px}
+.invitation-studio #designToolbar{scroll-margin-top:85px;gap:12px;position:relative;z-index:11}
+.invitation-studio .inv-editor-heading .nw-pill{padding:4px 8px}
+.invitation-studio .section-picker h2{margin:0}
+.invitation-studio .studio-modules header{flex-wrap:wrap}
+.invitation-studio .section-picker .choice-grid article.open-section{border-color:#a45359}
+.invitation-studio .data-next{padding-bottom:22px}
+.invitation-studio .section-trail button{min-height:44px}
+.invitation-studio .inv-editor-heading strong{font-size:30px}
+.invitation-studio .inv-editor-save-actions button,.invitation-studio .data-next button,.picker-end button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.invitation-studio .inv-editor-save-actions button{font-size:14px}
+.invitation-studio #invitationSteps{width:min(100%,600px);margin:0}
+.invitation-studio #invitationSteps button{min-height:44px;justify-content:center;flex:1;gap:8px}
+.invitation-studio #invitationSteps button[aria-current]{background:#f7ebe9}
+.invitation-studio .editor-more summary{min-width:44px;justify-content:center;gap:8px;list-style:none}
+.invitation-studio .editor-more div{border-radius:8px}
+.invitation-studio .editor-more summary:after{font-size:18px}
+.invitation-studio .editor-more div>*{min-height:44px}
+.invitation-studio .section-trail{margin:4px 0 12px;gap:6px}
+.invitation-studio .section-trail strong{display:grid;gap:4px;text-align:center;min-width:0}
+.invitation-studio .section-trail strong small{font-size:12px;color:#75645d;font-weight:400}
+.invitation-studio .data-next {gap:8px;flex-wrap:wrap}
+.invitation-studio .data-next button{height:auto;min-width:0;white-space:normal}
+.invitation-studio .data-next button:last-of-type{margin-left:auto}
+.invitation-studio .picker-end{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
+.invitation-studio button:focus-visible,.invitation-studio summary:focus-visible{outline:2px solid #803848;outline-offset:2px}
+.invitation-studio .studio-modules {scroll-margin-top:65px}
+.invitation-studio .studio-modules .choice-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:1px solid #eadfda;background:none;padding:0;margin:20px 0}
+.invitation-studio .studio-modules .choice-tabs button{display:flex;justify-content:center;align-items:center;gap:7px;min-height:48px;border-radius:0;border:0;border-bottom:3px solid transparent;color:#655755;background:transparent;box-shadow:none;font:600 14px/1.2 Arial;padding:7px 4px;white-space:normal}
+.invitation-studio .studio-modules .choice-tabs button[aria-pressed=true]{color:#813d49;background:#f8eeec;border-color:#813d49}
+.invitation-studio .studio-modules .choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,254px),1fr));gap:14px}
+.studio-modules .choice-grid article{display:flex;position:relative;background:#fff;border:1px solid #e6dbd4;border-radius:8px;min-width:0;overflow:visible}
+.studio-modules .choice-grid article:hover,.studio-modules .choice-grid article:focus-within{border-color:#a35860}
+.studio-modules .choice-grid article.open-section{box-shadow:inset 0 3px #8a424a}
+.studio-modules .choice-grid article .module-edit{display:grid;grid-template-rows:auto auto 1fr auto;justify-items:start;text-align:left;align-content:start;gap:8px;width:100%;min-width:0;padding:17px;background:transparent;min-height:179px}
+.studio-modules .choice-grid .module-edit .module-art{display:grid;place-items:center;width:41px;height:41px;border-radius:8px;background:#f8eceb;color:#883e49;margin:0}
+.studio-modules article:nth-child(3n+2) .module-edit .module-art{background:#eaf3ed;color:#285b50}
+.studio-modules article:nth-child(3n) .module-edit .module-art{background:#fbf1df;color:#86561c}
+.studio-modules .choice-grid .module-edit b{font:600 16px/1.25 Arial;color:#372728;overflow-wrap:anywhere}
+.studio-modules .choice-grid .module-edit small{font:14px/1.4 Arial;color:#70625d}
+.studio-modules .choice-grid .module-edit .module-action{color:#843942;font:600 14px/1.4 Arial;align-self:end}
+.module-action lucide-icon:last-child{transform:rotate(180deg)}
+.studio-modules .choice-grid article button.module-toggle{position:absolute;top:10px;right:9px;width:55px;height:46px}
+.copy-stage:has(.copy-sample){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(268px,1fr);align-items:start;gap:20px}
+.copy-stage app-editor-content-tab{display:block;min-width:0}
+.copy-sample{position:sticky;top:18px;padding:clamp(16px,3%,32px);background:#eee6df;text-align:center;color:#433333;min-width:0;border-radius:8px;overflow-wrap:anywhere}
+.copy-sample .copy-cover,.copy-caption{max-width:340px;margin:auto;background:#fffdf9}
+.copy-cover img{display:block;object-fit:cover;object-position:center 34%;width:100%;height:clamp(144px,27vh,280px)}
+.copy-caption{padding:25px 18px 16px}
+.copy-caption small{font-size:13px;color:#884047}
+.copy-caption h2{font:normal 32px/1.14 Georgia,serif;margin:12px 0 8px}
+.copy-caption p{font:normal 17px/1.45 Georgia,serif;margin:0 auto 14px;white-space:pre-line}
+.copy-caption button{display:inline-flex;align-items:center;gap:8px;color:#833c46;min-height:44px;font:600 14px Arial;cursor:pointer;background:none;border:0}
+@media(max-width:1080px){
+ .invitation-studio .editor-path{padding-left:45px}
+ .invitation-studio #designToolbar .inv-editor-toolbar-main{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .invitation-studio .editor-path{margin:0 0 6px!important;min-height:46px;padding-left:44px}
+ .invitation-studio .studio-modules header>div{min-width:0;flex:1}
+ .invitation-studio .studio-modules header h2{font-size:22px}
+ .invitation-studio .data-next{margin-bottom:24px}
+ .invitation-studio .studio-modules .choice-grid .module-edit small{font-size:13px}
+ .invitation-studio .section-trail button{min-width:0;padding-inline:2px}
+ .invitation-studio #designToolbar .inv-editor-heading .nw-pill{padding:4px 7px}
+
+ .invitation-studio .settings-space>.nw-card>.nw-card-body{padding:14px}
+ .invitation-studio #designToolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0 0 9px;margin:0 0 15px}
+ .invitation-studio #designToolbar .inv-editor-toolbar-main{display:contents}
+ .invitation-studio #designToolbar .inv-editor-heading{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0}
+ .invitation-studio #designToolbar .inv-editor-heading strong{font-size:21px;min-width:0}
+ .invitation-studio .editor-more {grid-area:1/2}
+ .invitation-studio .editor-more summary span{display:none}
+ .invitation-studio .editor-more summary{border:1px solid #e4d8d0;background:white;border-radius:7px;padding:0}
+ .invitation-studio #designToolbar .inv-editor-save-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:0}
+ .invitation-studio #designToolbar .inv-editor-save-actions button{flex:1 1 auto;padding:6px;font-size:13px;min-width:0;white-space:normal}
+ .invitation-studio .inv-editor-autosave{flex-basis:100%;margin-bottom:3px;min-height:18px;font-size:13px;max-width:100%;white-space:normal}
+ .invitation-studio #designToolbar .inv-editor-save-actions button:first-of-type{flex-basis:auto}
+
+ .invitation-studio .section-trail button{min-width:0}
+ .invitation-studio .nw-editor-all-banner button{white-space:normal;min-height:44px}
+ .invitation-studio #invitationSteps{grid-column:1/-1;gap:3px;scroll-margin-top:60px}
+ .invitation-studio #invitationSteps button{flex:1 0 auto;padding:3px;gap:4px;font-size:13px}
+ .invitation-studio #invitationSteps i{max-width:20px}
+ .invitation-studio .studio-modules .choice-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+ .invitation-studio .studio-modules .choice-tabs button{font-size:13px}
+ .invitation-studio .studio-modules .choice-grid{grid-template-columns:1fr;gap:10px}
+ .studio-modules .choice-grid article .module-edit{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:4px 11px;min-height:0;padding:14px 62px 14px 12px}
+ .studio-modules .choice-grid .module-edit .module-art{grid-row:1/4;width:36px;height:36px}
+ .studio-modules .choice-grid article:not(:has(.module-toggle)) .module-edit{padding-right:14px}
+ .studio-modules .choice-grid article button.module-toggle{right:2px;top:calc(50% - 23px)}
+ .studio-modules .choice-grid .module-edit .module-action{font-size:13px}
+ .copy-stage:has(.copy-sample){display:flex;flex-direction:column;gap:0}
+ .copy-stage>*{width:100%;box-sizing:border-box}
+ .copy-sample{position:static;padding:12px;margin-bottom:12px}
+ .copy-sample .copy-cover,.copy-caption{max-width:none}
+ .copy-cover img{height:135px}
+ .copy-caption{padding:14px}
+ .copy-caption h2{font-size:23px}
+ .copy-caption p{font-size:16px;margin-bottom:4px}
+ .invitation-studio .data-next button,.invitation-studio .picker-end button{flex:1 1 auto;font-size:14px;padding:9px}
+ .invitation-studio .data-next button:nth-child(3){flex-basis:100%}
+}
+.invitation-studio .nw-editor-all-banner{flex-wrap:wrap;justify-content:space-between;padding:14px;gap:10px}
+.invitation-studio .studio-modules .choice-grid .module-edit .module-art lucide-icon{transform:none}
+.invitation-studio .studio-modules .module-toggle[aria-checked=true] span{background:#356859}
+.invitation-studio .editor-more summary{min-height:44px}
+.invitation-studio .editor-more div{z-index:16}
+.invitation-studio .editor-more div button,.invitation-studio .editor-more div a{white-space:normal}
+.invitation-studio .editor-path a {flex-shrink:0}
+.invitation-studio .settings-space {min-width:0}
+.invitation-studio .settings-space > .nw-card {margin-top:0}
+@media(max-width:760px){
+
+ .invitation-studio .editor-more summary {min-width:44px}
+ .invitation-studio #designToolbar .editor-more div {top:100%;right:0}
+
+}
+@media(max-width:355px){.invitation-studio #designToolbar .nw-pill{display:none}}
+@media(max-width:380px){
+ .invitation-studio .studio-modules .choice-tabs lucide-icon,.invitation-studio .inv-editor-save-actions lucide-icon {display:none}
+ .invitation-studio #invitationSteps button{font-size:12px;padding:2px}
+ .invitation-studio #invitationSteps span{width:19px;height:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .studio-modules .choice-grid article,.copy-sample{animation:revealInvite .24s ease-out}
+ @keyframes revealInvite{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}

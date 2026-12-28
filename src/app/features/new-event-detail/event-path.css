@@ -48,6 +48,41 @@
  .event-path .overview-bar .event-header-btn{min-width:40px;gap:5px;padding:6px;font-size:13px}
  .event-path .guide-counter-badge{display:none}
 }
+/* Selector de contenido y resumen del evento */
+.create-paper.studio-create {width:min(820px,96vw)}
+.studio-create .creation-body {grid-template-columns:minmax(190px,30%) minmax(0,1fr)}
+.event-sample {background:#eee4df;position:relative;overflow:hidden;min-height:300px;display:grid;align-items:end;padding:15px}
+.event-sample img,.event-sample .initial {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.event-sample .initial {display:grid;justify-content:center;padding-top:22px;box-sizing:border-box;background:#883e48 url('/assets/templates/chateau-dor/ivory-cotton-bg.svg') center/cover;background-blend-mode:multiply;color:#ffeae1;font:normal 62px Georgia,serif}
+.event-sample .initial:after {content:'';position:absolute;inset:0;background:url('/assets/templates/palazzo-orangerie/floral-bouquet.png') center 34% / 76% auto no-repeat}
+.event-sample .stationery {align-self:end}
+@media(max-width:740px){.event-sample .initial:after{display:none}}
+.stationery {position:relative;display:grid;gap:6px;text-align:center;background:#fffdf9;color:#482e32;padding:22px 10px;overflow-wrap:anywhere}
+.stationery strong {font:normal 25px/1.16 Georgia,serif}
+.stationery small {font:600 13px Arial;color:#86404a}
+.stationery span {font-size:13px}
+.studio-create .creation-presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.studio-create .creation-presets button {display:grid;justify-items:center;align-content:center;gap:8px;min-height:82px;background:#fff;white-space:normal}
+.studio-create .creation-presets button[aria-pressed=true] {background:#fbf0ef;border-color:#873b48;color:#823a45;box-shadow:inset 0 -3px #873b48}
+.studio-create .creation-pick .customize {min-height:46px;background:#fff;border:0;border-bottom:1px solid #eadecf;border-radius:0;padding-inline:0;margin:12px 0}
+.studio-create .creation-pick .customize[aria-expanded=true] lucide-icon:last-child {transform:rotate(180deg)}
+.studio-create footer .nw-btn {min-height:44px}
+.studio-create button:focus-visible {outline:2px solid #7e3440;outline-offset:2px}
+@media(max-width:740px){
+ .studio-create .creation-body {display:block}
+ .event-sample {display:flex;gap:14px;background:#fbf6f3;min-height:0;align-items:center;padding:12px 16px}
+ .event-sample img,.event-sample .initial {position:static;width:64px;height:74px;border-radius:6px;font-size:38px;padding:0;place-items:center;flex:none}
+ .stationery {text-align:left;background:none;padding:0;gap:3px}
+ .stationery small,.studio-create header small {display:none}
+ .stationery strong {font-size:21px}
+ .studio-create .creation-presets {gap:5px}
+ .studio-create .creation-presets button {padding:6px 3px}
+ .studio-create .creation-pick .creation-picked button {min-height:44px}
+ .studio-create .creation-pick .choice-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio-create footer {gap:6px;padding:10px}
+ .studio-create footer .nw-btn {font-size:13px;padding:0 10px!important}
+}
+@media(max-height:540px){.event-sample{display:none}.studio-create .creation-body{display:block}}
 @media(max-width:760px){
 
  .path-title .switch-grid{overflow-y:auto}

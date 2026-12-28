@@ -1,0 +1,16 @@
+:host {display:block;min-width:0}
+.copy-form .message-title,.tones{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.message-title{padding:18px 20px;border-bottom:1px solid #eadfd9;color:#853e48}
+.message-title h3{font:600 18px/1.3 Arial;color:#37292a;margin:0}
+.message-fields{display:grid;gap:14px}
+.copy-form .message-fields label{font-size:14px;color:#513f3c}
+.message-fields textarea,.message-fields input{display:block;width:100%;box-sizing:border-box;font:16px/1.45 Arial;padding:12px;border:1px solid #ded5cc;border-radius:7px;background:#fff;color:#302928;margin-top:6px;resize:vertical}
+.tones{margin-top:14px}
+.tones span{color:#715f5a;font-size:14px}
+.tones button{min-height:44px}
+@media(max-width:760px){
+ .copy-form .nw-card-body,.message-title{padding:14px}
+ .tones span{flex-basis:100%}
+ .copy-form .tones button{flex:1;padding:7px;font-size:14px}
+ .copy-form .nw-form-grid{grid-template-columns:1fr}
+}

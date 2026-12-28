@@ -6,7 +6,8 @@ type BrandAssetTarget = 'horizontal' | 'monogram' | 'pass';
 
 @Component({
   selector: 'app-editor-content-tab',
-  templateUrl: './editor-content-tab.component.html'
+  templateUrl: './editor-content-tab.component.html',
+  styleUrls: ['./editor-content-tab.component.css']
 })
 export class EditorContentTabComponent {
   @Input() invitation!: InvitationModel;

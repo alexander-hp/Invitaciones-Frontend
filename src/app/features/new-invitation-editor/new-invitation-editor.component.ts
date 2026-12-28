@@ -192,6 +192,22 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   inactiveSectionsCollapsed = true;
   sectionsNavigatorCollapsed = true;
   readonly choices = invitationChoices;
+  readonly groupIcons = ['palette','map-pin','users','images'];
+  readonly moduleKey = (_:number, item:{key:string}) => item.key;
+  readonly moduleHints: Record<string,string> = {
+    content:'Título, mensaje, enlace y logos', style:'Colores y tipografía', access:'NIP y registro de invitados',
+    story:'Tu historia y fotografías', locations:'Direcciones, rutas y mapas', itinerary:'Actividades, horas y lugares',
+    dressCode:'Vestimenta y colores', lodging:'Hoteles y reservaciones', rsvp:'Asistencia, pases y preguntas',
+    giftRegistry:'Tiendas y enlaces de regalos', digitalEnvelope:'Transferencias y código QR',
+    dedications:'Mensajes de tus invitados', gallery:'Fotos del evento', guestAlbum:'Fotos de los invitados',
+    backgroundMusic:'Audio general o por sección', songRequests:'Sugerencias para el DJ'
+  };
+
+  get templateArtwork(): string {
+    const key = this.invitation?.content?.visualDesign?.active ? undefined : this.invitation?.content?.template;
+    return key && /^[a-z0-9-]+$/i.test(key) ? 'assets/template-previews/' + key + '.jpg' : '';
+  }
+
   readonly sectionGroups = [{title:'Diseño y acceso',keys:['content','style','access']}, ...invitationGroups];
   switchModule(key: string): void {
     const previous = this.isSectionActive(key);
@@ -232,7 +248,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     const group = this.sectionGroups.findIndex(g=>g.keys.includes(this.activeTab));
     this.sectionGroup = Math.max(0,group);
     this.sectionsNavigatorCollapsed = false;
-    setTimeout(() => document.getElementById('sectionsGridHeader')?.scrollIntoView({block:'start'}));
+    setTimeout(() => document.getElementById('designToolbar')?.scrollIntoView({block:'start'}));
   }
 
   toggleSectionsNavigator(): void {
@@ -276,7 +292,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.error = '';
     this.message = message;
     setTimeout(() => {
-      document.getElementById('designMethodChooser')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('designMethodChooser')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }, 80);
   }
 
@@ -310,9 +326,9 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   scrollToEditor(): void {
     setTimeout(() => {
-      const el = document.getElementById('invitationSteps');
+      const el = document.getElementById('designToolbar');
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       }
     }, 60);
   }
@@ -320,7 +336,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   scrollToCardsGrid(): void {
     this.sectionsNavigatorCollapsed = false;
     setTimeout(() => {
-      document.getElementById('sectionsGridHeader')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('designToolbar')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }, 0);
   }
 

@@ -136,7 +136,7 @@
       Asigna una canción global o reproduce canciones específicas automáticamente cuando el invitado llega a cada sección (Focus).
     </p>
 
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-bottom:16px; padding:12px; border:1px solid var(--nw-border); border-radius:8px; background:var(--nw-surface);">
+    <div class="playback-fields" style="min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px; margin-bottom:16px; padding:12px; border:1px solid var(--nw-border); border-radius:8px; background:var(--nw-surface);">
       <label style="font-size:12px;">Cuándo iniciar
         <select class="nw-input" [(ngModel)]="musicSettings.playbackMode">
           <option value="first_interaction">Automática al cargar (recomendada)</option>
@@ -267,7 +267,7 @@
       <p style="font-size:12px; color:var(--nw-text-3); margin:0 0 12px 0;">Cuando el invitado se desplace a una
         sección con canción asignada, la música cambiará automáticamente a este audio.</p>
 
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,280px), 1fr)); gap:12px;">
         <div *ngFor="let sec of sectionMusicOptions"
           style="background:var(--nw-surface-2); padding:10px 12px; border-radius:8px; border:1px solid var(--nw-border); display:flex; flex-direction:column; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">

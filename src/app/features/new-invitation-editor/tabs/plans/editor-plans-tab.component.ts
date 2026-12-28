@@ -49,6 +49,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
 
   frames: {src: SafeResourceUrl; title: string; visible: boolean}[] = [];
   private frameTimer?: ReturnType<typeof setTimeout>;
+  private loadTimer?: number;
   private coverFlight?: Animation;
   private returnFocus?: HTMLElement;
 
@@ -327,6 +328,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.frameTimer);
+    clearTimeout(this.loadTimer);
     this.coverFlight?.cancel();
     if (this.messageTimeout) clearTimeout(this.messageTimeout);
     if (this.errorTimeout) clearTimeout(this.errorTimeout);
@@ -686,6 +688,7 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
     rawUrl += `&_v=${this.previewRefreshKey}`;
 
     if (rawUrl !== this.lastPreviewUrlString) {
+      this.iframeLoading = true;
       this.lastPreviewUrlString = rawUrl;
       this.livePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
       clearTimeout(this.frameTimer);
@@ -699,6 +702,13 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onIframeLoad(frame?: {visible: boolean}): void {
+    if (frame && (this.frames[this.frames.length-1] !== frame || frame.visible)) return;
+    // La carga inicial puede llegar durante la primera comprobación de Angular.
+    clearTimeout(this.loadTimer);
+    this.loadTimer = setTimeout(() => this.revealFrame(frame));
+  }
+
+  private revealFrame(frame?: {visible:boolean}): void {
     if (frame && (this.frames[this.frames.length-1] !== frame || frame.visible)) return;
     this.iframeLoading = false;
     if (!frame) return;

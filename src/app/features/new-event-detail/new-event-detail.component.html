@@ -412,7 +412,7 @@
 
 <!-- Modal Intermedio: Asistente de Configuración de Secciones al Crear Invitación -->
 <div *ngIf="showCreateWizardModal" class="nw-modal-backdrop invitation-create-backdrop" (click)="closeCreateInvitationWizard()">
-  <div class="nw-modal create-paper" role="dialog" tabindex="-1" aria-describedby="createHelp" aria-modal="true" aria-labelledby="createTitle" (keydown.tab)="keepWizardFocus($event)" (keydown.escape)="closeCreateInvitationWizard()"
+  <div class="nw-modal create-paper studio-create" role="dialog" tabindex="-1" aria-describedby="createHelp" aria-modal="true" aria-labelledby="createTitle" (keydown.tab)="keepWizardFocus($event)" (keydown.escape)="closeCreateInvitationWizard()"
     (click)="$event.stopPropagation()">
 
     <header>
@@ -420,17 +420,23 @@
       <button type="button" (click)="closeCreateInvitationWizard()" aria-label="Cerrar"><lucide-icon name="x" [size]="20"></lucide-icon></button>
     </header>
     <div class="creation-body">
-      <div class="creation-art">
-        <img src="assets/template-previews/boda-jardin-imperial.jpg" alt="">
-        <img src="assets/template-previews/boda-desktop-first.jpg" alt="">
-        <img src="assets/template-previews/boda-teatro.jpg" alt="">
-      </div>
+      <aside class="event-sample">
+        <img *ngIf="event?.externalContent?.coverImageUrl as image; else noCover" #photo [src]="image" alt="" (error)="photo.hidden=true">
+        <ng-template #noCover><div class="initial" aria-hidden="true">{{event?.title?.charAt(0)}}</div></ng-template>
+        <div class="stationery">
+          <small>Invitación</small>
+          <strong>{{event?.title}}</strong>
+          <span *ngIf="event?.date">{{event?.date | date:'d MMM y'}}</span>
+          <span *ngIf="event?.venue?.name">{{event?.venue?.name}}</span>
+        </div>
+      </aside>
       <div class="creation-pick">
         <h3>¿Qué quieres incluir?</h3>
         <div class="creation-presets">
-          <button type="button" (click)="applyWizardPreset('essential')">Lo esencial</button>
-          <button type="button" (click)="applyWizardPreset('all')">Todo mi plan</button>
-          <button type="button" (click)="applyWizardPreset('none')">Solo portada</button>
+          <button type="button" *ngFor="let option of creationOptions" [attr.aria-pressed]="matchesPreset(option.key)"
+            (click)="applyWizardPreset(option.key)">
+            <lucide-icon [name]="option.icon" [size]="19"></lucide-icon>{{option.label}}
+          </button>
         </div>
         <button type="button" class="customize" [attr.aria-expanded]="personalizeSections" (click)="personalizeSections=!personalizeSections">
           <lucide-icon name="sliders-horizontal" [size]="17"></lucide-icon>
@@ -438,6 +444,7 @@
           <lucide-icon name="chevron-down" [size]="15"></lucide-icon>
         </button>
         <div *ngIf="!personalizeSections" class="creation-picked">
+          <p *ngIf="!activeWizardSectionsCount">Solo la portada. Podrás agregar secciones después.</p>
           <ng-container *ngFor="let sec of wizardSectionDefinitions">
             <button *ngIf="wizardSections[sec.key]" type="button" (click)="toggleWizardSection(sec.key)" [attr.aria-label]="'Quitar '+sec.label">
               <lucide-icon [name]="choices[sec.key].icon" [size]="16"></lucide-icon>{{choices[sec.key].label}}<lucide-icon name="x" [size]="14"></lucide-icon>
@@ -457,7 +464,7 @@
             </button>
           </div>
         </ng-container>
-        <p id="createHelp">Después podrás cambiar las secciones y elegir plantilla, editor visual o IA.</p>
+        <p id="createHelp">Sigue con una plantilla, el editor visual o IA. Puedes cambiar la selección después.</p>
       </div>
     </div>
     <p class="nw-alert error" *ngIf="error" role="alert">{{error}}</p>

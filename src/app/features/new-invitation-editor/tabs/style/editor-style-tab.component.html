@@ -153,8 +153,8 @@
         <label class="nw-label" style="margin-bottom:12px; display:block; font-weight:700;">Paletas recomendadas y temáticas</label>
         <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px;">
           <button *ngFor="let preset of palettePresets" class="nw-btn nw-btn-ghost nw-btn-sm" type="button"
-            (click)="onApplyPalette(preset)" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border:1px solid var(--nw-border); border-radius:8px; text-align:left; background:var(--nw-surface-2);">
-            <span style="font-size:12px; font-weight:600; color:var(--nw-text);">{{ preset.name }}</span>
+            (click)="onApplyPalette(preset)" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border:1px solid var(--nw-border); border-radius:8px; text-align:left; white-space:normal; height:auto; flex-wrap:wrap; background:var(--nw-surface-2);">
+            <span style="font-size:13px; overflow-wrap:anywhere; min-width:0; font-weight:600; color:var(--nw-text);">{{ preset.name }}</span>
             <span style="display:flex; gap:4px; flex-shrink:0;">
               <span style="width:16px; height:16px; border-radius:50%; box-shadow:0 0 2px rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.4);" [style.background]="preset.primary" [title]="'Principal: ' + preset.primary"></span>
               <span style="width:16px; height:16px; border-radius:50%; box-shadow:0 0 2px rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.4);" [style.background]="preset.secondary" [title]="'Fondo: ' + preset.secondary"></span>

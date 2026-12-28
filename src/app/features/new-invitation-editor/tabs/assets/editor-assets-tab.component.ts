@@ -3,7 +3,11 @@ import { InvitationModel, AssetFolder, MusicCueSettings, MusicPlaybackSettings, 
 
 @Component({
   selector: 'app-editor-assets-tab',
-  templateUrl: './editor-assets-tab.component.html'
+  templateUrl: './editor-assets-tab.component.html',
+  styles: [`
+    .playback-fields > label {min-width:0;overflow-wrap:anywhere}
+    .playback-fields .nw-input {box-sizing:border-box;min-width:0;width:100%;max-width:100%}
+  `]
 })
 export class EditorAssetsTabComponent implements OnChanges {
   @Input() invitation!: InvitationModel;

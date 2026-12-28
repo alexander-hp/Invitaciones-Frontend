@@ -42,6 +42,28 @@
  :host #templateCatalog .inv-template-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr))}
  .method img{height:145px}
 }
+:host #designMethodChooser:not(.in-catalog){background:none;box-shadow:none;border:none;padding:6px 0}
+.design-choices .method b {font:600 17px/1.3 Arial,sans-serif}
+.design-choices .method small{font-size:14px}
+.design-choices .method:focus-visible{outline:2px solid #843e48;outline-offset:3px}
+:host .design-intro button,.catalog-top button{min-height:44px;white-space:nowrap}
+:host #templateCatalog .inv-template-filters button {min-height:42px}
+:host #templateCatalog .inv-template-search input {height:44px;font-size:16px}
+:host #templateCatalog .inv-template-card:has(.inv-template-thumbnail){justify-content:flex-start!important}
+:host #templateCatalog .inv-template-card .inv-template-thumbnail[aria-pressed=true]{outline-color:#8b4049}
+@media(max-width:640px){
+ :host #designMethodChooser .design-intro h2{font:normal 23px/1.12 Georgia,serif;min-width:0}
+ :host #designMethodChooser .method b{font-size:16px}
+ :host #designMethodChooser .method img{height:115px;object-fit:cover}
+ :host #designMethodChooser .method span{padding:10px}
+ :host #templateCatalog .inv-template-controls .inv-template-filters{width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}
+ :host #templateCatalog .inv-template-filters button{padding:4px 5px;white-space:normal}
+ :host .catalog-top{gap:5px}
+ :host .catalog-top button{font-size:13px;white-space:normal}
+ :host #designMethodChooser .design-intro h2{font-size:21px}
+ :host #templateCatalog .inv-template-grid .inv-template-card h4{overflow-wrap:anywhere;font-size:16px!important}
+}
+@media(max-width:365px){:host .catalog-top button.continue-design{width:100%}}
 :host #templateCatalog .inv-template-card .inv-template-thumbnail[aria-pressed=true]{outline:2px solid #893e46;outline-offset:2px}
 :host #templateCatalog .inv-template-filters button{white-space:normal;overflow-wrap:anywhere}
 :host .catalog-top button{min-height:40px}

@@ -16,7 +16,7 @@
 
   <aside class="nw-sidebar" [class.open]="sidebarOpen" app-new-sidebar></aside>
 
-  <main class="nw-main edit-paper" (input)="scheduleAutoSave()" (change)="scheduleAutoSave()"
+  <main class="nw-main edit-paper invitation-studio" (input)="scheduleAutoSave()" (change)="scheduleAutoSave()"
     (click)="onEditorInteraction($event)">
     <!-- Floating Toast Notifications (Top Right, non-blocking) -->
     <div class="nw-toast-container" *ngIf="loading || error || message || assetMessage">
@@ -75,10 +75,10 @@
         <button type="button" *ngIf="recovery" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="discardCopy()">Descartar copia</button>
         <button type="button" *ngIf="!recovery && !recoveryBlocked && autoSaveStatus === 'error'" class="nw-btn nw-btn-primary nw-btn-sm" (click)="save()" [disabled]="saving || publishing">Reintentar</button>
       </section>
-      <div class="inv-editor-toolbar" (keydown.escape)="moreMenu.open=false">
+      <div id="designToolbar" class="inv-editor-toolbar" (keydown.escape)="moreMenu.open=false">
         <div class="inv-editor-toolbar-main" data-tour="inv-editor-toolbar">
           <div class="inv-editor-heading">
-            <strong>{{activeTab==="plans"?"Diseño":activeTab==="all"?"Todas las secciones":currentSectionInfo?.shortTitle}}</strong>
+            <strong>{{ !sectionsNavigatorCollapsed ? 'Secciones' : activeTab==='plans' ? 'Diseño' : activeTab==='all' ? 'Todas las secciones' : activeTab==='content'?'Datos':choices[activeTab]?.label || currentSectionInfo?.shortTitle }}</strong>
             <span class="nw-pill" [class.success]="invitation.status === 'published'"
               [class.warning]="invitation.status !== 'published'">
               {{ invitation.status === 'published' ? 'Publicada' : 'Borrador' }}
@@ -89,10 +89,10 @@
               [class.is-saved]="autoSaveStatus === 'saved'" [class.is-error]="autoSaveStatus === 'error' || autoSaveStatus === 'paused'"
               aria-live="polite" [title]="autoSaveStatusText">
               <span class="inv-editor-autosave-dot"></span>
-              {{ autoSaveStatusText }}
+              {{ autoSaveStatus==='saved' ? 'Guardado' : autoSaveStatusText }}
             </span>
             <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="save()" [disabled]="!editorReady || !!recovery || recoveryBlocked || saving || publishing">
-              {{ saving ? 'Guardando...' : 'Guardar cambios' }}
+              {{ saving ? 'Guardando…' : 'Guardar' }}
             </button>
             <button type="button" class="nw-btn nw-btn-primary nw-btn-sm"
               (click)="publish()" [disabled]="!editorReady || !!recovery || recoveryBlocked || publishing || saving || autoSaveInFlight">
@@ -100,12 +100,9 @@
             </button>
             <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="viewPreview()"
               *ngIf="invitation.slug" title="Ver cómo se ven tus cambios actuales en borrador">
-              Vista previa ↗
+              <lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa
             </button>
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="viewPublic()"
-              *ngIf="invitation.slug && invitation.status === 'published'" title="Ver la versión publicada oficial que ven tus invitados">
-              Ver pública ↗
-            </button>
+
           </div>
         </div>
         <nav id="invitationSteps" data-tour="inv-editor-nav" aria-label="Pasos de la invitación">
@@ -113,12 +110,13 @@
           <i></i>
           <button type="button" [attr.aria-current]="designStep===2?'step':null" (click)="setActiveTab('content',true)"><span>2</span>Datos</button>
           <i></i>
-          <button type="button" [attr.aria-current]="designStep===3 || !sectionsNavigatorCollapsed?'step':null"
+          <button type="button" [attr.aria-current]="designStep===3?'step':null"
             [attr.aria-expanded]="!sectionsNavigatorCollapsed" (click)="sectionsNavigatorCollapsed ? openSectionMenu() : toggleSectionsNavigator()"><span>3</span>Secciones</button>
         </nav>
         <details #moreMenu class="editor-more">
-          <summary>Más opciones</summary>
+          <summary aria-label="Más opciones" title="Más opciones"><span>Más opciones</span></summary>
           <div (click)="moreMenu.open=false">
+            <button type="button" *ngIf="invitation.slug && invitation.status==='published'" (click)="viewPublic()">Ver pública ↗</button>
             <button type="button" (click)="setActiveTab('all',true)">Ver todo</button>
             <a [routerLink]="['/new/invitations', invitation._id || invitation.id, 'visual-editor']">Editor visual</a>
             <a [routerLink]="['/new/invitations', invitation._id || invitation.id, 'sections']">Configurar secciones</a>
@@ -127,22 +125,22 @@
         </details>
       </div>
 
-      <section *ngIf="!sectionsNavigatorCollapsed" id="sectionsGridHeader" class="section-picker nw-cat-grid-wrapper inv-editor-section-grid">
+      <section *ngIf="!sectionsNavigatorCollapsed" id="sectionsGridHeader" class="section-picker studio-modules nw-cat-grid-wrapper inv-editor-section-grid">
         <header>
-          <div><small>Secciones · {{activeConfigurableSections.length}} opcionales activas</small>
-          <h2>¿Qué quieres editar?</h2></div>
+          <div><small>{{activeConfigurableSections.length}} secciones opcionales activas</small>
+          <h2>Personaliza tu invitación</h2></div>
           <button type="button" class="close-sections" (click)="toggleSectionsNavigator()">Cerrar</button>
         </header>
         <nav class="choice-tabs" aria-label="Grupos de la invitación">
-          <button type="button" *ngFor="let group of sectionGroups;let i=index" [attr.aria-pressed]="sectionGroup===i" (click)="sectionGroup=i">{{group.title}}</button>
+          <button type="button" *ngFor="let group of sectionGroups;let i=index" [attr.aria-pressed]="sectionGroup===i" (click)="sectionGroup=i"><lucide-icon [name]="groupIcons[i]" [size]="17"></lucide-icon>{{group.title}}</button>
         </nav>
-        <div class="choice-grid">
-          <article *ngFor="let sec of sectionOptions" [class.chosen]="isSectionActive(sec.key)" [class.open-section]="activeTab===sec.key">
+        <div class="choice-grid" [attr.aria-label]="sectionGroups[sectionGroup].title" role="group">
+          <article *ngFor="let sec of sectionOptions; trackBy: moduleKey" [class.chosen]="isSectionActive(sec.key)" [class.open-section]="activeTab===sec.key">
             <button type="button" class="module-edit" [attr.aria-current]="activeTab===sec.key?'step':null" [attr.title]="isSectionLockedByPlan(sec.key) && sec.key!=='access' ? 'Consultar plan' : null" (click)="editModule(sec.key,!!sec.isMandatory)">
-              <lucide-icon [name]="choices[sec.key].icon" [size]="22"></lucide-icon>
+              <span class="module-art"><lucide-icon [name]="choices[sec.key].icon" [size]="22"></lucide-icon></span>
               <b>{{choices[sec.key].label}}</b>
-              <small>{{sec.description}}</small>
-              <span>{{(sec.key!=='access' && isSectionLockedByPlan(sec.key)) ? sectionRequiredPlanLabel(sec.key) : isSectionActive(sec.key)?'Editar':'Activar y editar'}}
+              <small>{{moduleHints[sec.key] || sec.description}}</small>
+              <span class="module-action">{{(sec.key!=='access' && isSectionLockedByPlan(sec.key)) ? sectionRequiredPlanLabel(sec.key) : isSectionActive(sec.key)?'Editar':'Activar y editar'}}
                 <lucide-icon [name]="(sec.key!=='access' && isSectionLockedByPlan(sec.key))?'lock':'arrow-left'" [size]="15"></lucide-icon>
               </span>
             </button>
@@ -151,35 +149,29 @@
               (click)="switchModule(sec.key)"><span></span></button>
           </article>
         </div>
+        <div class="picker-end"><button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('content',true)">Volver a datos</button>
         <button type="button" class="nw-btn nw-btn-primary" (click)="toggleSectionsNavigator();viewPreview()" *ngIf="invitation.slug">Vista previa <lucide-icon name="eye" [size]="16"></lucide-icon></button>
+        </div>
       </section>
 
       <!-- Stepper / Barra de Navegación Paso a Paso entre Secciones -->
       <nav id="activeSectionEditor" *ngIf="sectionsNavigatorCollapsed && !['plans','content','all'].includes(activeTab)" class="section-trail" aria-label="Edición de sección">
         <button type="button" (click)="openSectionMenu()"><lucide-icon name="layers" [size]="17"></lucide-icon> Secciones</button>
-        <strong>{{choices[activeTab]?.label || currentSectionInfo?.shortTitle}}</strong>
+        <strong>{{choices[activeTab]?.label || currentSectionInfo?.shortTitle}}<small *ngIf="currentSectionIndex>=0">{{currentSectionIndex+1}} de {{navigableSections.length-1}}</small></strong>
         <button type="button" *ngIf="nextSection && nextSection.key !== 'plans'; else review" (click)="goToNextSection()">Siguiente <lucide-icon name="arrow-left" [size]="15"></lucide-icon></button>
         <ng-template #review><button type="button" (click)="viewPreview()" *ngIf="invitation.slug">Vista previa</button></ng-template>
       </nav>
       <!-- Banner Informativo en Modo "Ver todo" -->
       <div id="activeSectionEditor" class="nw-editor-all-banner" *ngIf="activeTab === 'all'">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-          <span>Estás viendo <strong>todas las secciones a la vez</strong>. Puedes activar el modo guiado paso a paso para navegar cómodamente tarjeta por tarjeta.</span>
-        </div>
-        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="setActiveTab('content', true)" style="white-space:nowrap; font-weight:700;">
-          Modo guiado paso a paso &rarr;
-        </button>
+        <strong>Edición completa</strong>
+        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="setActiveTab('content', true)">Volver al modo guiado</button>
       </div>
 
       <!-- CARDS DE CONTENIDO -->
-      <div [hidden]="!sectionsNavigatorCollapsed" data-tour="inv-editor-workspace">
+      <div class="settings-space" [hidden]="!sectionsNavigatorCollapsed" data-tour="inv-editor-workspace">
 
       <!-- 1. Contenido Principal (Mandatorio) -->
-      <app-editor-content-tab *ngIf="activeTab === 'content' || activeTab === 'all'" [invitation]="invitation"
+      <div class="copy-stage" *ngIf="activeTab==='content' || activeTab==='all'"><app-editor-content-tab [invitation]="invitation"
         [currentPlan]="currentPlan" [eventId]="getEventId()"
         [loadedGuests]="loadedGuests" [canUseWhiteLabel]="canUseWhiteLabel()" [canUseCustomSlug]="canUseCustomSlug()" [assetUploading]="assetUploading" [allowedRolesText]="allowedRolesText"
         [allowedGroupsText]="allowedGroupsText" [allowedEmailsText]="allowedEmailsText"
@@ -189,6 +181,19 @@
         (uploadBrandAsset)="uploadBrandAsset($event.target, $event.files)"
         (removeBrandAsset)="removeBrandAsset($event)">
       </app-editor-content-tab>
+        <aside class="copy-sample" *ngIf="activeTab==='content'" aria-label="Mensaje de portada">
+          <div class="copy-cover">
+            <img *ngIf="invitation.content.coverImageUrl as photo; else designSample" #cover [src]="photo" alt="" (error)="cover.hidden=true">
+            <ng-template #designSample><img *ngIf="templateArtwork as art" #cover [src]="art" alt="" (error)="cover.hidden=true"></ng-template>
+          </div>
+          <div class="copy-caption">
+            <small>{{ event?.date | date:'d MMM y' }}{{event?.date && event?.venue?.name?' · ':''}}{{event?.venue?.name}}</small>
+            <h2>{{invitation.content.headline || event?.title}}</h2>
+            <p>{{invitation.content.subheadline}}</p>
+            <button type="button" *ngIf="invitation.slug" (click)="viewPreview()"><lucide-icon name="eye" [size]="17"></lucide-icon> Vista previa completa</button>
+          </div>
+        </aside>
+      </div>
       <div class="data-next" *ngIf="sectionsNavigatorCollapsed && activeTab==='content'">
         <button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('plans',true)">Volver a diseño</button>
         <button type="button" class="nw-btn nw-btn-primary" (click)="openSectionMenu()">Elegir secciones →</button>

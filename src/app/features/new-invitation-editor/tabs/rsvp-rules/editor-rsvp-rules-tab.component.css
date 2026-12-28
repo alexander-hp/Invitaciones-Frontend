@@ -99,12 +99,13 @@
 
 .deadline-fields {
   align-items: stretch;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .deadline-field {
   display: flex;
-  min-width: 190px;
+  min-width: min(100%, 190px);
   flex: 1 1 220px;
   flex-direction: column;
   gap: 7px;
@@ -140,7 +141,9 @@
 
 .deadline-summary {
   display: flex;
-  min-width: 230px;
+  min-width: min(100%, 230px);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   flex: 1.2 1 280px;
   flex-direction: column;
   justify-content: center;

@@ -88,6 +88,21 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   rsvpsCount = 0;
   pendingAlbumAssets = 0;
 
+  readonly creationOptions = [
+    {key:'essential', label:'Lo esencial', icon:'clipboard'},
+    {key:'all', label:'Todo mi plan', icon:'layers'},
+    {key:'none', label:'Solo portada', icon:'image'}
+  ] as const;
+
+  matchesPreset(preset: 'essential' | 'all' | 'none'): boolean {
+    return this.wizardSectionDefinitions.every(sec => !!this.wizardSections[sec.key] === this.inPreset(sec.key, preset));
+  }
+
+  private inPreset(key: string, preset: 'essential' | 'all' | 'none'): boolean {
+    return !this.isWizardSectionLocked(key) && (preset === 'all' ||
+      (preset === 'essential' && ['rsvp','locations','itinerary','dressCode','story'].includes(key)));
+  }
+
   personalizeSections = false;
   showCreateWizardModal = false;
   readonly choices = invitationChoices;
@@ -1009,17 +1024,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
 
   applyWizardPreset(preset: 'all' | 'essential' | 'none'): void {
     for (const sec of this.wizardSectionDefinitions) {
-      if (this.isWizardSectionLocked(sec.key)) {
-        this.wizardSections[sec.key] = false;
-        continue;
-      }
-      if (preset === 'all') {
-        this.wizardSections[sec.key] = true;
-      } else if (preset === 'none') {
-        this.wizardSections[sec.key] = false;
-      } else if (preset === 'essential') {
-        this.wizardSections[sec.key] = ['rsvp', 'locations', 'itinerary', 'dressCode', 'story'].includes(sec.key);
-      }
+      this.wizardSections[sec.key] = this.inPreset(sec.key, preset);
     }
   }
 

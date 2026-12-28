@@ -1,3 +1,4 @@
+import { fakeAsync, tick } from '@angular/core/testing';
 import { PlanPermissionsService } from '../../../../core/plan-permissions.service';
 import { CustomTemplateSubmission } from '../../../../core/models';
 import { EditorPlansTabComponent } from './editor-plans-tab.component';
@@ -50,4 +51,28 @@ describe('EditorPlansTabComponent catalog', () => {
     expect(component.activeTemplateDisplayName).toBe('Sin diseño seleccionado');
     expect(component.livePreviewUrl).toBeNull();
   });
+
+  it('solo revela la última plantilla después del ciclo de renderizado', fakeAsync(() => {
+    const previous = {visible:false} as any;
+    const selected = {visible:false} as any;
+    component.frames = [previous,selected];
+    component.onIframeLoad(selected);
+    component.onIframeLoad(previous);
+    expect(component.iframeLoading).toBeTrue();
+    tick(1);
+    expect(component.iframeLoading).toBeFalse();
+    expect(selected.visible).toBeTrue();
+    expect(previous.visible).toBeFalse();
+    tick(550);
+    expect(component.frames).toEqual([selected]);
+  }));
+
+  it('cancela una carga al salir del catálogo', fakeAsync(() => {
+    const frame = {visible:false} as any;
+    component.frames = [frame];
+    component.onIframeLoad(frame);
+    component.ngOnDestroy();
+    tick(1);
+    expect(frame.visible).toBeFalse();
+  }));
 });
