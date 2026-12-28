@@ -601,13 +601,17 @@ export class ApiService {
     file: File,
     opts: { uploaderName?: string; uploaderEmail?: string; guestSessionToken?: string; deviceToken?: string } = {}
   ): Observable<{ asset: AlbumAssetModel }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (opts.uploaderName) formData.append('uploaderName', opts.uploaderName);
-    if (opts.uploaderEmail) formData.append('uploaderEmail', opts.uploaderEmail);
-    if (opts.deviceToken) formData.append('deviceToken', opts.deviceToken);
-    const headers = this.buildEventAccessGuestHeaders(opts);
-    return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/event-access/${token}/guest/album`, formData, { headers });
+    return from(optimizeImageForUpload(file, { maxBytes: Math.floor(7.5 * 1024 * 1024), maxDimension: 2048 })).pipe(
+      switchMap((optimizedFile) => {
+        const formData = new FormData();
+        formData.append('file', optimizedFile);
+        if (opts.uploaderName) formData.append('uploaderName', opts.uploaderName);
+        if (opts.uploaderEmail) formData.append('uploaderEmail', opts.uploaderEmail);
+        if (opts.deviceToken) formData.append('deviceToken', opts.deviceToken);
+        const headers = this.buildEventAccessGuestHeaders(opts);
+        return this.http.post<{ asset: AlbumAssetModel }>(`${this.apiUrl}/event-access/${token}/guest/album`, formData, { headers });
+      })
+    );
   }
 
   removeEventAccessGuestPhoto(token: string, assetId: string, opts?: { guestSessionToken?: string; deviceToken?: string }): Observable<MessageResponse> {

@@ -2369,11 +2369,15 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       guest: this.verifiedGuest?.id,
       guestSessionToken: this.guestSessionToken || undefined
     }).subscribe({
-      next: () => {
-        this.albumMessage = '¡Foto enviada para revisión!';
+      next: ({ asset }) => {
+        const isApproved = asset?.status === 'approved';
+        this.albumMessage = isApproved ? '¡Foto publicada en el álbum!' : '¡Foto enviada para revisión!';
         this.selectedAlbumFile = undefined;
         this.uploadingAlbum = false;
-        this.showToast('Foto enviada con éxito');
+        this.showToast(isApproved ? 'Foto publicada con éxito' : 'Foto enviada para revisión');
+        if (isApproved) {
+          this.loadPublicAlbum();
+        }
         this.loadGuestActivity(false);
       },
       error: (error) => {
