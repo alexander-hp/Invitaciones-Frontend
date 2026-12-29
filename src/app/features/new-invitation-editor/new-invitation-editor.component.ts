@@ -78,6 +78,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   autoSaveBlockedReason = '';
   private autoSaveTimer?: ReturnType<typeof setTimeout>;
   autoSaveInFlight = false;
+  private retryWhenOnline = false;
   private autoSaveQueued = false;
   private lastAutoSavedPayload = '';
   private lastAutoSavedEventSettings = '';
@@ -1255,6 +1256,15 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       'No se pudo respaldar en este navegador. Descarga una copia antes de salir.';
   }
 
+  @HostListener('window:online')
+  resumeDraftSync(): void {
+    if (!this.retryWhenOnline || this.autoSaveStatus !== 'error' || this.recoveryBlocked ||
+        this.recovery || this.autoSaveInFlight || this.destroyedEditor) return;
+    // Reconnect only saves the draft. Never repeat a publish or upload action.
+    this.retryWhenOnline = false;
+    this.scheduleAutoSave(150);
+  }
+
   @HostListener('document:visibilitychange')
   onVisibilityChange(): void {
     if (document.hidden) this.flushLocalDraft();
@@ -1318,6 +1328,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (settings !== this.lastAutoSavedEventSettings) eventDelta.songRequestSettings = snapshot.event.settings;
     if (Object.keys(eventDelta).length && this.initialEventRevision) eventDelta.revision = this.initialEventRevision;
     this.autoSaveInFlight = true;
+    this.retryWhenOnline = false;
     this.autoSaveStatus = 'saving';
     this.saving = mode === 'manual';
     this.publishing = mode === 'publish';
@@ -1327,6 +1338,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.autoSaveInFlight = this.saving = this.publishing = false;
       if (mode === 'asset') this.assetUploading = false;
       this.autoSaveStatus = 'error';
+      this.retryWhenOnline = err.status === 0;
       this.backup(this.snapshot());
       this.recoveryBlocked = err.status === 409 && err.error?.code !== 'DRAFT_INCOMPLETE';
       this.error = this.getFriendlyErrorMessage(err) + (this.draftCached
