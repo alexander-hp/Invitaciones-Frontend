@@ -28,6 +28,12 @@ export class NewEventAccessComponent implements OnInit {
   search = '';
   message = '';
   error = '';
+  accessErrorState?: {
+    kind: 'expired' | 'revoked' | 'not_found' | 'forbidden' | 'server_error';
+    title: string;
+    message: string;
+    expiresAt?: string;
+  };
   showScanner = false;
   albumUploading = false;
 
@@ -80,7 +86,7 @@ export class NewEventAccessComponent implements OnInit {
     private api: ApiService,
     private confirmDialog: ConfirmDialogService,
     private sanitizer: DomSanitizer
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.load();
@@ -88,21 +94,75 @@ export class NewEventAccessComponent implements OnInit {
 
   load(): void {
     if (!this.token) {
-      this.error = 'No se proporcionó un token de acceso.';
+      this.accessErrorState = {
+        kind: 'not_found',
+        title: 'Enlace incompleto',
+        message: 'No se proporcionó un token de acceso válido en la URL.'
+      };
+      this.error = this.accessErrorState.message;
       return;
     }
     this.loading = true;
     this.error = '';
+    this.accessErrorState = undefined;
     this.api.getEventAccessSession(this.token).subscribe({
       next: (session) => {
         this.session = session;
         this.loading = false;
       },
-      error: (error) => {
-        this.error = error.error?.message || 'Link no disponible o expirado.';
-        this.loading = false;
-      }
-    });
+        error: (err) => {
+          this.accessErrorState = this.classifyAccessError(err);
+          this.error = this.accessErrorState.message;
+          this.loading = false;
+        }
+      });
+  }
+
+  private classifyAccessError(err: any): {
+    kind: 'expired' | 'revoked' | 'not_found' | 'forbidden' | 'server_error';
+    title: string;
+    message: string;
+    expiresAt?: string;
+  } {
+    const code = String(err?.error?.code || '').toUpperCase();
+    const status = Number(err?.status || 0);
+    const serverMessage = err?.error?.message;
+    const expiresAt = err?.error?.expiresAt;
+
+    if (code === 'ACCESS_LINK_EXPIRED') {
+      return {
+        kind: 'expired',
+        title: 'Enlace expirado',
+        message: serverMessage || 'Este enlace de acceso ha expirado. Solicita uno nuevo al organizador.',
+        expiresAt
+      };
+    }
+    if (code === 'ACCESS_LINK_REVOKED') {
+      return {
+        kind: 'revoked',
+        title: 'Enlace revocado',
+        message: serverMessage || 'Este enlace de acceso fue desactivado por el organizador.'
+      };
+    }
+    if (code === 'ACCESS_LINK_NOT_FOUND' || code === 'EVENT_NOT_FOUND' || status === 404) {
+      return {
+        kind: 'not_found',
+        title: 'Enlace no encontrado',
+        message: serverMessage || 'No encontramos este enlace de acceso o el evento ya no está disponible.'
+      };
+    }
+    if (status === 401 || status === 403) {
+      return {
+        kind: 'forbidden',
+        title: 'Acceso restringido',
+        message: serverMessage || 'No tienes permisos para acceder a este enlace.'
+      };
+    }
+    return {
+      kind: 'server_error',
+      title: 'No se pudo cargar el acceso',
+      message: serverMessage || 'Ocurrió un error temporal al conectar con el servidor. Intenta recargar en unos momentos.'
+    };
   }
 
   async checkIn(codeOverride?: string, autoConfirm = false): Promise<void> {

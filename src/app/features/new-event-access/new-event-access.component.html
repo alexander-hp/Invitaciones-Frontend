@@ -26,7 +26,22 @@
   <div [style.max-width]="session?.role === 'guest_portal' ? '1060px' : '860px'" style="width: 100%; margin: 0 auto; display: grid; gap: var(--nw-gap); min-width: 0; box-sizing: border-box;">
     <!-- Notifications/Messages -->
     <p *ngIf="loading" class="nw-alert info nw-loading">Cargando acceso...</p>
-    <p *ngIf="error" class="nw-alert error">{{ error }}</p>
+
+    <div *ngIf="!loading && !session && accessErrorState" class="nw-card" style="text-align: center; padding: 32px 24px; display: grid; gap: 10px; justify-items: center;">
+      <span class="nw-pill" [style.background]="accessErrorState.kind === 'server_error' ? 'rgba(245, 158, 11, 0.14)' : 'rgba(220, 38, 38, 0.12)'" [style.color]="accessErrorState.kind === 'server_error' ? '#b45309' : '#b91c1c'" style="font-size: 11px; font-weight: 700; text-transform: uppercase;">
+        {{ accessErrorState.kind === 'expired' ? 'Vigencia vencida' : accessErrorState.kind === 'revoked' ? 'Acceso revocado' : accessErrorState.kind === 'forbidden' ? 'Permisos' : accessErrorState.kind === 'server_error' ? 'Error de conexión' : 'No disponible' }}
+      </span>
+      <h2 style="margin: 0; font-size: 22px; font-weight: 800; color: var(--nw-text);">{{ accessErrorState.title }}</h2>
+      <p style="margin: 0; max-width: 480px; font-size: 14px; color: var(--nw-text-2);">{{ accessErrorState.message }}</p>
+      <p *ngIf="accessErrorState.expiresAt" style="margin: 0; font-size: 12.5px; color: var(--nw-text-3);">
+        Venció el: {{ accessErrorState.expiresAt | date:'medium' }}
+      </p>
+      <button *ngIf="accessErrorState.kind === 'server_error'" type="button" class="nw-btn nw-btn-primary nw-btn-sm" (click)="load()" style="margin-top: 6px;">
+        Reintentar
+      </button>
+    </div>
+
+    <p *ngIf="error && session" class="nw-alert error">{{ error }}</p>
 
     <ng-container *ngIf="session">
       <!-- Event Header Card (Solo para roles operativos de staff; guest_portal usa su propia cabecera editorial) -->
