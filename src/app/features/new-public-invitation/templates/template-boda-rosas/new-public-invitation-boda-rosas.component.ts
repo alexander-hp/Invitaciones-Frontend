@@ -209,7 +209,7 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
   hasSectionMusic(sectionKey: string): boolean {
     if (!this.invitation) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
-    return Boolean(specific || this.invitation.content?.musicUrl);
+    return Boolean(specific);
   }
 
   getSectionSpecificMusicUrl(sectionKey: string): string {

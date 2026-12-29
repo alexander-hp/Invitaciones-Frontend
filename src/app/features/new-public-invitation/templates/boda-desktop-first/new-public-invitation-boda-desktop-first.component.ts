@@ -224,7 +224,7 @@ export class NewPublicInvitationBodaDesktopFirstComponent implements OnInit, Aft
   hasSectionMusic(sectionKey: string): boolean {
     if (!this.invitation) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
-    return Boolean(specific || this.invitation.content?.musicUrl);
+    return Boolean(specific);
   }
 
   getSectionSpecificMusicUrl(sectionKey: string): string {

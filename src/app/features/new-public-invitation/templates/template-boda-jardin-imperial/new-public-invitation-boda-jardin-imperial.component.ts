@@ -221,6 +221,9 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
     if (typeof window === 'undefined') return true;
     try {
       const search = window.location.search || '';
+      if (search.includes('forceIntro=1')) {
+        return false;
+      }
       if (search.includes('preview=true') || search.includes('clean=1') || search.includes('editTexts=1')) {
         return true;
       }
@@ -347,7 +350,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   hasSectionMusic(sectionKey: string): boolean {
     if (!this.invitation) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
-    return Boolean(specific || this.invitation.content?.musicUrl);
+    return Boolean(specific);
   }
 
   getSectionSpecificMusicUrl(sectionKey: string): string {
