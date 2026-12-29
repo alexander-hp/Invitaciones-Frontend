@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import { calendarDateRange } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
 import * as AOS from 'aos';
@@ -94,14 +95,34 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
   introFinished = false;
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.refreshMusicTrackTitle();
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.envelopeOpened = true;
       if (!this.rsvp.name && this.verifiedGuest.name) {

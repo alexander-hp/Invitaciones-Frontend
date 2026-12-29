@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
 import * as AOS from 'aos';
 import * as confettiNamespace from 'canvas-confetti';
@@ -93,8 +94,27 @@ export class NewPublicInvitationBodaVillaPerleComponent implements OnInit, OnCha
   introFinished = false;
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
     }
@@ -105,6 +125,7 @@ export class NewPublicInvitationBodaVillaPerleComponent implements OnInit, OnCha
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.refreshMusicTrackTitle();
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.envelopeOpened = true;
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;

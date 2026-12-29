@@ -15,7 +15,7 @@
       </span>
       <span class="ji-audio-meta">
         <span class="ji-audio-eyebrow">{{ isPlayingMusic ? 'SONANDO AHORA' : 'AMBIENTACIÓN' }}</span>
-        <span class="ji-audio-label">{{ isPlayingMusic ? 'L’Orangerie Suite' : 'Activar Música' }}</span>
+        <span class="ji-audio-label" [title]="isPlayingMusic ? musicTrackTitle : 'Activar Música'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">{{ isPlayingMusic ? musicTrackTitle : 'Activar Música' }}</span>
       </span>
       <span *ngIf="isPlayingMusic" class="ji-eq-bars" aria-hidden="true">
         <i></i><i></i><i></i><i></i>

@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import {
   Component,
   ElementRef,
@@ -127,8 +128,27 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   private resizeListener?: () => void;
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     const inPreviewOrIframe = this.isEditorOrPreviewContext();
     if (inPreviewOrIframe || this.verifiedGuest) {
       this.gatefoldOpened = true;
@@ -139,6 +159,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.refreshMusicTrackTitle();
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.triggerGatefoldOpen();
       if (!this.rsvp.name && this.verifiedGuest.name) {
