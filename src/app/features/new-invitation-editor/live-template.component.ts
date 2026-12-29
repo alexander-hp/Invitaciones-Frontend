@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { invitationChoices } from '../../shared/invitation-choices';
 import { jumpToSection, watchSections } from '../../core/preview-sections';
@@ -65,7 +65,8 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   private source='';
   constructor(private sanitizer:DomSanitizer, private zone:NgZone){}
 
-  ngOnChanges():void {
+  ngOnChanges(changes: SimpleChanges):void {
+    if (changes['busy'] && Object.keys(changes).length === 1) return;
     const id = this.invitation._id || this.invitation.id || '';
     const url = draftPreviewUrl(id,{tpl:this.invitation.content.template,mode:'template'})+'&studio=1&texts='+encodeURIComponent(this.texts);
     if (this.source !== url) { this.source=url; this.reload(); }

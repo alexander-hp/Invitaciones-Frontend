@@ -1,7 +1,36 @@
+import { fakeAsync, tick } from '@angular/core/testing';
 import { throwError } from 'rxjs';
 import { NewInvitationEditorComponent } from './new-invitation-editor.component';
 
 describe('Invitation draft reconnection', () => {
+  it('ignores focus, read-only clicks and duplicate change events without delaying a real save', fakeAsync(() => {
+    const editor = new NewInvitationEditorComponent(null!, null!, null!, null!, null!);
+    const state = editor as any;
+    state.invitation = { content: { headline: 'Inicial' } };
+    state.editorReady = true;
+    spyOn(state, 'invitationUpdatePayload').and.callFake(() => state.invitation.content);
+    spyOn(state, 'flushLocalDraft');
+    const save = spyOn(state, 'runAutoSave');
+    state.captureAutoSaveBaseline();
+    const input = document.createElement('input');
+    const button = document.createElement('button');
+    for (const target of [input, button]) editor.onEditorInteraction({ type: 'click', target } as unknown as Event);
+    expect(editor.autoSaveStatus).toBe('idle');
+    expect(editor.previewChange).toBe(0);
+    state.invitation.content.headline = 'Cambio';
+    editor.onEditorInteraction({ type: 'input', target: input } as unknown as Event);
+    tick(600);
+    editor.onEditorInteraction({ type: 'change', target: input } as unknown as Event);
+    editor.onEditorInteraction({ type: 'click', target: button } as unknown as Event);
+    tick(300);
+    expect(editor.previewChange).toBe(1);
+    expect(save).toHaveBeenCalledTimes(1);
+    state.invitation.content.headline = 'Cambio desde botón';
+    editor.onEditorInteraction({ type: 'click', target: button } as unknown as Event);
+    tick(900);
+    expect(save).toHaveBeenCalledTimes(2);
+  }));
+
   it('requires a nonblank shared PIN only for private invitations using an event PIN', () => {
     const editor = new NewInvitationEditorComponent(null!, null!, null!, null!, null!);
     const gate = {requirePin:true, pinMode:'event', eventPin:'  '};

@@ -1,0 +1,37 @@
+.venue-moments { min-width: 0; }
+.venue-moment {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr));
+  gap: 10px;
+  align-items: end;
+  padding-block: 12px;
+  border-top: 1px solid var(--nw-border, #e5ded7);
+}
+.venue-moment input { width: 100%; }
+.venue-clock { display: block; position: relative; }
+.venue-clock input[type=time] { cursor: pointer; padding-right: 38px !important; }
+.venue-clock input::-webkit-calendar-picker-indicator { display: none; }
+.venue-clock lucide-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #853948;
+  pointer-events: none;
+}
+.venue-moment small { grid-column: 1 / -1; }
+.moment-actions { display: flex; gap: 4px; align-items: center; justify-content: flex-end; min-height: 46px; }
+.moment-actions button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid var(--nw-border, #e5ded7);
+  border-radius: 7px;
+  color: #673c47;
+  cursor: pointer;
+}
+.moment-actions button:hover:not(:disabled) { background: #f9ede7; }
+.moment-actions button:disabled { opacity: .35; cursor: default; }
+.moment-actions button:last-child { color: #a02d3d; }

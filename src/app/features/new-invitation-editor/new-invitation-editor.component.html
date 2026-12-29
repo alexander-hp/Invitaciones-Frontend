@@ -16,7 +16,7 @@
 
   <aside class="nw-sidebar" [class.open]="sidebarOpen" app-new-sidebar></aside>
 
-  <main class="nw-main edit-paper invitation-studio" [class.editing-form]="editingForm" (input)="scheduleAutoSave()" (change)="scheduleAutoSave()"
+  <main class="nw-main edit-paper invitation-studio" [class.editing-form]="editingForm" (input)="onEditorInteraction($event)" (change)="onEditorInteraction($event)"
     (click)="onEditorInteraction($event)">
     <!-- Floating Toast Notifications (Top Right, non-blocking) -->
     <div class="nw-toast-container" *ngIf="loading || error || message || assetMessage">

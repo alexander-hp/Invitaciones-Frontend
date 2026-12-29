@@ -137,7 +137,9 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (!this.invitation) return;
     this.invitation.updatedAt = revision;
     // The modal opens only after the current form is synchronized.
-    this.lastAutoSavedPayload = JSON.stringify(this.invitationUpdatePayload());
+    const payload = this.invitationUpdatePayload();
+    this.lastAutoSavedPayload = JSON.stringify(payload);
+    this.lastEditorInput = JSON.stringify([payload, this.event?.date, this.event?.time]);
     this.autoSaveStatus = 'saved';
     this.lastTextSave = revision;
     this.confirmedSave = 'Textos guardados automáticamente';
@@ -384,7 +386,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   setActiveTab(tab: string, scrollToEditor = false): void {
     this.mobilePreview=false;
     if (tab==='plans' && this.activeTab==='plans') this.plansTab?.showMethods();
-    if (this.invitation && tab !== this.activeTab) {
+    if (this.autoSaveTimer && tab !== this.activeTab) {
       this.scheduleAutoSave(0);
     }
     this.activeTab = tab;
@@ -850,12 +852,21 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     }
   }
 
-  scheduleAutoSave(delay = 900): void {
-    this.previewChange++;
+  private lastEditorInput = '';
+
+  scheduleAutoSave(delay = 900, fromInteraction = false): void {
     if (!this.invitation || this.loading || this.recovery || this.destroyedEditor) return;
     if (!this.editorReady) {
       this.autoSaveQueued = true;
       return;
+    }
+    // Some controls edit the model on click, others fire both input and change.
+    // Compare the stored fields, not UI state or server revision timestamps.
+    const fingerprint = JSON.stringify([this.invitationUpdatePayload(), this.event?.date, this.event?.time]);
+    if (fromInteraction && fingerprint === this.lastEditorInput) return;
+    if (fingerprint !== this.lastEditorInput) {
+      this.lastEditorInput = fingerprint;
+      this.previewChange++;
     }
     if (this.localTimer) clearTimeout(this.localTimer);
     this.localTimer = setTimeout(() => this.flushLocalDraft(), Math.min(220, delay));
@@ -873,10 +884,10 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
-    if (!target) return;
+    if (!target || (event.type === 'click' && !target.closest('button, [role="button"]'))) return;
     if (target.closest('app-editor-audio-preview, app-live-template, .mobile-dock, .track-link, .access-inbox, .access-detail summary')) return;
-    if (target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
-    this.scheduleAutoSave();
+    if (event.type === 'click' && target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
+    this.scheduleAutoSave(900, true);
   }
 
   eventTypeIcon(type?: string): string {
@@ -1171,7 +1182,9 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   private captureAutoSaveBaseline(): void {
     if (!this.invitation) return;
-    this.lastAutoSavedPayload = JSON.stringify(this.invitationUpdatePayload());
+    const payload = this.invitationUpdatePayload();
+    this.lastAutoSavedPayload = JSON.stringify(payload);
+    this.lastEditorInput = JSON.stringify([payload, this.event?.date, this.event?.time]);
     this.lastAutoSavedEventSettings = JSON.stringify(this.getCleanSongRequestSettings());
     this.lastAutoSavedEventDate = this.event?.date || '';
     this.lastAutoSavedEventTime = this.event?.time || '';
@@ -1394,7 +1407,6 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       }
     };
     const finish = () => {
-      this.previewChange++;
       this.lastAutoSavedEventSettings = settings;
       this.lastAutoSavedEventDate = snapshot.event.date;
       this.lastAutoSavedEventTime = snapshot.event.time;
@@ -2562,6 +2574,11 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       } else {
         this.invitation.content.locations = [];
       }
+    }
+
+    for (const location of this.invitation.content.locations) {
+      if (location.time && !location.schedule?.length) location.schedule = [location.time];
+      delete location.time;
     }
 
     // Auto-extraer Itinerario si no existe o está vacío

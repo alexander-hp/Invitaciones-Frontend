@@ -78,14 +78,29 @@
               <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addSchedule(i)"
                 [disabled]="(location.schedule?.length || 0) >= 14">+ Añadir horario</button>
             </header>
-            <div *ngIf="location.schedule?.length; else noLocationSchedule" class="nw-repeat-list">
-              <div *ngFor="let schedule of location.schedule; let scheduleIndex = index; trackBy: trackByIndex" class="nw-repeat-row">
-                <span class="nw-repeat-number">{{ scheduleIndex + 1 }}</span>
-                <input class="nw-input" maxlength="160" [attr.aria-label]="'Horario '+(scheduleIndex+1)" [ngModel]="schedule" (ngModelChange)="updateSchedule(i, scheduleIndex, $event)" placeholder="Ej. Ceremonia: 18:00">
-                <div class="nw-repeat-actions"><button type="button" (click)="moveSchedule(i, scheduleIndex, -1)" [disabled]="scheduleIndex === 0" title="Subir">↑</button><button type="button" (click)="moveSchedule(i, scheduleIndex, 1)" [disabled]="scheduleIndex === (location.schedule?.length || 0) - 1" title="Bajar">↓</button><button type="button" class="danger" (click)="removeSchedule(i, scheduleIndex)" title="Quitar horario">×</button></div>
-              </div>
+            <div class="venue-moments" *ngIf="location.schedule?.length">
+              <ng-container *ngFor="let schedule of location.schedule; let j = index; trackBy: trackByIndex">
+                <div class="venue-moment" *ngIf="scheduleFields(schedule) as moment">
+                  <label class="nw-label">Hora
+                    <span class="venue-clock">
+                      <input class="nw-input" #clock type="time" [ngModel]="moment.time" (click)="openClock(clock)"
+                        [disabled]="moment.label.length > 154 && !moment.time" (ngModelChange)="updateSchedule(location, j, moment.label, $event)">
+                      <lucide-icon name="clock" [size]="18" aria-hidden="true"></lucide-icon>
+                    </span>
+                  </label>
+                  <label class="nw-label">Momento (opcional)
+                    <input class="nw-input" type="text" [maxlength]="moment.time ? 154 : 160" placeholder="Ej. Ceremonia"
+                      [ngModel]="moment.label" (ngModelChange)="updateSchedule(location, j, $event, moment.time)">
+                  </label>
+                  <div class="moment-actions">
+                    <button type="button" (click)="moveSchedule(i,j,-1)" [disabled]="j===0" title="Subir horario" aria-label="Subir horario"><lucide-icon name="arrow-up" [size]="17"></lucide-icon></button>
+                    <button type="button" (click)="moveSchedule(i,j,1)" [disabled]="j===(location.schedule?.length || 0)-1" title="Bajar horario" aria-label="Bajar horario"><lucide-icon name="arrow-down" [size]="17"></lucide-icon></button>
+                    <button type="button" (click)="removeSchedule(i,j)" title="Quitar horario" aria-label="Quitar horario"><lucide-icon name="trash-2" [size]="17"></lucide-icon></button>
+                  </div>
+                  <small *ngIf="moment.label.length > 154 && !moment.time">Acorta el texto a 154 caracteres para añadir la hora.</small>
+                </div>
+              </ng-container>
             </div>
-            <ng-template #noLocationSchedule><p class="nw-repeat-empty">Ejemplo: Ceremonia 17:30, Recepción 19:00.</p></ng-template>
           </section>
 
           <details class="form-fold nw-form-wide">

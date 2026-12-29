@@ -7,7 +7,8 @@ const manualHint = 'No se pudo identificar el lugar. Completa el nombre y la dir
 
 @Component({
   selector: 'app-editor-locations-tab',
-  templateUrl: './editor-locations-tab.component.html'
+  templateUrl: './editor-locations-tab.component.html',
+  styleUrls: ['./editor-locations-tab.component.css']
 })
 export class EditorLocationsTabComponent {
   @Input() invitation!: InvitationModel;
@@ -74,18 +75,31 @@ export class EditorLocationsTabComponent {
     }
   }
 
-  addSchedule(index: number, value = ''): void {
-    const location = this.invitation.content.locations?.[index];
-    if (!location || (location.schedule?.length || 0) >= 14) return;
-    location.schedule = [...(location.schedule || []), value];
-    if (value) this.locationChanged.emit();
+  openClock(input: HTMLInputElement & { showPicker?: () => void }): void {
+    input.focus();
+    try {
+      input.showPicker?.();
+    } catch {
+      // Keep the native keyboard editor available in embedded browsers.
+    }
   }
 
-  updateSchedule(index: number, scheduleIndex: number, value: string): void {
+  // The API stores one display line per moment. Keep free text and ranges intact.
+  scheduleFields(line: string) {
+    const match = /^(?:(.*?)\s+)?([01]?\d|2[0-3]):([0-5]\d)$/.exec(line);
+    if (!match || /\d:\d|[-–—]$/.test(match[1] || '')) return { label: line, time: '' };
+    return { label: match[1] || '', time: match[2].padStart(2, '0') + ':' + match[3] };
+  }
+
+  addSchedule(index: number): void {
     const location = this.invitation.content.locations?.[index];
-    if (!location) return;
-    location.schedule = [...(location.schedule || [])];
-    location.schedule[scheduleIndex] = value;
+    if (!location || (location.schedule?.length || 0) >= 14) return;
+    location.schedule = [...(location.schedule || []), ''];
+  }
+
+  updateSchedule(location: InvitationLocation, index: number, label: string, time: string): void {
+    if (!location.schedule) return;
+    location.schedule[index] = time ? [label, time].filter(Boolean).join(' ') : label;
   }
 
   removeSchedule(index: number, scheduleIndex: number): void {
