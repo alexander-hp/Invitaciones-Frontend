@@ -358,10 +358,7 @@
               <select *ngIf="layer.binding === 'selfReg.companions'"
                 [(ngModel)]="selfRegCompanions" name="selfRegCompanions"
                 class="nw-pub-access-field-input nw-pub-access-field-select">
-                <option [ngValue]="1">1 pase (Solo yo)</option>
-                <option [ngValue]="2">2 pases (+1 acompañante)</option>
-                <option [ngValue]="3">3 pases (+2 acompañantes)</option>
-                <option [ngValue]="4">4 pases (+3 acompañantes)</option>
+                <option *ngFor="let n of accessPassOptions" [ngValue]="n">{{n===1?'1 pase (solo yo)':n+' pases'}}</option>
               </select>
             </div>
           </div>
@@ -485,7 +482,7 @@
             <button type="button" class="nw-pub-access-link-btn" (click)="toggleAccessGateView('register')"
               [style.color]="accessAccentColor"
               [style.font-family]="getAccessGateBodyFont()">
-              ¿No estás en la lista? Solicitar invitación / Auto-registro →
+              {{accessScreenDesign?.selfRegRequireApproval===false?'Registrarme':'Solicitar acceso'}}
             </button>
           </div>
         </ng-container>
@@ -535,10 +532,7 @@
             <select id="selfreg-companions" name="companions" [(ngModel)]="selfRegCompanions"
               class="nw-pub-access-input nw-pub-access-select" [style.font-family]="getAccessGateBodyFont()"
               [ngStyle]="getAccessGateInputStyle()">
-              <option [ngValue]="1">1 pase (Solo yo)</option>
-              <option [ngValue]="2">2 pases (+1 acompañante)</option>
-              <option [ngValue]="3">3 pases (+2 acompañantes)</option>
-              <option [ngValue]="4">4 pases (+3 acompañantes)</option>
+              <option *ngFor="let n of accessPassOptions" [ngValue]="n">{{n===1?'1 pase (solo yo)':n+' pases'}}</option>
             </select>
 
             <button type="submit" class="nw-pub-access-submit-btn nw-pub-access-btn-sheen" [disabled]="selfRegSubmitting"
@@ -558,7 +552,7 @@
           </form>
 
           <div *ngIf="selfRegSubmitted" style="margin-top: 16px; text-align: center;">
-            <div class="nw-pub-access-alert success" style="font-size: 13.5px; line-height: 1.5; padding: 14px;">
+            <div class="nw-pub-access-alert success" role="status" style="font-size: 13.5px; line-height: 1.5; padding: 14px;">
               ✓ {{ selfRegMessage }}
             </div>
             <button type="button" class="nw-pub-access-link-btn" (click)="toggleAccessGateView('login')"
@@ -570,7 +564,7 @@
         </ng-container>
 
         <div *ngIf="error" class="nw-pub-access-alert error" role="alert">{{ error }}</div>
-        <div *ngIf="success" class="nw-pub-access-alert success" role="status">{{ success }}</div>
+        <div *ngIf="success && !selfRegSubmitted" class="nw-pub-access-alert success" role="status">{{ success }}</div>
 
         <!-- SELLO / PIE DE EDICIÓN DE LA PLANTILLA -->
         <div class="nw-pub-access-edition-footer"

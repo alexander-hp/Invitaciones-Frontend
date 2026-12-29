@@ -6,7 +6,7 @@ import { invitationChoices } from '../../shared/invitation-choices';
 import { moduleGroups, moduleActive, moduleLocked, moduleRows, changeModule, features, optionalKey } from '../../shared/invitation-modules';
 import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService } from '../../core/api.service';
+import { ApiService, InvitationAccessRequest } from '../../core/api.service';
 import { ConfirmDialogService } from '../../core/confirm-dialog.service';
 import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { AssetFolder, EventAgendaItem, EventModel, EventPayload, ExternalContent, GuestModel, InvitationAccessMode, InvitationLocation, InvitationModel, PaymentPackage, PlaceSearchResult, PlanDefinition, TemplateModel, CustomTemplateSubmission, SongRequestSettings, VisualInvitationDesign, VisualAccessScreenDesign } from '../../core/models';
@@ -17,7 +17,7 @@ import { applyPaletteToVisualDesign, InvitationPaletteColors, paletteFromVisualD
 @Component({
   selector: 'app-new-invitation-editor',
   templateUrl: './new-invitation-editor.component.html',
-  styleUrls: ['./invitation-steps.css', '../../shared/invitation-choices.css', './invitation-flow.css']
+  styleUrls: ['./invitation-steps.css', '../../shared/invitation-choices.css', './invitation-flow.css', './access-settings.css']
 })
 export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   @ViewChild(EditorPlansTabComponent) plansTab?: EditorPlansTabComponent;
@@ -389,6 +389,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.scheduleAutoSave(0);
     }
     this.activeTab = tab;
+    if (tab === 'access' || tab === 'all') this.loadRequests();
     this.collapsedSections[tab]=false;
     this.sectionsNavigatorCollapsed = true;
     if (tab === 'plans') {
@@ -744,10 +745,49 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     });
   }
 
+  accessRequests: InvitationAccessRequest[] = [];
+  accessBusy = false;
+  requestMessage = '';
+  readonly accessChoices = [
+    {mode:'public', name:'Con enlace', icon:'link', description:'Cualquiera con el enlace.'},
+    {mode:'guest_list', name:'Lista cerrada', icon:'users', description:'Solo tus invitados.'},
+    {mode:'specific_users', name:'Por grupo', icon:'layers', description:'Solo contactos autorizados.'}
+  ] as const;
+
+  get privateAccess(): boolean {
+    return this.invitation?.accessMode === 'guest_list' || this.invitation?.accessMode === 'specific_users';
+  }
+
+  loadRequests(): void {
+    if (this.accessBusy || !this.invitation || this.invitation.status !== 'published') return;
+    this.accessBusy = true;
+    this.requestMessage = '';
+    this.api.invitationRequests(this.getInvitationId(this.invitation)).subscribe({
+      next: ({requests}) => { this.accessBusy = false; this.accessRequests = requests; },
+      error: () => { this.accessBusy = false; this.requestMessage = 'No se pudieron cargar las solicitudes. Vuelve a intentar.'; }
+    });
+  }
+
+  reviewRequest(row: InvitationAccessRequest, approve: boolean): void {
+    if (this.accessBusy || !this.invitation) return;
+    this.accessBusy = true;
+    this.requestMessage = '';
+    this.api.reviewInvitationRequest(this.getInvitationId(this.invitation), row._id, approve).subscribe({
+      next: () => {
+        this.accessBusy = false;
+        this.accessRequests = this.accessRequests.filter(r => r._id !== row._id);
+        this.requestMessage = approve
+          ? row.name + ' ya está en la lista. Comparte su pase desde Comunicación.'
+          : 'Solicitud rechazada.';
+        if (approve) this.loadGuestsForEvent();
+      },
+      error: err => { this.accessBusy = false; this.requestMessage = err.error?.message || 'No se pudo atender la solicitud.'; }
+    });
+  }
+
   setAccessModeGuarded(mode: InvitationAccessMode): void {
     if (!this.invitation) return;
     if ((mode === 'guest_list' || mode === 'specific_users') && !this.hasPlanFeature('private_access')) {
-      this.invitation.accessMode = 'public';
       this.openUpgradeForFeature('private_access', 'Acceso privado / Lista cerrada');
       return;
     }
@@ -762,6 +802,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       return;
     }
     this.accessScreen.requirePin = checked;
+    if (checked) this.accessScreen.pinMode ||= 'individual';
     this.scheduleAutoSave();
   }
 
@@ -772,6 +813,10 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       return;
     }
     this.accessScreen.allowSelfRegistration = checked;
+    if (checked) {
+      this.accessScreen.selfRegRequireApproval ??= true;
+      this.accessScreen.selfRegMaxGuests ||= 1;
+    }
     this.scheduleAutoSave();
   }
 
@@ -830,7 +875,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    if (target.closest('app-editor-audio-preview, app-live-template, .mobile-dock, .track-link')) return;
+    if (target.closest('app-editor-audio-preview, app-live-template, .mobile-dock, .track-link, .access-inbox, .access-detail summary')) return;
     if (target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
@@ -925,6 +970,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         }
         this.loading = false;
         this.loadDraft();
+        if (this.activeTab === 'access' || this.activeTab === 'all') this.loadRequests();
         setTimeout(() => {
           this.scrollToEditor();
         }, 120);
@@ -1289,7 +1335,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       return;
     }
     this.flushLocalDraft();
-    const reason = this.getRsvpDeadlineValidationError() || this.getDigitalEnvelopeValidationError();
+    const reason = this.accessPinError || this.getRsvpDeadlineValidationError() || this.getDigitalEnvelopeValidationError();
     if (reason) {
       this.autoSaveStatus = 'paused';
       this.autoSaveBlockedReason = 'Completa el dato marcado: ' + reason;
@@ -1413,11 +1459,23 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     else open();
   }
 
+  get accessPinError(): string {
+    const gate = this.invitation?.content.accessScreen;
+    return this.privateAccess && gate?.requirePin && gate.pinMode === 'event' && !gate.eventPin?.trim()
+      ? 'Escribe o genera el NIP del evento.' : '';
+  }
+
   save(afterSave?: () => void, abort?: () => void): void {
     if (!this.invitation) { abort?.(); return; }
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = undefined;
     this.flushLocalDraft();
+    if (this.accessPinError) {
+      this.activeTab = 'access';
+      this.error = this.accessPinError;
+      abort?.();
+      return;
+    }
     const deadlineError = this.getRsvpDeadlineValidationError();
     if (deadlineError) {
       this.activeTab = 'rsvp';
@@ -1457,6 +1515,11 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (!this.invitation) return;
     this.flushLocalDraft();
     if (this.publishing || this.saving || this.autoSaveInFlight) return;
+    if (this.accessPinError) {
+      this.activeTab = 'access';
+      this.error = this.accessPinError;
+      return;
+    }
     if (!this.hasSelectedDesign) {
       this.goToDesignChoice('Antes de publicar, elige cómo quieres diseñar tu invitación. Puedes cambiar de método después sin perder los datos del evento.');
       return;
@@ -2563,7 +2626,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         selfRegGroup: 'Solicitudes de Acceso',
         selfRegRequireApproval: true,
         selfRegMaxGuests: 1,
-        selfRegSuccessMessage: '¡Solicitud enviada con éxito! Te notificaremos cuando sea aprobada.'
+        selfRegSuccessMessage: ''
       };
     }
   }

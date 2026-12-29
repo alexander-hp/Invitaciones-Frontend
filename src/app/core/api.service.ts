@@ -93,6 +93,14 @@ import {
   WhatsAppStatusResponse
 } from './models';
 
+export interface InvitationAccessRequest {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  companions: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   textDraft(id: string, template: string) {
@@ -824,6 +832,14 @@ export class ApiService {
     return this.http.post<{ message: string; guest?: GuestAccessResponse['guest']; guestSessionToken?: string }>(`${this.apiUrl}/invitations/public/${slug}/guest-access`, payload);
   }
 
+  invitationRequests(id: string) {
+    return this.http.get<{requests: InvitationAccessRequest[]}>(`${this.apiUrl}/invitations/${id}/access-requests`);
+  }
+
+  reviewInvitationRequest(id: string, request: string, approve: boolean) {
+    return this.http.post<{approved:boolean}>(`${this.apiUrl}/invitations/${id}/access-requests/${request}`, {approve});
+  }
+
   selfRegisterGuest(slug: string, payload: {
     name: string;
     phone?: string;
@@ -833,8 +849,8 @@ export class ApiService {
     notes?: string;
     group?: string;
     status?: string;
-  }): Observable<{ ok: boolean; isNew?: boolean; guest: GuestAccessResponse['guest']; guestSessionToken?: string; message: string }> {
-    return this.http.post<{ ok: boolean; isNew?: boolean; guest: GuestAccessResponse['guest']; guestSessionToken?: string; message: string }>(
+  }) {
+    return this.http.post<{ ok: boolean; pending?: boolean; isNew?: boolean; guest?: GuestAccessResponse['guest']; guestSessionToken?: string; message: string }>(
       `${this.apiUrl}/invitations/public/${slug}/self-register-guest`,
       payload
     );

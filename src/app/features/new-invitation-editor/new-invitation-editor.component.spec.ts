@@ -2,6 +2,21 @@ import { throwError } from 'rxjs';
 import { NewInvitationEditorComponent } from './new-invitation-editor.component';
 
 describe('Invitation draft reconnection', () => {
+  it('requires a nonblank shared PIN only for private invitations using an event PIN', () => {
+    const editor = new NewInvitationEditorComponent(null!, null!, null!, null!, null!);
+    const gate = {requirePin:true, pinMode:'event', eventPin:'  '};
+    editor.invitation = {accessMode:'guest_list',content:{accessScreen:gate}} as any;
+    expect(editor.accessPinError).toBeTruthy();
+    gate.eventPin = '5432';
+    expect(editor.accessPinError).toBe('');
+    gate.eventPin = '';
+    gate.pinMode = 'individual';
+    expect(editor.accessPinError).toBe('');
+    gate.pinMode = 'event';
+    editor.invitation!.accessMode = 'public';
+    expect(editor.accessPinError).toBe('');
+  });
+
   function failedSave(status: number) {
     const api = { saveEditorDraft: () => throwError(() => ({ status, error: {} })) };
     const editor = new NewInvitationEditorComponent(null!, null!, api as any, null!, null!);

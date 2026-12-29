@@ -1630,33 +1630,26 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (this.isPreviewMode) {
       this.error = '';
       this.selfRegSubmitted = true;
-      this.success = 'Modo prueba: no se registró ningún invitado.';
+      this.selfRegMessage = this.success = 'Modo prueba: no se registró ningún invitado.'
       return;
     }
     this.selfRegSubmitting = true;
     this.error = '';
     this.success = '';
 
-    const requireApproval = this.accessScreenDesign?.selfRegRequireApproval !== false;
-    const assignedGroup = this.accessScreenDesign?.selfRegGroup || 'Solicitudes de Acceso';
-    const status = requireApproval ? 'pending' : 'confirmed';
-
     this.api.selfRegisterGuest(slug, {
       name: this.selfRegName.trim(),
       email: this.selfRegEmail.trim(),
       phone: this.selfRegPhone.trim() || undefined,
-      companions: Math.max(0, this.selfRegCompanions - 1),
-      group: assignedGroup,
-      status
+      companions: Math.max(0, this.selfRegCompanions - 1)
     }).subscribe({
       next: (res) => {
         this.selfRegSubmitting = false;
         this.selfRegSubmitted = true;
-        const defaultSuccess = '¡Solicitud recibida! Los organizadores revisarán tu petición y te enviarán tu NIP y pase por correo.';
-        this.selfRegMessage = this.accessScreenDesign?.selfRegSuccessMessage || defaultSuccess;
+        this.selfRegMessage = res.pending ? (this.accessScreenDesign?.selfRegSuccessMessage || res.message) : res.message;
         this.success = this.selfRegMessage;
 
-        if (!requireApproval && res.guestSessionToken) {
+        if (res.guestSessionToken && res.guest) {
           this.verifiedGuest = res.guest;
           this.guestSessionToken = res.guestSessionToken;
           sessionStorage.setItem(this.guestSessionStorageKey(slug), res.guestSessionToken);
@@ -1797,11 +1790,16 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   get accessRequirePin(): boolean {
-    return Boolean(this.effectiveAccessDesign?.requirePin);
+    return Boolean(this.accessScreenDesign?.requirePin);
   }
 
   get accessAllowSelfRegistration(): boolean {
-    return this.effectiveAccessDesign?.allowSelfRegistration !== false;
+    return this.accessScreenDesign?.allowSelfRegistration === true;
+  }
+
+  get accessPassOptions(): number[] {
+    const max = Math.min(10, Math.max(1, Number(this.accessScreenDesign?.selfRegMaxGuests) || 1));
+    return Array.from({length:max}, (_,i)=>i+1);
   }
 
   get currentAccessPreset(): TemplateAccessScreenPreset {
@@ -2199,6 +2197,11 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   getAccessGateSelfRegSubtitle(): string {
+    if (this.accessScreenDesign?.selfRegRequireApproval === false &&
+        (!this.effectiveAccessDesign?.selfRegSubtitle ||
+          this.effectiveAccessDesign.selfRegSubtitle === this.currentAccessPreset.texts.selfRegSubtitle)) {
+      return 'Completa tus datos para registrarte en la lista de invitados.';
+    }
     return this.effectiveAccessDesign?.selfRegSubtitle
       || this.currentAccessPreset.texts.selfRegSubtitle;
   }

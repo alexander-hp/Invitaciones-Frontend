@@ -1,0 +1,61 @@
+.access-settings {
+  min-width:0;
+  padding:22px;
+  background:white;
+  color:#36282a;
+  border:1px solid #eaded8;
+  border-radius:8px;
+  font-size:15px;
+  overflow-wrap:anywhere;
+}
+.access-settings h3 { margin:0 0 16px; font-size:18px }
+.access-settings small { display:block; color:#6b5957; font-size:14px; line-height:1.45; margin-top:4px }
+.access-modes,.access-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr)); gap:10px }
+.access-modes button {
+  background:#fff;
+  border:1px solid #e0d5d0;
+  border-radius:8px;
+  padding:14px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  text-align:left;
+  gap:9px;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+}
+.access-settings button:focus-visible,.access-settings summary:focus-visible { outline:3px solid #bb8693; outline-offset:2px }
+.access-modes button[aria-pressed=true],.access-modes button:hover { border-color:#8d384c; color:#85384a; background:#fcf3f3 }
+.access-modes button[aria-pressed=true] { box-shadow:inset 0 0 0 1px #8d384c }
+.access-modes span { grid-column:1/-1 }
+.access-settings lucide-icon { display:flex; width:21px; height:21px; flex:none; justify-content:center; align-items:center }
+.access-modes button { align-items:center; grid-template-columns:minmax(0,1fr) 21px }
+.access-modes .chosen { grid-area:1/2; visibility:hidden }
+.access-modes [aria-pressed=true] .chosen { visibility:visible }
+.access-line,.access-switch,.access-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px }
+.access-line { margin:8px 0; font-size:14px; color:#674f50 }
+.access-inbox { background:#f4f7f5; padding:2px 14px; border-radius:8px; margin:6px 0 12px }
+.access-inbox strong { color:#24624e }
+.access-inbox p { margin:4px 0 12px; font-size:14px }
+.applicant { padding:12px 0; border-top:1px solid #dce4df }
+.applicant span { min-width:0 }
+.access-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:4px; border:0; background:none; color:#85384a; font:600 14px/1.4 Arial; cursor:pointer; max-width:100%; white-space:normal }
+.access-switch,.access-detail { border-top:1px solid #eee4de; cursor:pointer }
+.access-switch { padding:17px 0; flex-wrap:nowrap }
+.access-switch .nw-switch input:checked + span { background:#266c55; border-color:#266c55 }
+.access-options { padding:12px 14px; background:#faf7f5; border-radius:8px; margin-bottom:12px }
+.access-options .access-switch { border:0; padding:0 0 15px }
+.access-grid label { display:grid; align-content:start; gap:6px; font-weight:600; font-size:14px; min-width:0 }
+.access-grid :is(input,select,textarea) { min-width:0; width:100%; box-sizing:border-box; font-size:16px; font-weight:400 }
+.access-grid .wide { grid-column:1/-1 }
+.access-detail summary { font-weight:600; padding:15px 0 }
+.access-detail .access-grid { padding-bottom:14px }
+@media(max-width:740px) {
+  .access-settings { padding:14px }
+  .access-modes { grid-template-columns:1fr }
+  .access-modes button { grid-template-columns:21px minmax(0,1fr) 21px; padding:12px }
+  .access-modes span { grid-column:2 }
+  .access-modes .chosen { grid-area:1/3 }
+  .access-actions { width:100%; gap:6px }
+  .access-actions button { flex:1; padding-inline:8px }
+}
