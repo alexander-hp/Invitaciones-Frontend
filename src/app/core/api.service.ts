@@ -810,6 +810,11 @@ export class ApiService {
     return this.http.get<{ invitation: InvitationModel }>(`${this.apiUrl}/invitations/public/${slug}`, { params, headers });
   }
 
+  getDraftPreview(id: string, visual: boolean): Observable<{ invitation: InvitationModel }> {
+    const params = new HttpParams().set('mode', visual ? 'visual' : 'template');
+    return this.http.get<{ invitation: InvitationModel }>(`${this.apiUrl}/invitations/${encodeURIComponent(id)}/preview`, { params });
+  }
+
   getInvitationPreview(slug: string): Observable<{ invitation: InvitationModel }> {
     const params = new HttpParams().set('_v', Date.now().toString());
     return this.http.get<{ invitation: InvitationModel }>(`${this.apiUrl}/invitations/preview/${slug}`, { params });

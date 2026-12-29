@@ -292,6 +292,15 @@
 
 .nw-preview-short { display: none; }
 
+.draft-context {
+  padding: 6px 12px 0;
+  font: 500 12px/1.4 system-ui, sans-serif;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .nw-draft-preview-bar-inner {
   box-sizing: border-box;
   flex-wrap: wrap;

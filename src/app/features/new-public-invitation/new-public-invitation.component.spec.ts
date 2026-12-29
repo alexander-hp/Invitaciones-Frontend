@@ -1,5 +1,6 @@
 import { convertToParamMap } from '@angular/router';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { draftPreviewUrl } from '../../core/draft-preview';
 import { NewPublicInvitationComponent } from './new-public-invitation.component';
 
 describe('NewPublicInvitationComponent public loading', () => {
@@ -28,6 +29,51 @@ describe('NewPublicInvitationComponent public loading', () => {
     expect(component.invitation).toBeUndefined();
     expect(component.error).toBe('No publicada');
     expect(api.listInvitations).not.toHaveBeenCalled();
+  });
+
+  it('loads an unpublished visual preview by id without needing a public slug', () => {
+    const draft = { id: 'abc', content: { template: 'visual-builder' } };
+    const preview = {snapshot:{paramMap:convertToParamMap({draftId:'abc'}), queryParamMap:convertToParamMap({mode:'visual'})}};
+    const api = {getDraftPreview:jasmine.createSpy().and.returnValue(of({invitation:draft}))};
+    const component = new NewPublicInvitationComponent(preview as any, api as any, {} as any, {} as any, {} as any, {} as any);
+    const apply = spyOn<any>(component, 'applyInvitation');
+    component.load();
+    expect(component.isPreviewMode).toBeTrue();
+    expect(api.getDraftPreview).toHaveBeenCalledWith('abc', true);
+    expect(apply).toHaveBeenCalledWith(draft, 'abc');
+  });
+
+  it('never falls back to a public invitation when a text preview is denied', () => {
+    const url = new URL(draftPreviewUrl('abc',{mode:'texts',tpl:'jardin',page:'Textos'}), location.origin);
+    expect(url.pathname).toBe('/new/invitations/abc/preview');
+    expect(url.searchParams.has('clean')).toBeFalse();
+    const preview = {snapshot:{paramMap:convertToParamMap({draftId:'abc'}), queryParamMap:convertToParamMap({mode:'texts'})}};
+    const api = {getDraftPreview:jasmine.createSpy().and.returnValue(throwError(() => ({status:404}))), getPublicInvitation:jasmine.createSpy()};
+    const component = new NewPublicInvitationComponent(preview as any, api as any, {} as any, {} as any, {} as any, {markForCheck:()=>{}} as any);
+    component.load();
+    expect(api.getDraftPreview).toHaveBeenCalledWith('abc', false);
+    expect(api.getPublicInvitation).not.toHaveBeenCalled();
+    expect(component.loading).toBeFalse();
+    expect(component.error).toContain('borrador');
+  });
+
+  it('keeps draft form submissions out of real guest activity even with guest simulation off', () => {
+    const preview = {snapshot:{paramMap:convertToParamMap({draftId:'abc'}), queryParamMap:convertToParamMap({})}};
+    const component = new NewPublicInvitationComponent(preview as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+    component.invitation = {id:'abc',slug:'demo',content:{}} as any;
+    component.selfRegName = 'Prueba';
+    component.selfRegEmail = 'qa@example.test';
+    component.submitAccessSelfRegistration();
+    expect(component.selfRegSubmitted).toBeTrue();
+    component.dedication.message = 'Prueba';
+    component.submitDedication();
+    component.selectedAlbumFile = new File([], 'qa.jpg');
+    component.uploadAlbumPhoto();
+    component.songRequest.title = 'Prueba';
+    component.submitSongRequest();
+    expect(component.albumMessage).toContain('Modo prueba');
+    expect(component.dedicationMessage).toContain('Modo prueba');
+    expect(component.songRequestMessage).toContain('Modo prueba');
   });
 
   it('shows a contact gate without loading restricted content', () => {

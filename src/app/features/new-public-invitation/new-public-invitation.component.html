@@ -602,6 +602,7 @@
   </div>
   <h2>Invitación no disponible</h2>
   <p>{{ error }}</p>
+  <button *ngIf="showPreviewDeviceToolbar" type="button" (click)="closePreviewWindow()">Volver al editor</button>
 </div>
 
 <!-- MAIN PUBLIC INVITATION CONTAINER -->
@@ -610,6 +611,7 @@
   <!-- BARRA DE CONTROL DE VISTA PREVIA BORRADOR -->
   <aside *ngIf="showPreviewDeviceToolbar" class="nw-draft-preview-bar" [class.is-collapsed]="previewBarCollapsed"
     aria-label="Controles de vista previa borrador">
+    <div *ngIf="!previewBarCollapsed && draftContext" class="draft-context" [title]="draftContext">{{ draftContext }}</div>
     <div class="nw-draft-preview-bar-inner">
 
       <!-- GRUPO IZQUIERDO: Marca, Título y Modo -->

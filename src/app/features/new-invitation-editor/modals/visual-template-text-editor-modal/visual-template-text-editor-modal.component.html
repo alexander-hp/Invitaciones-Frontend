@@ -68,6 +68,7 @@
     </div>
 
     <div *ngIf="live" class="text-path">
+      <button type="button" (click)="openTextPreview()" [disabled]="!state || syncing || conflict || recoverable || !iframeLoaded || hasPendingTexts">Vista previa</button>
       <span role="status">{{statusLabel}}</span>
       <button type="button" *ngIf="!syncing && !conflict && !recoverable && (!state || hasPendingTexts)" (click)="retryTexts()">{{state ? 'Guardar ahora' : 'Reintentar'}}</button>
       <button type="button" (click)="leaveTexts(true)" [disabled]="!state || syncing || conflict || recoverable">Configurar secciones</button>

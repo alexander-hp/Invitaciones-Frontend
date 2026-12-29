@@ -91,6 +91,7 @@ const routes: Routes = [
   { path: 'new/custom-templates', redirectTo: 'new/template-management' },
   { path: 'new/admin/templates', redirectTo: 'new/template-management' },
   { path: 'new/invitations/:id/editor', component: NewInvitationEditorComponent, canActivate: [AuthGuard] },
+  { path: 'new/invitations/:draftId/preview', component: NewPublicInvitationComponent, canActivate: [AuthGuard] },
   {
     path: 'new/invitations/:id/visual-editor',
     canActivate: [AuthGuard],

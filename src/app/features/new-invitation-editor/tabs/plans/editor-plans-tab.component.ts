@@ -1,3 +1,4 @@
+import { draftPreviewUrl } from '../../../../core/draft-preview';
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { InvitationModel, EventModel, TemplateModel, PlanDefinition, PaymentPackage, CustomTemplateSubmission } from '../../../../core/models';
@@ -678,29 +679,26 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   livePreviewUrl: SafeResourceUrl | null = null;
   private lastPreviewUrlString = '';
 
+  private previewLink(): string {
+    const id = this.invitation?._id || this.invitation?.id || '';
+    const subId = this.exploring ? this.exploring.subId : this.activeCustomSubmissionId;
+    return draftPreviewUrl(id, {
+      mode: this.exploring ? 'explore' : 'template',
+      tpl: this.exploring?.key ?? this.currentTemplateKey, subId: subId || undefined,
+      clean: this.exploring && !subId ? '1' : undefined, tab: 'plans', page: 'Diseño',
+      _v: String(this.previewRefreshKey)
+    });
+  }
+
   updateLivePreviewUrl(forceRefresh = false): void {
-    if (!this.invitation?.slug || (!this.hasSelectedDesign && !this.exploring)) {
+    if (!(this.invitation?._id || this.invitation?.id) || (!this.hasSelectedDesign && !this.exploring)) {
       this.livePreviewUrl = null;
       this.frames=[]; clearTimeout(this.frameTimer);
       this.lastPreviewUrlString = '';
       return;
     }
-    const slug = this.invitation.slug;
-    const currentKey = this.exploring?.key ?? this.currentTemplateKey;
-    const activeSubId = this.exploring ? this.exploring.subId : this.activeCustomSubmissionId;
-
-    if (forceRefresh) {
-      this.previewRefreshKey = Date.now();
-    }
-
-    const invitationId = this.invitation._id || this.invitation.id || '';
-    let rawUrl = `${window.location.origin}/new/i/${slug}?tpl=${encodeURIComponent(currentKey)}&preview=true&previewId=${encodeURIComponent(invitationId)}`;
-    if (activeSubId) {
-      rawUrl += `&subId=${encodeURIComponent(activeSubId)}`;
-    } else {
-      rawUrl += `&clean=1`;
-    }
-    rawUrl += `&_v=${this.previewRefreshKey}`;
+    if (forceRefresh) this.previewRefreshKey = Date.now();
+    const rawUrl = this.previewLink();
 
     if (rawUrl !== this.lastPreviewUrlString) {
       this.iframeLoading = true;
@@ -733,20 +731,13 @@ export class EditorPlansTabComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   openLivePreviewWindow(): void {
-    if (!this.invitation?.slug || (!this.hasSelectedDesign && !this.exploring)) {
+    if (!(this.invitation?._id || this.invitation?.id) || (!this.hasSelectedDesign && !this.exploring)) {
       this.showPanel('preview');
       return;
     }
-    const currentKey = this.exploring?.key ?? this.currentTemplateKey;
-    const activeSubId = this.exploring ? this.exploring.subId : this.activeCustomSubmissionId;
-    const invitationId = this.invitation._id || this.invitation.id || '';
-    let url = `/new/i/${this.invitation.slug}?tpl=${encodeURIComponent(currentKey)}&preview=true&previewId=${encodeURIComponent(invitationId)}`;
-    if (activeSubId) {
-      url += `&subId=${encodeURIComponent(activeSubId)}`;
-    } else {
-      url += `&clean=1`;
+    if (!window.open(this.previewLink() + '&device=' + this.previewViewport, '_blank')) {
+      this.showError('Permite las ventanas emergentes para abrir la vista previa.');
     }
-    window.open(url, '_blank');
   }
 
   getBuiltinName(key: string): string {

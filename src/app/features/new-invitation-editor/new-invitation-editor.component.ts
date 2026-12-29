@@ -1,3 +1,4 @@
+import { draftPreviewUrl } from '../../core/draft-preview';
 import { coverSample } from '../../shared/template-cover';
 import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
 import { invitationChoices } from '../../shared/invitation-choices';
@@ -1056,7 +1057,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       ? this.invitation.template
       : undefined;
     return {
-      slug: this.invitation.slug,
+      slug: this.invitation.slug?.trim() || undefined,
       accessMode: this.invitation.accessMode,
       rsvpSettings: this.sanitizePayload(this.getRsvpSettingsPayload()),
       template: rootTemplate,
@@ -1229,15 +1230,17 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.syncDraft('auto');
   }
 
-  private syncDraft(mode: 'auto' | 'manual' | 'publish' | 'asset', afterSave?: () => void): void {
+  private syncDraft(mode: 'auto' | 'manual' | 'publish' | 'asset', afterSave?: () => void, abort?: () => void): void {
     if (!this.invitation || this.recovery || this.recoveryBlocked || !this.editorReady) {
       if (mode === 'asset') this.assetUploading = false;
+      abort?.();
       return;
     }
     if (this.autoSaveInFlight) {
       this.autoSaveQueued = true;
       if (mode === 'asset') this.assetUploading = false;
       if (mode !== 'auto') this.message = 'Guardando los cambios anteriores. Espera a que termine la sincronización.';
+      abort?.();
       return;
     }
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
@@ -1262,6 +1265,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.publishing = mode === 'publish';
     this.error = '';
     const fail = (err: any) => {
+      abort?.();
       this.autoSaveInFlight = this.saving = this.publishing = false;
       if (mode === 'asset') this.assetUploading = false;
       this.autoSaveStatus = 'error';
@@ -1283,6 +1287,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       if (mode === 'asset') this.assetUploading = false;
       this.autoSaveQueued = false;
       if (newer) {
+        abort?.();
         this.publishing = false;
         this.backup(this.snapshot());
         if (!this.destroyedEditor) this.scheduleAutoSave(150);
@@ -1293,7 +1298,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.draftCached = false;
       this.localWarning = '';
       this.autoSaveStatus = 'saved';
-      if (afterSave && !this.destroyedEditor) { afterSave(); return; }
+      if (afterSave) { this.destroyedEditor ? abort?.() : afterSave(); return; }
       if (mode === 'publish') {
         this.publishSavedDraft(this.getInvitationId(this.invitation));
       } else if (mode === 'manual' || mode === 'asset') {
@@ -1335,8 +1340,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     else open();
   }
 
-  save(afterSave?: () => void): void {
-    if (!this.invitation) return;
+  save(afterSave?: () => void, abort?: () => void): void {
+    if (!this.invitation) { abort?.(); return; }
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = undefined;
     this.flushLocalDraft();
@@ -1345,6 +1350,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.activeTab = 'rsvp';
       this.message = '';
       this.error = `❌ ${deadlineError}`;
+      abort?.();
       return;
     }
     const envelopeError = this.getDigitalEnvelopeValidationError();
@@ -1352,10 +1358,11 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.activeTab = 'digitalEnvelope';
       this.message = '';
       this.error = `❌ ${envelopeError}`;
+      abort?.();
       return;
     }
     this.message = '';
-    this.syncDraft('manual', afterSave);
+    this.syncDraft('manual', afterSave, abort);
   }
 
   syncSongRequestActive(active: boolean): void {
@@ -1479,23 +1486,35 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   viewAccessPreview(): void {
-    if (!this.invitation) return;
-    if (!this.hasSelectedDesign) {
-      this.goToDesignChoice('Selecciona un diseño para poder abrir la vista previa.');
-      return;
-    }
-    const invId = this.getInvitationId(this.invitation);
-    window.open(`/new/i/${this.invitation.slug}?preview=true&previewId=${encodeURIComponent(invId)}&device=mobile&section=access`, '_blank');
+    this.viewPreview('access');
   }
 
-  viewPreview(): void {
+  viewPreview(section: 'access' | 'invitation' = 'invitation'): void {
     if (!this.invitation) return;
+    if (section === 'invitation' && this.activeTab === 'plans' && this.plansTab?.exploring) {
+      this.plansTab.openLivePreviewWindow();
+      return;
+    }
     if (!this.hasSelectedDesign) {
       this.goToDesignChoice('Selecciona un diseño para poder abrir la vista previa.');
       return;
     }
-    const invId = this.getInvitationId(this.invitation);
-    window.open(`/new/i/${this.invitation.slug}?preview=true&previewId=${encodeURIComponent(invId)}&device=mobile`, '_blank');
+    if (!this.editorReady || this.autoSaveInFlight || this.publishing || this.saving || this.assetUploading ||
+        this.recovery || this.recoveryBlocked) {
+      this.message = 'Completa el guardado del borrador antes de abrir la vista previa.';
+      return;
+    }
+    const id = this.getInvitationId(this.invitation);
+    const tab = this.sectionsNavigatorCollapsed ? this.activeTab : 'sections';
+    const page = tab === 'sections' ? 'Secciones' : tab === 'plans' ? 'Diseño'
+      : this.choices[tab]?.label || this.currentSectionInfo?.shortTitle || 'Datos';
+    const url = draftPreviewUrl(id, { mode:'template', tpl:this.selectedTemplateKey(), device:'mobile', section, tab, page });
+    const preview = window.open('', '_blank');
+    if (!preview) { this.error = 'Permite las ventanas emergentes para abrir la vista previa.'; return; }
+    const open = () => { if (!preview.closed) preview.location.replace(url); };
+    if (!this.hasChanges(this.snapshot())) { open(); return; }
+    preview.document.body.textContent = 'Guardando borrador…';
+    this.save(open, () => preview.close());
   }
 
   viewPublic(): void {
@@ -1505,7 +1524,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.invitation.status !== 'published') {
-      window.open(`/new/i/${this.invitation.slug}?preview=true&previewId=${encodeURIComponent(this.getInvitationId(this.invitation))}&device=mobile`, '_blank');
+      this.viewPreview();
       return;
     }
     window.open(this.publicUrl || `/new/i/${this.invitation.slug}`, '_blank');
@@ -2627,10 +2646,10 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
     if (activeTemplateKey && activeTemplateKey !== 'visual-builder') {
       if (rawContent.visualDesign) {
-        rawContent.visualDesign.active = false;
+        rawContent.visualDesign = { ...rawContent.visualDesign, active: false };
       }
       if (rawContent.visualDesignDraft) {
-        rawContent.visualDesignDraft.active = false;
+        rawContent.visualDesignDraft = { ...rawContent.visualDesignDraft, active: false };
       }
     }
 

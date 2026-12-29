@@ -453,7 +453,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   get isPreviewMode(): boolean {
     if (typeof window === 'undefined') return false;
-    return this.route.snapshot.queryParamMap.get('preview') === 'true' || Boolean(this.invitation?.id?.startsWith('preview-'));
+    return !!this.route.snapshot.paramMap.get('draftId') || this.route.snapshot.queryParamMap.get('preview') === 'true' || Boolean(this.invitation?.id?.startsWith('preview-'));
   }
 
   get isIframe(): boolean {
@@ -463,6 +463,18 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     } catch {
       return true;
     }
+  }
+
+  get draftContext(): string {
+    if (!this.route.snapshot.paramMap.get('draftId')) return '';
+    const query = this.route.snapshot.queryParamMap;
+    const key = this.currentTemplate;
+    const preset = getTemplateAccessPreset(key);
+    const name = key === 'visual-builder' ? 'Editor visual'
+      : preset?.templateId === key ? preset.name : key.replace(/-/g, ' ');
+    const page = this.previewSection === 'access' ? 'Acceso' : this.previewSection === 'register'
+      ? 'Registro' : query.get('page') || 'Invitación';
+    return (query.get('mode') === 'explore' ? 'Explorando' : 'Borrador') + ' · ' + page + ' · ' + name;
   }
 
   get showPreviewDeviceToolbar(): boolean {
@@ -551,16 +563,21 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (typeof window !== 'undefined') {
       if (window.opener && !window.opener.closed) {
         window.close();
-      } else {
-        window.history.back();
+        return;
       }
+      const id = this.route.snapshot.paramMap.get('draftId');
+      if (!id) { window.history.back(); return; }
+      const query = this.route.snapshot.queryParamMap;
+      const tab = query.get('tab') || 'plans';
+      const target = query.get('mode') === 'visual' ? 'visual-editor' : 'editor?tab='+encodeURIComponent(tab);
+      window.location.replace('/new/invitations/'+encodeURIComponent(id)+'/'+target);
     }
   }
 
   get isEmbeddedOrPreview(): boolean {
     if (typeof window === 'undefined') return true;
     const isIframe = window.self !== window.top;
-    const isPreview = this.route.snapshot.queryParamMap.get('preview') === 'true';
+    const isPreview = this.isPreviewMode;
     const isEditor = this.route.snapshot.queryParamMap.get('editor') === 'true';
     const isPreviewId = Boolean(this.invitation?.id?.startsWith('preview-'));
     return isIframe || isPreview || isEditor || isPreviewId;
@@ -610,6 +627,22 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     const slug = this.route.snapshot.paramMap.get('slug') || '';
     this.loading = true;
     this.error = '';
+    const id = this.route.snapshot.paramMap.get('draftId');
+    if (id) {
+      const visual = this.route.snapshot.queryParamMap.get('mode') === 'visual';
+      this.api.getDraftPreview(id, visual).subscribe({
+        next: ({invitation}) => {
+          this.accessRequired = false;
+          this.applyInvitation(invitation, invitation.slug || id);
+        },
+        error: err => {
+          this.loading = false;
+          this.error = err.error?.message || 'No se pudo abrir el borrador. Vuelve al editor y reintenta.';
+          this.cdr?.markForCheck();
+        }
+      });
+      return;
+    }
     const personalToken = this.route.snapshot.queryParamMap.get('t');
     if (personalToken) {
       this.api.getGuestByToken(slug, personalToken).subscribe({
@@ -742,7 +775,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     }
     if (!this.invitation.accessMode) this.invitation.accessMode = 'open';
     this.event = typeof invitation.event === 'string' ? undefined : (invitation.event as EventModel);
-    this.restoreGuestActivitySession(slug);
+    if (!this.isPreviewMode) this.restoreGuestActivitySession(slug);
     if (this.isPreviewMode && !this.verifiedGuest) {
       this.activateSimulatedGuest();
     }
@@ -755,9 +788,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     // Custom HTML source resolution: invitation content > localStorage / submissions
     const isCleanRequested = this.route.snapshot.queryParamMap.get('clean') === '1' || this.route.snapshot.queryParamMap.get('clean') === 'true';
     const resolvedCustomHtml = invitation.content?.customHtml || this.customHtmlContent;
-    const resolvedSourceTpl = invitation.content?.sourceTemplateKey || localStorage.getItem(`inv_source_tpl_${slug}`);
+    const visual = this.route.snapshot.paramMap.get('draftId') && invitation.content.template === 'visual-builder';
+    const resolvedSourceTpl = visual ? undefined : invitation.content?.sourceTemplateKey || localStorage.getItem(`inv_source_tpl_${slug}`);
 
-    if (resolvedCustomHtml && !isCleanRequested) {
+    if (resolvedCustomHtml && !isCleanRequested && !visual) {
       const detected = this.detectSourceTemplateFromHtml(resolvedCustomHtml);
       if (detected) {
         console.log('test edit: [PublicInv] Auto-detected native template:', detected.templateKey, 'with texts:', Object.keys(detected.editedTexts).length);
@@ -1429,7 +1463,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       this.showToast('Esta es una vista previa demo. Las confirmaciones de asistencia están deshabilitadas.');
       return;
     }
-    if (this.isSimulatingGuest) {
+    if (this.isSimulatingGuest || this.isPreviewMode) {
       this.showToast('Modo prueba: Confirmación simulada con éxito.');
       this.success = '¡Confirmación recibida (simulación en modo prueba)!';
       this.cdr?.markForCheck();
@@ -1530,6 +1564,12 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       return;
     }
     const slug = this.invitation?.slug || this.route.snapshot.paramMap.get('slug') || '';
+    if (this.isPreviewMode) {
+      this.activateSimulatedGuest();
+      this.setPreviewSection('invitation');
+      this.showToast('Modo prueba: acceso simulado.');
+      return;
+    }
     this.checkingGuest = true;
     this.error = '';
     this.success = '';
@@ -1594,6 +1634,12 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       this.error = 'Por favor ingresa tu correo electrónico.';
       return;
     }
+    if (this.isPreviewMode) {
+      this.error = '';
+      this.selfRegSubmitted = true;
+      this.success = 'Modo prueba: no se registró ningún invitado.';
+      return;
+    }
     this.selfRegSubmitting = true;
     this.error = '';
     this.success = '';
@@ -1647,7 +1693,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   resetGuestAccess(): void {
     const wasRestricted = this.requiresGuestValidation;
     this.isSimulatingGuest = false;
-    if (this.invitation) sessionStorage.removeItem(this.guestSessionStorageKey(this.invitation.slug));
+    if (this.invitation && !this.isPreviewMode) sessionStorage.removeItem(this.guestSessionStorageKey(this.invitation.slug));
     if (this.guestActivityTimer) clearInterval(this.guestActivityTimer);
     this.guestSessionToken = '';
     this.guestActivity = undefined;
@@ -2375,6 +2421,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   uploadAlbumPhoto(): void {
     if (!this.invitation || !this.selectedAlbumFile) return;
+    if (this.isPreviewMode) { this.albumMessage = 'Modo prueba: no se subió la foto.'; return; }
     this.uploadingAlbum = true;
     this.error = '';
     this.albumMessage = '';
@@ -2401,6 +2448,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   submitDedication(): void {
     if (!this.invitation || !this.dedication.message.trim()) return;
+    if (this.isPreviewMode) { this.dedicationMessage = 'Modo prueba: no se envió la dedicatoria.'; return; }
     this.sending = true;
     this.error = '';
     this.dedicationMessage = '';
@@ -3406,6 +3454,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   submitSongRequest(): void {
     if (!this.songRequest.title.trim()) return;
+    if (this.isPreviewMode) { this.songRequestMessage = 'Modo prueba: no se envió la petición.'; return; }
     const slug = this.invitation?.slug;
     if (!slug) return;
 

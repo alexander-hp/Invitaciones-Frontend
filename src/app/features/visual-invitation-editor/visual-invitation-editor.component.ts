@@ -1,3 +1,4 @@
+import { draftPreviewUrl } from '../../core/draft-preview';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, Optional, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8103,7 +8104,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       if (this.importSource === 'json' || this.importSource === 'ai') {
         result = this.designImporter.fromJson(this.importJsonSource.trim());
       } else if (this.importSource === 'catalog') {
-        if (this.invitation?.slug) {
+        if (this.invitation?._id || this.invitation?.id) {
           try {
             result = await this.designImporter.fromUrl(this.templatePreviewUrl(this.importTemplateKey), this.design.theme || this.themePresets[0].theme);
           } catch (urlError) {
@@ -8134,7 +8135,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
         }
       } else if (this.importSource === 'current' && this.invitation?.content?.customHtml) {
         result = await this.designImporter.fromHtml(this.invitation.content.customHtml, this.invitation.content.customCss || '', this.design.theme || this.themePresets[0].theme);
-      } else if (this.importSource === 'current' && this.invitation?.slug) {
+      } else if (this.importSource === 'current' && (this.invitation?._id || this.invitation?.id)) {
         const templateKey = this.invitation.content?.sourceTemplateKey || this.invitation.content?.template || 'envelope-cards';
         result = templateKey === 'visual-builder'
           ? this.designImporter.fromJson(JSON.stringify(this.design))
@@ -8299,8 +8300,8 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   private templatePreviewUrl(templateKey: string): string {
-    const slug = this.invitation?.slug || '';
-    return `${window.location.origin}/new/i/${encodeURIComponent(slug)}?tpl=${encodeURIComponent(templateKey)}&preview=true&clean=1&visualImport=1`;
+    const id = this.invitation?._id || this.invitation?.id || '';
+    return window.location.origin + draftPreviewUrl(id, { tpl: templateKey, mode: 'explore', clean: '1' }) + '&visualImport=1';
   }
 
   private currentTemplateHtml(): { html: string; css: string } {
@@ -8676,13 +8677,18 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       window.open(`/new/i/landing-draft?guestDraft=true&tpl=visual-builder&preview=true&device=${this.device}`, '_blank');
       return;
     }
-    if (!this.invitation?.slug) return;
+    const id = this.invitation?._id || this.invitation?.id;
+    if (!id || this.saving) return;
     const previewWindow = window.open('', '_blank');
+    if (!previewWindow) { this.error = 'Permite las ventanas emergentes para abrir la vista previa.'; return; }
+    const index = this.design.sections.findIndex(section => section.id === this.selectedSection?.id);
+    const url = draftPreviewUrl(id, {
+      mode: 'visual', tpl: 'visual-builder', device: this.device,
+      section: this.editorCanvasMode === 'access' ? 'access' : 'invitation',
+      page: index >= 0 ? 'Sección ' + (index + 1) : 'Invitación'
+    });
     const openSavedDraft = () => {
-      const id = this.invitation?._id || this.invitation?.id || '';
-      const url = `/new/i/${this.invitation?.slug}?preview=true&previewId=${encodeURIComponent(id)}&device=${this.device}`;
-      if (previewWindow) previewWindow.location.href = url;
-      else window.open(url, '_blank');
+      if (!previewWindow.closed) previewWindow.location.replace(url);
     };
     if (!this.hasUnsavedChanges) {
       openSavedDraft();
@@ -8694,6 +8700,11 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
       next: ({ invitation }) => {
         this.acceptSavedDesign(invitation, snapshot);
         this.saving = false;
+        if (this.hasUnsavedChanges) {
+          previewWindow.close();
+          this.error = 'Hay cambios nuevos. Vuelve a abrir la vista previa.';
+          return;
+        }
         openSavedDraft();
       },
       error: (error) => {

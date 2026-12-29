@@ -103,7 +103,7 @@
               {{ publishing ? 'Publicando...' : (invitation.status === 'published' ? 'Publicar cambios' : 'Publicar') }}
             </button>
             <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="viewPreview()"
-              *ngIf="invitation.slug" title="Ver cómo se ven tus cambios actuales en borrador">
+              [disabled]="!editorReady || autoSaveInFlight || publishing || saving" title="Ver cómo se ven tus cambios actuales en borrador">
               <lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa
             </button>
 
@@ -141,7 +141,7 @@
         </app-invitation-section-panel>
         <div class="picker-end">
           <button type="button" class="nw-btn nw-btn-ghost" (click)="openConfiguration()" [disabled]="!canOpenSections" [title]="canOpenSections?'Cambiar varias secciones':'Espera a que se guarden los cambios'"><lucide-icon name="sliders-horizontal" [size]="17"></lucide-icon> Configurar secciones</button><button type="button" class="nw-btn nw-btn-ghost" (click)="setActiveTab('content',true)">Volver a datos</button>
-        <button type="button" class="nw-btn nw-btn-primary" (click)="toggleSectionsNavigator();viewPreview()" *ngIf="invitation.slug">Vista previa <lucide-icon name="eye" [size]="16"></lucide-icon></button>
+        <button type="button" class="nw-btn nw-btn-primary" (click)="viewPreview()" [disabled]="!editorReady || autoSaveInFlight || publishing || saving">Vista previa <lucide-icon name="eye" [size]="16"></lucide-icon></button>
         </div>
       </section>
 
@@ -150,7 +150,7 @@
         <button type="button" (click)="openSectionMenu()"><lucide-icon name="layers" [size]="17"></lucide-icon> Secciones</button>
         <span *ngIf="stepNumber as n" aria-label="Progreso de edición">{{n}} de {{guidedSteps.length}}<i><b [style.width.%]="100*n/guidedSteps.length"></b></i></span>
         <button type="button" *ngIf="nextSection && nextSection.key !== 'plans'; else review" (click)="goToNextSection()">Siguiente <lucide-icon class="forward" name="arrow-left" [size]="16"></lucide-icon></button>
-        <ng-template #review><button type="button" (click)="viewPreview()" *ngIf="invitation.slug">Vista previa</button></ng-template>
+        <ng-template #review><button type="button" (click)="viewPreview()" [disabled]="!editorReady || autoSaveInFlight || publishing || saving">Vista previa</button></ng-template>
       </nav>
       <!-- Banner Informativo en Modo "Ver todo" -->
       <div id="activeSectionEditor" class="nw-editor-all-banner" *ngIf="activeTab === 'all'">
@@ -214,7 +214,7 @@
           </div>
           <span class="form-note" *ngIf="!row.mandatory && !row.active && !row.locked">Oculta en la invitación. Tus datos se conservan.</span>
           <button type="button" class="preview-form" *ngIf="activeTab==='content'" (click)="editModule('gallery',true)"><lucide-icon name="image" [size]="16"></lucide-icon> {{invitation.content.coverImageUrl?'Cambiar foto':'Añadir mi foto'}}</button>
-          <button class="preview-form full-form-preview" type="button" (click)="viewPreview()" *ngIf="invitation.slug"><lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa completa</button>
+          <button class="preview-form full-form-preview" type="button" (click)="viewPreview()" [disabled]="!editorReady || autoSaveInFlight || publishing || saving"><lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa completa</button>
         </aside>
         <div [class.form-sheet]="editingForm">
 

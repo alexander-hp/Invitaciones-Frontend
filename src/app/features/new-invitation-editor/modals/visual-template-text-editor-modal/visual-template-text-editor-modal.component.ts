@@ -1,3 +1,4 @@
+import { draftPreviewUrl } from '../../../../core/draft-preview';
 import { NgZone, SecurityContext, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ApiService, TextEntry, TextDraftState } from '../../../../core/api.service';
@@ -86,7 +87,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
 
   private loadTextState(): void {
     if (!this.live) { this.setupPreviewUrl(); return; }
-    if (!this.invitationId || !this.invitation?.slug || this.state || this.syncing) return;
+    if (!this.invitationId || this.state || this.syncing) return;
     this.syncing = true;
     this.apiService.textDraft(this.invitationId, this.templateKey).subscribe({
       next: state => {
@@ -419,9 +420,17 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
   }
 
 
+  openTextPreview(): void {
+    if (!this.state || this.syncing || this.conflict || this.recoverable || this.hasPendingTexts) return;
+    const url = draftPreviewUrl(this.invitationId, {
+      tpl: this.templateKey, mode: 'texts', device: this.previewViewport, tab: 'plans', page: 'Textos'
+    });
+    if (!window.open(url, '_blank')) this.showToast('Permite las ventanas emergentes para abrir la vista previa.', 'error');
+  }
+
   private setupPreviewUrl(): void {
-    if (this.invitation?.slug) {
-      let url = `${window.location.origin}/new/i/${encodeURIComponent(this.invitation.slug)}?tpl=${encodeURIComponent(this.templateKey)}&editMode=true&preview=true`;
+    if (this.invitationId) {
+      let url = draftPreviewUrl(this.invitationId, { tpl: this.templateKey, editMode: 'true', mode: 'texts' });
       if (this.live) url += '&clean=1';
       else if (this.cleanBase) {
         url += '&clean=1';
