@@ -23,6 +23,9 @@
         <span class="copy">
           <strong>{{row.label}}</strong>
           <span class="hint">{{row.hint}}</span>
+          <span class="state" *ngIf="row.progress" [attr.data-progress]="row.progress">
+            {{row.progress}}{{row.edited?' · Editada':''}}
+          </span>
           <span class="action"><lucide-icon [name]="row.locked?'lock':'sliders-horizontal'" [size]="14"></lucide-icon>
             {{row.locked?'Ver plan · '+row.plan:row.active?'Editar':'Activar y editar'}}</span>
         </span>

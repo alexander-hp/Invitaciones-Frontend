@@ -1,8 +1,20 @@
+import { sectionProgress } from './section-progress';
 import { InvitationContent } from '../core/models';
 import { changeModule, moduleActive } from './invitation-modules';
 import { InvitationSectionPanelComponent } from './invitation-section-panel.component';
 
 describe('Secciones de invitación',()=>{
+  it('no completa un itinerario parcial ni confunde visibilidad con progreso',()=>{
+    const inv:any={content:{itinerary:[]},editedSections:['itinerary']};
+    expect(sectionProgress('itinerary',inv)).toBe('Sin configurar');
+    inv.content.itinerary=[{title:'Cena',time:'19:00'},{title:'Fiesta'}];
+    expect(sectionProgress('itinerary',inv)).toBe('En progreso');
+    inv.content.itinerary[1].time='20:00';
+    expect(sectionProgress('itinerary',inv)).toBe('Completa');
+    expect(sectionProgress('rsvp',inv)).toBe('Predeterminada');
+    inv.content.digitalEnvelope={clabe:'123'};
+    expect(sectionProgress('digitalEnvelope',inv)).toBe('Revisar');
+  });
   it('mantiene independientes el sobre y la mesa incluso si estaban deshabilitados',()=>{
     const c={giftSettings:{enabled:false,introText:'Para la pareja'}} as InvitationContent;
     changeModule(c,'giftRegistry',true);

@@ -7,7 +7,8 @@
 .workspace{max-width:1500px;margin:0 auto;padding:18px 30px 0;min-width:0;color:#35292b}
 .back,.summary button,footer{display:flex;gap:9px;align-items:center}
 .back,.summary button{background:none;border:none;color:#863643;font-size:14px;font-weight:600;min-height:44px;padding:0;cursor:pointer}
-header{padding:22px 0}
+header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header button{display:flex;align-items:center;gap:8px;min-height:44px}
 small{font:600 12px/1.4 Arial;color:#873746;letter-spacing:0}
 h1{font:normal 36px/1.15 Georgia,serif;margin:5px 0}
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start;gap:28px}

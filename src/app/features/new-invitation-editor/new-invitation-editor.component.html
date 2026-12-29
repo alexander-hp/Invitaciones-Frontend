@@ -167,7 +167,7 @@
         <aside *ngIf="editingForm && formSection as row" class="form-aside" [attr.data-tone]="row.groupIndex">
           <header>
             <span class="form-symbol"><lucide-icon [name]="row.icon" [size]="22"></lucide-icon></span>
-            <div><small>{{formGroups[row.groupIndex].title}}</small><h2>{{row.label}}</h2></div>
+            <div><small>{{formGroups[row.groupIndex].title}}{{row.progress?' · '+row.progress:''}}</small><h2>{{row.label}}</h2></div>
             <button type="button" *ngIf="row.locked" class="visibility off" (click)="switchModule(row.key)">Ver plan</button>
             <button type="button" *ngIf="!row.mandatory && !row.locked" class="visibility" [class.off]="!row.active"
               role="switch" [attr.aria-label]="'Mostrar '+row.label" [attr.aria-checked]="row.active" (click)="switchModule(row.key)">

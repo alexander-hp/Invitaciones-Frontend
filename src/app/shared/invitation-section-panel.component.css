@@ -17,7 +17,14 @@ lucide-icon{display:inline-flex;flex:none}
 .tools{gap:12px;justify-content:space-between;margin:20px 0 16px}
 label{min-width:0;gap:10px;border:1px solid #dfd4cf;border-radius:8px;background:white;padding:0 12px;color:#776561;margin:0;flex:1;max-width:450px}
 input{min-width:0;width:100%;height:44px;font-size:16px;padding:0;outline:none}
-.filters{border-bottom:1px solid var(--line)}
+.filters{border-bottom:1px solid var(--line);flex-wrap:wrap;min-width:0}
+.tools{flex-wrap:wrap}
+.state{font-size:12px;color:#705e58;font-weight:600;margin:0 0 10px}
+.state[data-progress="Completa"]{color:#267052}
+.state[data-progress="En progreso"]{color:#865014}
+.state[data-progress="Revisar"]{color:#a12440}
+.copy .hint{margin:0 0 4px}
+@media(max-width:620px){.tools .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.tools .filters button{padding:0 2px;font-size:13px}}
 .filters button{border-bottom:2px solid transparent;font-size:14px;font-weight:600;color:#726463;padding:0 15px}
 .filters [aria-pressed=true]{color:var(--wine);border-color:currentColor}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr))}

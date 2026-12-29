@@ -5,6 +5,7 @@ import { ApiService } from '../../core/api.service';
 import { EventModel, InvitationModel, PlanDefinition } from '../../core/models';
 import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { changeModule, features, moduleActive, moduleLocked, moduleRows, OptionalKey } from '../../shared/invitation-modules';
+import { draftPreviewUrl } from '../../core/draft-preview';
 import { coverSample } from '../../shared/template-cover';
 
 @Component({
@@ -63,7 +64,16 @@ export class NewInvitationSectionsComponent implements OnInit {
     return c.coverImageUrl || this.event?.externalContent?.coverImageUrl || coverSample(c);
   }
 
-  get rows() {return moduleRows(this.invitation!.content,this.event,this.plan,this.permissions);}
+  get rows() {return moduleRows(this.invitation!.content,this.event,this.plan,this.permissions,this.invitation);}
+  get visibleRows() {return this.rows.filter(r=>r.active);}
+  get completed() {return this.visibleRows.filter(r=>r.progress==='Completa').length;}
+  async preview():Promise<void> {
+    if (!this.invitation || this.saving) return;
+    const win=window.open('','_blank');
+    if (!win) {this.error='Permite ventanas emergentes para abrir la vista previa.';return;}
+    if (this.dirty && !await this.save()) {win.close();return;}
+    win.location.replace(draftPreviewUrl(this.id,{mode:'template',tab:'sections',page:'Secciones',device:'mobile'}));
+  }
   get optional(){return this.rows.filter(r=>!r.mandatory);}
   get active(){return this.optional.filter(r=>r.active).length;}
   get closed(){return ['specific_users','guest_list'].includes(this.invitation?.accessMode || '');}

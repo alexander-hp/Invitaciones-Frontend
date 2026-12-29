@@ -24,14 +24,16 @@
       <p *ngIf="loading" role="status">Cargando secciones…</p>
       <div *ngIf="!loading && !invitation" role="alert">{{error}} <button type="button" class="nw-btn" (click)="load()">Reintentar</button></div>
       <ng-container *ngIf="invitation as inv">
-        <header><div><small>INVITACIÓN</small><h1>Configurar secciones</h1></div></header>
+        <header><div><small>INVITACIÓN</small><h1>Configurar secciones</h1></div>
+          <button class="nw-btn nw-btn-ghost" type="button" (click)="preview()" [disabled]="saving"><lucide-icon name="eye" [size]="17"></lucide-icon> Vista previa</button>
+        </header>
         <div class="layout">
           <aside class="summary" data-tour="inv-sections-metrics">
             <img [src]="cover" alt="" *ngIf="cover">
             <div class="details">
               <strong>{{event?.title || inv.slug}}</strong>
-              <span>{{active}} de {{optional.length}} opcionales activas</span>
-              <div class="meter"><i [style.width.%]="100*active/optional.length"></i></div>
+              <span>{{completed}} de {{visibleRows.length}} completas · {{active}} opcionales activas</span>
+              <div class="meter"><i [style.width.%]="100*completed/(visibleRows.length||1)"></i></div>
               <button type="button" (click)="edit('access')" [disabled]="saving"><lucide-icon name="key-round" [size]="16"></lucide-icon>
                 {{closed?'Lista cerrada':inv.content.accessScreen?.requirePin?'Acceso con NIP':inv.content.accessScreen?.allowSelfRegistration?'Autorregistro':'Enlace público'}} · Editar
               </button>

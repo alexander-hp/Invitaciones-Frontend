@@ -297,7 +297,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   get pickerRows() {
     if (!this.invitation?.content) return [];
     const plan = this.currentPlan || this.planPermissions.resolvePlanDefinition(this.event?.plan,this.getEventId());
-    return moduleRows(this.invitation.content, this.event, plan, this.planPermissions);
+    return moduleRows(this.invitation.content, this.event, plan, this.planPermissions,this.invitation);
   }
   get canOpenSections(): boolean {
     return this.editorReady && !this.recovery && !this.recoveryBlocked && !this.saving && !this.publishing &&
@@ -1346,6 +1346,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         // A delayed reply must not overwrite fields typed while the request was in flight.
         if (!this.invitation) return;
         this.invitation.updatedAt = invitation.updatedAt;
+        this.invitation.editedSections = invitation.editedSections;
         this.lastAutoSavedPayload = serialized;
         this.publicUrl = window.location.origin + '/new/i/' + invitation.slug;
         if (!eventId || !Object.keys(eventDelta).length) { finish(); return; }

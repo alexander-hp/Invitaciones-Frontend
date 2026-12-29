@@ -948,6 +948,7 @@ export interface RsvpCustomQuestion {
 }
 
 export interface InvitationModel {
+  editedSections?: string[];
   _id?: string;
   id?: string;
   owner?: string;

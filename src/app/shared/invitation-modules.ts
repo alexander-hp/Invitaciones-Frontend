@@ -1,4 +1,5 @@
-import { EventModel, InvitationContent, PlanDefinition, SectionSettings } from '../core/models';
+import { EventModel, InvitationContent, InvitationModel, PlanDefinition, SectionSettings } from '../core/models';
+import { Progress, sectionProgress } from './section-progress';
 import { PlanPermissionsService } from '../core/plan-permissions.service';
 import { invitationChoices, invitationGroups } from './invitation-choices';
 
@@ -50,11 +51,14 @@ export function moduleLocked(key:string, plan:PlanDefinition, permissions:PlanPe
   return !!features[key] && !permissions.hasFeature(plan,features[key]);
 }
 
-export function moduleRows(content:InvitationContent,event:EventModel|undefined,plan:PlanDefinition,permissions:PlanPermissionsService) {
+export function moduleRows(content:InvitationContent,event:EventModel|undefined,plan:PlanDefinition,permissions:PlanPermissionsService,inv?:InvitationModel) {
   return moduleGroups.flatMap((group,groupIndex)=>group.keys.map(key=>{
     const locked = groupIndex!==0 && moduleLocked(key,plan,permissions);
+    const active=!locked && moduleActive(key,content,event);
+    const progress:Progress|undefined=locked?undefined:!active?'Oculta':inv?sectionProgress(key,inv,event):undefined;
     return {key,...invitationChoices[key],groupIndex,hint:hints[key],mandatory:groupIndex===0,
-      locked,active:!locked && moduleActive(key,content,event),plan:key==='songRequests'?'Signature+':'Essential+'};
+      progress,edited:inv?.editedSections?.includes(key),locked,active,plan:key==='songRequests'?'Signature+':'Essential+'};
   }));
 }
-export type ModuleRow = ReturnType<typeof moduleRows>[number];
+type Row = ReturnType<typeof moduleRows>[number];
+export type ModuleRow = Omit<Row,'progress'|'edited'> & Partial<Pick<Row,'progress'|'edited'>>;

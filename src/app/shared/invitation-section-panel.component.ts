@@ -23,14 +23,17 @@ export class InvitationSectionPanelComponent {
   group = -1;
   readonly groups = moduleGroups;
   readonly icons = ['palette','map-pin','users','images'];
-  readonly filters = ['Todas','Activas','Ocultas'];
+  readonly filters = ['Todas','Activas','Ocultas','Editadas','Sin editar','Pendientes'];
   readonly byKey = (_:number,row:ModuleRow)=>row.key;
 
   get visible(): ModuleRow[] {
     const term = fold(this.query);
     return this.rows.filter(row=>
       (this.group===-1 || row.groupIndex===this.group) &&
-      (this.filter==='Todas' || !row.locked && row.active===(this.filter==='Activas')) &&
+      (this.filter==='Todas' || !row.locked && (
+        this.filter==='Pendientes' ? row.active && row.progress!=='Completa' && row.progress!=='Predeterminada' :
+        this.filter==='Editadas' ? !!row.edited : this.filter==='Sin editar' ? !row.edited :
+        row.active===(this.filter==='Activas'))) &&
       fold([row.label,row.hint,this.groups[row.groupIndex].title,row.key==='rsvp'?'asistencia rsvp':''].join(' ')).includes(term));
   }
 
