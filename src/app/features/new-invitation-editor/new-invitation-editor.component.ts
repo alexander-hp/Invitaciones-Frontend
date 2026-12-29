@@ -1229,7 +1229,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.syncDraft('auto');
   }
 
-  private syncDraft(mode: 'auto' | 'manual' | 'publish' | 'asset'): void {
+  private syncDraft(mode: 'auto' | 'manual' | 'publish' | 'asset', afterSave?: () => void): void {
     if (!this.invitation || this.recovery || this.recoveryBlocked || !this.editorReady) {
       if (mode === 'asset') this.assetUploading = false;
       return;
@@ -1293,6 +1293,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.draftCached = false;
       this.localWarning = '';
       this.autoSaveStatus = 'saved';
+      if (afterSave && !this.destroyedEditor) { afterSave(); return; }
       if (mode === 'publish') {
         this.publishSavedDraft(this.getInvitationId(this.invitation));
       } else if (mode === 'manual' || mode === 'asset') {
@@ -1322,7 +1323,19 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     });
   }
 
-  save(): void {
+  continueToEvent(): void {
+    if (!this.invitation || !this.getEventId() || !this.editorReady || this.saving || this.publishing ||
+        this.recovery || this.recoveryBlocked || this.autoSaveInFlight || this.assetUploading) return;
+    const guide = this.getInvitationId(this.invitation);
+    const from = this.sectionsNavigatorCollapsed ? this.activeTab : 'sections';
+    const open = () => this.router.navigate(['/new/events', this.getEventId()], {
+      queryParams: { tab: 'info', guide, from }
+    });
+    if (this.hasChanges(this.snapshot())) this.save(open);
+    else open();
+  }
+
+  save(afterSave?: () => void): void {
     if (!this.invitation) return;
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = undefined;
@@ -1342,7 +1355,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       return;
     }
     this.message = '';
-    this.syncDraft('manual');
+    this.syncDraft('manual', afterSave);
   }
 
   syncSongRequestActive(active: boolean): void {

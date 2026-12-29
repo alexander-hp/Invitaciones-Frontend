@@ -15,11 +15,24 @@ describe('Guardado de secciones',()=>{
       saveEditorDraft:jasmine.createSpy().and.callFake(()=>of({invitation:{...invitation,updatedAt:'v2'}})),
       updateEditorSchedule:jasmine.createSpy().and.returnValue(of({event}))
     };
-    const page=new NewInvitationSectionsComponent({snapshot:{paramMap:{get:()=>'inv'}}} as any,{} as any,api as any,
+    const navigate=jasmine.createSpy();
+    const page=new NewInvitationSectionsComponent({snapshot:{paramMap:{get:()=>'inv'}}} as any,{navigate} as any,api as any,
       {resolvePlanDefinition:()=>({}),hasFeature:()=>true} as any);
     await page.load();
-    return {page,api};
+    return {page,api,navigate};
   }
+
+  it('no abandona las secciones si falla el guardado antes de la guía',async()=>{
+    const {page,api,navigate}=await setup();
+    page.toggle('story');
+    api.saveEditorDraft.and.returnValue(throwError(()=>({status:500})));
+    await page.continueToEvent();
+    expect(page.dirty).toBeTrue();
+    expect(navigate).not.toHaveBeenCalled();
+    api.saveEditorDraft.and.returnValue(of({invitation:{updatedAt:'v2'}}));
+    await page.continueToEvent();
+    expect(navigate).toHaveBeenCalledOnceWith(['/new/events','e'],{queryParams:{tab:'info',guide:'inv',from:'modules'}});
+  });
 
   it('guarda acceso y contenido sin modificar datos del evento',async()=>{
     const {page,api}=await setup();

@@ -179,6 +179,36 @@ describe('NewEventDetailComponent preparation', () => {
     expect(page.guideSteps.map(step => step.key)).toEqual(['tables']);
   });
 
+  it('continúa con la invitación elegida aunque exista otra publicada', () => {
+    const {page,navigate} = create();
+    page.invitation = {_id:'otra', status:'published'} as any;
+    page.guideInvitation = {_id:'elegida', status:'draft', content:{}} as any;
+    page.eventInvitations = [page.invitation!,page.guideInvitation!];
+    page.openJourneyGuide();
+    expect(page.currentGuideStep?.key).toBe('guests');
+    page.guests = [{name:'Prueba'} as any];
+    page.openJourneyGuide();
+    expect(page.currentGuideStep?.key).toBe('invitation');
+    page.selectGuideStep(page.guideSteps.findIndex(s=>s.key==='communication'));
+    page.openGuideTarget();
+    expect(page.currentGuideStep?.key).toBe('invitation');
+    expect(navigate).not.toHaveBeenCalled();
+    page.selectGuideStep(page.guideSteps.findIndex(s=>s.key==='setup-rsvp'));
+    page.openGuideTarget();
+    expect(navigate).toHaveBeenCalledWith(['/new/invitations','elegida','editor'],{queryParams:{tab:'rsvp'}});
+  });
+
+  it('recomienda el envío tras publicar sin exigir mesas y luego el seguimiento', () => {
+    const {page} = create();
+    page.guideInvitation = {_id:'elegida', status:'published', content:{}} as any;
+    page.guests = [{name:'Prueba'} as any];
+    page.openJourneyGuide();
+    expect(page.currentGuideStep?.key).toBe('communication');
+    page.eventMetrics = {emailSent:1};
+    page.openJourneyGuide();
+    expect(page.currentGuideStep?.key).toBe('rsvps');
+  });
+
   it('remembers the selected guide step and opens its exact control', () => {
     const { page, navigate } = create();
     localStorage.removeItem('eventGuide_step_event-1');

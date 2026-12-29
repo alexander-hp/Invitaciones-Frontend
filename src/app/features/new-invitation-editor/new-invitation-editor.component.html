@@ -62,6 +62,10 @@
       <div class="editor-path" *ngIf="event">
         <a [routerLink]="['/new/events',getEventId()]" [queryParams]="{tab:'info',section:'invitations'}"><lucide-icon name="arrow-left" [size]="17"></lucide-icon> Invitaciones</a>
         <span *ngIf="!editingForm">{{event.title}}</span>
+        <button class="to-guide" type="button" (click)="$event.stopPropagation(); continueToEvent()"
+          [disabled]="!editorReady || !!recovery || recoveryBlocked || autoSaveInFlight || saving || publishing || assetUploading">
+          ¿Qué sigue? <lucide-icon class="forward" name="arrow-left" [size]="16"></lucide-icon>
+        </button>
       </div>
 
       <section *ngIf="recovery || localWarning || autoSaveStatus === 'error'" role="status"
@@ -865,7 +869,8 @@
           <button type="button" class="nw-btn nw-btn-ghost" *ngIf="previousSection && previousSection.key!=='plans'" (click)="goToPreviousSection()">Anterior</button>
           <button type="button" class="nw-btn nw-btn-ghost" (click)="openSectionMenu()">Secciones</button>
           <button type="button" class="nw-btn nw-btn-primary" *ngIf="nextSection && nextSection.key!=='plans';else finish" (click)="goToNextSection()">Siguiente: {{choices[nextSection.key]?.label || nextSection.shortTitle}}</button>
-          <ng-template #finish><button type="button" class="nw-btn nw-btn-primary" *ngIf="invitation.slug" (click)="viewPreview()">Vista previa</button></ng-template>
+          <ng-template #finish><button type="button" class="nw-btn nw-btn-primary" (click)="$event.stopPropagation(); continueToEvent()"
+            [disabled]="!editorReady || !!recovery || recoveryBlocked || autoSaveInFlight || saving || publishing || assetUploading">Continuar al evento</button></ng-template>
         </div>
       </div>
     </ng-container>

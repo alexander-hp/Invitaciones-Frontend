@@ -230,6 +230,14 @@
       </section>
 
       <!-- Tab Content Components -->
+      <div class="guide-return" *ngIf="guideInvitation && isOwner()">
+        <button type="button" (click)="returnToInvitation()"><lucide-icon name="arrow-left" [size]="16"></lucide-icon> Volver a mi invitación</button>
+        <button type="button" (click)="openJourneyGuide()">¿Qué sigue? <lucide-icon name="circle-help" [size]="16"></lucide-icon></button>
+      </div>
+      <div *ngIf="guideUnavailable" role="alert" class="guide-return">
+        No pudimos cargar la guía de esta invitación.
+        <button type="button" (click)="loadMetricsAndCounts()">Reintentar</button>
+      </div>
       <app-event-info-tab (editDesign)="openDesignEditor($event)" [guestCount]="guests.length" (showSection)="selectTab('info',$event,false)" [navigation]="overviewActions" (openAction)="navigateOverview($event)" (backToSummary)="selectTab('info')" *ngIf="activeTab === 'info'" [event]="event" [metrics]="eventMetrics" [focusSection]="selectedSection" (eventUpdated)="onEventUpdated()" (openInvitationWizard)="openCreateInvitationWizard()"></app-event-info-tab>
 
       <app-event-guests-tab *ngIf="activeTab === 'guests'" [eventId]="eventId" [currentPlan]="currentPlan" [tables]="tables" [invitation]="invitation" [focusSection]="selectedSection" (guestsUpdated)="onGuestsUpdated()"></app-event-guests-tab>
@@ -352,7 +360,7 @@
     <div class="event-guide-header">
       <div>
         <span class="event-guide-eyebrow">GUÍA DEL EVENTO</span>
-        <h2 id="event-guide-title">Prepara tu evento paso a paso</h2>
+        <h2 id="event-guide-title">{{guideInvitation ? '¿Qué sigue para tu evento?' : 'Prepara tu evento paso a paso'}}</h2>
         <p>{{ guideProgress.done }} de {{ guideProgress.total }} pasos principales listos</p>
       </div>
       <button #journeyGuideClose type="button" class="event-search-close" (click)="closeJourneyGuide()" aria-label="Cerrar guía" title="Cerrar guía">
@@ -377,10 +385,13 @@
         <div class="event-guide-status" [class.done]="step.done"><span aria-hidden="true">{{ step.done ? '✓' : '○' }}</span>{{ step.status }}</div>
         <div class="event-guide-actions">
           <button type="button" class="event-guide-secondary" (click)="selectGuideStep(guideIndex - 1)" [disabled]="guideIndex === 0">Anterior</button>
-          <button type="button" class="event-guide-primary" (click)="openGuideTarget()">Ir a esta sección <span aria-hidden="true">→</span></button>
+          <button type="button" class="event-guide-primary" (click)="openGuideTarget()">{{guideActionLabel}} <span aria-hidden="true">→</span></button>
           <button type="button" class="event-guide-secondary" *ngIf="guideIndex < guideSteps.length - 1" (click)="selectGuideStep(guideIndex + 1)">Siguiente</button>
           <button type="button" class="event-guide-secondary" *ngIf="guideIndex === guideSteps.length - 1" (click)="closeJourneyGuide()">Terminar</button>
         </div>
+        <button type="button" class="guide-editor" *ngIf="guideInvitation" (click)="returnToInvitation()">
+          <lucide-icon name="arrow-left" [size]="16"></lucide-icon> Volver a mi invitación
+        </button>
       </div>
     </div>
   </section>

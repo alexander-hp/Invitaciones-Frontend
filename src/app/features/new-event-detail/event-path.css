@@ -130,3 +130,19 @@
  .event-path .path-title h1{font-size:20px}
  .event-path .overview-bar .event-header-actions-group .guide-btn span:first-of-type{display:none}
 }
+/* Keep the invitation context when moving between event tools. */
+.guide-return,.guide-return button,.guide-editor{display:flex;align-items:center;gap:6px}
+.guide-return{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid #eaded8}
+.guide-return button,.guide-editor{background:transparent;border:0;color:#843e48;min-height:42px;font-size:13px;font-weight:600;cursor:pointer;padding:4px}
+.guide-editor{margin-top:12px}
+.guide-return button:hover,.guide-editor:hover{text-decoration:underline}
+.event-guide-layout .event-guide-primary{background:#8c3e4b;border-color:#8c3e4b;box-shadow:none}
+.event-guide-layout .event-guide-actions{gap:6px}
+@media(max-width:570px){
+  .event-guide-layout .event-guide-primary{order:-1;width:100%;min-height:44px}
+  .event-guide-layout .event-guide-secondary{flex:1;min-width:0}
+  .event-guide-layout .event-guide-actions{margin-top:14px}
+  .event-guide-layout .event-guide-steps button{scroll-margin-inline:10px}
+  .event-guide-layout .event-guide-step-copy{min-width:0;overflow-wrap:anywhere}
+  .event-guide-layout .event-guide-content{padding:14px}
+}

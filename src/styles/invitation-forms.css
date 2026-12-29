@@ -111,7 +111,6 @@
  .form-aside .full-form-preview{display:none}
 }
 @media(max-width:760px){
- .editing-form .editor-path{display:none!important}
  .editing-form .inv-editor-toolbar{margin:0 0 8px!important}
  .editing-form .inv-editor-toolbar-main{padding-top:6px!important}
  .editing-form .inv-editor-heading{min-height:42px}

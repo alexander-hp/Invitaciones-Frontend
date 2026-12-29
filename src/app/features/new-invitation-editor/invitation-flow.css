@@ -1,5 +1,10 @@
 .editor-path,.editor-path a,.section-picker header,.module-edit span,.edit-paper .section-trail button,.edit-paper .data-next{display:flex;align-items:center;gap:10px}
 .editor-path{margin-bottom:15px;min-width:0;font-size:14px}
+.editor-path .to-guide{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none;color:#813944;background:#f8eaea;border:0;border-radius:7px;font:inherit;font-weight:650;padding:8px 12px;min-height:42px;cursor:pointer}
+.editor-path .to-guide:hover{background:#f1dbdc}
+.editor-path .to-guide:disabled{opacity:.6;cursor:wait}
+.to-guide .forward{transform:rotate(180deg)}
+@media(max-width:480px){.editor-path span{display:none}.editor-path{flex-wrap:wrap;gap:4px}}
 .editor-path a{color:#833d48;text-decoration:none;font-weight:650;min-height:44px}
 .editor-path span{color:#766461;border-left:1px solid #ded0c8;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edit-paper .inv-editor-toolbar{border-bottom:1px solid #eadfd8;margin-bottom:20px}

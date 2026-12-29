@@ -105,6 +105,11 @@ export class NewInvitationSectionsComponent implements OnInit {
     this.router.navigate(['/new/invitations',this.id,'editor'],{queryParams:{tab}});
   }
 
+  async continueToEvent():Promise<void> {
+    if (this.saving || !this.eventId || (this.dirty && !await this.save())) return;
+    this.router.navigate(['/new/events',this.eventId],{queryParams:{tab:'info',guide:this.id,from:'modules'}});
+  }
+
   async save():Promise<boolean> {
     if (!this.invitation || this.saving) return false;
     this.saving=true;

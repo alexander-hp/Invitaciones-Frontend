@@ -61,6 +61,12 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   quickSearch = '';
   showQuickSearch = false;
   showJourneyGuide = false;
+  guideInvitation?: InvitationModel;
+  private guideRequested = false;
+  private guideFrom = 'sections';
+  private guestsReady = false;
+  private metricsReady = false;
+  guideUnavailable = false;
   guideIndex = 0;
   @ViewChild('quickSearchInput') quickSearchInput?: ElementRef<HTMLInputElement>;
   @ViewChild('quickSearchButton') quickSearchButton?: ElementRef<HTMLButtonElement>;
@@ -190,6 +196,8 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.eventId = id;
+      this.guideRequested = !!this.route.snapshot.queryParamMap.get('guide');
+      this.guideFrom = this.route.snapshot.queryParamMap.get('from') || 'sections';
       this.planPermissions.activeEventContextId = id;
       this.restoreActiveTab();
       this.loadEvent();
@@ -310,13 +318,15 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     if (this.can('view_metrics')) this.apiService.getEventDashboard(this.eventId).subscribe({
       next: res => {
         this.eventMetrics = res.metrics || {};
+        this.metricsReady = true;
+        this.resumeInvitationGuide();
       },
-      error: () => {}
+      error: () => { this.metricsReady = true; this.resumeInvitationGuide(); }
     });
 
     if (this.can('manage_guests')) this.apiService.listGuests(this.eventId).subscribe({
-      next: res => { this.guests = res.guests || []; },
-      error: () => {}
+      next: res => { this.guests = res.guests || []; this.guestsReady = true; this.resumeInvitationGuide(); },
+      error: () => { if (this.guideRequested) this.guideUnavailable = true; }
     });
 
     if (this.can('manage_guests')) this.apiService.listRsvps(this.eventId).subscribe({
@@ -331,9 +341,14 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
           return invEvId === this.eventId;
         });
         this.invitation = this.eventInvitations.find(inv => inv.status === 'published') || this.eventInvitations[0];
+        const selected = this.route.snapshot.queryParamMap.get('guide');
+        this.guideInvitation = this.isOwner() && selected
+          ? this.eventInvitations.find(inv => (inv._id || inv.id) === selected) : undefined;
+        if (this.guideInvitation?.status === 'published') this.invitation = this.guideInvitation;
         this.invitationsLoaded = true;
+        this.resumeInvitationGuide();
       },
-      error: () => { this.invitationsLoaded = false; }
+      error: () => { this.invitationsLoaded = false; if (this.guideRequested) this.guideUnavailable = true; }
     });
   }
 
@@ -554,6 +569,10 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
       if (this.selectedSection==='plans') return 'Plan y pagos';
       return this.quickLinks.find(link=>link.tab==='info' && link.section===this.selectedSection)?.label || 'Información';
     }
+    if (this.selectedSection) {
+      const current = this.quickLinks.find(link => link.tab === this.activeTab && link.section === this.selectedSection);
+      if (current) return current.label;
+    }
     return this.destinations.find(d=>d.key===this.activeTab)?.label || (this.activeTab==='logs'?'Historial':'Guía');
   }
 
@@ -613,6 +632,22 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     else if (this.showJourneyGuide) this.closeJourneyGuide();
   }
 
+  private resumeInvitationGuide(): void {
+    if (!this.guideRequested || !this.isOwner() || !this.invitationsLoaded || !this.guestsReady || !this.metricsReady) return;
+    if (!this.guideInvitation) { this.guideUnavailable = true; return; }
+    this.guideRequested = false;
+    this.guideUnavailable = false;
+    this.openJourneyGuide();
+  }
+
+  returnToInvitation(tab = this.guideFrom): void {
+    const item = this.guideInvitation;
+    if (!item || !this.isOwner()) return;
+    const modules = tab === 'modules';
+    this.router.navigate(['/new/invitations', item._id || item.id, modules ? 'sections' : 'editor'],
+      {queryParams: modules ? {} : {tab}});
+  }
+
   get guideSteps(): EventGuideStep[] {
     if (!this.event) return [];
     const steps: EventGuideStep[] = [];
@@ -634,7 +669,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
         instruction: 'Revisa la URL de tu página y copia el enlace o los widgets que integrarás.',
         status: done ? 'Portal disponible' : 'Por configurar', done, tab: 'integration'
       });
-    } else if (this.isOwner() && this.invitationsLoaded) {
+    } else if (this.isOwner() && this.invitationsLoaded && !this.guideInvitation) {
       const published = this.eventInvitations.some(inv => inv.status === 'published');
       steps.push({
         key: 'invitation', title: 'Diseña y publica la invitación',
@@ -654,23 +689,43 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
         tab: 'guests', section: 'new-guest'
       });
     }
+    if (this.guideInvitation && this.isOwner()) {
+      const item = this.guideInvitation;
+      const active = item.content?.sectionSettings?.rsvp !== false;
+      const questions = item.rsvpSettings?.customQuestions?.length || 0;
+      const published = item.status === 'published';
+      steps.push({
+        key: 'setup-rsvp', title: 'Configura las confirmaciones',
+        description: 'Elige qué preguntarás a tus invitados y hasta cuándo pueden responder.',
+        instruction: 'Revisa los acompañantes, el plazo y las preguntas de tu invitación.',
+        status: active ? (questions ? `${questions} preguntas` : 'Formulario básico') : 'Desactivadas',
+        done: active && !!(questions || item.rsvpSettings?.deadline), optional: true
+      });
+      steps.push({
+        key: 'invitation', title: published ? 'Revisa tu invitación' : 'Publica tu invitación',
+        description: published ? 'Ya tienes una versión pública. Los cambios del borrador no se publican solos.' : 'Tu borrador todavía es privado.',
+        instruction: 'Abre la vista previa y pulsa Publicar en el editor cuando todo esté listo.',
+        status: published ? 'Publicada' : 'Borrador guardado', done: published, action: 'edit_invitation'
+      });
+    }
     if (this.can('manage_tables')) {
       const hasTables = this.tables.length > 0;
       steps.push({
         key: 'tables', title: 'Organiza las mesas',
         description: 'Este paso es opcional. Puedes hacerlo ahora o cuando conozcas las confirmaciones.',
         instruction: 'Crea mesas con su capacidad y asigna a los invitados que ya tengas registrados.',
-        status: hasTables ? `${this.tables.length} creadas` : 'Opcional', done: hasTables, optional: true,
+        status: hasTables ? `${this.tables.length} creadas` : this.planResolved && this.isTabLockedByPlan('tables') ? 'Requiere otro plan' : 'Opcional', done: hasTables, optional: true,
         tab: 'tables', section: 'table-create'
       });
     }
     if (this.can('manage_guests')) {
       const sent = (this.eventMetrics.emailSent || 0) + (this.eventMetrics.whatsappSent || 0);
+      const pending = this.guideInvitation && (!this.guests.length || this.guideInvitation.status !== 'published');
       steps.push({
         key: 'communication', title: 'Prepara el envío',
         description: 'La invitación puede compartirse por correo o WhatsApp. Ningún mensaje se envía desde esta guía.',
         instruction: 'Revisa el mensaje, selecciona destinatarios y confirma el envío desde Comunicación.',
-        status: sent ? `${sent} mensajes registrados` : 'Sin envíos registrados', done: sent > 0,
+        status: pending ? 'Falta lista o publicación' : sent ? `${sent} envíos del evento` : 'Sin envíos registrados', done: !pending && sent > 0,
         tab: 'communication', section: 'whatsapp-send'
       });
       const hasResponses = this.rsvpsCount > 0;
@@ -701,6 +756,12 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     const firstPending = this.guideSteps.findIndex(step => !step.optional && !step.done);
     this.guideIndex = Number.isInteger(saved) && saved >= 0 && saved < this.guideSteps.length
       ? saved : Math.max(0, firstPending);
+    if (this.guideInvitation) {
+      const steps = this.guideSteps;
+      const recommended = steps.findIndex(step => !step.done && !step.optional && step.key !== 'details');
+      this.guideIndex = recommended >= 0 ? recommended : steps.findIndex(step => step.key === 'rsvps');
+      if (this.guideIndex < 0) this.guideIndex = 0;
+    }
     this.showJourneyGuide = true;
     setTimeout(() => {
       this.journeyGuideClose?.nativeElement.focus();
@@ -716,7 +777,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
   selectGuideStep(index: number): void {
     if (index < 0 || index >= this.guideSteps.length) return;
     this.guideIndex = index;
-    localStorage.setItem(`eventGuide_step_${this.eventId}`, String(index));
+    if (!this.guideInvitation) localStorage.setItem(`eventGuide_step_${this.eventId}`, String(index));
     setTimeout(() => this.scrollGuideStepIntoView());
   }
 
@@ -728,9 +789,32 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     nav.scrollTo({ left: nav.scrollLeft + offset - (nav.clientWidth - button.clientWidth) / 2, behavior: 'smooth' });
   }
 
+  get guideActionLabel(): string {
+    const item = this.guideInvitation;
+    if (!item) return 'Ir a esta sección';
+    switch (this.currentGuideStep?.key) {
+      case 'guests': return this.guests.length ? 'Ver invitados' : 'Agregar invitados';
+      case 'setup-rsvp': return 'Configurar RSVP';
+      case 'invitation': return 'Revisar en el editor';
+      case 'tables': return 'Ver mesas';
+      case 'communication': return !this.guests.length ? 'Primero, invitados' :
+        item.status !== 'published' ? 'Primero, publicar' : 'Preparar mensaje';
+      case 'rsvps': return 'Ver respuestas';
+      default: return 'Revisar datos';
+    }
+  }
+
   openGuideTarget(): void {
     const step = this.currentGuideStep;
     if (!step) return;
+    if (this.guideInvitation) {
+      if (step.key === 'setup-rsvp') return this.returnToInvitation('rsvp');
+      if (step.key === 'invitation') return this.returnToInvitation('sections');
+      if (step.key === 'communication' && (!this.guests.length || this.guideInvitation.status !== 'published')) {
+        this.selectGuideStep(this.guideSteps.findIndex(s => s.key === (!this.guests.length ? 'guests' : 'invitation')));
+        return;
+      }
+    }
     this.showJourneyGuide = false;
     if (step.action) {
       this.openPreparationStep({ key: step.key, label: step.title, status: step.status, action: step.action });
@@ -774,7 +858,7 @@ export class NewEventDetailComponent implements OnInit, OnDestroy {
     if (tab === 'dj') return this.can('manage_songs');
     if (tab === 'guest-portal') return this.isOwner();
     if (tab === 'integration') return false;
-    if (tab === 'logs') return true;
+    if (tab === 'logs') return this.can('view_event');
     return false;
   }
 
