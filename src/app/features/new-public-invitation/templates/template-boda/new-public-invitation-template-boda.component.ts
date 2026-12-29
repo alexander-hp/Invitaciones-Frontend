@@ -216,7 +216,7 @@ export class NewPublicInvitationTemplateBodaComponent implements OnInit, OnChang
   }
 
   hasSectionMusic(sectionKey: string): boolean {
-    if (!this.invitation) return false;
+    if (!this.invitation || !this.isSectionActive('music')) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
     return Boolean(specific);
   }
