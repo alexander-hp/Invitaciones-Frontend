@@ -51,6 +51,11 @@ export class NewInvitationSectionsComponent implements OnInit {
       this.plan=this.permissions.resolvePlanDefinition(payment?.eventPlanDefinition || payment?.planDefinition || event.plan,this.eventId);
       item.content ||= {};
       this.invitation=item;
+      const receipt=history.state;
+      if (receipt?.invitationId===this.id && receipt.savedRevision && receipt.savedRevision===item.updatedAt) {
+        this.message='Textos guardados automáticamente en tu cuenta';
+        history.replaceState({...receipt,savedRevision:null},'');
+      }
       this.originalAccess=item.accessMode;
       this.base=this.snapshot();
       this.initialSong=moduleActive('songRequests',item.content,event);

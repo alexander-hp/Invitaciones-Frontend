@@ -139,11 +139,13 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.lastAutoSavedPayload = JSON.stringify(this.invitationUpdatePayload());
     this.autoSaveStatus = 'saved';
     this.lastTextSave = revision;
+    this.confirmedSave = 'Textos guardados automáticamente';
     this.previewChange++;
     this.plansTab?.refreshPreview();
   }
 
   lastTextSave = '';
+  confirmedSave = '';
 
   onTextEditSubmitted(): void {
     this.showTextEditorModal = false;
@@ -306,8 +308,12 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   openConfiguration(): void {
     if (this.invitation && this.canOpenSections) {
-      if (this.hasChanges(this.snapshot())) { this.save(); return; }
-      this.router.navigate(['/new/invitations', this.getInvitationId(this.invitation), 'sections']);
+      const id=this.getInvitationId(this.invitation);
+      const open=()=>this.router.navigate(['/new/invitations',id,'sections'],{
+        state:{savedRevision:this.lastTextSave, invitationId:id}
+      });
+      if (this.hasChanges(this.snapshot())) this.save(open);
+      else open();
     }
   }
 
@@ -774,7 +780,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     switch (this.autoSaveStatus) {
       case 'pending': return 'Cambios pendientes';
       case 'saving': return 'Guardando automáticamente...';
-      case 'saved': return 'Sincronizado con Velisse';
+      case 'saved': return this.confirmedSave || 'Sin cambios pendientes';
       case 'paused': return this.autoSaveBlockedReason || 'Autoguardado en pausa';
       case 'error': return 'No se pudo autoguardar';
       default: return 'Autoguardado activo';
@@ -1282,7 +1288,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     const snapshot = this.snapshot();
     this.backup(snapshot);
     if (mode === 'auto' && !this.hasChanges(snapshot)) {
-      this.autoSaveStatus = 'saved';
+      this.autoSaveStatus = this.confirmedSave ? 'saved' : 'idle';
       return;
     }
     const serialized = JSON.stringify(snapshot.payload);
@@ -1333,6 +1339,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       this.draftCached = false;
       this.localWarning = '';
       this.autoSaveStatus = 'saved';
+      this.confirmedSave = mode==='auto' ? 'Guardado automáticamente' : 'Guardado en Velisse';
       if (afterSave) { this.destroyedEditor ? abort?.() : afterSave(); return; }
       if (mode === 'publish') {
         this.publishSavedDraft(this.getInvitationId(this.invitation));

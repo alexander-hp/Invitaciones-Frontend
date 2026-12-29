@@ -4,6 +4,7 @@
 :host .nw-main .workspace footer{background:#faf7f3}
 :host .nw-main .workspace footer button{display:flex;gap:8px;align-items:center;justify-content:center}
 .summary .details{min-width:0}
+.receipt{display:flex;align-items:center;gap:9px;padding:12px 16px;background:#e6f4ec;color:#1f614b;font:600 14px/1.45 Arial;margin:0 0 16px;border-radius:7px}
 .workspace{max-width:1500px;margin:0 auto;padding:18px 30px 0;min-width:0;color:#35292b}
 .back,.summary button,footer{display:flex;gap:9px;align-items:center}
 .back,.summary button{background:none;border:none;color:#863643;font-size:14px;font-weight:600;min-height:44px;padding:0;cursor:pointer}

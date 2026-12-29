@@ -207,7 +207,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
           this.clearDraft();
           this.pendingText.clear();
           this.draftNotice = '';
-          this.statusLabel = checkpoint ? 'Versión guardada' : 'Guardado en tu cuenta';
+          this.statusLabel = checkpoint ? 'Versión guardada' : 'Textos guardados automáticamente';
           if (this.exitToSettings && !this.stopped) this.configure.emit();
           else if (this.exitAfterSave && !this.stopped) this.close.emit();
         }

@@ -22,6 +22,17 @@ describe('Guardado de secciones',()=>{
     return {page,api,navigate};
   }
 
+  it('solo reconoce el recibo de textos si coincide la revisión de la invitación',async()=>{
+    const before=history.state;
+    try {
+      history.replaceState({savedRevision:'v0',invitationId:'inv'},'');
+      expect((await setup()).page.message).toBe('');
+      history.replaceState({savedRevision:'v1',invitationId:'inv'},'');
+      expect((await setup()).page.message).toContain('automáticamente');
+      expect((await setup()).page.message).toBe('');
+    } finally { history.replaceState(before,''); }
+  });
+
   it('no abandona las secciones si falla el guardado antes de la guía',async()=>{
     const {page,api,navigate}=await setup();
     page.toggle('story');

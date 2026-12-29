@@ -52,6 +52,7 @@ describe('Edición de textos en vivo', () => {
     change(0,'Ana y Leo');
     editor.syncTexts();
     expect(editor.invitation!.content.headline).toBe('Ana y Leo');
+    expect(editor.statusLabel).toContain('guardados automáticamente');
     change(0,'Antes');
     editor.syncTexts();
     expect(store.calls.mostRecent().args[1].entries).toEqual([['p__1','Antes']]);

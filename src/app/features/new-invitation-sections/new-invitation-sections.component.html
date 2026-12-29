@@ -27,6 +27,9 @@
         <header><div><small>INVITACIÓN</small><h1>Configurar secciones</h1></div>
           <button class="nw-btn nw-btn-ghost" type="button" (click)="preview()" [disabled]="saving"><lucide-icon name="eye" [size]="17"></lucide-icon> Vista previa</button>
         </header>
+        <div class="receipt" *ngIf="message && !dirty && !saving && !error" role="status">
+          <lucide-icon name="circle-check-big" [size]="18"></lucide-icon>{{message}}
+        </div>
         <div class="layout">
           <aside class="summary" data-tour="inv-sections-metrics">
             <img [src]="cover" alt="" *ngIf="cover">
@@ -46,7 +49,7 @@
           </div>
         </div>
         <footer>
-          <span role="status" [class.problem]="error">{{error || (saving?'Guardando…':dirty?'Cambios sin guardar':message || 'Sin cambios')}}</span>
+          <span role="status" [class.problem]="error">{{error || (saving?'Guardando…':dirty?'Cambios sin guardar':message ? '' : 'Sin cambios pendientes')}}</span>
           <button type="button" class="nw-btn nw-btn-primary" [disabled]="saving" (click)="dirty ? save() : continueToEvent()">
             {{saving?'Guardando…':dirty?'Guardar cambios':'¿Qué sigue?'}}
           </button>

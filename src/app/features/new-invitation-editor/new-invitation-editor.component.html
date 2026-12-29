@@ -93,7 +93,7 @@
               [class.is-saved]="autoSaveStatus === 'saved'" [class.is-error]="autoSaveStatus === 'error' || autoSaveStatus === 'paused'"
               aria-live="polite" [title]="autoSaveStatusText">
               <span class="inv-editor-autosave-dot"></span>
-              {{ autoSaveStatus==='saved' ? 'Guardado' : autoSaveStatusText }}
+              {{ autoSaveStatusText }}
             </span>
             <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="save()" [disabled]="!editorReady || !!recovery || recoveryBlocked || saving || publishing">
               {{ saving ? 'Guardando…' : 'Guardar' }}
