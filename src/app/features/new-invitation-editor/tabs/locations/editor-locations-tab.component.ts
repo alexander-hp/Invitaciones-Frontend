@@ -75,15 +75,6 @@ export class EditorLocationsTabComponent {
     }
   }
 
-  openClock(input: HTMLInputElement & { showPicker?: () => void }): void {
-    input.focus();
-    try {
-      input.showPicker?.();
-    } catch {
-      // Keep the native keyboard editor available in embedded browsers.
-    }
-  }
-
   // The API stores one display line per moment. Keep free text and ranges intact.
   scheduleFields(line: string) {
     const match = /^(?:(.*?)\s+)?([01]?\d|2[0-3]):([0-5]\d)$/.exec(line);

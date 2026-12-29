@@ -81,13 +81,10 @@
             <div class="venue-moments" *ngIf="location.schedule?.length">
               <ng-container *ngFor="let schedule of location.schedule; let j = index; trackBy: trackByIndex">
                 <div class="venue-moment" *ngIf="scheduleFields(schedule) as moment">
-                  <label class="nw-label">Hora
-                    <span class="venue-clock">
-                      <input class="nw-input" #clock type="time" [ngModel]="moment.time" (click)="openClock(clock)"
-                        [disabled]="moment.label.length > 154 && !moment.time" (ngModelChange)="updateSchedule(location, j, moment.label, $event)">
-                      <lucide-icon name="clock" [size]="18" aria-hidden="true"></lucide-icon>
-                    </span>
-                  </label>
+                  <div class="nw-label">Hora
+                    <app-venue-clock [value]="moment.time" [disabled]="moment.label.length > 154 && !moment.time"
+                      (chosen)="updateSchedule(location, j, moment.label, $event); locationChanged.emit()"></app-venue-clock>
+                  </div>
                   <label class="nw-label">Momento (opcional)
                     <input class="nw-input" type="text" [maxlength]="moment.time ? 154 : 160" placeholder="Ej. Ceremonia"
                       [ngModel]="moment.label" (ngModelChange)="updateSchedule(location, j, $event, moment.time)">

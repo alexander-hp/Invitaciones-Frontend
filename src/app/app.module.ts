@@ -107,6 +107,7 @@ import { EditorContentTabComponent } from './features/new-invitation-editor/tabs
 import { EditorStyleTabComponent } from './features/new-invitation-editor/tabs/style/editor-style-tab.component';
 import { EditorItineraryTabComponent } from './features/new-invitation-editor/tabs/itinerary/editor-itinerary-tab.component';
 import { EditorLocationsTabComponent } from './features/new-invitation-editor/tabs/locations/editor-locations-tab.component';
+import { VenueClockComponent } from './features/new-invitation-editor/tabs/locations/venue-clock.component';
 import { EditorRsvpRulesTabComponent } from './features/new-invitation-editor/tabs/rsvp-rules/editor-rsvp-rules-tab.component';
 import { EditorGiftsTabComponent } from './features/new-invitation-editor/tabs/gifts/editor-gifts-tab.component';
 import { EditorDedicationsTabComponent } from './features/new-invitation-editor/tabs/dedications/editor-dedications-tab.component';
@@ -160,6 +161,7 @@ import { environment } from '../environments/environment';
     EditorStyleTabComponent,
     EditorItineraryTabComponent,
     EditorLocationsTabComponent,
+    VenueClockComponent,
     EditorRsvpRulesTabComponent,
     EditorGiftsTabComponent,
     EditorDedicationsTabComponent,

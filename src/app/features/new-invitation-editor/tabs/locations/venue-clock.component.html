@@ -1,0 +1,46 @@
+<button type="button" class="clock-field" aria-haspopup="dialog" [disabled]="disabled"
+  [attr.aria-label]="value ? 'Cambiar hora: ' + display : display" (click)="$event.stopPropagation(); open()">
+  {{ display }} <lucide-icon name="clock" [size]="18" aria-hidden="true"></lucide-icon>
+</button>
+
+<dialog #picker aria-label="Elegir hora" (click)="$event.stopPropagation(); $event.target === picker && close()"
+  (input)="$event.stopPropagation()" (change)="$event.stopPropagation()">
+  <div class="clock-body">
+    <header><strong>Elegir hora</strong>
+      <button type="button" aria-label="Cerrar" title="Cerrar" (click)="close()"><lucide-icon name="x" [size]="19"></lucide-icon></button>
+    </header>
+    <div class="digits">
+      <input #hour aria-label="Hora" inputmode="numeric" maxlength="2" autocomplete="off" [value]="hours"
+        [class.selected]="!pickingMinutes" [attr.aria-invalid]="!validHour"
+        (focus)="pickingMinutes=false; hour.select()" (click)="hour.select()" (input)="hours=hour.value"
+        (keydown.enter)="minute.focus()">
+      <span>:</span>
+      <input #minute aria-label="Minutos" inputmode="numeric" maxlength="2" autocomplete="off" [value]="minutes"
+        [class.selected]="pickingMinutes" [attr.aria-invalid]="!validMinute"
+        (focus)="pickingMinutes=true; minute.select()" (click)="minute.select()" (input)="minutes=minute.value"
+        (keydown.enter)="confirm()">
+      <div class="period">
+        <button type="button" [attr.aria-pressed]="!pm" (click)="pm=false">a. m.</button>
+        <button type="button" [attr.aria-pressed]="pm" (click)="pm=true">p. m.</button>
+      </div>
+    </div>
+    <p role="alert" *ngIf="!validHour || !validMinute">{{ !validHour ? 'Hora del 1 al 12' : 'Minutos del 00 al 59' }}</p>
+    <div class="dial" role="group" [attr.aria-label]="pickingMinutes ? 'Minutos' : 'Horas'">
+      <span *ngIf="position >= 0" class="hand" [style.transform]="'rotate(' + position * 30 + 'deg)'"></span>
+      <button type="button" *ngFor="let mark of marks" [style.left.%]="mark.x" [style.top.%]="mark.y"
+        [attr.aria-pressed]="mark.index===position" (click)="selectMark(mark.index)">
+        {{ pickingMinutes ? pad(mark.index * 5) : (mark.index || 12) }}
+      </button>
+    </div>
+    <div class="precision">
+      <button type="button" aria-label="Restar un minuto" title="Restar un minuto" (click)="adjustMinute(-1)"><lucide-icon [img]="minus" [size]="16"></lucide-icon></button>
+      <span>Minutos</span>
+      <button type="button" aria-label="Sumar un minuto" title="Sumar un minuto" (click)="adjustMinute(1)"><lucide-icon [img]="plus" [size]="16"></lucide-icon></button>
+    </div>
+    <footer>
+      <button type="button" class="clear" *ngIf="value" (click)="close('')">Quitar</button>
+      <button type="button" (click)="close()">Cancelar</button>
+      <button type="button" class="apply" [disabled]="!validHour || !validMinute" (click)="confirm()">Listo</button>
+    </footer>
+  </div>
+</dialog>

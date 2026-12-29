@@ -8,17 +8,6 @@
   border-top: 1px solid var(--nw-border, #e5ded7);
 }
 .venue-moment input { width: 100%; }
-.venue-clock { display: block; position: relative; }
-.venue-clock input[type=time] { cursor: pointer; padding-right: 38px !important; }
-.venue-clock input::-webkit-calendar-picker-indicator { display: none; }
-.venue-clock lucide-icon {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #853948;
-  pointer-events: none;
-}
 .venue-moment small { grid-column: 1 / -1; }
 .moment-actions { display: flex; gap: 4px; align-items: center; justify-content: flex-end; min-height: 46px; }
 .moment-actions button {

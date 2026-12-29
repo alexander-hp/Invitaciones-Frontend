@@ -1,0 +1,100 @@
+:host { display: block; min-width: 0; --wine: #873c4c; --rose: #f8ebeb; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: 600 14px/1 Arial, sans-serif;
+  padding: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+button:disabled { opacity: .45; cursor: default; }
+button:hover:not(:disabled) { background: var(--rose); color: var(--wine); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.clock-field {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1px solid #d9cdc8;
+  background: #fff;
+  color: #30252a;
+  font: 400 16px/1.4 Arial, sans-serif;
+}
+.clock-field lucide-icon { color: var(--wine); }
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(344px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 16px 72px #34142338;
+  color: #34262a;
+  background: white;
+  font: 500 15px/1.25 Arial, sans-serif;
+}
+dialog::backdrop { background: #25141b52; backdrop-filter: blur(3px); }
+.clock-body { display: grid; gap: 14px; padding: 14px 18px 16px; }
+header, footer, .digits, .precision { display: flex; align-items: center; }
+header { justify-content: space-between; font-size: 18px; }
+header button, .precision button { width: 38px; height: 38px; color: var(--wine); }
+.digits { justify-content: center; gap: 6px; font-size: 26px; }
+.digits input {
+  width: 66px;
+  min-width: 0;
+  height: 60px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  text-align: center;
+  padding: 0;
+  font: 600 32px/1 Arial, sans-serif;
+  background: #f6f4f3;
+  color: inherit;
+  box-sizing: border-box;
+}
+.digits input.selected { color: var(--wine); background: var(--rose); border-color: #c48f98; }
+.digits input::selection { background: #e9c2ca; }
+.period { display: grid; margin-left: 6px; border-radius: 7px; border: 1px solid #e3d7d5; padding: 2px; }
+.period button { height: 30px; width: 60px; }
+dialog button[aria-pressed=true], footer .apply { background: var(--wine); color: white; }
+.dial {
+  position: relative;
+  width: min(100%, 256px);
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+  background: #f8f5f3;
+  box-shadow: inset 0 0 0 1px #efe8e5;
+}
+.dial::after, .hand { position: absolute; background: var(--wine); left: 50%; }
+.dial::after { content: ''; top: 50%; transform: translate(-50%,-50%); width: 10px; height: 10px; border-radius: 50%; }
+.hand { top: 11%; height: 39%; width: 2px; margin-left: -1px; transform-origin: center bottom; }
+.dial button {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 16px;
+}
+.precision { justify-content: center; gap: 16px; color: #655058; font-size: 14px; }
+.precision button { border: 1px solid #e3d7d5; border-radius: 50%; }
+footer { gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid #eee6e4; }
+footer button { min-height: 44px; padding: 0 10px; }
+footer .apply { padding: 0 20px; }
+footer .clear { color: var(--wine); margin-right: auto; }
+p { margin: 0; font-size: 14px; color: #a02d3d; text-align: center; }
+@media (max-width: 350px), (max-height: 610px) {
+  .clock-body { padding: 10px 12px; gap: 9px; }
+  .dial { max-width: 230px; }
+  footer button { padding: 0 6px; }
+}
