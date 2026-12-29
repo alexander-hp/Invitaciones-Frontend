@@ -833,13 +833,14 @@
       <!-- 13, 14 & 15. Archivos, Galería, Hospedaje y Música de Fondo -->
       <app-editor-assets-tab
         *ngIf="activeTab === 'assets' || activeTab === 'gallery' || activeTab === 'lodging' || activeTab === 'backgroundMusic' || activeTab === 'all'"
-        [invitation]="invitation" [defaultCover]="templateArtwork" [activeTab]="activeTab" [assetUploading]="assetUploading" [musicError]="musicError"
+        [invitation]="invitation" [defaultCover]="templateArtwork" [activeTab]="activeTab" [assetUploading]="assetUploading"
+        [saveStatus]="autoSaveStatus" [saveMessage]="autoSaveStatusText" (musicChanged)="scheduleAutoSave(0)"
         [lodgingSearchResults]="lodgingSearchResults" [lodgingSearchLoading]="lodgingSearchLoading"
         [lodgingExtractLoading]="lodgingExtractLoading"
         (selectAsset)="selectAsset($event, $event.folder)" (removeCover)="removeCover()"
         (removeMusic)="removeMusic()" (removeGalleryImage)="removeGalleryImage($event)"
         (uploadSectionMusic)="uploadSectionMusic($event.event, $event.sectionKey)"
-        (removeSectionMusic)="removeSectionMusic($event)" (musicPlaybackError)="onMusicPlaybackError()"
+        (removeSectionMusic)="removeSectionMusic($event)"
         (addLodgingItem)="addLodgingItem()" (removeLodgingItem)="removeLodgingItem($event)"
         (searchLodging)="onLodgingNameInput($event.index, $event.query)"
         (selectLodgingResult)="selectLodgingSearchResult($event.index, $event.result)"

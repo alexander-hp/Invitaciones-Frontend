@@ -1,0 +1,15 @@
+:host { display:grid; gap:8px; min-width:0; max-width:100%; padding:10px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:8px; box-sizing:border-box; }
+.track {display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px}
+img {width:56px; height:50px; object-fit:cover; border-radius:6px}
+strong, small {display:block; overflow-wrap:anywhere; font-size:13px}
+small, a {font-size:12px; color:var(--nw-text-2); line-height:1.5}
+strong {margin-block:2px; color:var(--nw-text)}
+button, lucide-icon {display:flex; align-items:center; justify-content:center}
+button {min-height:42px; min-width:42px; cursor:pointer; color:#9a3544; background:transparent; border:0; border-radius:6px}
+button:hover {background:#fbeeee}
+.try {background:#f9eeee; gap:7px; font-size:13px; font-weight:600}
+.try:hover,.try[aria-expanded=true] {background:#963e4b; color:white}
+audio, iframe {width:100%; min-width:0; border:0}
+iframe {aspect-ratio:16/9; min-height:200px; border-radius:8px}
+iframe.spotify {aspect-ratio:auto; min-height:152px}
+[role=alert] {color:#9a3544}

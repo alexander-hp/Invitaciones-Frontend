@@ -110,6 +110,7 @@ import { EditorGiftsTabComponent } from './features/new-invitation-editor/tabs/g
 import { EditorDedicationsTabComponent } from './features/new-invitation-editor/tabs/dedications/editor-dedications-tab.component';
 import { AudioClockModule } from './audio-clock.component';
 import { EditorAssetsTabComponent } from './features/new-invitation-editor/tabs/assets/editor-assets-tab.component';
+import { EditorAudioPreviewComponent } from './features/new-invitation-editor/tabs/assets/editor-audio-preview.component';
 import { EditorPlansTabComponent } from './features/new-invitation-editor/tabs/plans/editor-plans-tab.component';
 import { AiTemplateWizardModalComponent } from './features/new-invitation-editor/modals/ai-template-wizard-modal/ai-template-wizard-modal.component';
 import { VisualTemplateTextEditorModalComponent } from './features/new-invitation-editor/modals/visual-template-text-editor-modal/visual-template-text-editor-modal.component';
@@ -160,6 +161,7 @@ import { environment } from '../environments/environment';
     EditorDedicationsTabComponent,
 
     EditorAssetsTabComponent,
+    EditorAudioPreviewComponent,
     EditorPlansTabComponent,
     AiTemplateWizardModalComponent,
     VisualTemplateTextEditorModalComponent,

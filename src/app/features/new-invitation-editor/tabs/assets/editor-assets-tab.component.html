@@ -113,9 +113,20 @@
       </label>
     </div>
     <div class="nw-card-body" style="padding-top:16px;">
-    <p style="font-size:12.5px; color:var(--nw-text-3); margin:0 0 14px 0;">
-      Elige un audio para toda la invitación o uno distinto para cada sección.
-    </p>
+    <div class="music-sync" role="status" [class.synced]="musicSynced">
+      <lucide-icon [name]="musicSynced ? 'check' : 'save'" [size]="16"></lucide-icon>
+      {{ musicSynced ? 'Configuración guardada en Velisse' : saveMessage }}
+    </div>
+    <p *ngIf="!isSectionActive('backgroundMusic')">La música está desactivada para los invitados.</p>
+    <ng-template #linkForm>
+      <div class="track-link" (input)="$event.stopPropagation()" (change)="$event.stopPropagation()">
+        <input class="nw-input" [(ngModel)]="tempInputUrl" aria-label="Enlace de audio" placeholder="YouTube, Spotify o URL de audio"
+          (ngModelChange)="urlError = ''" (keydown.enter)="$event.preventDefault(); saveUrlInput()" (keydown.escape)="cancelUrlInput()">
+        <button type="button" class="nw-btn nw-btn-primary" (click)="saveUrlInput()">Aplicar enlace</button>
+        <button type="button" class="nw-btn nw-btn-ghost" (click)="cancelUrlInput()">Cancelar</button>
+        <small role="alert" *ngIf="urlError">{{ urlError }}</small>
+      </div>
+    </ng-template>
 
     <div class="playback-fields" style="min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px; margin-bottom:16px; padding:12px; border:1px solid var(--nw-border); border-radius:8px; background:var(--nw-surface);">
       <label style="font-size:12px;">Cuándo iniciar
@@ -124,7 +135,7 @@
           <option value="after_access">Después de validar su acceso</option>
           <option value="manual">Solo al pulsar reproducir</option>
         </select>
-        <small>Si el navegador bloquea el audio automático, iniciará con el primer toque del invitado.</small>
+        <small *ngIf="musicSettings.playbackMode === 'first_interaction'">El navegador puede pedir un toque para iniciar el audio.</small>
       </label>
       <label style="font-size:12px;">Cambio entre secciones
         <select class="nw-input" [(ngModel)]="musicSettings.sectionChangeMode">
@@ -139,16 +150,16 @@
         <input type="checkbox" [(ngModel)]="musicSettings.loop"> Repetir al terminar
       </label>
       <app-audio-clock label="Inicio" [value]="musicSettings.startSeconds ?? 0" [end]="musicSettings.endSeconds"
-        (valueChange)="musicSettings.startSeconds = $event ?? 0"></app-audio-clock>
+        (valueChange)="musicSettings.startSeconds = $event ?? 0; musicChanged.emit()"></app-audio-clock>
       <app-audio-clock label="Fin (opcional)" [optional]="true" [value]="musicSettings.endSeconds" [start]="musicSettings.startSeconds"
-        (valueChange)="musicSettings.endSeconds = $event"></app-audio-clock>
+        (valueChange)="musicSettings.endSeconds = $event; musicChanged.emit()"></app-audio-clock>
     </div>
 
     <!-- Música Global -->
     <div
       style="margin-bottom:16px; background:var(--nw-surface-2); padding:12px 14px; border-radius:8px; border:1px solid var(--nw-border); display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong style="font-size:13px; color:var(--nw-text);">🎧 Música Global (Fondo principal)</strong>
+        <strong style="font-size:13px; color:var(--nw-text);">Música general</strong>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span *ngIf="assetUploading" style="font-size:12px; color:var(--nw-text-3);">Subiendo audio...</span>
           <label class="nw-btn nw-btn-ghost nw-btn-sm"
@@ -175,69 +186,12 @@
         </div>
       </div>
 
-      <!-- Input para pegar URL de YouTube o audio directo -->
-      <div *ngIf="activeUrlInputKey === 'global'"
-        style="display:flex; gap:6px; align-items:center; margin-top:4px; padding:8px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:6px;">
-        <input class="nw-input" [(ngModel)]="tempInputUrl"
-          placeholder="YouTube, Spotify o enlace directo a MP3/WAV/M4A"
-          style="font-size:12px; height:32px; flex:1;" (keydown.enter)="saveUrlInput()">
-        <button class="nw-btn nw-btn-primary nw-btn-sm" type="button" (click)="saveUrlInput()"
-          style="font-size:11.5px; padding:4px 10px;">Guardar</button>
-        <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="cancelUrlInput()"
-          style="font-size:11.5px; padding:4px 8px;">Cancelar</button>
-      </div>
-
-      <!-- Si ya tiene audio asignado, mostramos el nombre limpio, botón quitar y reproductor -->
-      <div *ngIf="invitation.content.musicUrl"
-        style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:6px;">
-        <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
-          <svg *ngIf="isYouTubeUrl(invitation.content.musicUrl)" viewBox="0 0 24 24" width="15" height="15"
-            fill="#ef4444" style="flex-shrink:0;">
-            <path
-              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-          </svg>
-          <svg *ngIf="!isYouTubeUrl(invitation.content.musicUrl)" viewBox="0 0 24 24" width="13" height="13"
-            fill="none" stroke="var(--nw-primary, #2563eb)" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" style="flex-shrink:0;">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-          <span
-            style="font-size:12px; font-weight:600; color:var(--nw-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
-            [title]="getCleanSongName(invitation.content.musicUrl)">
-            {{ getCleanSongName(invitation.content.musicUrl) }}
-          </span>
-          <span class="nw-music-provider">{{ musicProviderLabel(invitation.content.musicUrl) }}</span>
-        </div>
-        <button class="nw-btn nw-btn-danger nw-btn-sm" type="button" (click)="removeMusic.emit()"
-          style="padding:2px 6px; font-size:11px;" title="Quitar audio">✕</button>
-      </div>
-
-      <!-- Barra de reproducción gris estándar para MP3 -->
-      <audio *ngIf="invitation.content.musicUrl && !isYouTubeUrl(invitation.content.musicUrl) && !isSpotifyUrl(invitation.content.musicUrl)" controls
-        [src]="invitation.content.musicUrl" (error)="musicPlaybackError.emit()"
-        style="width:100%; height:32px; margin-top:2px;"></audio>
-      <div *ngIf="invitation.content.musicUrl && isYouTubeUrl(invitation.content.musicUrl)"
-        style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--nw-text-3); padding:4px 8px; background:var(--nw-surface); border-radius:4px;">
-        <span>▶ Audio de YouTube listo. Sonará de fondo automáticamente en la invitación.</span>
-      </div>
-      <div *ngIf="invitation.content.musicUrl && isSpotifyUrl(invitation.content.musicUrl)" class="nw-music-provider-notice">
-        <strong>Spotify usa su reproductor oficial.</strong>
-        <span>El invitado iniciará la reproducción desde el control de Spotify; el navegador no permite ocultarlo ni garantizar autoplay.</span>
-      </div>
-
-      <div *ngIf="musicError"
-        style="margin-top:4px; padding:8px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; color:#991b1b; font-size:12px; display:flex; align-items:center; gap:8px;">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-        <span>Aviso: El archivo presenta problemas de reproducción. Se recomienda formato MP3 o enlace de
-          YouTube.</span>
-      </div>
+      <ng-container [ngTemplateOutlet]="activeUrlInputKey === 'global' ? linkForm : null"></ng-container>
+      <app-editor-audio-preview *ngIf="invitation.content.musicUrl as track"
+        [url]="track" [start]="musicSettings.startSeconds ?? 0" [end]="musicSettings.endSeconds"
+        [volume]="musicSettings.volume ?? 0.7" [active]="listening === 'global'"
+        (listen)="listening = $event ? 'global' : ''"
+        (remove)="listening = ''; removeMusic.emit()"></app-editor-audio-preview>
     </div>
 
     <!-- Música Específica por Sección (Focus) -->
@@ -246,7 +200,7 @@
       <h4>Audio por sección</h4><p>Al llegar a una sección con audio propio, cambia la música.</p>
 
       <div class="section-audio-list">
-        <details *ngFor="let sec of sectionMusicOptions" class="form-fold music-fold">
+        <details *ngFor="let sec of sectionMusicOptions" class="form-fold music-fold" (toggle)="stopIfClosed(sec.key, $any($event.target).open)">
           <summary>{{ sec.label }} <small *ngIf="invitation.content.sectionMusic?.[sec.key]">Con audio</small></summary>
             <div style="display:flex; align-items:center; gap:4px;">
               <label class="nw-btn nw-btn-ghost nw-btn-sm"
@@ -273,62 +227,18 @@
               </button>
             </div>
 
-          <!-- Input para pegar URL en sección -->
-          <div *ngIf="activeUrlInputKey === sec.key"
-            style="display:flex; gap:4px; align-items:center; padding:6px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:6px;">
-            <input class="nw-input" [(ngModel)]="tempInputUrl" placeholder="YouTube, Spotify o MP3/WAV/M4A"
-              style="font-size:11.5px; height:28px; flex:1;" (keydown.enter)="saveUrlInput()">
-            <button class="nw-btn nw-btn-primary nw-btn-sm" type="button" (click)="saveUrlInput()"
-              style="font-size:11px; padding:2px 8px;">OK</button>
-            <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="cancelUrlInput()"
-              style="font-size:11px; padding:2px 6px;">✕</button>
-          </div>
-
-          <!-- Si ya tiene audio asignado, mostramos el nombre limpio, botón quitar y reproductor -->
-          <div *ngIf="invitation.content.sectionMusic?.[sec.key]"
-            style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:6px;">
-            <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
-              <svg *ngIf="isYouTubeUrl(invitation.content.sectionMusic?.[sec.key])" viewBox="0 0 24 24" width="14"
-                height="14" fill="#ef4444" style="flex-shrink:0;">
-                <path
-                  d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-              <svg *ngIf="!isYouTubeUrl(invitation.content.sectionMusic?.[sec.key])" viewBox="0 0 24 24" width="13"
-                height="13" fill="none" stroke="var(--nw-primary, #2563eb)" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" style="flex-shrink:0;">
-                <path d="M9 18V5l12-2v13"></path>
-                <circle cx="6" cy="18" r="3"></circle>
-                <circle cx="18" cy="16" r="3"></circle>
-              </svg>
-              <span
-                style="font-size:12px; font-weight:600; color:var(--nw-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
-                [title]="getCleanSongName(invitation.content.sectionMusic?.[sec.key])">
-                {{ getCleanSongName(invitation.content.sectionMusic?.[sec.key]) }}
-              </span>
-            </div>
-            <button class="nw-btn nw-btn-danger nw-btn-sm" type="button" (click)="removeSectionMusic.emit(sec.key)"
-              style="padding:2px 6px; font-size:11px;" title="Quitar audio">✕</button>
-          </div>
-
-          <!-- Barra de reproducción gris estándar para MP3 -->
-          <audio
-            *ngIf="invitation.content.sectionMusic?.[sec.key] && !isYouTubeUrl(invitation.content.sectionMusic?.[sec.key]) && !isSpotifyUrl(invitation.content.sectionMusic?.[sec.key])"
-            controls [src]="invitation.content.sectionMusic?.[sec.key]"
-            style="width:100%; height:32px; margin-top:2px;"></audio>
-          <div
-            *ngIf="invitation.content.sectionMusic?.[sec.key] && isYouTubeUrl(invitation.content.sectionMusic?.[sec.key])"
-            style="font-size:11px; color:var(--nw-text-3); padding:3px 6px; background:var(--nw-surface); border-radius:4px;">
-            <span>▶ Audio de YouTube asignado</span>
-          </div>
-          <div *ngIf="invitation.content.sectionMusic?.[sec.key] && isSpotifyUrl(invitation.content.sectionMusic?.[sec.key])"
-            class="nw-music-provider-notice compact">
-            <span>Spotify: el invitado reproducirá desde el control oficial visible.</span>
-          </div>
+          <ng-container [ngTemplateOutlet]="activeUrlInputKey === sec.key ? linkForm : null"></ng-container>
+          <app-editor-audio-preview *ngIf="invitation.content.sectionMusic?.[sec.key] as track"
+            [url]="track" [start]="sectionCue(sec.key).startSeconds ?? musicSettings.startSeconds ?? 0"
+            [end]="sectionCue(sec.key).endSeconds ?? musicSettings.endSeconds"
+            [volume]="sectionCue(sec.key).volume ?? musicSettings.volume ?? 0.7"
+            [active]="listening === sec.key" (listen)="listening = $event ? sec.key : ''"
+            (remove)="listening = ''; removeSectionMusic.emit(sec.key)"></app-editor-audio-preview>
           <div *ngIf="invitation.content.sectionMusic?.[sec.key]"
             style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding-top:4px; border-top:1px solid var(--nw-border);">
-            <app-audio-clock label="Inicio" [value]="sectionCue(sec.key).startSeconds ?? 0" [end]="sectionCue(sec.key).endSeconds"
+            <app-audio-clock label="Inicio" [value]="sectionCue(sec.key).startSeconds ?? musicSettings.startSeconds ?? 0" [end]="sectionCue(sec.key).endSeconds ?? musicSettings.endSeconds"
               (valueChange)="setSectionCueNumber(sec.key, 'startSeconds', $event ?? 0)"></app-audio-clock>
-            <app-audio-clock label="Fin (opcional)" [optional]="true" [value]="sectionCue(sec.key).endSeconds" [start]="sectionCue(sec.key).startSeconds"
+            <app-audio-clock label="Fin (opcional)" [optional]="true" [value]="sectionCue(sec.key).endSeconds ?? musicSettings.endSeconds" [start]="sectionCue(sec.key).startSeconds ?? musicSettings.startSeconds"
               (valueChange)="setSectionCueNumber(sec.key, 'endSeconds', $event ?? null)"></app-audio-clock>
             <label style="font-size:11px; grid-column:1/-1;">Volumen de esta sección: {{ ((sectionCue(sec.key).volume ?? musicSettings.volume ?? 0.7) * 100) | number:'1.0-0' }}%
               <input type="range" min="0" max="1" step="0.05" [ngModel]="sectionCue(sec.key).volume ?? musicSettings.volume ?? 0.7"

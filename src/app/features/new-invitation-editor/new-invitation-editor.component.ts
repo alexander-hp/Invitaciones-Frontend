@@ -43,7 +43,6 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   error = '';
   assetMessage = '';
   publicUrl = '';
-  musicError = false;
   lodgingText = '';
   customQuestionsText = '';
   customQuestionsList: Array<{
@@ -771,6 +770,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
+    if (target.closest('app-editor-audio-preview, .track-link')) return;
     if (target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
@@ -2060,8 +2060,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   removeMusic(): void {
     if (!this.invitation) return;
     this.invitation.content.musicUrl = '';
-    this.musicError = false;
-    this.assetMessage = 'Música quitada. Guarda la invitación para confirmar.';
+    this.scheduleAutoSave(0);
+    this.assetMessage = 'Música quitada.';
     this.clearMessageAfterDelay();
   }
 
@@ -2118,11 +2118,6 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   canUseMusic(): boolean {
     return this.hasPlanFeature('music');
-  }
-
-  onMusicPlaybackError(): void {
-    this.musicError = true;
-    this.error = 'La música está guardada, pero no se puede reproducir. Revisa la URL o sube un archivo en formato MP3/AAC.';
   }
 
   goBackToEvent(): void {
@@ -2304,6 +2299,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       (this.invitation.content.sectionMusic as any).delete(sectionKey);
     }
     delete this.invitation.content.sectionMusic[sectionKey];
+    this.scheduleAutoSave(0);
   }
 
   uploadSectionMusic(event: Event, sectionKey: string): void {

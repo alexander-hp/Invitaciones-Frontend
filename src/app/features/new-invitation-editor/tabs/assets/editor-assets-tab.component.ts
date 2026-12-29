@@ -1,11 +1,19 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import { InvitationModel, AssetFolder, MusicCueSettings, MusicPlaybackSettings, PlaceSearchResult } from '../../../../core/models';
 
+import { musicSource } from './editor-audio-preview.component';
+
 @Component({
   selector: 'app-editor-assets-tab',
   templateUrl: './editor-assets-tab.component.html',
   styles: [`
     .playback-fields > label {min-width:0;overflow-wrap:anywhere}
+    .music-sync {display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:12px;overflow-wrap:anywhere}
+    .music-sync.synced {color:#176449}
+    .track-link {display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+    .track-link .nw-input {min-width:0;flex:1 1 220px;box-sizing:border-box}
+    .track-link button {min-height:40px;font-size:13px;padding:6px 10px}
+    .track-link small {color:#9a3544;flex-basis:100%}
     .playback-fields .nw-input {box-sizing:border-box;min-width:0;width:100%;max-width:100%}
   `]
 })
@@ -14,7 +22,10 @@ export class EditorAssetsTabComponent implements OnChanges {
   @Input() activeTab = 'all';
   @Input() defaultCover = '';
   @Input() assetUploading = false;
-  @Input() musicError = false;
+  @Input() saveStatus = '';
+  @Input() saveMessage = '';
+  listening = '';
+  urlError = '';
   @Input() lodgingSearchResults: Record<number, PlaceSearchResult[]> = {};
   @Input() lodgingSearchLoading: Record<number, boolean> = {};
   @Input() lodgingExtractLoading: Record<number, boolean> = {};
@@ -39,7 +50,7 @@ export class EditorAssetsTabComponent implements OnChanges {
   @Output() removeGalleryImage = new EventEmitter<number>();
   @Output() uploadSectionMusic = new EventEmitter<{ event: Event; sectionKey: string }>();
   @Output() removeSectionMusic = new EventEmitter<string>();
-  @Output() musicPlaybackError = new EventEmitter<void>();
+  @Output() musicChanged = new EventEmitter<void>();
   @Output() addLodgingItem = new EventEmitter<void>();
   @Output() removeLodgingItem = new EventEmitter<number>();
   @Output() searchLodging = new EventEmitter<{ index: number; query: string }>();
@@ -48,16 +59,19 @@ export class EditorAssetsTabComponent implements OnChanges {
   @Output() toggleSectionActive = new EventEmitter<{ key: string; active: boolean }>();
 
   ngOnChanges(): void {
+    if (!['backgroundMusic', 'assets', 'all'].includes(this.activeTab)) {
+      this.listening = '';
+      this.cancelUrlInput();
+    }
     this.ensureMusicConfiguration();
   }
 
   get musicSettings(): MusicPlaybackSettings {
-    this.ensureMusicConfiguration();
+    if (!this.invitation.content.musicSettings) this.ensureMusicConfiguration();
     return this.invitation.content.musicSettings!;
   }
 
   sectionCue(sectionKey: string): MusicCueSettings {
-    this.ensureMusicConfiguration();
     return this.invitation.content.sectionMusicCues?.[sectionKey] || {};
   }
 
@@ -68,6 +82,7 @@ export class EditorAssetsTabComponent implements OnChanges {
     if (parsed === undefined || !Number.isFinite(parsed)) delete cue[field];
     else cue[field] = field === 'volume' ? Math.min(1, Math.max(0, parsed)) : Math.max(0, parsed);
     this.invitation.content.sectionMusicCues![sectionKey] = cue;
+    if (field !== 'volume') this.musicChanged.emit();
   }
 
   setSectionCueLoop(sectionKey: string, value: boolean): void {
@@ -166,6 +181,8 @@ export class EditorAssetsTabComponent implements OnChanges {
   }
 
   openUrlInput(target: string): void {
+    this.listening = '';
+    this.urlError = '';
     this.activeUrlInputKey = target;
     if (target === 'global') {
       this.tempInputUrl = this.invitation.content.musicUrl || '';
@@ -175,14 +192,17 @@ export class EditorAssetsTabComponent implements OnChanges {
   }
 
   saveUrlInput(): void {
-    const val = this.tempInputUrl.trim();
-    if (this.activeUrlInputKey === 'global') {
-      this.invitation.content.musicUrl = val || undefined;
-    } else if (this.activeUrlInputKey) {
-      this.setSectionMusicUrl(this.activeUrlInputKey, val);
+    const target = this.activeUrlInputKey;
+    const source = musicSource(this.tempInputUrl);
+    if (!target || !source) {
+      this.urlError = 'Revisa el enlace de YouTube, Spotify o del archivo de audio.';
+      return;
     }
-    this.activeUrlInputKey = null;
-    this.tempInputUrl = '';
+    this.listening = '';
+    if (target === 'global') this.invitation.content.musicUrl = source.url;
+    else this.setSectionMusicUrl(target, source.url);
+    this.cancelUrlInput();
+    this.musicChanged.emit();
   }
 
   cancelUrlInput(): void {
@@ -201,45 +221,14 @@ export class EditorAssetsTabComponent implements OnChanges {
     }
   }
 
-  isYouTubeUrl(url?: string): boolean {
-    return Boolean(this.getYouTubeVideoId(url));
+  stopIfClosed(section: string, open: boolean): void {
+    if (!open && this.listening === section) this.listening = '';
   }
 
-  isSpotifyUrl(url?: string): boolean {
-    if (!url) return false;
-    return /^(spotify:|https?:\/\/(?:open\.)?spotify\.com\/)/i.test(url.trim());
-  }
-
-  musicProviderLabel(url?: string): string {
-    if (this.isYouTubeUrl(url)) return 'YouTube';
-    if (this.isSpotifyUrl(url)) return 'Spotify';
-    return 'Archivo de audio';
-  }
-
-  getYouTubeVideoId(url?: string): string | null {
-    if (!url) return null;
-    const trimmed = url.trim();
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = trimmed.match(regExp);
-    return (match && match[2] && match[2].length === 11) ? match[2] : null;
-  }
-
-  getCleanSongName(url?: string): string {
-    if (!url) return '';
-    const ytId = this.getYouTubeVideoId(url);
-    if (ytId) {
-      return `YouTube: https://youtu.be/${ytId}`;
-    }
-    try {
-      const clean = url.split('?')[0].split('#')[0];
-      const parts = clean.split('/');
-      let rawName = decodeURIComponent(parts[parts.length - 1] || '');
-      rawName = rawName.replace(/^\d+[-_]/, '');
-      rawName = rawName.replace(/---+/g, ' - ').replace(/--/g, ' ').replace(/-/g, ' ');
-      rawName = rawName.replace(/\s+/g, ' ').trim();
-      return rawName || url;
-    } catch {
-      return url;
-    }
+  get musicSynced(): boolean {
+    if (this.saveStatus === 'saved') return true;
+    const content = this.invitation.content;
+    return this.saveStatus === 'idle' && !!this.invitation.updatedAt &&
+      (!!content.musicUrl || Object.values(content.sectionMusic || {}).some(Boolean));
   }
 }

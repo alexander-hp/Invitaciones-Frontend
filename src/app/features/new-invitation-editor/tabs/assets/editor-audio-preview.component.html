@@ -1,0 +1,26 @@
+<div class="track">
+  <img *ngIf="image; else note" [src]="image" alt="" referrerpolicy="no-referrer" (error)="image = ''">
+  <ng-template #note><lucide-icon name="music" [size]="23"></lucide-icon></ng-template>
+  <div>
+    <small>{{ source?.provider || 'Enlace no compatible' }}</small>
+    <strong>{{ title || 'Cambia el enlace para probar el audio' }}</strong>
+    <small *ngIf="source && !source.embed">{{ format(start) }} – {{ format(end) || 'final' }}</small>
+  </div>
+  <button type="button" title="Quitar audio" aria-label="Quitar audio" (click)="remove.emit()">
+    <lucide-icon name="trash-2" [size]="17"></lucide-icon>
+  </button>
+</div>
+<button type="button" class="try" *ngIf="source" [attr.aria-expanded]="active" (click)="listen.emit(!active)">
+  <lucide-icon [name]="active ? 'x' : 'play'" [size]="16"></lucide-icon>
+  {{ active ? 'Cerrar prueba' : source.embed ? 'Abrir Spotify' : 'Probar fragmento' }}
+</button>
+<small *ngIf="source?.embed">Spotify controla la duración y el volumen. No aplica el recorte.</small>
+<ng-container *ngIf="active">
+  <iframe *ngIf="player" [src]="player" [class.spotify]="source?.embed" [title]="title"
+    allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <audio *ngIf="source?.provider === 'Archivo'" #audio [src]="url" controls preload="metadata"
+    (loadedmetadata)="prepare(audio)" (timeupdate)="limit(audio)" (playing)="limit(audio)"
+    (error)="error = 'No se pudo reproducir. Revisa el enlace o cambia el archivo.'"></audio>
+  <small *ngIf="error" role="alert">{{ error }}</small>
+  <a *ngIf="player" [href]="source?.url" target="_blank" rel="noopener noreferrer">Abrir en {{ source?.provider }}</a>
+</ng-container>
