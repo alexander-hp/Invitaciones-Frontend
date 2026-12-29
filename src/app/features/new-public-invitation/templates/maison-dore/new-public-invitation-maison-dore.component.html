@@ -227,6 +227,7 @@
 
           <p class="md-card-badge">{{ loc.type || 'Lugar' }}</p>
           <h3 class="md-card-title">{{ loc.name || loc.type || 'Celebración' }}</h3>
+          <app-location-hours [location]="loc"></app-location-hours>
           <p class="md-card-subtitle" *ngIf="loc.notes">{{ loc.notes }}</p>
           <p class="md-card-details">{{ loc.address }}</p>
 

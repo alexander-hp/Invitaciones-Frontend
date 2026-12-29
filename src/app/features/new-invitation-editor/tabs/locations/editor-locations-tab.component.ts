@@ -1,5 +1,9 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { InvitationModel, EventModel, PlaceSearchResult } from '../../../../core/models';
+import { InvitationLocation, InvitationModel, EventModel, PlaceSearchResult } from '../../../../core/models';
+import { ApiService } from '../../../../core/api.service';
+
+const mapHosts = new Set(['google.com', 'www.google.com', 'maps.google.com', 'maps.app.goo.gl', 'goo.gl']);
+const manualHint = 'No se pudo identificar el lugar. Completa el nombre y la dirección manualmente y prueba el mapa.';
 
 @Component({
   selector: 'app-editor-locations-tab',
@@ -10,13 +14,14 @@ export class EditorLocationsTabComponent {
   @Input() event?: EventModel;
   @Input() locationSearchResults: Record<number, PlaceSearchResult[]> = {};
   @Input() locationSearchLoading: Record<number, boolean> = {};
-  @Input() locationExtractLoading: Record<number, boolean> = {};
+  private readonly inspections = new WeakMap<InvitationLocation, { url: string; loading: boolean; message: string }>();
+  constructor(private api: ApiService) {}
 
   @Output() addLocation = new EventEmitter<void>();
   @Output() removeLocation = new EventEmitter<number>();
   @Output() searchLocation = new EventEmitter<{ index: number; query: string }>();
   @Output() selectSearchResult = new EventEmitter<{ index: number; result: any }>();
-  @Output() extractMapInfo = new EventEmitter<number>();
+  @Output() locationChanged = new EventEmitter<void>();
   @Output() toggleSectionActive = new EventEmitter<{ key: string; active: boolean }>();
 
   isSectionActive(key: string): boolean {
@@ -25,10 +30,55 @@ export class EditorLocationsTabComponent {
     return settings[key] !== false;
   }
 
-  addSchedule(index: number): void {
+  mapLink(value?: string): URL | null {
+    if (!value || !/^https?:\/\//i.test(value.trim())) return null;
+    try {
+      const url = new URL(value);
+      return url.username || url.password ? null : url;
+    } catch {
+      return null;
+    }
+  }
+
+  mapState(location: InvitationLocation) {
+    const state = this.inspections.get(location);
+    return state?.url === location.mapUrl?.trim() ? state : undefined;
+  }
+
+  async inspectMap(location: InvitationLocation): Promise<void> {
+    const url = location.mapUrl?.trim();
+    const link = this.mapLink(url);
+    if (!url || !link || this.mapState(location)?.loading) return;
+    const state = { url, loading: false, message: manualHint };
+    this.inspections.set(location, state);
+    if (!mapHosts.has(link.hostname)) return;
+    state.loading = true;
+    try {
+      const data = await this.api.parseGoogleMapsUrl(url);
+      if (this.mapState(location) !== state || !this.invitation.content.locations?.includes(location)) return;
+      const coords = Number.isFinite(data.lat) && Number.isFinite(data.lon);
+      if (!data.name && !data.address && !coords) return;
+      if (!location.name?.trim() && data.name) location.name = data.name;
+      if (!location.address?.trim() && data.address) location.address = data.address;
+      if (!location.wazeUrl && data.wazeUrl) location.wazeUrl = data.wazeUrl;
+      if (coords) {
+        location.lat = data.lat;
+        location.lon = data.lon;
+      }
+      state.message = 'Lugar identificado. Revisa los datos y prueba el mapa.';
+      this.locationChanged.emit();
+    } catch {
+      state.message = manualHint;
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  addSchedule(index: number, value = ''): void {
     const location = this.invitation.content.locations?.[index];
-    if (!location) return;
-    location.schedule = [...(location.schedule || []), ''];
+    if (!location || (location.schedule?.length || 0) >= 14) return;
+    location.schedule = [...(location.schedule || []), value];
+    if (value) this.locationChanged.emit();
   }
 
   updateSchedule(index: number, scheduleIndex: number, value: string): void {
@@ -42,6 +92,7 @@ export class EditorLocationsTabComponent {
     const location = this.invitation.content.locations?.[index];
     if (!location?.schedule) return;
     location.schedule.splice(scheduleIndex, 1);
+    this.locationChanged.emit();
   }
 
   moveSchedule(index: number, scheduleIndex: number, direction: number): void {
@@ -50,6 +101,7 @@ export class EditorLocationsTabComponent {
     const target = scheduleIndex + direction;
     if (target < 0 || target >= schedule.length) return;
     [schedule[scheduleIndex], schedule[target]] = [schedule[target], schedule[scheduleIndex]];
+    this.locationChanged.emit();
   }
 
   trackByIndex(index: number): number {

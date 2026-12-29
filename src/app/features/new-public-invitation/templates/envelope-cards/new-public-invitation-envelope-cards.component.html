@@ -303,6 +303,7 @@
                 <div *ngFor="let loc of locationsList" class="loc-card-inner">
                   <span class="loc-badge">{{ loc.type || 'Lugar del Evento' }}</span>
                   <h4 class="loc-title">{{ loc.name }}</h4>
+                  <app-location-hours [location]="loc"></app-location-hours>
                   <p class="loc-address" *ngIf="loc.address">{{ loc.address }}</p>
                   <p class="loc-notes" *ngIf="loc.notes">{{ loc.notes }}</p>
 

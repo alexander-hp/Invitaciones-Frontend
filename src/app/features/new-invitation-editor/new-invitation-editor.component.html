@@ -623,10 +623,9 @@
       <!-- 7. Ubicaciones -->
       <app-editor-locations-tab *ngIf="activeTab === 'locations' || activeTab === 'all'" [invitation]="invitation"
         [event]="event" [locationSearchResults]="locationSearchResults" [locationSearchLoading]="locationSearchLoading"
-        [locationExtractLoading]="locationExtractLoading" (addLocation)="addLocation()"
+        (locationChanged)="scheduleAutoSave()" (addLocation)="addLocation()"
         (removeLocation)="removeLocation($event)" (searchLocation)="onLocationNameInput($event.index, $event.query)"
         (selectSearchResult)="selectLocationSearchResult($event.index, $event.result)"
-        (extractMapInfo)="extractInfoFromMapUrl($event)"
         (toggleSectionActive)="toggleSectionActive($event.key, $event.active)">
       </app-editor-locations-tab>
 

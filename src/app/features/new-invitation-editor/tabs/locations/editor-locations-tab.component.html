@@ -57,23 +57,39 @@
           </label>
 
           <div class="nw-label nw-form-wide">
-            <label [attr.for]="'map-address-'+i">Google Maps</label>
-            <span style="font-weight: normal; font-size: 12px; color: var(--nw-text-3); margin-left: 4px;">(Escribe o pega el enlace)</span>
+            <label [attr.for]="'map-address-'+i">Enlace del mapa</label>
             <div class="route-entry">
               <input class="nw-input" type="url" inputmode="url" [id]="'map-address-'+i" [(ngModel)]="location.mapUrl"
-                placeholder="https://maps.app.goo.gl/... o https://google.com/maps/..." style="flex: 1;">
-              <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="extractMapInfo.emit(i)"
-                [disabled]="!location.mapUrl || locationExtractLoading[i]" style="white-space: nowrap; display:inline-flex; align-items:center; gap:6px;">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-                <span>{{ locationExtractLoading[i] ? 'Extrayendo...' : 'Extraer datos' }}</span>
+                placeholder="https://maps.app.goo.gl/...">
+              <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="inspectMap(location)"
+                [disabled]="!mapLink(location.mapUrl) || mapState(location)?.loading">
+                {{ mapState(location)?.loading ? 'Buscando…' : 'Extraer datos' }}
               </button>
+              <a *ngIf="mapLink(location.mapUrl) as link" class="nw-btn nw-btn-ghost nw-btn-sm" [href]="link.href"
+                target="_blank" rel="noopener noreferrer"><lucide-icon name="external-link" [size]="16"></lucide-icon>Probar mapa</a>
             </div>
+            <small *ngIf="location.mapUrl && !mapLink(location.mapUrl)">Pega un enlace completo que empiece con https:// o borra el enlace y escribe la dirección.</small>
+            <small role="status" *ngIf="mapState(location) as state">{{ state.loading ? 'Consultando el enlace…' : state.message }}</small>
           </div>
 
+          <section class="nw-repeat-editor nw-form-wide">
+            <header>
+              <div><strong>Horarios del evento</strong><small>Hora local del lugar · {{ location.schedule?.length || 0 }}/14</small></div>
+              <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addSchedule(i)"
+                [disabled]="(location.schedule?.length || 0) >= 14">+ Añadir horario</button>
+            </header>
+            <div *ngIf="location.schedule?.length; else noLocationSchedule" class="nw-repeat-list">
+              <div *ngFor="let schedule of location.schedule; let scheduleIndex = index; trackBy: trackByIndex" class="nw-repeat-row">
+                <span class="nw-repeat-number">{{ scheduleIndex + 1 }}</span>
+                <input class="nw-input" maxlength="160" [attr.aria-label]="'Horario '+(scheduleIndex+1)" [ngModel]="schedule" (ngModelChange)="updateSchedule(i, scheduleIndex, $event)" placeholder="Ej. Ceremonia: 18:00">
+                <div class="nw-repeat-actions"><button type="button" (click)="moveSchedule(i, scheduleIndex, -1)" [disabled]="scheduleIndex === 0" title="Subir">↑</button><button type="button" (click)="moveSchedule(i, scheduleIndex, 1)" [disabled]="scheduleIndex === (location.schedule?.length || 0) - 1" title="Bajar">↓</button><button type="button" class="danger" (click)="removeSchedule(i, scheduleIndex)" title="Quitar horario">×</button></div>
+              </div>
+            </div>
+            <ng-template #noLocationSchedule><p class="nw-repeat-empty">Ejemplo: Ceremonia 17:30, Recepción 19:00.</p></ng-template>
+          </section>
+
           <details class="form-fold nw-form-wide">
-            <summary>Contacto, horarios y cómo llegar</summary>
+            <summary>Contacto y cómo llegar</summary>
             <div class="nw-form-grid">
               <label class="nw-label">Enlace de Waze
                 <input class="nw-input" [(ngModel)]="location.wazeUrl" placeholder="https://waze.com/...">
@@ -86,18 +102,6 @@
               <label class="nw-label">Sitio web
                 <input class="nw-input" [(ngModel)]="location.websiteUrl" type="url" placeholder="https://lugar.com">
               </label>
-
-              <section class="nw-repeat-editor nw-form-wide">
-                <header><div><strong>Horarios</strong><small>Agrega una indicación por campo.</small></div><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addSchedule(i)">+ Añadir horario</button></header>
-                <div *ngIf="location.schedule?.length; else noLocationSchedule" class="nw-repeat-list">
-                  <div *ngFor="let schedule of location.schedule; let scheduleIndex = index; trackBy: trackByIndex" class="nw-repeat-row">
-                    <span class="nw-repeat-number">{{ scheduleIndex + 1 }}</span>
-                    <input class="nw-input" [ngModel]="schedule" (ngModelChange)="updateSchedule(i, scheduleIndex, $event)" placeholder="Ej. Ceremonia: 18:00">
-                    <div class="nw-repeat-actions"><button type="button" (click)="moveSchedule(i, scheduleIndex, -1)" [disabled]="scheduleIndex === 0" title="Subir">↑</button><button type="button" (click)="moveSchedule(i, scheduleIndex, 1)" [disabled]="scheduleIndex === (location.schedule?.length || 0) - 1" title="Bajar">↓</button><button type="button" class="danger" (click)="removeSchedule(i, scheduleIndex)" title="Quitar horario">×</button></div>
-                  </div>
-                </div>
-                <ng-template #noLocationSchedule><p class="nw-repeat-empty">Sin horarios. Agrega acceso, ceremonia, recepción u otra indicación.</p></ng-template>
-              </section>
 
               <label class="nw-label">Estacionamiento
                 <input class="nw-input" [(ngModel)]="location.parking" placeholder="Valet parking y estacionamiento gratuito">

@@ -249,7 +249,7 @@
             </div>
             <div class="ji-venue-body">
               <h3 class="ji-venue-name">{{ loc.name }}</h3>
-              <p *ngIf="loc.time" class="ji-venue-time">Cita: <strong>{{ loc.time }}</strong></p>
+              <app-location-hours [location]="loc"></app-location-hours>
               <p *ngIf="loc.address" class="ji-venue-address">{{ loc.address }}</p>
 
               <div class="ji-venue-actions">

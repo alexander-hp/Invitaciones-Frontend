@@ -261,6 +261,7 @@
             </div>
             <span class="loc-type">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
             <h3 class="loc-name">{{ loc.name }}</h3>
+            <app-location-hours [location]="loc"></app-location-hours>
             <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
 
             <div class="loc-actions">

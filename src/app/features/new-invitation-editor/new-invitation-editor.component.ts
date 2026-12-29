@@ -67,7 +67,6 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   allowedPhonesText = '';
   locationSearchResults: Record<number, PlaceSearchResult[]> = {};
   locationSearchLoading: Record<number, boolean> = {};
-  locationExtractLoading: Record<number, boolean> = {};
   lodgingSearchResults: Record<number, PlaceSearchResult[]> = {};
   lodgingSearchLoading: Record<number, boolean> = {};
   lodgingExtractLoading: Record<number, boolean> = {};
@@ -2069,7 +2068,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.invitation.content.locations.splice(index, 1);
     delete this.locationSearchResults[index];
     delete this.locationSearchLoading[index];
-    delete this.locationExtractLoading[index];
+    this.scheduleAutoSave();
   }
 
   onLocationNameInput(index: number, query?: string): void {
@@ -2106,30 +2105,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     if (result.type) loc.type = result.type;
     if (result.phone) loc.phone = result.phone;
     if (result.websiteUrl) loc.websiteUrl = result.websiteUrl;
-    if (result.schedule?.length) loc.schedule = result.schedule;
     this.locationSearchResults[index] = [];
-  }
-
-  async extractInfoFromMapUrl(index: number): Promise<void> {
-    if (!this.invitation?.content.locations?.[index]) return;
-    const loc = this.invitation.content.locations[index];
-    if (!loc.mapUrl) return;
-
-    this.locationExtractLoading[index] = true;
-    try {
-      const parsed = await this.api.parseGoogleMapsUrl(loc.mapUrl);
-      if (parsed.name) loc.name = parsed.name;
-      if (parsed.address) loc.address = parsed.address;
-      if (parsed.mapUrl) loc.mapUrl = parsed.mapUrl;
-      if (parsed.wazeUrl) loc.wazeUrl = parsed.wazeUrl;
-      if (parsed.lat !== undefined) loc.lat = parsed.lat;
-      if (parsed.lon !== undefined) loc.lon = parsed.lon;
-      this.message = 'Información extraída del enlace de Google Maps.';
-    } catch (e) {
-      this.error = 'No se pudo extraer la información del enlace.';
-    } finally {
-      this.locationExtractLoading[index] = false;
-    }
+    this.scheduleAutoSave();
   }
 
   onLodgingNameInput(index: number, query?: string): void {
@@ -3025,11 +3002,11 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         lat: item.lat === undefined || item.lat === null ? undefined : Number(item.lat),
         lon: item.lon === undefined || item.lon === null ? undefined : Number(item.lon),
         phone: String(item.phone || '').trim(), websiteUrl: String(item.websiteUrl || '').trim(),
-        schedule: (item.schedule || []).map((value) => String(value).trim()).filter(Boolean),
+        schedule: (item.schedule?.length ? item.schedule : [item.time || '']).map((value) => String(value).trim()).filter(Boolean),
         parking: String(item.parking || '').trim(), transport: String(item.transport || '').trim(),
         accessibility: String(item.accessibility || '').trim(), priority: Number(item.priority || 0)
       }))
-      .filter((item) => item.type || item.name || item.address || item.mapUrl || item.wazeUrl || item.notes || item.phone || item.websiteUrl);
+      .filter((item) => item.schedule.length || item.type || item.name || item.address || item.mapUrl || item.wazeUrl || item.notes || item.phone || item.websiteUrl);
   }
 
   private cleanGiftRegistry(values: any[] = []) {

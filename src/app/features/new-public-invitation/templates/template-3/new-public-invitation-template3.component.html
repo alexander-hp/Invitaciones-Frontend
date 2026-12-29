@@ -182,6 +182,7 @@
           <div *ngFor="let loc of invitation?.content?.locations" class="tpl3-location-item">
             <div class="location-type-badge">{{ loc.type || 'Lugar del evento' }}</div>
             <h3 class="location-name">{{ loc.name }}</h3>
+            <app-location-hours [location]="loc"></app-location-hours>
             <p *ngIf="loc.address" class="location-address">{{ loc.address }}</p>
             <p *ngIf="loc.notes" class="location-notes">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-right:4px;">
