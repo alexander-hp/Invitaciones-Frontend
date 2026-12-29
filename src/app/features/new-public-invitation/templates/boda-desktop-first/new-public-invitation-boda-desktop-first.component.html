@@ -242,6 +242,11 @@
       <!-- 4. UBICACIONES & CÓMO LLEGAR (EDITORIAL CARDS GRID) -->
       <section *ngIf="displayLocations.length && isSectionActive('locations')"
         id="locations-section" class="bdf-section" data-section-key="locations" data-aos="fade-up">
+      <div *ngIf="hasSectionMusic('locations')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('locations')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('locations') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
         <div class="bdf-section-header-center">
           <span class="bdf-tagline">Coordenadas del Gran Día</span>
           <h2 class="bdf-section-heading">Ubicaciones & Cómo Llegar</h2>
@@ -290,6 +295,11 @@
         <!-- ITINERARIO TIMELINE -->
         <section *ngIf="invitation.content.itinerary?.length && isSectionActive('itinerary')"
           class="bdf-section" data-section-key="itinerary" data-aos="fade-right">
+      <div *ngIf="hasSectionMusic('itinerary')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('itinerary')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('itinerary') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
           <div class="bdf-editorial-card">
             <span class="bdf-tagline">Minuto a Minuto</span>
             <h2 class="bdf-section-heading">Itinerario</h2>
@@ -325,6 +335,11 @@
         <div class="bdf-col-stack">
           <section *ngIf="(invitation.content.dressCode || invitation.content.dressCodeOptions?.length) && isSectionActive('dressCode')"
             class="bdf-section" data-section-key="dressCode" data-aos="fade-left">
+      <div *ngIf="hasSectionMusic('dressCode')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('dressCode')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('dressCode') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
             <div class="bdf-editorial-card bdf-center-card">
               <span class="bdf-tagline">Etiqueta & Estilo</span>
               <h2 class="bdf-section-heading">Código de Vestimenta</h2>
@@ -362,6 +377,11 @@
           <!-- SOBRE DIGITAL / TRANSFERENCIAS -->
           <section *ngIf="invitation.content.giftSettings?.showEnvelope !== false && isSectionActive('digitalEnvelope') && (invitation.content.digitalEnvelope?.bank || invitation.content.digitalEnvelope?.clabe || invitation.content.digitalEnvelope?.account || invitation.content.digitalEnvelope?.qrImageUrl || invitation.content.digitalEnvelope?.note)"
             class="bdf-section" data-section-key="digitalEnvelope" data-aos="fade-left">
+      <div *ngIf="hasSectionMusic('digitalEnvelope')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('digitalEnvelope')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('digitalEnvelope') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
             <div class="bdf-editorial-card">
               <span class="bdf-tagline">Muestra de Cariño</span>
               <h2 class="bdf-section-heading">Lluvia de Sobres</h2>
@@ -400,6 +420,11 @@
       <!-- 6. MESA DE REGALOS (GIFT REGISTRY GRID) -->
       <section *ngIf="invitation.content.giftSettings?.enabled !== false && isSectionActive('giftRegistry') && invitation.content.giftSettings?.showRegistry !== false && invitation.content.giftRegistry?.length"
         class="bdf-section" data-section-key="giftRegistry" data-aos="fade-up">
+      <div *ngIf="hasSectionMusic('giftRegistry')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('giftRegistry')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('giftRegistry') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
         <div class="bdf-section-header-center">
           <span class="bdf-tagline">Nuestros Deseos</span>
           <h2 class="bdf-section-heading">Mesa de Regalos</h2>
@@ -425,6 +450,11 @@
       <!-- 7. HOSPEDAJE RECOMENDADO -->
       <section *ngIf="invitation.content.lodging?.length && isSectionActive('lodging')"
         class="bdf-section" data-section-key="lodging" data-aos="fade-up">
+      <div *ngIf="hasSectionMusic('lodging')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('lodging')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('lodging') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
         <div class="bdf-section-header-center">
           <span class="bdf-tagline">Hospedaje Sugerido</span>
           <h2 class="bdf-section-heading">Hoteles Recomendados</h2>
@@ -464,6 +494,11 @@
       <!-- 8. GALERÍA EDITORIAL DE FOTOS DE LOS NOVIOS -->
       <section *ngIf="invitation.content.gallery?.length && isSectionActive('gallery')"
         class="bdf-section" data-section-key="gallery" data-aos="fade-up">
+      <div *ngIf="hasSectionMusic('gallery')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('gallery')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('gallery') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
         <div class="bdf-section-header-center">
           <span class="bdf-tagline">Nuestros Momentos</span>
           <h2 class="bdf-section-heading">Galería Fotográfica</h2>
@@ -485,6 +520,11 @@
 
       <!-- 9. CONFIRMACIÓN DE ASISTENCIA (RSVP EDITORIAL FORM) -->
       <section *ngIf="isSectionActive('rsvp')" id="rsvp-section" class="bdf-section" data-section-key="rsvp" data-aos="fade-up">
+      <div *ngIf="hasSectionMusic('rsvp')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('rsvp')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('rsvp') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
         <div class="bdf-editorial-card bdf-rsvp-wide-card">
           <div class="bdf-section-header-center">
             <span class="bdf-tagline">R.S.V.P.</span>
@@ -523,6 +563,11 @@
         <!-- MURO DE DEDICATORIAS -->
         <section *ngIf="invitation.content.dedicationSettings?.enabled !== false && isSectionActive('dedications')"
           class="bdf-section" data-section-key="dedications" data-aos="fade-right">
+      <div *ngIf="hasSectionMusic('dedications')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('dedications')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('dedications') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
           <div class="bdf-editorial-card">
             <span class="bdf-tagline">Libro de Oro</span>
             <h2 class="bdf-section-heading">Muro de Buenos Deseos</h2>
@@ -565,6 +610,11 @@
           <!-- ÁLBUM COLECTIVO -->
           <section *ngIf="invitation.content.privateAlbumEnabled && isSectionActive('guestAlbum')"
             class="bdf-section" data-section-key="guestAlbum" data-aos="fade-left">
+      <div *ngIf="hasSectionMusic('guestAlbum')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('guestAlbum')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('guestAlbum') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
             <div class="bdf-editorial-card">
               <span class="bdf-tagline">Recuerdos Vivos</span>
               <h2 class="bdf-section-heading">Álbum Colectivo</h2>
@@ -592,6 +642,11 @@
 
           <!-- PETICIONES AL DJ -->
           <section *ngIf="isSectionActive('songRequests')" class="bdf-section" data-section-key="songRequests" data-aos="fade-left">
+      <div *ngIf="hasSectionMusic('songRequests')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('songRequests')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('songRequests') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
             <div class="bdf-editorial-card">
               <span class="bdf-tagline">Pista de Baile</span>
               <h2 class="bdf-section-heading">Peticiones al DJ</h2>

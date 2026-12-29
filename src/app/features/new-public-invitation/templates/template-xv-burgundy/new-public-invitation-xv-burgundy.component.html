@@ -174,6 +174,11 @@
 
     <!-- 5. BIENVENIDA & HISTORIA / MENSAJE -->
     <section *ngIf="isSectionActive('story')" class="xv-section" data-section-key="story">
+      <div *ngIf="hasSectionMusic('story')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('story')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('story') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card xv-welcome-card" data-aos="fade-up">
           <div class="welcome-card-bg-layer" style="background-image: url('assets/templates/xv-burgundy/welcome-card.jpg');"></div>
@@ -194,15 +199,6 @@
               <p class="hosts-list">{{ event?.hosts?.join(' • ') }}</p>
             </div>
 
-            <div *ngIf="hasSectionMusic('story')" class="section-music-player">
-              <button type="button" class="sec-music-btn" (click)="toggleSectionMusic('story')">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polygon points="10 8 16 12 10 16 10 8"></polygon>
-                </svg>
-                <span>{{ isSectionMusicPlaying('story') ? 'Pausar melodía' : 'Escuchar melodía de bienvenida' }}</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -210,6 +206,11 @@
 
     <!-- 6. UBICACIONES: MISA & RECEPCIÓN -->
     <section *ngIf="isSectionActive('locations') && displayLocations.length" class="xv-section" data-section-key="locations">
+      <div *ngIf="hasSectionMusic('locations')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('locations')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('locations') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-section-header" data-aos="fade-up">
           <span class="section-tag">CELEBRACIÓN</span>
@@ -255,6 +256,11 @@
 
     <!-- 7. ITINERARIO REAL -->
     <section *ngIf="isSectionActive('itinerary') && invitation?.content?.itinerary?.length" class="xv-section" data-section-key="itinerary">
+      <div *ngIf="hasSectionMusic('itinerary')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('itinerary')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('itinerary') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card" data-aos="fade-up">
           <span class="section-tag">MOMENTOS MÁGICOS</span>
@@ -281,6 +287,11 @@
 
     <!-- 8. CÓDIGO DE VESTIMENTA -->
     <section *ngIf="isSectionActive('dressCode') && (invitation?.content?.dressCode || invitation?.content?.dressCodeDescription)" class="xv-section" data-section-key="dressCode">
+      <div *ngIf="hasSectionMusic('dressCode')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('dressCode')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('dressCode') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card xv-dresscode-card" data-aos="fade-up">
           <div class="dresscode-illustration">
@@ -313,6 +324,11 @@
 
     <!-- 9. GALERÍA DE FOTOS -->
     <section *ngIf="isSectionActive('gallery') && (invitation?.content?.galleryItems?.length || invitation?.content?.gallery?.length)" class="xv-section" data-section-key="gallery">
+      <div *ngIf="hasSectionMusic('gallery')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('gallery')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('gallery') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-section-header" data-aos="fade-up">
           <span class="section-tag">RECUERDOS</span>
@@ -346,7 +362,12 @@
     </section>
 
     <!-- 10. MESA DE REGALOS & SOBRE DIGITAL -->
-    <section *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" class="xv-section" data-section-key="gifts">
+    <section *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" class="xv-section" data-section-key="giftRegistry">
+      <div *ngIf="hasSectionMusic('giftRegistry')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('giftRegistry')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('giftRegistry') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card" data-aos="fade-up">
           <div class="xv-gift-header">
@@ -416,6 +437,11 @@
 
     <!-- 11. CONFIRMACIÓN DE ASISTENCIA (RSVP) -->
     <section *ngIf="isSectionActive('rsvp')" id="xv-rsvp-section" class="xv-section" data-section-key="rsvp">
+      <div *ngIf="hasSectionMusic('rsvp')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('rsvp')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('rsvp') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card xv-rsvp-card" data-aos="fade-up">
           <span class="section-tag">CONFIRMA TU ASISTENCIA</span>
@@ -487,7 +513,12 @@
     </section>
 
     <!-- 13. PETICIONES AL DJ -->
-    <section *ngIf="isSectionActive('songRequests') || isSectionActive('dj')" class="xv-section" data-section-key="songs">
+    <section *ngIf="isSectionActive('songRequests') || isSectionActive('dj')" class="xv-section" data-section-key="songRequests">
+      <div *ngIf="hasSectionMusic('songRequests')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('songRequests')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('songRequests') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card" data-aos="fade-up">
           <span class="section-tag">LA PISTA DE BAILE</span>
@@ -525,6 +556,11 @@
 
     <!-- 14. MURO DE DEDICATORIAS -->
     <section *ngIf="isSectionActive('dedications')" class="xv-section" data-section-key="dedications">
+      <div *ngIf="hasSectionMusic('dedications')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('dedications')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('dedications') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div class="xv-container">
         <div class="xv-card" data-aos="fade-up">
           <span class="section-tag">BUENOS DESEOS</span>
@@ -555,6 +591,11 @@
     
     <!-- HOSPEDAJE RECOMENDADO -->
     <section *ngIf="isSectionActive('lodging') && invitation?.content?.lodging?.length" class="xv-section" data-section-key="lodging" style="padding: 48px 16px;">
+      <div *ngIf="hasSectionMusic('lodging')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
+        <button type="button" (click)="toggleSectionMusic('lodging')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
+          <span>{{ isSectionMusicPlaying('lodging') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
+        </button>
+      </div>
       <div style="max-width: 960px; margin: 0 auto;">
         <div style="text-align: center; margin-bottom: 24px;">
           <h2 style="margin: 0 0 8px;">Hospedaje Recomendado</h2>
