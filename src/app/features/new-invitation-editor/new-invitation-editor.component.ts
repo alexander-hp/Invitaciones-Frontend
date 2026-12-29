@@ -135,8 +135,14 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   textDraftUpdated(revision: string): void {
     if (!this.invitation) return;
     this.invitation.updatedAt = revision;
+    // The modal opens only after the current form is synchronized.
+    this.lastAutoSavedPayload = JSON.stringify(this.invitationUpdatePayload());
+    this.autoSaveStatus = 'saved';
+    this.lastTextSave = revision;
     this.plansTab?.refreshPreview();
   }
+
+  lastTextSave = '';
 
   onTextEditSubmitted(): void {
     this.showTextEditorModal = false;

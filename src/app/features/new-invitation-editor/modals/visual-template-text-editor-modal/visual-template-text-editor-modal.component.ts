@@ -186,7 +186,18 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
         this.lastSaved = sent;
         this.state = result;
         this.baselineVersion = JSON.stringify([result.revision, this.editingSubmission?.submittedAt]);
-        if (this.invitation) this.invitation.updatedAt = result.revision;
+        if (this.invitation) {
+          this.invitation.updatedAt = result.revision;
+          if (result.shared) Object.assign(this.invitation.content, result.shared);
+        }
+        if (!this.dirty && result.shared && Object.keys(result.shared).length) {
+          this.remote = new Map(result.entries);
+          for (const [key,value] of result.entries) {
+            const field = this.fields.get(key);
+            if (field && field.textContent !== value) field.textContent = value;
+          }
+          this.lastSaved = JSON.stringify([...this.remote.entries()].sort(([a],[b])=>a.localeCompare(b)));
+        }
         this.draftSaved.emit(result.revision);
         if (checkpoint) this.label = '';
         if (this.dirty) {
@@ -266,7 +277,7 @@ export class VisualTemplateTextEditorModalComponent implements OnChanges, OnDest
     if (this.live) {
       if (this.fields.get(key) !== el) return;
       const value = el.textContent || '';
-      if (value === this.fieldDefaults.get(key)) this.remote.delete(key);
+      if (value === this.fieldDefaults.get(key) && !this.state?.entries.some(([k])=>k===key)) this.remote.delete(key);
       else this.remote.set(key, value);
       this.pendingText.set(key, value);
       this.cacheDraft();

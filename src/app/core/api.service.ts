@@ -1543,6 +1543,7 @@ export class ApiService {
 
 export type TextEntry = [string, string];
 export interface TextDraftState {
+  shared?: Partial<Pick<InvitationModel['content'],'headline'|'subheadline'|'storyTitle'|'storyBody'>>;
   template: string;
   revision: string;
   entries: TextEntry[];

@@ -45,6 +45,18 @@ describe('Edición de textos en vivo', () => {
     return store;
   }
 
+  it('refleja los campos confirmados en Datos sin modificar el nombre interno del evento', () => {
+    const store = liveDraft();
+    editor.invitation!.content = {headline:'Anterior'};
+    store.and.returnValue(of({...editor.state,revision:'v2',shared:{headline:'Ana y Leo'},entries:[['p__1','Ana y Leo']]}));
+    change(0,'Ana y Leo');
+    editor.syncTexts();
+    expect(editor.invitation!.content.headline).toBe('Ana y Leo');
+    change(0,'Antes');
+    editor.syncTexts();
+    expect(store.calls.mostRecent().args[1].entries).toEqual([['p__1','Antes']]);
+  });
+
   it('no pierde la segunda edición cuando llega la respuesta de la primera', () => {
     const store = liveDraft();
     const first = new Subject<any>();
