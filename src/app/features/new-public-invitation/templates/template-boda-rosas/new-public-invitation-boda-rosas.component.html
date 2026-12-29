@@ -566,7 +566,8 @@
           <h2 class="section-title">Comparte tus Fotos de la Boda</h2>
           <p class="interactive-desc">Sube las fotos que captures durante nuestra fiesta y ayúdanos a revivir cada sonrisa.</p>
 
-          <div class="album-upload-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="album-upload-box">
             <input type="file" accept="image/*" (change)="onAlbumFileChange($event)" id="rosas-album-input" class="file-input">
             <label for="rosas-album-input" class="rosas-btn rosas-btn-outline">
               <span>{{ selectedAlbumFile ? selectedAlbumFile.name : 'Seleccionar Foto' }}</span>
@@ -603,7 +604,8 @@
             <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
           </div>
 
-          <form (ngSubmit)="onSubmitDedication()" class="rosas-form mini">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="rosas-form mini">
             <div class="form-row">
               <div class="form-group">
                 <label>Tu Nombre *</label>
@@ -643,7 +645,8 @@
           <h2 class="section-title">Sugiere una Canción al DJ</h2>
           <p class="interactive-desc">¿Qué canción te pondrá de pie a bailar con nosotros toda la noche?</p>
 
-          <div class="song-search-wrap">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="song-search-wrap">
             <div class="search-input-row">
               <input type="text" [(ngModel)]="songSearchQuery" placeholder="Buscar canción o artista..."
                 class="rosas-input" (keyup.enter)="onSearchSong()">

@@ -574,7 +574,8 @@
             <div class="bdf-gold-line"></div>
             <p *ngIf="dedicationIntroText" class="bdf-section-intro-text">{{ dedicationIntroText }}</p>
 
-            <form (ngSubmit)="submitDedication()" class="bdf-mini-form">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="submitDedication()" class="bdf-mini-form">
               <div class="form-row">
                 <input type="text" class="bdf-input" [(ngModel)]="dedication.publicName" name="bdfDedPubName" [placeholder]="verifiedGuest?.name || rsvp.name || 'Tu Nombre'">
                 <select class="bdf-select" [(ngModel)]="dedication.type" name="bdfDedPubType">
@@ -621,7 +622,8 @@
               <div class="bdf-gold-line"></div>
               <p class="bdf-section-intro-text">Sube tus fotos tomadas durante la boda para añadirlas a la galería comunitaria.</p>
 
-              <div class="bdf-album-uploader">
+              <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bdf-album-uploader">
                 <input type="file" id="bdfAlbumFilePicker" accept="image/*" (change)="selectAlbumFile($event)" style="display:none;">
                 <label for="bdfAlbumFilePicker" class="bdf-btn bdf-btn-secondary bdf-btn-sm">
                   <span>Seleccionar Fotografía</span>
@@ -663,7 +665,8 @@
               </div>
 
               <!-- SEARCH BOX -->
-              <div class="bdf-dj-search-row" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+              <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bdf-dj-search-row" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
                 <input type="text" class="bdf-input" [(ngModel)]="songSearchQuery" (keyup.enter)="searchSongForRequest()" [disabled]="songRequestsLimitReached" placeholder="Buscar canción o pegar enlace de YouTube...">
                 <button type="button" class="bdf-btn bdf-btn-gold bdf-btn-sm" (click)="searchSongForRequest()" [disabled]="searchingSongs || !songSearchQuery.trim() || songRequestsLimitReached">
                   <span>{{ searchingSongs ? 'Buscando...' : 'Buscar' }}</span>
@@ -685,7 +688,7 @@
               </div>
 
               <!-- FORM -->
-              <form (ngSubmit)="submitSongRequest()" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+              <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="submitSongRequest()" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
                 <div class="form-row" style="margin-top:10px;">
                   <input type="text" class="bdf-input" [(ngModel)]="songRequest.title" name="bdfSongT" required [disabled]="songRequestsLimitReached" placeholder="Título de la canción *">
                   <input type="text" class="bdf-input" [(ngModel)]="songRequest.artist" name="bdfSongA" [disabled]="songRequestsLimitReached" placeholder="Artista">

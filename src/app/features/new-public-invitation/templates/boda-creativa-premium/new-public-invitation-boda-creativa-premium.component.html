@@ -556,7 +556,8 @@
               <p class="bcp-card-p">Sube las fotos y momentos especiales que captures durante la velada.</p>
             </div>
 
-            <div class="bcp-uploader-deck no-print">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcp-uploader-deck no-print">
               <input type="file" id="bcpAlbumFile" accept="image/*" (change)="selectFile($event)" style="display:none;">
               <label for="bcpAlbumFile" class="bcp-btn bcp-btn-glass bcp-btn-sm">
                 <span>Seleccionar Foto</span>
@@ -583,7 +584,8 @@
               <p *ngIf="dedicationIntroText" class="bcp-card-p">{{ dedicationIntroText }}</p>
             </div>
 
-            <form class="bcp-form-deck" (ngSubmit)="submitDedication()">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcp-form-deck" (ngSubmit)="submitDedication()">
               <div class="bcp-form-group">
                 <input type="text" class="bcp-input-glass" [(ngModel)]="dedication.publicName" name="bcpDedName" [placeholder]="verifiedGuest?.name || rsvp.name || 'Tu Nombre'">
               </div>
@@ -637,7 +639,8 @@
           </div>
 
           <!-- YOUTUBE SEARCH -->
-          <div class="bcp-dj-search-wrap no-print" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcp-dj-search-wrap no-print" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
             <label>Buscar canción en YouTube:</label>
             <div class="bcp-search-row">
               <input type="text" class="bcp-input-glass" [(ngModel)]="songSearchQuery" (keyup.enter)="searchSongForRequest()" [disabled]="songRequestsLimitReached" placeholder="Ej: Titanium David Guetta">
@@ -660,7 +663,7 @@
             </div>
           </div>
 
-          <form class="bcp-form-deck" (ngSubmit)="submitSongRequest()" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+          <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcp-form-deck" (ngSubmit)="submitSongRequest()" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
             <div class="bcp-form-row">
               <div class="bcp-form-group">
                 <label>Canción *</label>

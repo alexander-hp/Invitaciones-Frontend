@@ -634,7 +634,8 @@
               <p class="bcl-intro-p">Sube las fotos y momentos especiales que captures durante la boda.</p>
             </div>
 
-            <div class="bcl-upload-container">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcl-upload-container">
               <input type="file" id="bclAlbumFile" accept="image/*" (change)="selectAlbumFile($event)" style="display:none;">
               <label for="bclAlbumFile" class="bcl-btn bcl-btn-secondary bcl-btn-sm">
                 <span>Elegir Foto</span>
@@ -671,7 +672,8 @@
               <p *ngIf="dedicationIntroText" class="bcl-intro-p">{{ dedicationIntroText }}</p>
             </div>
 
-            <form class="bcl-form" (ngSubmit)="submitDedication()">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcl-form" (ngSubmit)="submitDedication()">
               <div class="bcl-form-group">
                 <label>Tu Nombre</label>
                 <input type="text" class="bcl-input" [(ngModel)]="dedication.publicName" name="bclDedName" [placeholder]="verifiedGuest?.name || rsvp.name || 'Tu nombre'">
@@ -739,7 +741,8 @@
             </div>
 
             <!-- SEARCH -->
-            <div class="bcl-search-box" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcl-search-box" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
               <label>Buscar canción en YouTube:</label>
               <div class="bcl-search-row">
                 <input type="text" class="bcl-input" [(ngModel)]="songSearchQuery" (keyup.enter)="searchSongForRequest()" [disabled]="songRequestsLimitReached" placeholder="Ej: Danza Kuduro">
@@ -763,7 +766,7 @@
             </div>
 
             <!-- FORM -->
-            <form class="bcl-form" (ngSubmit)="submitSongRequest()" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+            <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="bcl-form" (ngSubmit)="submitSongRequest()" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
               <div class="bcl-form-group">
                 <label>Título de la Canción *</label>
                 <input type="text" class="bcl-input" [(ngModel)]="songRequest.title" name="bclSongT" required [disabled]="songRequestsLimitReached" placeholder="Título">

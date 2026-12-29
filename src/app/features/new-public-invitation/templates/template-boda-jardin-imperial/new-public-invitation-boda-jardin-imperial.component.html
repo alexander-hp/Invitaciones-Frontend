@@ -550,7 +550,8 @@
             <h2 class="ji-section-title">Álbum Colectivo en Vivo</h2>
             <p class="ji-section-lead">Captura la magia desde tu mirada y súbela en tiempo real a nuestro álbum nupcial.</p>
 
-            <div class="ji-album-uploader">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="ji-album-uploader">
               <input type="file" accept="image/*" (change)="onAlbumFileChange($event)" id="ji-album-file-input" class="ji-sr-only">
               <label for="ji-album-file-input" class="ji-btn ji-btn-outline">
                 <span>{{ selectedAlbumFile ? selectedAlbumFile.name : 'Seleccionar Fotografía' }}</span>
@@ -584,7 +585,8 @@
             <h2 class="ji-section-title">Dedicatorias &amp; Buenos Deseos</h2>
             <img src="assets/boda-jardin-imperial/divider-olive-gold.svg" alt="" aria-hidden="true" class="ji-divider-svg">
 
-            <form (ngSubmit)="onSubmitDedication()" class="ji-dedication-form">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="ji-dedication-form">
               <div class="ji-field-group">
                 <label for="jiDedName">Tu Nombre o Familia *</label>
                 <input id="jiDedName" type="text" [(ngModel)]="dedication.publicName" name="jiDedName" required class="ji-input" placeholder="Ej. Familia Morales...">
@@ -622,7 +624,8 @@
             <h2 class="ji-section-title">Sugiere una Canción al DJ</h2>
             <p class="ji-section-lead">¿Qué melodía hará que te levantes a celebrar con nosotros toda la noche?</p>
 
-            <div class="ji-dj-box">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="ji-dj-box">
               <div class="ji-dj-search-bar">
                 <input type="text" [(ngModel)]="songSearchQuery" placeholder="Busca por canción, artista o enlace..."
                   class="ji-input" (keyup.enter)="onSearchSong()">

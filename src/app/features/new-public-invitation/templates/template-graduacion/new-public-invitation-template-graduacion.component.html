@@ -597,7 +597,8 @@
             <h3>Fotos de la Graduación</h3>
             <p>Sube las fotos que tomes durante la entrega de diplomas y la cena de gala:</p>
           </div>
-          <div class="upload-zone">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="upload-zone">
             <input type="file" accept="image/*" (change)="selectAlbumFile($event)" id="tgradAlbumInput" class="hidden-input">
             <label for="tgradAlbumInput" class="tgrad-btn tgrad-btn-outline">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
@@ -630,7 +631,8 @@
             <p>{{ dedicationIntroText || 'Dedica un mensaje de orgullo y éxito a los nuevos profesionales:' }}</p>
           </div>
 
-          <form class="tgrad-form" (ngSubmit)="submitDedication()">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="tgrad-form" (ngSubmit)="submitDedication()">
             <div class="form-group">
               <input type="text" class="tgrad-input" [(ngModel)]="dedication.publicName" name="tgradDedName" placeholder="Tu nombre">
             </div>
@@ -664,7 +666,8 @@
             <p>Peticiones enviadas: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></p>
           </div>
 
-          <div class="search-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="search-box">
             <input type="text" class="tgrad-input" [(ngModel)]="songSearchQuery" (keyup.enter)="searchSongForRequest()" [disabled]="songRequestsLimitReached" placeholder="Buscar canción para celebrar">
             <button type="button" class="tgrad-btn tgrad-btn-gold" (click)="searchSongForRequest()" [disabled]="searchingSongs || !songSearchQuery.trim() || songRequestsLimitReached">
               <span>{{ searchingSongs ? 'Buscando...' : 'Buscar' }}</span>
@@ -681,7 +684,7 @@
             </div>
           </div>
 
-          <form class="tgrad-form" (ngSubmit)="submitSongRequest()">
+          <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="tgrad-form" (ngSubmit)="submitSongRequest()">
             <div class="form-group">
               <input type="text" class="tgrad-input" [(ngModel)]="songRequest.title" name="tgradSongT" required [disabled]="songRequestsLimitReached" placeholder="Título de la canción">
             </div>

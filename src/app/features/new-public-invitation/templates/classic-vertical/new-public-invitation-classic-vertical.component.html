@@ -891,7 +891,8 @@
           </p>
 
           <!-- UPLOAD BOX -->
-          <div class="nw-pub-album-upload-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="nw-pub-album-upload-box">
             <input type="file" id="albumFileInput" accept="image/*" (change)="selectAlbumFile($event)" style="display:none;">
             <label for="albumFileInput" class="nw-pub-btn nw-pub-btn-secondary nw-pub-btn-sm" style="cursor:pointer;">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -967,7 +968,8 @@
           <!-- FORM -->
           <div class="nw-pub-dedication-form-card">
             <h3 class="nw-pub-form-subtitle">Deja tus felicitaciones o buenos deseos</h3>
-            <form (ngSubmit)="submitDedication()">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="submitDedication()">
               <div class="nw-pub-form-grid">
                 <div class="nw-pub-field">
                   <label>Tu Nombre</label>
@@ -1111,7 +1113,8 @@
           </div>
 
           <!-- BUSCADOR INTERACTIVO DE CANCIONES -->
-          <div class="nw-pub-song-search-box" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="nw-pub-song-search-box" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
             <label class="nw-pub-search-label">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -1168,7 +1171,7 @@
           </div>
 
           <!-- FORMULARIO DE ENVÍO DE CANCIÓN -->
-          <form (ngSubmit)="submitSongRequest()" class="nw-pub-card-inner" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+          <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="submitSongRequest()" class="nw-pub-card-inner" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
             <div class="nw-pub-form-grid">
               <div class="nw-pub-field">
                 <label>Título de la Canción *</label>

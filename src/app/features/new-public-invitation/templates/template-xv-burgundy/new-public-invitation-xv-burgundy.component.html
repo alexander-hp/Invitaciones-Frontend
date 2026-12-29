@@ -489,7 +489,8 @@
             Sube las fotografías que tomes durante la misa y la fiesta. ¡Ayúdame a guardar cada instante de esta noche!
           </p>
 
-          <div class="xv-album-upload-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-album-upload-box">
             <label class="xv-file-upload-label">
               <input type="file" accept="image/*" (change)="selectAlbumFile($event)" class="file-hidden-input">
               <span class="upload-icon">📷</span>
@@ -531,7 +532,8 @@
             ¿Cuál es esa canción que no puede faltar en la fiesta? Búscala y agrégala a la lista de peticiones.
           </p>
 
-          <div class="xv-song-search-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-song-search-box">
             <input type="text" [(ngModel)]="songSearchQuery" placeholder="Buscar artista o canción..."
                    class="xv-input" (keyup.enter)="searchSongForRequest()">
             <button type="button" class="xv-btn xv-btn-gold" (click)="searchSongForRequest()" [disabled]="searchingSongs || !songSearchQuery.trim()">
@@ -569,7 +571,8 @@
             <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
           </div>
 
-          <div class="xv-dedication-form">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-dedication-form">
             <input type="text" [(ngModel)]="dedication.publicName" placeholder="Tu nombre..." class="xv-input">
             <textarea [(ngModel)]="dedication.message" rows="3" placeholder="Deja tus hermosas palabras a la quinceañera..." class="xv-textarea"></textarea>
             <button type="button" class="xv-btn xv-btn-gold" (click)="submitDedication()" [disabled]="!dedication.message.trim()">
