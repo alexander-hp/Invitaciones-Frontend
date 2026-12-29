@@ -1708,11 +1708,11 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         if (!this.invitation.content) this.invitation.content = {};
         this.invitation.content.dressCodeImageUrl = upload.publicUrl;
         this.persistUploadedAsset();
-        this.message = '✅ Foto de código de vestimenta subida exitosamente.';
-        this.assetUploading = false;
       },
       error: (error) => {
-        this.error = error?.error?.message || '❌ Error al subir la foto de vestimenta.';
+        this.error = error?.status === 501
+          ? 'El almacenamiento no está disponible. Puedes continuar sin cambiar la foto.'
+          : 'No se pudo subir la foto de vestimenta. Revisa la conexión y vuelve a elegir la imagen.';
         this.assetUploading = false;
       }
     });
@@ -1721,8 +1721,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   removeDressCodeImage(): void {
     if (!this.invitation?.content) return;
     this.invitation.content.dressCodeImageUrl = '';
-    this.assetMessage = 'Foto de código de vestimenta removida. Guarda la invitación para confirmar.';
-    this.clearMessageAfterDelay();
+    this.scheduleAutoSave(0);
   }
 
   uploadBrandAsset(target: 'horizontal' | 'monogram' | 'pass', files: File[]): void {
