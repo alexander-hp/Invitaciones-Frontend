@@ -160,7 +160,10 @@
 
       <!-- CARDS DE CONTENIDO -->
       <div class="settings-space" [hidden]="!sectionsNavigatorCollapsed" data-tour="inv-editor-workspace">
-      <div [class.form-stage]="editingForm">
+      <div [class.form-stage]="editingForm" [class.paired]="nativePreview">
+        <app-live-template *ngIf="nativePreview" [invitation]="invitation" [event]="event" [active]="activeTab"
+          [change]="previewChange" [texts]="lastTextSave" [busy]="!editorReady || autoSaveInFlight || publishing || saving"
+          (full)="viewPreview()"></app-live-template>
         <aside *ngIf="editingForm && formSection as row" class="form-aside" [attr.data-tone]="row.groupIndex">
           <header>
             <span class="form-symbol"><lucide-icon [name]="row.icon" [size]="22"></lucide-icon></span>
@@ -170,7 +173,9 @@
               role="switch" [attr.aria-label]="'Mostrar '+row.label" [attr.aria-checked]="row.active" (click)="switchModule(row.key)">
               <i></i>{{row.active?'Activa':'Oculta'}}</button>
           </header>
-          <div class="form-sample" *ngIf="!row.locked" [ngSwitch]="activeTab">
+          <button type="button" class="edit-copy" *ngIf="nativePreview" (click)="editTemplateText()" [disabled]="!canOpenSections">
+            <lucide-icon name="type" [size]="16"></lucide-icon> Editar textos</button>
+          <div class="form-sample" *ngIf="!row.locked && !nativePreview" [ngSwitch]="activeTab">
             <ng-container *ngSwitchCase="'content'">
               <img *ngIf="invitation.content.coverImageUrl || templateArtwork as cover" [src]="cover" alt="">
               <strong>{{invitation.content.headline || event?.title}}</strong>
@@ -214,7 +219,7 @@
           </div>
           <span class="form-note" *ngIf="!row.mandatory && !row.active && !row.locked">Oculta en la invitación. Tus datos se conservan.</span>
           <button type="button" class="preview-form" *ngIf="activeTab==='content'" (click)="editModule('gallery',true)"><lucide-icon name="image" [size]="16"></lucide-icon> {{invitation.content.coverImageUrl?'Cambiar foto':'Añadir mi foto'}}</button>
-          <button class="preview-form full-form-preview" type="button" (click)="viewPreview()" [disabled]="!editorReady || autoSaveInFlight || publishing || saving"><lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa completa</button>
+          <button *ngIf="!nativePreview" class="preview-form full-form-preview" type="button" (click)="viewPreview()" [disabled]="!editorReady || autoSaveInFlight || publishing || saving"><lucide-icon name="eye" [size]="16"></lucide-icon> Vista previa completa</button>
         </aside>
         <div [class.form-sheet]="editingForm">
 

@@ -21,6 +21,7 @@ import { EventAccessComponent } from './features/event-access/event-access.compo
 import { ExternalPortalComponent } from './features/external-portal/external-portal.component';
 import { ExternalEmbedComponent } from './features/external-embed/external-embed.component';
 import { InvitationEditorComponent } from './features/invitation-editor/invitation-editor.component';
+import { LiveTemplateComponent } from './features/new-invitation-editor/live-template.component';
 import { NewInvitationEditorComponent } from './features/new-invitation-editor/new-invitation-editor.component';
 import { LoginComponent } from './features/login/login.component';
 import { NewLoginComponent } from './features/new-login/new-login.component';
@@ -152,6 +153,7 @@ import { environment } from '../environments/environment';
     ExternalPortalComponent,
     InvitationEditorComponent,
     NewInvitationEditorComponent,
+    LiveTemplateComponent,
     EditorContentTabComponent,
     EditorStyleTabComponent,
     EditorItineraryTabComponent,

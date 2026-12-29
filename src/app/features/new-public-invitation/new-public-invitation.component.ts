@@ -338,6 +338,23 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   handleIframeBridgeMessage(event: MessageEvent): void {
     if (!event.data || typeof event.data !== 'object') return;
+    if (event.data.type === 'STUDIO_PATCH') {
+      if (!this.studio || event.origin !== location.origin || event.source !== window.parent || !this.invitation) return;
+      const {fields,event:changes,rsvpSettings}=event.data;
+      const previous=this.invitation.content;
+      if (fields?.template !== previous.template) return;
+      const next={...previous,...fields};
+      const bindings=(previous as any).textLayer?.bindings || {};
+      for (const [key,field] of Object.entries<string>(bindings)) {
+        if (next[field] !== (previous as any)[field]) this.plainTexts?.set(key,next[field] ?? '');
+      }
+      const dateChanged=this.event?.date !== changes.date || this.event?.time !== changes.time;
+      if (this.event) this.event={...this.event,...changes};
+      this.invitation={...this.invitation,content:next,rsvpSettings,event:this.event || this.invitation.event};
+      if (dateChanged) this.startCountdown();
+      this.cdr?.markForCheck();
+      return;
+    }
     const { type, slug, payload, email, phone, publicName, message } = event.data;
     if (!type || typeof type !== 'string' || type.startsWith('webpack')) return;
     if (slug && this.invitation && this.invitation.slug !== slug) return;
@@ -463,6 +480,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     } catch {
       return true;
     }
+  }
+
+  private get studio():boolean {
+    return this.isIframe && !!this.route.snapshot.paramMap.get('draftId') && this.route.snapshot.queryParamMap.get('studio')==='1';
   }
 
   get draftContext(): string {
@@ -852,6 +873,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     }
     this.updateAllAlbumAssets();
     this.loading = false;
+    if (this.studio) window.parent.postMessage({type:'STUDIO_READY'},location.origin);
     this.cdr?.markForCheck();
   }
 

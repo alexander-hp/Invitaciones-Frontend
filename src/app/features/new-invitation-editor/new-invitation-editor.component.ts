@@ -139,6 +139,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.lastAutoSavedPayload = JSON.stringify(this.invitationUpdatePayload());
     this.autoSaveStatus = 'saved';
     this.lastTextSave = revision;
+    this.previewChange++;
     this.plansTab?.refreshPreview();
   }
 
@@ -214,6 +215,20 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   readonly choices = invitationChoices;
   get editingForm(): boolean {
     return this.sectionsNavigatorCollapsed && !!this.choices[this.activeTab];
+  }
+
+  previewChange = 0;
+  get nativePreview():boolean {
+    const tpl = this.invitation?.content?.template;
+    return !!(this.editingForm && this.hasSelectedDesign && tpl && !this.invitation?.content.customHtml &&
+      !['visual-builder','custom-html','html-css','custom'].includes(tpl) && this.activeTab!=='access');
+  }
+
+  editTemplateText():void {
+    const key = this.selectedTemplateKey();
+    if (!key || !this.invitation || !this.canOpenSections) return;
+    if (this.hasChanges(this.snapshot())) this.save(()=>this.openTextEditor(key));
+    else this.openTextEditor(key);
   }
 
   get formSection() {
@@ -755,6 +770,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   scheduleAutoSave(delay = 900): void {
+    this.previewChange++;
     if (!this.invitation || this.loading || this.recovery || this.destroyedEditor) return;
     if (!this.editorReady) {
       this.autoSaveQueued = true;
@@ -777,7 +793,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    if (target.closest('app-editor-audio-preview, .track-link')) return;
+    if (target.closest('app-editor-audio-preview, app-live-template, .track-link')) return;
     if (target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
@@ -1285,6 +1301,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       }
     };
     const finish = () => {
+      this.previewChange++;
       this.lastAutoSavedEventSettings = settings;
       this.lastAutoSavedEventDate = snapshot.event.date;
       this.lastAutoSavedEventTime = snapshot.event.time;

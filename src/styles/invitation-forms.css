@@ -8,6 +8,17 @@
 .form-route b{background:#984557;transition:width .28s}
 .form-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,29%);grid-template-areas:"sheet sample";align-items:start;gap:clamp(16px,2%,30px)}
 .form-sheet{grid-area:sheet;min-width:0}
+.editing-form .form-stage.paired{grid-template-columns:minmax(0,1fr) minmax(345px,42%);grid-template-areas:"intro sample" "sheet sample";grid-template-rows:auto 1fr;row-gap:12px}
+.editing-form .paired .form-aside{grid-area:intro;position:static;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.editing-form .paired .form-aside header{display:flex;flex:1 1 300px;padding:0;align-items:center}
+.editing-form .paired .form-aside button.visibility{margin:0 0 0 auto;padding:6px 10px}
+.editing-form .paired .form-aside button.visibility:before{display:none}
+.editing-form .paired .form-aside button.edit-copy,.editing-form .paired .form-aside .preview-form{width:auto;margin:0;min-height:40px;font-size:14px}
+.editing-form .paired .form-note{flex-basis:100%}
+@media(max-width:1100px){
+ .editing-form .form-stage.paired{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "sample" "sheet";grid-template-rows:auto auto 1fr}
+ .paired app-live-template{position:static}
+}
 .form-aside{grid-area:sample;min-width:0;position:sticky;top:20px;--tone:#834158;--wash:#faedf0;color:#372a2c}
 .form-aside[data-tone="1"]{--tone:#8e5232;--wash:#fbefe4}
 .form-aside[data-tone="2"]{--tone:#296553;--wash:#e5f3ec}
