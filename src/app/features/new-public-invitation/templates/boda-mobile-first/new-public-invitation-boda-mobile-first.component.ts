@@ -104,6 +104,7 @@ export class NewPublicInvitationBodaMobileFirstComponent implements OnInit, Afte
     this.ngZone.runOutsideAngular(() => {
       try {
         AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'),
           duration: 800,
           easing: 'ease-out-cubic',
           once: true,

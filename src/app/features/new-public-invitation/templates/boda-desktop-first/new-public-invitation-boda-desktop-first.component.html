@@ -253,6 +253,15 @@
             <div class="bdf-loc-header">
               <span class="bdf-loc-badge">{{ loc.type || 'Lugar' }}</span>
               <h3 class="bdf-loc-title">{{ loc.name || 'Ubicación' }}</h3>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
+              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="loc.schedule?.length"><strong>Horarios:</strong> {{ loc.schedule?.join(' · ') }}</div>
+              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
+              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
+              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
+              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            </div>
             </div>
             <p class="bdf-loc-address">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -426,6 +435,24 @@
           <article *ngFor="let hotel of invitation.content.lodging" class="bdf-editorial-card bdf-lodging-card" data-aos="fade-up">
             <h3>{{ hotel.name || 'Hotel Recomendado' }}</h3>
             <p *ngIf="hotel.description">{{ hotel.description }}</p>
+            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+              <img *ngIf="hotel.imageUrl" [src]="hotel.imageUrl" [alt]="hotel.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
+              <div *ngIf="hotel.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ hotel.address }}</div>
+              <div *ngIf="hotel.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + hotel.phone" style="color:inherit;text-decoration:underline;">{{ hotel.phone }}</a></div>
+              <div *ngIf="hotel.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ hotel.agreementLabel }}</div>
+              <div *ngIf="hotel.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ hotel.discountCode }}</code></div>
+              <div *ngIf="hotel.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ hotel.discountDescription }}</div>
+              <div *ngIf="hotel.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ hotel.priceLabel }}</div>
+              <div *ngIf="hotel.notes" style="opacity:0.85;">{{ hotel.notes }}</div>
+              <div *ngIf="hotel.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                <span *ngFor="let srv of hotel.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+              </div>
+              <div *ngIf="hotel.mapUrl || hotel.wazeUrl || hotel.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a *ngIf="hotel.mapUrl" [href]="hotel.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+                <a *ngIf="hotel.wazeUrl" [href]="hotel.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+                <a *ngIf="hotel.websiteUrl && hotel.websiteUrl !== hotel.url" [href]="hotel.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              </div>
+            </div>
             <a *ngIf="hotel.url" [href]="hotel.url" target="_blank" rel="noreferrer" class="bdf-btn bdf-btn-secondary bdf-btn-sm">
               <span>Consultar y Reservar</span>
             </a>

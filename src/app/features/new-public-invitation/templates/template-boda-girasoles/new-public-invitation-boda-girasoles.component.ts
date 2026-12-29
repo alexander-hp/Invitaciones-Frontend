@@ -109,6 +109,7 @@ export class NewPublicInvitationBodaGirasolesComponent implements OnInit, OnChan
       setTimeout(() => {
         try {
           AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'),
             duration: 900,
             easing: 'ease-out-cubic',
             once: true,

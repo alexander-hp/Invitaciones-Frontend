@@ -110,7 +110,8 @@ export class NewPublicInvitationTemplateCumpleanosComponent implements OnInit, O
 
   ngAfterViewInit(): void {
     try {
-      AOS.init({ duration: 800, once: true, offset: 40 });
+      AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'), duration: 800, once: true, offset: 40 });
     } catch (e) {}
 
     try {

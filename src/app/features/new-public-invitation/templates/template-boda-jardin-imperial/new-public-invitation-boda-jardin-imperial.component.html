@@ -80,7 +80,7 @@
         <button *ngIf="isSectionActive('rsvp')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-rsvp'" (click)="scrollToChapter('ji-rsvp')">RSVP</button>
         <button *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-gifts'" (click)="scrollToChapter('ji-gifts')">Regalos</button>
         <button *ngIf="isSectionActive('gallery') && invitation?.content?.gallery?.length" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-gallery'" (click)="scrollToChapter('ji-gallery')">Galería</button>
-        <button *ngIf="isSectionActive('dedications') || isSectionActive('songRequests') || isSectionActive('collectiveAlbum')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-community'" (click)="scrollToChapter('ji-community')">Deseos &amp; DJ</button>
+        <button *ngIf="isSectionActive('dedications') || isSectionActive('songRequests') || isSectionActive('guestAlbum')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-community'" (click)="scrollToChapter('ji-community')">Deseos &amp; DJ</button>
       </div>
     </nav>
 
@@ -251,6 +251,15 @@
               <h3 class="ji-venue-name">{{ loc.name }}</h3>
               <p *ngIf="loc.time" class="ji-venue-time">Cita: <strong>{{ loc.time }}</strong></p>
               <p *ngIf="loc.address" class="ji-venue-address">{{ loc.address }}</p>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
+              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="loc.schedule?.length"><strong>Horarios:</strong> {{ loc.schedule?.join(' · ') }}</div>
+              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
+              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
+              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
+              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            </div>
 
               <div class="ji-venue-actions">
                 <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-cypress ji-btn-sm">
@@ -301,6 +310,18 @@
           <img src="assets/boda-jardin-imperial/divider-olive-gold.svg" alt="" aria-hidden="true" class="ji-divider-svg">
 
           <div class="ji-dress-badge">{{ invitation?.content?.dressCode }}</div>
+            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:14px;display:grid;gap:10px;text-align:center;">
+              <p *ngIf="invitation?.content?.dressCodeDescription" style="margin:0;opacity:0.9;">{{ invitation?.content?.dressCodeDescription }}</p>
+              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
+                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:260px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+              </div>
+              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;margin-top:4px;">
+                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.06);">
+                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
+                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
+                </div>
+              </div>
+            </div>
           <p class="ji-dress-desc">
             {{ invitation?.content?.dressCodeDescription || 'Inspirado en la elegancia atemporal de un jardín europeo. Agradecemos reservar el blanco, marfil y alabastro exclusivamente para la novia.' }}
           </p>
@@ -319,7 +340,7 @@
     <section *ngIf="isSectionActive('rsvp')" id="ji-rsvp" class="ji-section" data-section-key="rsvp">
       <div class="ji-container">
         <div class="ji-editorial-sheet ji-rsvp-sheet" data-aos="fade-up">
-          <span class="ji-chapter-numeral">CAPÍTULO V · RÉPONDEZ S’IL VOUS PLAÎT</span>
+          <span class="ji-chapter-numeral">CAPÍTULO V · CONFIRMACIÓN DE ASISTENCIA</span>
           <h2 class="ji-section-title">Confirmación de Asistencia</h2>
           <p class="ji-rsvp-deadline" *ngIf="invitation?.rsvpSettings?.deadline">
             Agradecemos confirmar antes del <strong>{{ invitation?.rsvpSettings?.deadline | date:'longDate':'':'es' }}</strong>
@@ -435,6 +456,24 @@
             <span class="ji-hotel-tag">ESTANCIA SUGERIDA</span>
             <h3 class="ji-hotel-name">{{ hotel.name }}</h3>
             <p *ngIf="hotel.description" class="ji-hotel-desc">{{ hotel.description }}</p>
+            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+              <img *ngIf="hotel.imageUrl" [src]="hotel.imageUrl" [alt]="hotel.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
+              <div *ngIf="hotel.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ hotel.address }}</div>
+              <div *ngIf="hotel.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + hotel.phone" style="color:inherit;text-decoration:underline;">{{ hotel.phone }}</a></div>
+              <div *ngIf="hotel.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ hotel.agreementLabel }}</div>
+              <div *ngIf="hotel.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ hotel.discountCode }}</code></div>
+              <div *ngIf="hotel.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ hotel.discountDescription }}</div>
+              <div *ngIf="hotel.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ hotel.priceLabel }}</div>
+              <div *ngIf="hotel.notes" style="opacity:0.85;">{{ hotel.notes }}</div>
+              <div *ngIf="hotel.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                <span *ngFor="let srv of hotel.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+              </div>
+              <div *ngIf="hotel.mapUrl || hotel.wazeUrl || hotel.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a *ngIf="hotel.mapUrl" [href]="hotel.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+                <a *ngIf="hotel.wazeUrl" [href]="hotel.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+                <a *ngIf="hotel.websiteUrl && hotel.websiteUrl !== hotel.url" [href]="hotel.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              </div>
+            </div>
             <a *ngIf="hotel.url" [href]="hotel.url" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
               <span>Ver Tarifas &amp; Reservar</span>
             </a>
@@ -468,7 +507,7 @@
     <!-- 14. COMUNIDAD EN VIVO: ÁLBUM COLECTIVO, DEDICATORIAS & DJ -->
     <div id="ji-community">
       <!-- A. Álbum Colectivo en Vivo -->
-      <section *ngIf="isSectionActive('collectiveAlbum')" class="ji-section ji-section-tinted" data-section-key="collectiveAlbum">
+      <section *ngIf="isSectionActive('guestAlbum')" class="ji-section ji-section-tinted" data-section-key="guestAlbum">
         <div class="ji-container">
           <div class="ji-editorial-sheet" data-aos="fade-up">
             <span class="ji-chapter-numeral">MEMORIAS COMPARTIDAS</span>

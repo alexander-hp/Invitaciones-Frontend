@@ -131,7 +131,8 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   ngAfterViewInit(): void {
     this.ngZone.runOutsideAngular(() => {
       try {
-        AOS.init({ duration: 750, once: true });
+        AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'), duration: 750, once: true });
       } catch (e) {}
 
       try {

@@ -132,7 +132,8 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
   ngAfterViewInit(): void {
     try {
-      AOS.init({ duration: 900, once: true, offset: 40 });
+      AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'), duration: 900, once: true, offset: 40 });
     } catch (e) {
       console.warn('[MaisonDore] AOS error:', e);
     }

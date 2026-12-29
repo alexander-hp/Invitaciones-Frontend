@@ -152,6 +152,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
       setTimeout(() => {
         try {
           AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'),
             duration: 850,
             easing: 'ease-out-cubic',
             once: true,
