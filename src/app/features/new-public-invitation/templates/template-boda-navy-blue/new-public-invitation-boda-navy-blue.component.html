@@ -320,6 +320,7 @@
           <div class="navy-gold-divider mini">
             <img src="assets/boda-navy-blue/flores-divisor-gold.png" alt="Divisor" class="gold-divider-img">
           </div>
+          <p *ngIf="invitation?.content?.giftSettings?.introText" style="margin: 12px auto 0; max-width: 620px; font-size: 0.98rem; line-height: 1.55; opacity: 0.88;">{{ invitation?.content?.giftSettings?.introText }}</p>
         </div>
 
         <div class="navy-gifts-grid">

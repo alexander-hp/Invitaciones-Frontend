@@ -311,6 +311,7 @@
           <span class="section-tag">Regalos</span>
           <h2 class="section-title">Mesa de Regalos</h2>
           <div class="girasoles-divider"><span>🌻</span></div>
+          <p *ngIf="invitation?.content?.giftSettings?.introText" style="margin: 12px auto 0; max-width: 620px; font-size: 0.98rem; line-height: 1.55; opacity: 0.88;">{{ invitation?.content?.giftSettings?.introText }}</p>
         </div>
 
         <div class="girasoles-gifts-grid">

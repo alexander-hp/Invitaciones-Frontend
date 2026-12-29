@@ -456,6 +456,7 @@
       <img [src]="assetBaseUrl + 'flower-vase-B9_turUq.png'" alt="" style="position: absolute; bottom: -20px; right: -20px; width: 100px; pointer-events: none;" />
 
       <h2 class="md-section-title">Regalos</h2>
+      <p *ngIf="invitation?.content?.giftSettings?.introText" class="md-card-details" style="max-width: 500px; margin: 0 auto 14px; font-style: italic;">{{ invitation?.content?.giftSettings?.introText }}</p>
       <p class="md-card-details" style="max-width: 500px; margin: 0 auto 24px; font-style: italic;">
         {{ invitation?.content?.digitalEnvelope?.note || 'Tu presencia es nuestro mejor regalo. Si deseas hacernos un obsequio en efectivo, te dejamos nuestros datos bancarios:' }}
       </p>
