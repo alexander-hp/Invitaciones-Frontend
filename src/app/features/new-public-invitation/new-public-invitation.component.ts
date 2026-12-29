@@ -2387,13 +2387,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   submitDedication(): void {
     if (!this.invitation || !this.dedication.message.trim()) return;
     this.sending = true;
-    this.error = '';
     this.dedicationMessage = '';
+    const resolvedEmail = (this.verifiedGuest?.email || this.rsvp.email || this.guestAccessEmail || '').trim();
+    const resolvedName = (this.dedication.publicName || this.verifiedGuest?.name || this.rsvp.name || '').trim();
     this.api.createPublicInvitationDedication(this.invitation.slug, {
-      guest: this.verifiedGuest?.id,
-      publicName: this.dedication.publicName || this.verifiedGuest?.name || this.rsvp.name,
-      email: this.verifiedGuest?.email || this.rsvp.email || this.guestAccessEmail,
-      message: this.dedication.message,
+      guest: this.verifiedGuest?.id || undefined,
+      publicName: resolvedName || undefined,
+      email: resolvedEmail || undefined,
+      message: this.dedication.message.trim(),
       type: this.dedication.type
     }, this.guestSessionToken).subscribe({
       next: () => {
@@ -2402,10 +2403,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         this.sending = false;
         this.showToast('Dedicatoria recibida');
         this.loadDedications();
+        this.cdr?.markForCheck();
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo enviar la dedicatoria.';
+        const msg = error.error?.message || 'No se pudo enviar la dedicatoria.';
+        this.dedicationMessage = msg;
         this.sending = false;
+        this.showToast(msg);
+        this.cdr?.markForCheck();
       }
     });
   }
