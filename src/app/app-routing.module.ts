@@ -17,7 +17,7 @@ import { NewRegisterComponent } from './features/new-register/new-register.compo
 import { NewDashboardComponent } from './features/new-dashboard/new-dashboard.component';
 import { NewEventsComponent } from './features/new-events/new-events.component';
 import { NewEventDetailComponent } from './features/new-event-detail/new-event-detail.component';
-import { SeatingChartComponent } from './features/seating-chart/seating-chart.component';
+import { SeatingChartComponent, SeatingExitGuard } from './features/seating-chart/seating-chart.component';
 import { TableQrViewComponent } from './features/table-qr-view/table-qr-view.component';
 import { PasswordResetConfirmComponent } from './features/password-reset-confirm/password-reset-confirm.component';
 import { PasswordResetComponent } from './features/password-reset/password-reset.component';
@@ -78,7 +78,7 @@ const routes: Routes = [
   { path: 'new/dashboard', component: NewDashboardComponent, canActivate: [AuthGuard] },
   { path: 'new/events', component: NewEventsComponent, canActivate: [AuthGuard] },
   { path: 'new/events/:id', component: NewEventDetailComponent, canActivate: [AuthGuard] },
-  { path: 'new/events/:id/seating', component: SeatingChartComponent, canActivate: [AuthGuard] },
+  { path: 'new/events/:id/seating', component: SeatingChartComponent, canActivate: [AuthGuard], canDeactivate:[SeatingExitGuard] },
   { path: 'new/mesa', component: TableQrViewComponent },
   { path: 'new/contact', component: NewContactComponent, canActivate: [AuthGuard] },
   { path: 'new/plan', component: NewPlanComponent, canActivate: [AuthGuard] },

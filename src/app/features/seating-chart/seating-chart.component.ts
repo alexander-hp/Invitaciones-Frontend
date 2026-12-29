@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, Optional, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, from, of } from 'rxjs';
+import { HostListener, Injectable, Component, OnInit, OnDestroy, Optional, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { ActivatedRoute, CanDeactivate, Router } from '@angular/router';
+import { firstValueFrom, forkJoin, from, of } from 'rxjs';
 import { mergeMap, toArray } from 'rxjs/operators';
 import * as JSZip from 'jszip';
 import { ApiService } from '../../core/api.service';
@@ -10,16 +10,10 @@ import { EventTutorialService } from '../../core/event-tutorial.service';
 import { PlanPermissionsService } from '../../core/plan-permissions.service';
 import { AutoAssignStrategy, AutoAssignTablesResponse, EventModel, EventTableModel, GuestModel, GuestStatus, PlanDefinition, TableAutoAssignStrategy, TableShape } from '../../core/models';
 
-interface DragState {
-  active: boolean;
-  tableId: string;
-  startX: number;
-  startY: number;
-  tableStartX: number;
-  tableStartY: number;
-}
+import { Box, bounds, decor, freePosition, isFixture, translation } from './layout';
+import { MousePointer2, Hand, SquareDashedMousePointer, Magnet, Group, Ungroup, Ruler, Maximize, Minimize, Scan, Plus, Minus } from 'lucide-angular';
 
-@Component({ selector: 'app-seating-chart', templateUrl: './seating-chart.component.html' })
+@Component({ selector: 'app-seating-chart', templateUrl: './seating-chart.component.html', styleUrls:['./seating-chart.component.css'] })
 export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('svgCanvas') svgCanvas!: ElementRef<SVGSVGElement>;
 
@@ -32,20 +26,11 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   loading = true;
   error = '';
   message = '';
-  isInspectorCollapsed = false;
-
-  Math = Math;
 
   // Canvas state
   viewBox = { x: 0, y: 0, w: 1200, h: 800 };
   zoom = 1;
-  isPanning = false;
-  panStart = { x: 0, y: 0, vx: 0, vy: 0 };
   selectedTable?: EventTableModel;
-  hoveredTable?: EventTableModel;
-
-  // Drag
-  drag: DragState = { active: false, tableId: '', startX: 0, startY: 0, tableStartX: 0, tableStartY: 0 };
 
   // Create modal
   showCreateModal = false;
@@ -99,9 +84,6 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   // Venue dimensions (in meters)
   venueWidth = 12;
   venueHeight = 8;
-  showVenueSettings = false;
-  showToolsInSidebar = false;
-  showHeroHeader = true;
 
   // Floor / Level Management
   activeFloor = 1;
@@ -115,13 +97,17 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.tables.filter(t => (t.floor || 1) === this.activeFloor);
   }
 
+  get assignedCount():number {
+    return this.guests.filter(guest=>guest.tableName?.trim()).length;
+  }
+
   get activeFloorObject(): { id: number; name: string } {
     return this.floorsList.find(f => f.id === this.activeFloor) || { id: this.activeFloor, name: `Piso ${this.activeFloor}` };
   }
 
   selectFloor(floorId: number): void {
     this.activeFloor = floorId;
-    this.selectedTable = undefined;
+    this.clearSelection();
   }
 
   openAddFloorModal(): void {
@@ -150,7 +136,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
     const nextId = Math.max(0, ...this.floorsList.map(f => f.id)) + 1;
     const newFloor = { id: nextId, name: this.newFloorName.trim() };
     this.floorsList = [...this.floorsList, newFloor];
-    this.activeFloor = nextId;
+    this.selectFloor(nextId);
     this.showAddFloorModal = false;
     this.message = `Nivel "${newFloor.name}" agregado.`;
     setTimeout(() => this.message = '', 3000);
@@ -214,7 +200,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   private finishFloorDeletion(floorId: number, floorName: string): void {
     this.floorsList = this.floorsList.filter(f => f.id !== floorId);
     if (this.activeFloor === floorId) {
-      this.activeFloor = this.floorsList[0]?.id || 1;
+      this.selectFloor(1);
     }
     this.message = `Nivel "${floorName}" eliminado correctamente.`;
     setTimeout(() => this.message = '', 3000);
@@ -244,6 +230,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   shapes: { value: TableShape; label: string; icon: string; category: 'table' | 'element' }[] = [
+    ...decor.map(d=>({value:d.value,label:d.label,icon:'',category:'element' as const})),
     // Mesas de invitados
     { value: 'round', label: 'Mesa Redonda', icon: '⭕', category: 'table' },
     { value: 'rect', label: 'Mesa Rectangular', icon: '⬜', category: 'table' },
@@ -299,6 +286,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.timer);
     this.tutorialService?.stopTour();
   }
 
@@ -337,48 +325,47 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  saveVenueDimensions(): void {
-    const eventId = this.eventId;
-    if (!eventId) return;
-
-    const currentVenue = this.event?.venue || {};
-    const newWidth = Number(this.venueWidth) || 12;
-    const newHeight = Number(this.venueHeight) || 8;
-
-    const updatedVenue = {
-      ...currentVenue,
-      width: newWidth,
-      height: newHeight
-    };
-
-    this.api.updateEvent(eventId, { venue: updatedVenue }).subscribe({
-      next: ({ event }) => {
-        if (this.event) {
-          this.event.venue = event.venue;
-        }
-        this.resetView();
-        this.message = 'Medidas del salón guardadas correctamente.';
-        setTimeout(() => this.message = '', 3000);
-      },
-      error: (err) => {
-        this.error = err.error?.message || 'Error al guardar las medidas del salón.';
-      }
-    });
-  }
-
   private loadTables(eventId: string): void {
     this.api.listTables(eventId).subscribe({
-      next: ({ tables }) => {
+      next: ({ tables, seatingSize }) => {
+        if (this.loading) {
+          this.venueWidth=seatingSize?.width || this.venueWidth;
+          this.venueHeight=seatingSize?.height || this.venueHeight;
+          this.resetDimensions();
+          this.resetView();
+        }
         this.tables = tables.map((t, i) => ({
           ...t,
           floor: t.floor || 1,
           floorName: t.floorName || (t.floor === 2 ? 'Segundo Piso' : (t.floor && t.floor > 1 ? `Piso ${t.floor}` : 'Planta Baja')),
-          x: t.x || (100 + (i % 5) * 200),
-          y: t.y || (100 + Math.floor(i / 5) * 200),
+          x: t.x ?? (100 + (i % 5) * 200),
+          y: t.y ?? (100 + Math.floor(i / 5) * 200),
           shape: t.shape || 'round',
           width: t.width || 120,
-          height: t.height || 120
+          height: t.height || 120,
+          ...this.queued.get(this.getTableId(t))
         }));
+        // Legacy list imports use (0,0) for every item. Preserve the first real corner position.
+        const origins=new Set<number>();
+        this.suggested.clear();
+        for (const table of this.tables) {
+          if (table.x!==0 || table.y!==0) continue;
+          const floor=table.floor || 1;
+          if (origins.has(floor) && !table.layoutGroup && !this.queued.has(this.getTableId(table))) {
+            const occupied=this.tables.filter(t=>t!==table && t.floor===floor).map(bounds);
+            const box=bounds(table);
+            const pos=freePosition(occupied,box.width,box.height,this.venueWidth*100,this.venueHeight*100);
+            if (pos) {
+              Object.assign(table,pos);
+              this.suggested.set(this.getTableId(table),pos);
+            }
+          }
+          origins.add(floor);
+        }
+        if (this.selectedTable) {
+          this.selectedTable=this.visibleTables.find(t=>this.getTableId(t)===this.getTableId(this.selectedTable!));
+          if (!this.selectedTable) this.clearSelection();
+        }
 
         // Rebuild floorsList dynamically from existing tables
         const floorMap = new Map<number, string>();
@@ -395,7 +382,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.loading = false;
       },
-      error: () => { this.loading = false; }
+      error: () => { this.loading=false; this.error='No se pudo cargar el croquis. Recarga para reintentar.'; }
     });
   }
 
@@ -466,11 +453,22 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   isElementShape(shape?: string): boolean {
-    return ['dance_floor', 'stage_dj', 'bar', 'gift_table', 'cake_table', 'photobooth', 'entrance'].includes(shape || '');
+    return isFixture(shape);
   }
 
   onShapeSelect(shape: TableShape): void {
     this.newTable.shape = shape;
+    const fixture = decor.find(d=>d.value===shape);
+    if (fixture) {
+      this.newTable.width=fixture.defaultWidth;
+      this.newTable.height=fixture.defaultHeight;
+      this.newTable.capacity=0;
+      let n=1;
+      while (this.tables.some(t=>t.name===fixture.label+' '+n)) n++;
+      this.newTable.name=fixture.label+' '+n;
+      this.showAdvancedDimensions=true;
+      return;
+    }
     switch (shape) {
       case 'dance_floor':
         this.newTable.name = 'Pista de Baile';
@@ -583,15 +581,25 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Position in empty area of selected floor
     const floorTables = this.tables.filter(t => (t.floor || 1) === targetFloorId);
-    const x = 80 + (floorTables.length % 5) * 180;
-    const y = 80 + Math.floor(floorTables.length / 5) * 180;
-
+    const width = Math.round(this.newTable.width*100);
+    const height = this.newTable.shape==='square' ? width : Math.round(this.newTable.height*100);
+    if (![width,height].every(n=>n>=10 && n<=1200)) {
+      this.creating=false;
+      this.createError='Las medidas deben estar entre 0.1 y 12 m.';
+      return;
+    }
+    const pos=freePosition(floorTables.map(bounds),width,height,this.venueWidth*100,this.venueHeight*100);
+    if (!pos) {
+      this.creating=false;
+      this.createError='No hay espacio libre. Amplía las medidas del salón o reduce el tamaño del objeto.';
+      return;
+    }
+    const {x,y}=pos;
     this.api.createTable(this.eventId, {
       name: this.newTable.name.trim(),
       capacity: this.isElementShape(this.newTable.shape) ? 0 : Math.max(1, Number(this.newTable.capacity || 1)),
       shape: this.newTable.shape,
-      width: Math.min(1200, Math.max(40, Math.round((this.newTable.width || 1.2) * 100))),
-      height: Math.min(1200, Math.max(40, Math.round((this.newTable.height || 1.2) * 100))),
+      width, height,
       floor: targetFloorId,
       floorName: floorObj.name,
       x, y, order: this.tables.length
@@ -608,10 +616,12 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
           floorName: table.floorName || floorObj.name,
           guests: []
         }];
-        this.activeFloor = targetFloorId;
+        this.selectFloor(targetFloorId);
+        this.selectItem(this.tables[this.tables.length-1]);
         this.showCreateModal = false;
         this.creating = false;
-        this.message = `Mesa "${table.name}" creada en ${floorObj.name}`;
+        this.markSaved();
+        this.message = `Se agregó "${table.name}" en ${floorObj.name}`;
         setTimeout(() => this.message = '', 3000);
       },
       error: (err) => { this.createError = err.error?.message || 'Error creando mesa'; this.creating = false; }
@@ -644,7 +654,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    const floorTableCount = this.tables.filter(t => (t.floor || 1) === targetFloorId).length;
+    const occupied = this.tables.filter(t => (t.floor || 1) === targetFloorId).map(bounds);
 
     const payloadList: Array<{ name: string; capacity: number; shape: string; width: number; height: number; floor: number; floorName: string; x: number; y: number; order: number }> = [];
 
@@ -657,15 +667,17 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       existingNames.add(tableName.toLowerCase());
 
-      const idx = floorTableCount + i;
-      const col = idx % 5;
-      const row = Math.floor(idx / 5);
-      const x = 80 + col * 180;
-      const y = 80 + row * 180;
-
       const widthPx = Math.min(1200, Math.max(40, Math.round((this.batchForm.width || 1.2) * 100)));
       const heightPx = Math.min(1200, Math.max(40, Math.round((this.batchForm.height || 1.2) * 100)));
 
+      const pos=freePosition(occupied,widthPx,heightPx,this.venueWidth*100,this.venueHeight*100);
+      if (!pos) {
+        this.creating=false;
+        this.createError='No cabe el lote completo. Amplía el salón o reduce la cantidad.';
+        return;
+      }
+      const {x,y}=pos;
+      occupied.push({...pos,width:widthPx,height:heightPx});
       payloadList.push({
         name: tableName,
         capacity: cap,
@@ -683,7 +695,8 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const applyTablesSuccess = (tables: EventTableModel[]) => {
       this.tables = [...this.tables, ...tables];
-      this.activeFloor = targetFloorId;
+      this.markSaved();
+      this.selectFloor(targetFloorId);
       this.showCreateModal = false;
       this.creating = false;
       this.message = `¡Se crearon ${tables.length} mesas exitosamente en ${floorObj.name}!`;
@@ -922,27 +935,31 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  updateTableProperties(t: EventTableModel): void {
-    const tableId = this.getTableId(t);
-    if (!this.eventId || !tableId) return;
-    this.api.updateTable(this.eventId, tableId, {
-      name: t.name,
-      capacity: Number(t.capacity),
-      shape: t.shape,
-      width: Number(t.width),
-      height: Number(t.height)
-    } as any).subscribe({
-      next: () => {
-        // Reload to recalculate occupied seats and overCapacity flags
-        this.loadTables(this.eventId);
-        this.loadGuests(this.eventId);
-        this.message = `Mesa "${t.name}" actualizada`;
-        setTimeout(() => this.message = '', 2000);
-      },
-      error: (err) => {
-        this.error = err.error?.message || 'Error al actualizar la mesa';
-      }
-    });
+  changeProperty(t:EventTableModel, field:'width'|'height'|'name'|'shape'|'capacity', input:HTMLInputElement|HTMLSelectElement):void {
+    const value=input.value.trim();
+    if (!value || !input.checkValidity() || (field==='name' && this.tables.some(other=>other!==t && other.name.toLowerCase()===value.toLowerCase()))) {
+      this.error='Revisa el valor y que el nombre no esté repetido.';
+      input.value=String(field==='width'||field==='height' ? Number(t[field])/100 : t[field]);
+      return;
+    }
+    const patch:Partial<EventTableModel>={};
+    if (field==='name') patch.name=value;
+    if (field==='shape') patch.shape=value as TableShape;
+    if (field==='capacity') patch.capacity=Number(value);
+    if (field==='width'||field==='height') patch[field]=Math.round(Number(value)*100);
+    if ((patch.shape||t.shape)==='square') patch.height=patch.width||t.width;
+    const box=bounds({...t,...patch});
+    if (box.width>this.venueWidth*100 || box.height>this.venueHeight*100) {
+      this.error='Ese tamaño supera el espacio del salón.';
+      input.value=String(field==='width'||field==='height' ? Number(t[field])/100 : t[field]);
+      return;
+    }
+    if (box.x+box.width>this.venueWidth*100) patch.x=Math.round(this.venueWidth*100-box.width);
+    if (box.y+box.height>this.venueHeight*100) patch.y=Math.round(this.venueHeight*100-box.height);
+    Object.assign(t,patch);
+    t.available=t.capacity-(t.occupied||0);
+    t.overCapacity=t.available<0;
+    this.queue(t,patch);
   }
 
   deleteTable(t: EventTableModel): void {
@@ -956,8 +973,9 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
       if (!confirmed) return;
       this.api.deleteTable(this.eventId, this.getTableId(t)).subscribe({
         next: () => {
+          this.suggested.delete(this.getTableId(t));
           this.tables = this.tables.filter(table => this.getTableId(table) !== this.getTableId(t));
-          if (this.selectedTable && this.getTableId(this.selectedTable) === this.getTableId(t)) this.selectedTable = undefined;
+          this.clearSelection();
           this.message = 'Mesa eliminada';
           setTimeout(() => this.message = '', 3000);
         },
@@ -987,7 +1005,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
       ).subscribe({
         next: () => {
           this.deletingAllTables = false;
-          this.selectedTable = undefined;
+          this.clearSelection();
           this.message = `Se eliminaron las ${count} mesas correctamente.`;
           if (this.eventId) {
             this.loadTables(this.eventId);
@@ -1034,91 +1052,263 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ── Drag Tables ──
-  onTableMouseDown(event: MouseEvent, table: EventTableModel): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.selectedTable = table;
-    const svg = this.svgCanvas.nativeElement;
-    const pt = svg.createSVGPoint();
-    pt.x = event.clientX;
-    pt.y = event.clientY;
-    const svgPt = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+  mode: 'select'|'pan'|'multi' = 'select';
+  readonly icons = {MousePointer2, Hand, SquareDashedMousePointer, Magnet, Group, Ungroup, Ruler, Maximize, Minimize, Scan, Plus, Minus};
+  snap = true;
+  expanded = false;
+  private previousPanelOpen = false;
+  toggleExpanded():void {
+    if (!this.expanded) this.previousPanelOpen=this.panelOpen;
+    this.expanded=!this.expanded;
+    this.panelOpen=this.expanded ? false : this.previousPanelOpen;
+  }
+  panel: 'guests'|'properties'|'size' = 'guests';
+  panelOpen = window.innerWidth >= 850;
+  selected = new Set<string>();
+  size = {width:12,height:8};
+  saveError = '';
+  saving = false;
+  savedAt = '';
+  private queued = new Map<string,Partial<EventTableModel>>();
+  private suggested = new Map<string,{x:number;y:number}>();
+  private resizePending = false;
+  private timer?: ReturnType<typeof setTimeout>;
+  private writing?: Promise<boolean>;
+  private gesture?: {
+    id:number; x:number; y:number; inverse:DOMMatrix; start:DOMPoint;
+    pan?:{x:number;y:number}; moved:boolean;
+    items:{table:EventTableModel; box:Box}[]; others:Box[];
+  };
 
-    this.drag = {
-      active: true,
-      tableId: this.getTableId(table),
-      startX: svgPt.x,
-      startY: svgPt.y,
-      tableStartX: table.x || 0,
-      tableStartY: table.y || 0
-    };
+  get pending(): boolean { return this.resizePending || this.queued.size>0; }
+  get saveLabel(): string {
+    if (this.saving) return 'Guardando…';
+    if (this.saveError) return 'Sin guardar';
+    if (this.pending || this.gesture?.moved && !this.gesture.pan) return 'Pendiente';
+    if (this.suggested.size) return 'Posiciones sugeridas';
+    return this.savedAt ? 'Guardado · '+this.savedAt : 'Sin cambios';
   }
 
-  onSvgMouseMove(event: MouseEvent): void {
-    if (this.drag.active) {
-      const svg = this.svgCanvas.nativeElement;
-      const pt = svg.createSVGPoint();
-      pt.x = event.clientX;
-      pt.y = event.clientY;
-      const svgPt = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+  togglePanel(panel: 'guests'|'properties'|'size'): void {
+    this.panelOpen = !this.panelOpen || this.panel!==panel;
+    this.panel = panel;
+  }
 
-      const dx = svgPt.x - this.drag.startX;
-      const dy = svgPt.y - this.drag.startY;
+  changeSize(): void {
+    this.resizePending = true;
+    this.schedule();
+  }
 
-      const table = this.tables.find(t => this.getTableId(t) === this.drag.tableId);
-      if (table) {
-        table.x = Math.max(0, Math.min((this.venueWidth * 100) - (table.width || 120), this.drag.tableStartX + dx));
-        table.y = Math.max(0, Math.min((this.venueHeight * 100) - (table.height || 120), this.drag.tableStartY + dy));
+  private queue(t: EventTableModel, patch: Partial<EventTableModel>): void {
+    const id = this.getTableId(t);
+    this.queued.set(id,{...this.suggested.get(id),...this.queued.get(id),...patch});
+    this.suggested.delete(id);
+    this.schedule();
+  }
+
+  private schedule(): void {
+    clearTimeout(this.timer);
+    this.saveError = '';
+    this.timer=setTimeout(()=>this.saveLayout(),600);
+  }
+
+  private markSaved(): void {
+    this.savedAt=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false});
+  }
+
+  saveLayout(includeSuggestions=false): Promise<boolean> {
+    if (includeSuggestions) {
+      this.suggested.forEach((pos,id)=>this.queued.set(id,pos));
+      this.suggested.clear();
+    }
+    clearTimeout(this.timer);
+    if (this.writing) return this.writing;
+    if (!this.pending) {
+      if (!this.loading && includeSuggestions) this.markSaved();
+      return Promise.resolve(true);
+    }
+    this.saving = true;
+    this.saveError = '';
+    this.writing = this.flushChanges().finally(()=>{
+      this.writing=undefined;
+      this.saving=false;
+    });
+    return this.writing;
+  }
+
+  // Keep edits made during a request in the queue; never acknowledge a newer edit by mistake.
+  private async flushChanges(): Promise<boolean> {
+    try {
+      while (this.pending) {
+        if (this.resizePending) {
+          const {width,height}=this.size;
+          if (![width,height].every(n=>Number.isFinite(n) && n>=4 && n<=100)) {
+            this.saveError='Indica medidas del salón entre 4 y 100 m.';
+            return false;
+          }
+          const outside = this.tables.some(t=>{
+            const b=bounds(t);
+            return (width<this.venueWidth && b.x+b.width>width*100) || (height<this.venueHeight && b.y+b.height>height*100);
+          });
+          if (outside) {
+            this.saveError='Hay objetos fuera de esas medidas. Muévelos o amplía el salón.';
+            return false;
+          }
+          const {seatingSize}=await firstValueFrom(this.api.resizeSeating(this.eventId,{width,height}));
+          this.venueWidth=seatingSize.width;
+          this.venueHeight=seatingSize.height;
+          this.resizePending = width!==this.size.width || height!==this.size.height;
+          this.resetView();
+        }
+        for (const [id,patch] of Array.from(this.queued)) {
+          if (this.queued.get(id)!==patch) continue;
+          await firstValueFrom(this.api.updateTable(this.eventId,id,patch));
+          if (this.queued.get(id)===patch) this.queued.delete(id);
+        }
       }
-    } else if (this.isPanning) {
-      const dx = (event.clientX - this.panStart.x) / this.zoom;
-      const dy = (event.clientY - this.panStart.y) / this.zoom;
-      this.viewBox.x = this.panStart.vx - dx;
-      this.viewBox.y = this.panStart.vy - dy;
+      this.markSaved();
+      return true;
+    } catch {
+      this.saveError='No se pudo guardar. Revisa la conexión y pulsa Guardar para reintentar.';
+      return false;
     }
   }
 
-  onSvgMouseUp(): void {
-    if (this.drag.active) {
-      const table = this.tables.find(t => this.getTableId(t) === this.drag.tableId);
-      if (table) {
-        this.api.updateTable(this.eventId, this.getTableId(table), {
-          x: Math.round(table.x || 0),
-          y: Math.round(table.y || 0)
-        } as any).subscribe({ error: () => { } });
-      }
-      this.drag.active = false;
-    }
-    this.isPanning = false;
+  resetDimensions(): void {
+    this.resizePending=false;
+    this.size={width:this.venueWidth,height:this.venueHeight};
+    this.saveError='';
+    if (this.pending) this.schedule();
   }
 
-  onSvgMouseDown(event: MouseEvent): void {
-    if ((event.target as Element)?.tagName === 'svg' || (event.target as Element)?.classList?.contains('venue-bg')) {
-      this.selectedTable = undefined;
-      this.isPanning = true;
-      this.panStart = { x: event.clientX, y: event.clientY, vx: this.viewBox.x, vy: this.viewBox.y };
+  @HostListener('window:beforeunload',['$event'])
+  warnBeforeExit(e: BeforeUnloadEvent): void {
+    if (this.pending || this.saving || this.creating) { e.preventDefault(); e.returnValue=''; }
+  }
+
+  async canLeave(): Promise<boolean> {
+    if (this.creating || this.gesture) return false;
+    if (await this.saveLayout()) return true;
+    return window.confirm('Hay cambios sin guardar en el croquis. ¿Salir y descartarlos?');
+  }
+
+  @HostListener('window:keydown.escape')
+  escape(): void {
+    if (this.showCreateModal || this.showAddFloorModal || this.showGuestDetailModal || this.showAutoAssignModal) return;
+    if (this.gesture) this.finishPointer(undefined,true);
+    else if (this.expanded) this.toggleExpanded();
+    else this.clearSelection();
+  }
+
+  clearSelection(): void {
+    this.selected.clear();
+    this.selectedTable=undefined;
+    if (this.panel==='properties') this.panel='guests';
+  }
+
+  isSelected(t: EventTableModel): boolean {return this.selected.has(this.getTableId(t));}
+  get hasGroup(): boolean {return this.visibleTables.some(t=>this.isSelected(t) && !!t.layoutGroup);}
+  get canGroup(): boolean {
+    return this.selected.size>1 && (!this.hasGroup ||
+      new Set(this.visibleTables.filter(t=>this.isSelected(t)).map(t=>t.layoutGroup)).size>1);
+  }
+
+  group(join:boolean):void {
+    if (join && !this.canGroup) return;
+    const key=join ? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-') : '';
+    for (const t of this.visibleTables.filter(item=>this.isSelected(item))) {
+      t.layoutGroup=key;
+      this.queue(t,{layoutGroup:key});
+    }
+    this.mode='select';
+    if (!join) this.clearSelection();
+  }
+
+  selectItem(t:EventTableModel, multi=false):void {
+    const set=t.layoutGroup ? this.visibleTables.filter(b=>b.layoutGroup===t.layoutGroup) : [t];
+    const remove=multi && this.isSelected(t);
+    if (!multi) this.selected.clear();
+    set.forEach(item=>remove ? this.selected.delete(this.getTableId(item)) : this.selected.add(this.getTableId(item)));
+    this.selectedTable=remove ? this.visibleTables.find(item=>this.isSelected(item)) : t;
+    if (!this.selectedTable) this.clearSelection();
+    else this.panel='properties';
+  }
+
+  beginPointer(e:PointerEvent,t?:EventTableModel):void {
+    e.stopPropagation();
+    if (this.gesture || !e.isPrimary || e.button!==0) return;
+    const svg=this.svgCanvas.nativeElement;
+    const inverse=svg.getScreenCTM()?.inverse();
+    if (!inverse) return;
+    const pan=this.mode==='pan';
+    if (!pan) {
+      if (!t) {this.clearSelection();return;}
+      if (this.mode==='multi'||e.shiftKey||e.ctrlKey||e.metaKey) {this.selectItem(t,true);return;}
+      if (!this.isSelected(t)) this.selectItem(t);
+      else {this.selectedTable=t; this.panel='properties';}
+    }
+    svg.setPointerCapture(e.pointerId);
+    this.gesture={id:e.pointerId,x:e.clientX,y:e.clientY,inverse,
+      start:new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse),
+      pan:pan?{x:this.viewBox.x,y:this.viewBox.y}:undefined,moved:false,
+      items:pan?[]:this.visibleTables.filter(t=>this.isSelected(t)).map(table=>({table,box:bounds(table)})),
+      others:this.visibleTables.filter(t=>!this.isSelected(t)).map(bounds)};
+  }
+
+  movePointer(e:PointerEvent):void {
+    const g=this.gesture;
+    if (!g || g.id!==e.pointerId) return;
+    if (!g.moved && Math.hypot(e.clientX-g.x,e.clientY-g.y)<4) return;
+    g.moved=true;
+    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.inverse);
+    const dx=pt.x-g.start.x,dy=pt.y-g.start.y;
+    if (g.pan) {
+      this.viewBox.x=g.pan.x-dx;
+      this.viewBox.y=g.pan.y-dy;
+      return;
+    }
+    const delta=translation(g.items.map(i=>i.box),dx,dy,this.venueWidth*100,this.venueHeight*100,this.snap&&!e.altKey,g.others);
+    for (const {table,box} of g.items) {
+      table.x=box.x+delta.x;
+      table.y=box.y+delta.y;
     }
   }
 
-  // ── Zoom ──
+  finishPointer(e?:PointerEvent,cancel=false):void {
+    const g=this.gesture;
+    if (!g || (e && g.id!==e.pointerId)) return;
+    this.gesture=undefined;
+    const svg=this.svgCanvas.nativeElement;
+    if (svg.hasPointerCapture(g.id)) svg.releasePointerCapture(g.id);
+    if (!g.moved) return;
+    for (const {table,box} of g.items) {
+      if (cancel) {table.x=box.x;table.y=box.y;}
+      else if (table.x!==box.x || table.y!==box.y) this.queue(table,{x:table.x,y:table.y});
+    }
+  }
+
   zoomIn(): void {
-    this.zoom = Math.min(3, this.zoom * 1.2);
+    this.zoom = Math.min(12, this.zoom * 1.25);
     this.updateViewBox();
   }
 
   zoomOut(): void {
-    this.zoom = Math.max(0.3, this.zoom / 1.2);
+    this.zoom = Math.max(0.3, this.zoom / 1.25);
     this.updateViewBox();
   }
 
   resetView(): void {
     this.zoom = 1;
-    this.viewBox = { x: 0, y: 0, w: this.venueWidth * 100, h: this.venueHeight * 100 };
+    this.viewBox = { x: -30, y: -30, w: this.venueWidth * 100+60, h: this.venueHeight * 100+60 };
   }
 
   private updateViewBox(): void {
-    this.viewBox.w = (this.venueWidth * 100) / this.zoom;
-    this.viewBox.h = (this.venueHeight * 100) / this.zoom;
+    const {w,h}=this.viewBox;
+    this.viewBox.w = (this.venueWidth * 100+60) / this.zoom;
+    this.viewBox.h = (this.venueHeight * 100+60) / this.zoom;
+    const focus=this.selectedTable;
+    this.viewBox.x=focus ? this.tableCx(focus)-this.viewBox.w/2 : this.viewBox.x+(w-this.viewBox.w)/2;
+    this.viewBox.y=focus ? this.tableCy(focus)-this.viewBox.h/2 : this.viewBox.y+(h-this.viewBox.h)/2;
   }
 
   get viewBoxStr(): string {
@@ -1137,17 +1327,22 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onTableDrop(event: DragEvent, table: EventTableModel): void {
     event.preventDefault();
-    if (!this.draggedGuest) return;
-    const guestId = this.getGuestId(this.draggedGuest);
+    if (this.draggedGuest) this.seatGuest(this.draggedGuest,table);
+    this.draggedGuest=undefined;
+  }
+
+  async seatGuest(guest:GuestModel,table:EventTableModel):Promise<void> {
+    if (this.isElementShape(table.shape) || !await this.saveLayout()) return;
+    const guestId=this.getGuestId(guest);
     this.api.updateGuest(guestId, { tableName: table.name } as any).subscribe({
       next: () => {
         this.loadTables(this.eventId);
         this.loadGuests(this.eventId);
-        this.message = `${this.draggedGuest!.name} asignado a ${table.name}`;
+        this.message = `${guest.name} asignado a ${table.name}`;
         this.draggedGuest = undefined;
         setTimeout(() => this.message = '', 3000);
       },
-      error: () => { this.draggedGuest = undefined; }
+      error: () => { this.error='No se pudo asignar al invitado.'; }
     });
   }
 
@@ -1168,7 +1363,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['/new/events', this.eventId]);
+    this.router.navigate(['/new/events', this.eventId],{queryParams:{tab:'tables'}});
   }
 
   // ── SVG Shape Helpers ──
@@ -1531,10 +1726,13 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!svgEl) return;
     try {
       const clone = svgEl.cloneNode(true) as SVGSVGElement;
-      const w = this.venueWidth * 100;
-      const h = this.venueHeight * 100;
+      const w = this.venueWidth * 100+60;
+      const h = this.venueHeight * 100+60;
+      clone.querySelectorAll('.selection').forEach(node=>node.remove());
+      const vars=getComputedStyle(svgEl);
+      for (const name of ['--nw-surface-2','--nw-surface-3','--nw-text','--nw-text-3','--nw-border-2','--nw-success','--nw-danger','--nw-info','--nw-accent']) clone.style.setProperty(name,vars.getPropertyValue(name));
       clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      clone.setAttribute('viewBox', `-30 -30 ${w} ${h}`);
       clone.setAttribute('width', String(w));
       clone.setAttribute('height', String(h));
 
@@ -1544,7 +1742,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const img = new Image();
       img.onload = () => {
-        const scale = 2;
+        const scale = Math.min(2,4000/Math.max(w,h));
         const headerH = 72;
         const canvas = document.createElement('canvas');
         canvas.width = w * scale;
@@ -1694,6 +1892,13 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
           case 'square':
             shapeSvg = `<rect x="${t.x || 0}" y="${t.y || 0}" width="${w}" height="${t.shape === 'square' ? w : h}" rx="8" fill="rgba(192, 156, 120, 0.14)" stroke="#c09c78" stroke-width="2.5"/>`;
             break;
+          case 'wall':
+            shapeSvg=`<rect x="${t.x}" y="${t.y}" width="${w}" height="${h}" rx="3" fill="#566369"/>`;
+            break;
+          case 'flowers':
+          case 'pillar':
+            shapeSvg=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${t.shape==='flowers'?'#fae3e7':'#dfe3e4'}" stroke="#756467"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle">${t.shape==='flowers'?'Flores':'Pilar'}</text>`;
+            break;
           case 'dance_floor':
             shapeSvg = `<g><rect x="${t.x || 0}" y="${t.y || 0}" width="${w}" height="${h}" rx="10" fill="rgba(139, 92, 246, 0.14)" stroke="#8b5cf6" stroke-width="2.5" stroke-dasharray="6 3"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="#7c3aed" font-size="14" font-weight="800">💃 PISTA DE BAILE</text></g>`;
             break;
@@ -1785,7 +1990,7 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
           </div>
 
           <div class="svg-container">
-            <svg viewBox="0 0 ${this.venueWidth * 100} ${this.venueHeight * 100}" width="100%" height="100%">
+            <svg viewBox="-30 -30 ${this.venueWidth * 100+60} ${this.venueHeight * 100+60}" width="100%" height="100%">
               <rect x="0" y="0" width="${this.venueWidth * 100}" height="${this.venueHeight * 100}" fill="#faf7f2" rx="10" stroke="#cbd5e1" stroke-width="2"/>
               <!-- Grid Background -->
               <pattern id="pdfGrid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -2277,4 +2482,9 @@ export class SeatingChartComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     });
   }
+}
+
+@Injectable({providedIn:'root'})
+export class SeatingExitGuard implements CanDeactivate<SeatingChartComponent> {
+  canDeactivate(page:SeatingChartComponent):Promise<boolean> { return page.canLeave(); }
 }

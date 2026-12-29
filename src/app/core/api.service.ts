@@ -689,8 +689,12 @@ export class ApiService {
     return this.http.post<{ token: string; url: string; expiresAt: string }>(`${this.apiUrl}/events/${eventId}/check-in-link`, payload);
   }
 
-  listTables(eventId: string): Observable<{ tables: EventTableModel[] }> {
-    return this.http.get<{ tables: EventTableModel[] }>(`${this.apiUrl}/events/${eventId}/tables`);
+  listTables(eventId: string): Observable<{ tables: EventTableModel[]; seatingSize?: {width:number; height:number} }> {
+    return this.http.get<{ tables: EventTableModel[]; seatingSize?: {width:number; height:number} }>(`${this.apiUrl}/events/${eventId}/tables`);
+  }
+
+  resizeSeating(eventId: string, size: {width:number; height:number}) {
+    return this.http.patch<{seatingSize:{width:number; height:number}}>(`${this.apiUrl}/events/${eventId}/tables/layout`, size);
   }
 
   createTable(eventId: string, payload: { name: string; capacity: number; notes?: string; order?: number; x?: number; y?: number; shape?: string; width?: number; height?: number; floor?: number; floorName?: string }): Observable<{ table: EventTableModel }> {

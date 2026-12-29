@@ -932,8 +932,8 @@ export class EventTutorialService {
             title: 'Diseña el plano real de tu salón',
             howItWorks: 'En este estudio visual acomodas mesas, pista de baile, escenario, barra y zonas especiales a escala en metros.',
             whatCanYouDo: [
-              'Pulsar "+ Nueva Mesa / Elemento" para crear mesas individuales o generar N mesas por lote.',
-              'Usar "Auto-asignar" para sentar invitados automáticamente por grupo y "Exportar PDF" para entregar el plano al banquete o recepción.'
+              'En Medidas ajusta el ancho y largo en metros. En Agregar elige una mesa, un elemento o un lote.',
+              'En Más opciones encontrarás la asignación automática y las descargas del plano y los códigos QR.'
             ]
           },
           {
@@ -945,7 +945,7 @@ export class EventTutorialService {
             title: 'Niveles del recinto y controles de zoom',
             howItWorks: 'Permite dividir tu evento en múltiples áreas o pisos (ej. Jardín, Salón Principal, Terraza VIP) con conteo independiente de mesas.',
             whatCanYouDo: [
-              'Crear niveles adicionales con "+ Agregar Nivel" y acercar, alejar o restablecer la vista del plano.'
+              'Usa + junto al piso para añadir un nivel. Pulsa el porcentaje para volver a ver todo el salón.'
             ]
           },
           {
@@ -955,10 +955,10 @@ export class EventTutorialService {
             align: 'center',
             badge: 'LIENZO ARRASTRABLE',
             title: 'Acomoda mesas y edita sus propiedades',
-            howItWorks: 'Cada mesa muestra en vivo sus sillas ocupadas vs. disponibles. Al hacer clic sobre una mesa se abre su tarjeta flotante de propiedades.',
+            howItWorks: 'Selecciona una mesa y pulsa su nombre al pie del plano para abrir sus propiedades. Mover plano cambia la vista sin mover los objetos.',
             whatCanYouDo: [
-              'Arrastrar cualquier mesa o elemento para ubicarlo exactamente en el salón.',
-              'Cambiar forma (redonda, rectangular, cuadrada, ovalada, pista, DJ), capacidad de sillas y dimensiones en metros.'
+              'Elige Varios, toca los objetos y pulsa Agrupar. Para soltarlos, selecciona el grupo y pulsa Separar.',
+              'Ajuste alinea bordes y posiciones cada 10 cm. Puedes desactivarlo. Comprueba el estado junto a Guardar.'
             ]
           },
           {
@@ -967,11 +967,11 @@ export class EventTutorialService {
             side: 'left',
             align: 'start',
             badge: 'DRAG & DROP DE INVITADOS',
-            title: 'Asigna invitados arrastrándolos a su mesa',
+            title: 'Asigna invitados a una mesa',
             howItWorks: 'Lista todos los invitados que aún no tienen mesa asignada junto con su grupo y número de acompañantes.',
             whatCanYouDo: [
               'Buscar por nombre o filtrar solo Confirmados / por Grupo familiar.',
-              'Arrastrar la tarjeta de un invitado y soltarla directamente encima de la mesa deseada en el plano.'
+              'Arrastra la tarjeta a la mesa o selecciona la mesa, abre Invitados y pulsa + junto al nombre.'
             ]
           }
         ];

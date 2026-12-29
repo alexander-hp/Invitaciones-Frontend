@@ -1524,9 +1524,13 @@ export type TableShape =
   | 'gift_table'
   | 'cake_table'
   | 'photobooth'
+  | 'flowers'
+  | 'pillar'
+  | 'wall'
   | 'entrance';
 
 export interface EventTableModel {
+  layoutGroup?: string;
   _id?: string;
   id?: string;
   name: string;

@@ -1,0 +1,130 @@
+.studio {
+  --ink:#30252a; --line:#e8ded9; --wine:#90394b;
+  width:100%; height:100dvh; max-height:100dvh; padding:12px 18px; gap:10px;
+  color:var(--ink); background:#f8f6f4; font-size:14px;
+}
+.studio.expanded { position:fixed; inset:0; z-index:900; padding:6px; gap:5px }
+.studio-head,.studio-tools,.tool-set,.dock-head,.selection-bar,.levels,.floors,.floors>div,.zoom,.save-status {
+  display:flex; align-items:center; gap:6px; min-width:0;
+}
+.studio-head {gap:10px}
+.heading {display:grid; gap:2px; margin-right:auto; min-width:0}
+.heading strong {font-size:18px}
+.heading small,.item span,.heading strong {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.heading small,.selection-bar {color:#756568}
+.save-status {color:#236654;font-weight:600;font-size:13px;white-space:nowrap}
+.problem,.failure {color:#a23237}
+.failure {padding:8px 12px;background:#ffebe8;border-radius:6px}
+.studio button:not(.nw-btn),summary {
+  font:600 13px/1.2 Arial,sans-serif; display:inline-flex; align-items:center; justify-content:center;
+  gap:6px; background:transparent; color:var(--ink); border:1px solid transparent; border-radius:7px;
+  min-height:38px; min-width:38px; cursor:pointer; padding:6px 9px; flex-shrink:0;
+}
+.studio lucide-icon {display:inline-flex; flex:none}
+.studio button:not(.nw-btn):hover,summary:hover {background:#f5efee}
+.studio button[aria-pressed=true]:not(.nw-btn),.studio .selection-bar .item:not(.nw-btn),.studio .target:not(.nw-btn) {background:#f9e9e9;color:var(--wine)}
+.studio button:disabled {opacity:.55;cursor:default}
+.studio button:focus-visible,.studio summary:focus-visible,.studio .object:focus-visible {outline:2px solid var(--wine);outline-offset:-2px}
+.studio .back:not(.nw-btn),summary,.studio .save:not(.nw-btn),.studio .dimensions:not(.nw-btn) {background:white;border-color:var(--line)}
+.studio .add:not(.nw-btn),.studio .add:not(.nw-btn):hover,.studio .save:not(.nw-btn):hover {background:var(--wine);color:#fff;padding-inline:12px}
+.studio .save:not(.nw-btn) {padding-inline:12px;color:var(--wine)}
+.actions {position:relative}
+.actions>div {position:absolute;right:0;top:100%;z-index:10;background:white;border:1px solid var(--line);border-radius:8px;padding:6px;display:grid;box-shadow:0 6px 24px #462b3921;max-height:70dvh;overflow:auto;width:248px}
+.actions>div strong {padding:9px;font-size:12px;color:#846d71;border-top:1px solid var(--line)}
+.studio .actions button:not(.nw-btn){justify-content:flex-start}
+summary {list-style:none}
+summary::-webkit-details-marker{display:none}
+.studio-tools,.board,.dock {background:white;border:1px solid var(--line);border-radius:8px}
+.studio-tools {padding:6px;gap:8px;flex-wrap:wrap}
+.tool-set {border-left:1px solid var(--line);padding-left:8px}
+.guestToggle {margin-left:auto}
+.workspace {min-height:0;flex:1;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.workspace.with-panel {grid-template-columns:minmax(0,1fr) 294px}
+.board,.dock {min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.levels,.selection-bar,.dock-head {padding:6px 10px;justify-content:space-between;flex:none}
+.levels,.dock-head {border-bottom:1px solid var(--line)}
+.studio .levels button:not(.nw-btn) {padding:5px;min-height:34px;min-width:30px}
+.floors {overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.floors>div {flex:none;gap:0}
+.zoom {flex-shrink:0;gap:0}
+.drawing {flex:1;min-height:0;background:#f1eeeb;padding:18px}
+.plan {display:block;width:100%;height:100%;touch-action:none;user-select:none;overflow:hidden}
+.plan .object {cursor:move;outline:none}
+.plan .object:focus:not(:focus-visible) {outline:none}
+.feedback,.feedback .nw-toast.success {pointer-events:none}
+.feedback .nw-toast.error,.feedback .nw-toast-close {pointer-events:auto}
+.switcher {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.studio .switcher button {white-space:normal;min-width:0;font-size:13px}
+.studio .add-dialog .nw-btn-primary {background:var(--wine);color:white}
+.studio .nw-modal .nw-modal-actions button {white-space:normal}
+.studio .form-shape {grid-template-columns:minmax(0,1fr)}
+.plan.pan,.plan.pan .object {cursor:grab}
+.plan.pan:active {cursor:grabbing}
+.selection {pointer-events:none}
+.selection-bar {border-top:1px solid var(--line);font-size:13px;min-height:52px}
+.selection-bar .item {min-width:0!important;flex:0 1 auto!important;margin-right:auto}
+.selection-bar button {white-space:nowrap}
+.dock {overflow-y:auto;overscroll-behavior:contain}
+.dock-head {position:sticky;top:0;background:#fff;z-index:1}
+.fields,.pair {display:grid;gap:12px;padding:14px}
+.fields label {min-width:0;display:grid;gap:6px;font-size:13px;font-weight:600}
+.fields input,.fields select {border:1px solid #dfd3d1;border-radius:7px;background:white;padding:8px;height:40px;width:100%;min-width:0;font:14px Arial,sans-serif;color:var(--ink);box-sizing:border-box}
+.fields input:read-only,.fields select:disabled {background:#f7f6f5}
+.pair {grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:8px}
+.studio .nw-guest-panel {flex:auto;min-height:235px;height:auto;border:0;box-shadow:none}
+.studio .nw-guest-panel-search select {min-width:0}
+.studio .nw-guest-panel-search>div {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.studio .nw-modal {box-sizing:border-box;max-height:90dvh;overflow:auto}
+.studio .nw-modal :is(input,select,label) {min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:1100px){
+  .tool-set span,.guestToggle span {display:none}
+  .studio {padding:8px}
+}
+@media(max-width:849px) {
+  .workspace.with-panel {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,36dvh)}
+  .studio {gap:6px}
+  .drawing {padding:8px}
+  .workspace {gap:6px}
+  .fields input,.fields select {font-size:16px}
+  .studio-tools,.tool-set {gap:3px}
+  .studio button:not(.nw-btn),summary {padding:5px}
+}
+@media(max-width:680px) {
+  .studio-head {gap:5px; flex-wrap:wrap}
+  .heading strong {font-size:15px}
+  .heading {max-width:calc(100% - 188px)}
+  .save-status {font-size:11px;position:absolute;left:55px;top:31px}
+  .heading {padding-bottom:16px}
+  .heading small {display:none}
+  .studio-tools {display:grid;grid-template-columns:auto 1fr auto auto;padding:4px}
+  .dimensions {grid-column:2/4;justify-self:stretch}
+  .tool-set {grid-row:2;grid-column:1/4;border:0;padding:0;justify-content:space-between}
+  .studio .tool-set button:not(.nw-btn) {flex:1;flex-direction:column;gap:3px;font-size:10px;min-width:0;padding:3px 0}
+  .tool-set span {display:block;white-space:nowrap}
+  .studio .tool-set button:nth-child(2):not(.nw-btn) {flex:1.2}
+  .studio .tool-set button:first-child:not(.nw-btn) {flex:1.2}
+  .guestToggle {grid-row:2;grid-column:4}
+  .full {grid-column:4;grid-row:1}
+  .levels,.selection-bar,.dock-head {padding:3px 5px}
+  .selection-bar {min-height:46px;gap:2px;font-size:12px}
+  .studio .selection-bar button:not(.nw-btn) {font-size:12px;gap:3px}
+  .studio .selection-bar button:not(.item) lucide-icon {display:none}
+  .studio .selection-bar button:last-child lucide-icon {display:inline-flex}
+  .studio .add:not(.nw-btn),.studio .save:not(.nw-btn) {padding-inline:6px}
+  .studio .dimensions:not(.nw-btn) {font-size:12px;gap:3px}
+  .studio {position:relative;padding:6px}
+  .studio.expanded {position:fixed}
+  .dock-head {min-height:42px}
+  .studio .nw-modal-backdrop {padding:8px}
+  .studio .nw-modal {padding:15px}
+}
+@media(max-width:355px){
+  .heading strong span {display:none}
+  .save-status {left:49px;gap:2px}
+  .studio .add-dialog .nw-btn {font-size:12px;padding-inline:4px}
+}
+@media(max-height:570px){
+  .studio {overflow:auto}
+  .workspace {min-height:310px}
+  .workspace.with-panel {min-height:540px}
+}

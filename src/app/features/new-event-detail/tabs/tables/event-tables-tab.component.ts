@@ -7,6 +7,7 @@ import { ConfirmDialogService } from '../../../../core/confirm-dialog.service';
 import {
   EventTableModel, GuestModel, AutoAssignStrategy, AutoAssignTablesResponse, TableShape
 } from '../../../../core/models';
+import { decor, isFixture } from '../../../seating-chart/layout';
 
 @Component({
   selector: 'app-event-tables-tab',
@@ -129,6 +130,7 @@ export class EventTablesTabComponent implements OnInit, OnChanges {
   };
 
   shapes = [
+    ...decor.map(item=>({...item,category:'element',icon:''})),
     { value: 'round', label: 'Mesa Redonda', icon: '⭕', category: 'table', defaultWidth: 1.2, defaultHeight: 1.2 },
     { value: 'rect', label: 'Mesa Rectangular', icon: '▭', category: 'table', defaultWidth: 1.8, defaultHeight: 1.0 },
     { value: 'oval', label: 'Mesa Ovalada', icon: '⬏', category: 'table', defaultWidth: 1.6, defaultHeight: 1.1 },
@@ -232,11 +234,17 @@ export class EventTablesTabComponent implements OnInit, OnChanges {
   }
 
   isElementShape(shape?: string): boolean {
-    return ['dance_floor', 'stage_dj', 'bar', 'gift_table', 'cake_table', 'photobooth', 'entrance'].includes(shape || '');
+    return isFixture(shape);
   }
 
   onShapeSelect(shape: TableShape): void {
     this.newTable.shape = shape;
+    const item = decor.find(d=>d.value===shape);
+    if (item) {
+      this.newTable.width=item.defaultWidth;
+      this.newTable.height=item.defaultHeight;
+      return;
+    }
     switch (shape) {
       case 'rect':
         this.newTable.width = 1.8;
@@ -345,8 +353,8 @@ export class EventTablesTabComponent implements OnInit, OnChanges {
       name: this.newTable.name.trim(),
       capacity: isElem ? 0 : Math.max(1, Number(this.newTable.capacity || 1)),
       shape: this.newTable.shape,
-      width: Math.min(1200, Math.max(40, Math.round((this.newTable.width || 1.2) * 100))),
-      height: Math.min(1200, Math.max(40, Math.round((this.newTable.height || 1.2) * 100))),
+      width: Math.min(1200, Math.max(10, Math.round((this.newTable.width || 1.2) * 100))),
+      height: Math.min(1200, Math.max(10, Math.round((this.newTable.height || 1.2) * 100))),
       floor: targetFloorId,
       floorName: floorObj.name,
       order: this.tables.length + 1,

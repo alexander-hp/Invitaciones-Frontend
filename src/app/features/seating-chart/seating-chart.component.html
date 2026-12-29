@@ -1,5 +1,5 @@
 <!-- 🌟 NOTIFICACIONES EMERGENTES FLOTANTES (TOASTS) 🌟 -->
-<div class="nw-toast-container" *ngIf="message || error">
+<div class="nw-toast-container feedback" *ngIf="message || error">
   <div *ngIf="message" class="nw-toast success">
     <span>✨ {{ message }}</span>
     <button type="button" class="nw-toast-close" (click)="message=''">✕</button>
@@ -26,279 +26,101 @@
 </div>
 
 <ng-template #unlockedCroquisShell>
-<div class="nw-croquis-shell">
-
-  <!-- ═══════════════ HEADER SUPERIOR COLAPSABLE ═══════════════ -->
-  <div class="nw-croquis-hero" data-tour="croquis-hero">
-    <!-- Siempre visible: Barra de Navegación Rápida & Botón Salir -->
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-      <!-- Botón para Volver al Evento (Siempre Visible) -->
-      <div *ngIf="event" style="display: flex; align-items: center; gap: 12px;">
-        <a [routerLink]="['/new/events', event._id || event.id]" class="nw-btn nw-btn-ghost nw-btn-sm"
-          style="font-weight: 700; color: var(--nw-text); border-color: var(--nw-border-2);"
-          title="Volver al detalle del evento">
-          ← Volver a {{ event.title }}
-        </a>
-        <span class="nw-pill accent" style="font-size: 11px; font-weight: 800;">
-          {{ eventTypeIcon(event.type) }} {{ event.type | uppercase }}
-        </span>
+<div class="nw-croquis-shell studio" [class.expanded]="expanded">
+  <header class="studio-head" data-tour="croquis-hero">
+    <button class="back" (click)="goBack()" title="Volver a Mesas" aria-label="Volver a Mesas"><lucide-icon name="arrow-left" [size]="19"></lucide-icon></button>
+    <div class="heading"><strong>Croquis<span> de mesas</span></strong><small>{{event?.title}}</small></div>
+    <span role="status" class="save-status" [class.problem]="saveError">
+      <lucide-icon [name]="saveError || pending ? 'clock' : 'check'" [size]="15"></lucide-icon>{{saveLabel}}
+    </span>
+    <button class="save" (click)="saveLayout(true)" [disabled]="saving || loading" [title]="saveLabel">
+      <lucide-icon name="save" [size]="16"></lucide-icon>Guardar
+    </button>
+    <details #actions class="actions">
+      <summary title="Más opciones" aria-label="Más opciones"><lucide-icon name="ellipsis" [size]="20"></lucide-icon></summary>
+      <div (click)="actions.open=false">
+        <button (click)="openTutorial()">Tutorial</button>
+        <button (click)="openAutoAssignModal()">Asignación automática</button>
+        <button *ngIf="missingTables.length" (click)="createMissingAssignedTables()">Crear mesas asignadas ({{missingTables.length}})</button>
+        <strong>Descargar</strong>
+        <button (click)="exportPDFPlan()">Plano en PDF</button>
+        <button (click)="exportFloorPNG()">Plano en PNG</button>
+        <button (click)="exportTableQRsPDF()">Tarjetas QR en PDF</button>
+        <button [disabled]="exportingAsset" (click)="downloadTableQRsZip()">Códigos QR en ZIP</button>
+        <button (click)="exportGuestListCSV()">Lista de mesas e invitados CSV</button>
+        <strong>Administrar</strong>
+        <button [disabled]="clearingTables || !hasAssignedGuests || pending" (click)="clearAssignments()">Quitar asignaciones</button>
+        <button [disabled]="deletingAllTables || !tables.length || pending" (click)="deleteAllTables()">Eliminar todas las mesas</button>
       </div>
-
-      <!-- Acciones Rápidas (Visibles cuando el header está colapsado) -->
-      <div *ngIf="!showHeroHeader" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <button class="nw-btn nw-btn-primary nw-btn-sm" (click)="openCreateModal()" style="font-weight: 700;">
-          ➕ Nueva Mesa
-        </button>
-        <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openAutoAssignModal()" style="font-weight: 600;">
-          ⚡ Auto-asignar
-        </button>
-        <button *ngIf="missingTables.length > 0" class="nw-btn nw-btn-secondary nw-btn-sm"
-          style="font-weight: 700; border: 1px solid var(--nw-accent); display: inline-flex; align-items: center; gap: 4px;"
-          (click)="createMissingAssignedTables()">
-          🪑 Crear mesas ({{ missingTables.length }})
-        </button>
-        <details class="nw-croquis-download-menu" #compactDownloadMenu style="position: relative; display: inline-block;">
-          <summary class="nw-btn nw-btn-ghost nw-btn-sm" style="list-style: none; cursor: pointer; font-weight: 600;">
-            📥 Descargar ▾
-          </summary>
-          <div style="position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 245px; background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #e5d8c5); border-radius: 12px; box-shadow: 0 14px 32px rgba(0,0,0,0.16); padding: 6px; display: flex; flex-direction: column; gap: 4px;">
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="compactDownloadMenu.open=false; exportTableQRsPDF()">
-              📱 Tarjetas QR de mesas (PDF)
-            </button>
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" [disabled]="exportingAsset" (click)="compactDownloadMenu.open=false; downloadTableQRsZip()">
-              🗂️ QRs de mesas individuales (ZIP)
-            </button>
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="compactDownloadMenu.open=false; exportPDFPlan()">
-              📄 Plano del croquis (PDF)
-            </button>
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="compactDownloadMenu.open=false; exportFloorPNG()">
-              🖼️ Imagen del croquis (PNG)
-            </button>
-            <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="compactDownloadMenu.open=false; exportGuestListCSV()">
-              📊 Lista mesas e invitados (Excel/CSV)
-            </button>
-          </div>
-        </details>
-        <span style="font-size: 12px; color: var(--nw-text-2); font-weight: 600;">
-          🏢 Nivel: <strong>{{ activeFloorObject.name }}</strong>
-        </span>
+    </details>
+  </header>
+  <div role="alert" class="failure" *ngIf="saveError">{{saveError}}</div>
+  <div *ngIf="loading" class="loading">Cargando croquis…</div>
+  <ng-container *ngIf="!loading">
+    <nav class="studio-tools" aria-label="Herramientas de croquis">
+      <button class="add" (click)="openCreateModal()"><lucide-icon [img]="icons.Plus" [size]="17"></lucide-icon>Agregar</button>
+      <button class="dimensions" [attr.aria-pressed]="panelOpen && panel==='size'" (click)="togglePanel('size')" title="Editar medidas del salón">
+        <lucide-icon [img]="icons.Ruler" [size]="17"></lucide-icon>Medidas · {{venueWidth}} × {{venueHeight}} m
+      </button>
+      <div class="tool-set">
+        <button [attr.aria-pressed]="mode==='select'" (click)="mode='select'" title="Seleccionar y mover objetos" aria-label="Seleccionar"><lucide-icon [img]="icons.MousePointer2" [size]="18"></lucide-icon><span>Seleccionar</span></button>
+        <button [attr.aria-pressed]="mode==='pan'" (click)="mode='pan'" title="Mover plano" aria-label="Mover plano"><lucide-icon [img]="icons.Hand" [size]="18"></lucide-icon><span>Mover plano</span></button>
+        <button [attr.aria-pressed]="mode==='multi'" (click)="mode='multi'" title="Selección múltiple" aria-label="Selección múltiple"><lucide-icon [img]="icons.SquareDashedMousePointer" [size]="18"></lucide-icon><span>Varios</span></button>
+        <button [attr.aria-pressed]="snap" (click)="snap=!snap" title="Ajustar a bordes y cuadrícula de 10 cm" aria-label="Ajustar a bordes y cuadrícula"><lucide-icon [img]="icons.Magnet" [size]="18"></lucide-icon><span>Ajuste</span></button>
       </div>
-
-      <!-- Botón para Expandir/Colapsar el Encabezado Superior + Tutorial -->
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="openTutorial()"
-          style="font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;"
-          title="Iniciar tutorial interactivo del croquis">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polygon points="10 8 16 12 10 16 10 8"></polygon>
-          </svg>
-          <span>Tutorial</span>
-        </button>
-        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showHeroHeader = !showHeroHeader"
-          style="font-size: 12px; font-weight: 700; color: var(--nw-accent); border-color: var(--nw-border);">
-          {{ showHeroHeader ? '▲ Ocultar Encabezado' : '▼ Mostrar Encabezado' }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Contenido Expandido del Encabezado (Visible cuando showHeroHeader es verdadero) -->
-    <ng-container *ngIf="showHeroHeader">
-      <div class="nw-croquis-hero-top"
-        style="margin-top: 10px; border-top: 1px dashed var(--nw-border); padding-top: 10px;">
-        <div class="nw-croquis-hero-title">
-          <h1
-            style="font-size: 22px; font-weight: 800; margin: 0; color: var(--nw-text); font-family: var(--nw-font-display); display: flex; align-items: center; gap: 10px;">
-            <span>{{ event ? eventTypeIcon(event.type) : '🪑' }}</span>
-            <span>Croquis de Mesas <ng-container *ngIf="event">- {{ event.title }}</ng-container></span>
-          </h1>
-          <p *ngIf="event" style="margin: 2px 0 0; font-size: 13px; color: var(--nw-text-2);">
-            🗓️ {{ formatDate(event.date) }}
-            <span *ngIf="event.venue?.name"> · 📍 {{ event.venue.name }}</span>
-            <span *ngIf="event.hosts?.length"> · 👤 {{ event.hosts.join(', ') }}</span>
-          </p>
-        </div>
-
-        <!-- Acciones Principales -->
-        <div class="nw-croquis-hero-actions">
-          <button class="nw-btn nw-btn-primary" (click)="openCreateModal()"
-            style="font-weight: 700; box-shadow: 0 4px 14px var(--nw-accent-glow-strong);">
-            ➕ Nueva Mesa / Elemento
-          </button>
-
-          <button class="nw-btn nw-btn-ghost" (click)="openAutoAssignModal()" style="font-weight: 600;">
-            ⚡ Auto-asignar
-          </button>
-
-          <button *ngIf="missingTables.length > 0" class="nw-btn nw-btn-secondary"
-            style="font-weight: 700; border: 1px solid var(--nw-accent); display: inline-flex; align-items: center; gap: 6px; height: 38px;"
-            (click)="createMissingAssignedTables()">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="color: var(--nw-accent);">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="3" y1="9" x2="21" y2="9"></line>
-              <line x1="9" y1="21" x2="9" y2="9"></line>
-            </svg>
-            Crear mesas asignadas ({{ missingTables.length }})
-          </button>
-
-          <details class="nw-croquis-download-menu" #heroDownloadMenu style="position: relative; display: inline-block;">
-            <summary class="nw-btn nw-btn-ghost" style="list-style: none; cursor: pointer; font-weight: 700;" title="Descargar plano, QRs de mesas y lista de invitados">
-              📥 {{ exportingAsset ? 'Generando...' : 'Descargar ▾' }}
-            </summary>
-            <div style="position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 265px; background: var(--nw-surface, #ffffff); border: 1px solid var(--nw-border, #e5d8c5); border-radius: 12px; box-shadow: 0 14px 32px rgba(0,0,0,0.16); padding: 6px; display: flex; flex-direction: column; gap: 4px;">
-              <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="heroDownloadMenu.open=false; exportTableQRsPDF()">
-                📱 Tarjetas QR de mesas (PDF)
-              </button>
-              <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" [disabled]="exportingAsset" (click)="heroDownloadMenu.open=false; downloadTableQRsZip()">
-                🗂️ QRs de mesas individuales (ZIP)
-              </button>
-              <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="heroDownloadMenu.open=false; exportPDFPlan()">
-                📄 Plano del croquis (PDF)
-              </button>
-              <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="heroDownloadMenu.open=false; exportFloorPNG()">
-                🖼️ Imagen del croquis (PNG)
-              </button>
-              <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" style="justify-content: flex-start; text-align: left; width: 100%;" (click)="heroDownloadMenu.open=false; exportGuestListCSV()">
-                📊 Lista mesas e invitados (Excel/CSV)
-              </button>
+      <button class="guestToggle" [attr.aria-pressed]="panelOpen && panel==='guests'" (click)="togglePanel('guests')" title="Invitados sin mesa" aria-label="Invitados sin mesa"><lucide-icon name="users" [size]="17"></lucide-icon><span>Invitados</span>{{unassignedGuests.length}}</button>
+      <button class="full" (click)="toggleExpanded()" [title]="expanded?'Salir de vista ampliada':'Ampliar lienzo'" aria-label="Alternar vista ampliada"><lucide-icon [img]="expanded?icons.Minimize:icons.Maximize" [size]="18"></lucide-icon></button>
+    </nav>
+    <div class="workspace" [class.with-panel]="panelOpen">
+      <section class="board">
+        <div class="levels" data-tour="croquis-canvas-topbar">
+          <div class="floors">
+            <div *ngFor="let f of floorsList">
+              <button [attr.aria-pressed]="activeFloor===f.id" (click)="selectFloor(f.id)">{{f.name}} · {{floorTableCount(f.id)}}</button>
+              <button *ngIf="f.id!==1" title="Eliminar nivel" [disabled]="pending" (click)="deleteFloor(f.id,$event)"><lucide-icon name="x" [size]="15"></lucide-icon></button>
             </div>
-          </details>
-
-          <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="clearAssignments()"
-            [disabled]="clearingTables || !hasAssignedGuests" title="Desasignar a todos los invitados"
-            style="color: var(--nw-text-2);">
-            🧹 {{ clearingTables ? 'Limpiando...' : 'Limpiar' }}
-          </button>
-
-          <button class="nw-btn nw-btn-danger nw-btn-sm" (click)="deleteAllTables()"
-            [disabled]="deletingAllTables || tables.length === 0" title="Borrar todas las mesas creadas">
-            🗑️ {{ deletingAllTables ? 'Borrando...' : 'Borrar todo' }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Stats Bar & Dimensiones Selector -->
-      <div class="nw-croquis-stats-bar" style="margin-top: 8px;">
-        <span style="font-weight: 700; color: var(--nw-text);">
-          🏢 Nivel Activo: <strong style="color: var(--nw-accent);">{{ activeFloorObject.name }}</strong>
-        </span>
-        <span style="color: var(--nw-border-2);">|</span>
-        <span>
-          🪑 <strong>{{ visibleTables.length }}</strong> mesas en este nivel ({{ tables.length }} total)
-        </span>
-        <span style="color: var(--nw-border-2);">|</span>
-        <span>
-          👥 <strong>{{ guests.length - unassignedGuests.length }}</strong> / {{ guests.length }} invitados ubicados
-        </span>
-        <span style="color: var(--nw-border-2);">|</span>
-        <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showVenueSettings = !showVenueSettings"
-          style="min-height: 26px; padding: 0 8px; font-size: 12px; border-color: var(--nw-border-2);">
-          📐 Medidas: {{ venueWidth }}m × {{ venueHeight }}m {{ showVenueSettings ? '▲' : '✏️' }}
-        </button>
-      </div>
-
-      <!-- Panel desplegable de medidas del salón -->
-      <div *ngIf="showVenueSettings" class="nw-card-glass"
-        style="padding: 12px 16px; margin-top: 4px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: flex-end;">
-        <label class="nw-label" style="font-size: 12px;">
-          Ancho del Salón (metros)
-          <input class="nw-input" type="number" [(ngModel)]="venueWidth" min="4" max="40"
-            (change)="saveVenueDimensions()" style="padding: 6px 10px; font-size: 13px;">
-        </label>
-        <label class="nw-label" style="font-size: 12px;">
-          Alto del Salón (metros)
-          <input class="nw-input" type="number" [(ngModel)]="venueHeight" min="4" max="40"
-            (change)="saveVenueDimensions()" style="padding: 6px 10px; font-size: 13px;">
-        </label>
-        <div style="font-size: 11px; color: var(--nw-text-3); font-style: italic; padding-bottom: 8px;">
-          * Se guarda automáticamente.
-        </div>
-      </div>
-    </ng-container>
-  </div>
-
-  <!-- Indicador de Carga -->
-  <p *ngIf="loading" class="nw-alert info nw-loading" style="margin: 20px 0;">Cargando croquis y mesas del evento...</p>
-
-  <!-- ═══════════════ ÁREA DE TRABAJO COMPLETA (CANVAS + GUESTS) ═══════════════ -->
-  <div class="nw-croquis-workspace" *ngIf="!loading">
-
-    <!-- COLUMNA IZQUIERDA: PESTAÑAS DE PISO, LIENZO SVG E INSPECTOR FLOTANTE -->
-    <div class="nw-canvas-wrapper">
-
-      <!-- BARRA SUPERIOR DEL LIENZO (Pestañas de Niveles con Botón Eliminar & Zoom) -->
-      <div class="nw-canvas-topbar" data-tour="croquis-canvas-topbar">
-        <!-- Pestañas de Niveles / Pisos -->
-        <div class="nw-floor-tabs">
-          <div *ngFor="let f of floorsList" class="nw-floor-tab" [class.active]="activeFloor === f.id"
-            (click)="selectFloor(f.id)">
-            <span>🏢 {{ f.name }}</span>
-            <span class="nw-floor-tab-count">{{ floorTableCount(f.id) }}</span>
-
-            <!-- Botón para Eliminar Nivel/Piso -->
-            <button *ngIf="floorsList.length > 1" type="button" (click)="deleteFloor(f.id, $event)"
-              style="background: transparent; border: none; color: var(--nw-danger); font-size: 12px; cursor: pointer; padding: 0 2px; margin-left: 2px; line-height: 1;"
-              title="Eliminar este nivel">
-              ✕
-            </button>
+            <button (click)="openAddFloorModal()" title="Agregar nivel" aria-label="Agregar nivel"><lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon></button>
           </div>
-
-          <button type="button" class="nw-floor-tab" (click)="openAddFloorModal()"
-            style="color: var(--nw-accent); font-weight: 700;">
-            ➕ + Agregar Nivel
-          </button>
+          <div class="zoom">
+            <button (click)="zoomOut()" title="Alejar" aria-label="Alejar"><lucide-icon [img]="icons.Minus" [size]="16"></lucide-icon></button>
+            <button (click)="resetView()" title="Ajustar al salón">{{zoom*100|number:'1.0-0'}}%</button>
+            <button (click)="zoomIn()" title="Acercar" aria-label="Acercar"><lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon></button>
+            <button (click)="resetView()" title="Ver plano completo" aria-label="Ver plano completo"><lucide-icon [img]="icons.Scan" [size]="17"></lucide-icon></button>
+          </div>
         </div>
-
-        <!-- Controles de Zoom -->
-        <div style="display: flex; gap: 4px; align-items: center;">
-          <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="zoomOut()" title="Alejar"
-            style="min-height: 28px; width: 28px; padding: 0; font-weight: 700; font-size: 14px;">−</button>
-          <span
-            style="font-size: 12px; font-weight: 800; color: var(--nw-text-2); min-width: 44px; text-align: center;">{{
-            (zoom * 100) | number:'1.0-0' }}%</span>
-          <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="zoomIn()" title="Acercar"
-            style="min-height: 28px; width: 28px; padding: 0; font-weight: 700; font-size: 14px;">+</button>
-          <button class="nw-btn nw-btn-ghost nw-btn-sm" (click)="resetView()" title="Restablecer vista"
-            style="min-height: 28px; padding: 0 8px; font-size: 12px; font-weight: 600;">↺ Restablecer</button>
-        </div>
-      </div>
-
-      <!-- CONTENEDOR DEL LIENZO SVG (MAXIMIZADO AL 100% SIN DESBORDAMIENTO) -->
-      <div class="nw-canvas-container" data-tour="croquis-canvas" style="flex: 1; height: 100%; min-height: 0; position: relative;">
-        <svg #svgCanvas [attr.viewBox]="viewBoxStr" width="100%" height="100%"
-          style="cursor: grab; display: block; height: 100%;" (mousedown)="onSvgMouseDown($event)"
-          (mousemove)="onSvgMouseMove($event)" (mouseup)="onSvgMouseUp()" (mouseleave)="onSvgMouseUp()">
-
+        <div class="drawing" data-tour="croquis-canvas">
+          <svg #svgCanvas [attr.viewBox]="viewBoxStr" class="plan" [class.pan]="mode==='pan'" aria-label="Plano del salón"
+            (pointerdown)="beginPointer($event)" (pointermove)="movePointer($event)" (pointerup)="finishPointer($event)"
+            (pointercancel)="finishPointer($event,true)" (lostpointercapture)="finishPointer($event,true)">
           <!-- Venue Background Canvas -->
           <rect class="venue-bg" x="0" y="0" [attr.width]="venueWidth * 100" [attr.height]="venueHeight * 100"
-            fill="var(--nw-surface-2)" rx="12" stroke="var(--nw-border-2)" stroke-width="2" />
+            fill="white" rx="12" stroke="var(--nw-border-2)" stroke-width="2" />
 
           <!-- Grid Pattern -->
-          <pattern id="croquisGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <circle cx="20" cy="20" r="1.2" fill="var(--nw-text-3)" opacity="0.35" />
+          <pattern id="croquisGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+            <path d="M 100 0 L 0 0 0 100" stroke="#e9e2de" stroke-width="2" fill="none"/><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle r="1.2" fill="#d7d0c8"/></pattern>
+            <rect width="100" height="100" fill="url(#dots)" *ngIf="snap"/>
           </pattern>
           <rect [attr.width]="venueWidth * 100" [attr.height]="venueHeight * 100" fill="url(#croquisGrid)" />
 
           <!-- Mesas y Elementos del Nivel Activo -->
           <g *ngFor="let t of visibleTables" [attr.transform]="'translate(0,0)'"
-            (mousedown)="onTableMouseDown($event, t)" (mouseenter)="hoveredTable = t"
-            (mouseleave)="hoveredTable = undefined" (dragover)="onTableDragOver($event)" (drop)="onTableDrop($event, t)"
-            style="cursor: grab;">
+            (pointerdown)="beginPointer($event,t)" tabindex="0" role="button" [attr.aria-label]="t.name" (keydown.enter)="selectItem(t,mode==='multi')"
+            (dragover)="onTableDragOver($event)" (drop)="onTableDrop($event, t)" class="object">
             <title>{{ t.name }} ({{ t.occupied || 0 }}/{{ t.capacity }})&#10;{{ getTableTooltip(t) }}</title>
 
             <!-- Anillo de selección dorada cuando la mesa está seleccionada -->
             <ellipse
-              *ngIf="selectedTable && getTableId(selectedTable) === getTableId(t) && (t.shape === 'round' || t.shape === 'oval' || !t.shape)"
+              *ngIf="isSelected(t) && (t.shape === 'round' || t.shape === 'oval' || !t.shape)"
               [attr.cx]="tableCx(t)" [attr.cy]="tableCy(t)" [attr.rx]="tableRx(t) + 7"
               [attr.ry]="t.shape === 'oval' ? tableRy(t) * 0.65 + 7 : tableRy(t) + 7" fill="none"
-              stroke="var(--nw-accent)" stroke-width="3" stroke-dasharray="5 4" />
+              class="selection" stroke="#9b3247" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="5 4" />
 
             <rect
-              *ngIf="selectedTable && getTableId(selectedTable) === getTableId(t) && t.shape !== 'round' && t.shape !== 'oval' && t.shape !== 'cake_table'"
+              *ngIf="isSelected(t) && t.shape !== 'round' && t.shape !== 'oval'"
               [attr.x]="(t.x || 0) - 7" [attr.y]="(t.y || 0) - 7" [attr.width]="(t.width || 120) + 14"
               [attr.height]="t.shape === 'square' ? (t.width || 120) + 14 : (t.height || 120) + 14" rx="10" fill="none"
-              stroke="var(--nw-accent)" stroke-width="3" stroke-dasharray="5 4" />
+              class="selection" stroke="#9b3247" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="5 4" />
 
             <!-- Geometría / Formas del elemento -->
             <ng-container [ngSwitch]="t.shape">
@@ -387,6 +209,16 @@
                   stroke-width="2.5" />
               </g>
 
+              <rect *ngSwitchCase="'wall'" [attr.x]="t.x" [attr.y]="t.y" [attr.width]="t.width" [attr.height]="t.height" fill="#566369" stroke="#394648" rx="3"/>
+              <g *ngSwitchCase="'pillar'">
+                <ellipse [attr.cx]="tableCx(t)" [attr.cy]="tableCy(t)" [attr.rx]="tableRx(t)" [attr.ry]="tableRy(t)" fill="#dfe3e4" stroke="#53666f" stroke-width="3"/>
+                <ellipse [attr.cx]="tableCx(t)" [attr.cy]="tableCy(t)" [attr.rx]="tableRx(t)*0.71" [attr.ry]="tableRy(t)*0.71" fill="none" stroke="#87949c" stroke-width="2"/>
+              </g>
+              <g *ngSwitchCase="'flowers'" [attr.transform]="'translate('+tableCx(t)+' '+tableCy(t)+') scale('+tableRx(t)/40+' '+tableRy(t)/40+')'">
+                <circle r="40" fill="#d6e8dc" stroke="#648b79"/>
+                <ellipse *ngFor="let n of [0,60,120,180,240,300]" [attr.transform]="'rotate('+n+')'" cy="-16" rx="11" ry="18" stroke="#bd6077" fill="#ffcfda" stroke-width="2"/>
+                <circle r="9" fill="#ffd386" stroke="#c0834c" stroke-width="2"/>
+              </g>
               <!-- Default Ellipse -->
               <ellipse *ngSwitchDefault [attr.cx]="tableCx(t)" [attr.cy]="tableCy(t)" [attr.rx]="tableRx(t)"
                 [attr.ry]="tableRy(t)" [attr.fill]="tableFill(t)" [attr.stroke]="tableColor(t)" stroke-width="2" />
@@ -398,110 +230,87 @@
               stroke-width="1.5" opacity="0.9" />
 
             <!-- Nombre / Etiqueta del elemento -->
-            <text [attr.x]="tableCx(t)" [attr.y]="isElementShape(t.shape) ? tableCy(t) : tableCy(t) - 6"
-              text-anchor="middle" dominant-baseline="middle" fill="var(--nw-text)" font-size="13" font-weight="700"
+            <text *ngIf="t.shape!=='wall' && t.shape!=='pillar' && t.shape!=='flowers'" [attr.x]="tableCx(t)" [attr.y]="isElementShape(t.shape) ? tableCy(t) : tableCy(t) - 6"
+              text-anchor="middle" dominant-baseline="middle" [attr.fill]="t.shape==='stage_dj'?'white':'#30252a'" font-size="16" font-weight="700"
               style="pointer-events: none;">
-              {{ t.name }}
+              {{ t.name.length > 13 ? (t.name | slice:0:11)+'…' : t.name }}
             </text>
 
             <!-- Conteo de Ocupación (Solo mesas para invitados) -->
             <text *ngIf="!isElementShape(t.shape)" [attr.x]="tableCx(t)" [attr.y]="tableCy(t) + 12" text-anchor="middle"
-              dominant-baseline="middle" [attr.fill]="tableColor(t)" font-size="12" font-weight="700"
+              dominant-baseline="middle" [attr.fill]="tableColor(t)" font-size="14" font-weight="700"
               style="pointer-events: none;">
               {{ t.occupied || 0 }}/{{ t.capacity }}
             </text>
           </g>
         </svg>
-
-        <!-- ⚙️ INSPECTOR DE MESA SELECCIONADA (TARJETA FLOTANTE Y COLAPSABLE DE PROPIEDADES) -->
-        <div *ngIf="selectedTable" class="nw-croquis-inspector-card" [class.is-collapsed]="isInspectorCollapsed">
-          <div
-            style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed var(--nw-border-2); padding-bottom: 6px; margin-bottom: 8px;">
-            <span
-              style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--nw-accent); letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">
-              ⚙️ {{ isElementShape(selectedTable.shape) ? 'Elemento' : 'Propiedades' }}: {{ selectedTable.name }}
-            </span>
-            <div style="display: flex; gap: 4px; align-items: center;">
-              <button (click)="isInspectorCollapsed = !isInspectorCollapsed" class="nw-btn nw-btn-ghost nw-btn-sm"
-                style="padding: 0 6px; min-height: 22px; font-size: 11px;"
-                [title]="isInspectorCollapsed ? 'Expandir panel' : 'Colapsar panel'">
-                {{ isInspectorCollapsed ? '▼' : '▲' }}
-              </button>
-              <button (click)="selectedTable = undefined" class="nw-btn nw-btn-ghost nw-btn-sm"
-                style="padding: 0 6px; min-height: 22px; font-size: 11px;" title="Cerrar propiedades">✕</button>
-            </div>
+        </div>
+        <div class="selection-bar">
+          <ng-container *ngIf="selectedTable as item;else counts">
+            <button class="item" (click)="togglePanel('properties')" title="Editar propiedades"><lucide-icon name="sliders-horizontal" [size]="16"></lucide-icon><span>{{selected.size>1 ? selected.size+' objetos' : item.name}}</span></button>
+            <button *ngIf="canGroup" (click)="group(true)" title="Agrupar"><lucide-icon [img]="icons.Group" [size]="16"></lucide-icon>Agrupar</button>
+            <button *ngIf="hasGroup" (click)="group(false)" title="Separar"><lucide-icon [img]="icons.Ungroup" [size]="16"></lucide-icon>Separar</button>
+            <button (click)="clearSelection()" title="Quitar selección" aria-label="Quitar selección"><lucide-icon name="x" [size]="16"></lucide-icon></button>
+          </ng-container>
+          <ng-template #counts><span>{{mode==='multi'?'Selección múltiple':mode==='pan'?'Mover plano':guestTables.length+' mesas'}}</span>
+            <span>{{assignedCount}} de {{guests.length}} ubicados</span></ng-template>
+        </div>
+      </section>
+      <aside *ngIf="panelOpen" class="dock">
+        <div class="dock-head">
+          <strong>{{panel==='size'?'Medidas del salón':panel==='properties'?'Propiedades':'Invitados sin mesa'}}</strong>
+          <button (click)="panelOpen=false" title="Cerrar panel" aria-label="Cerrar panel"><lucide-icon name="x" [size]="17"></lucide-icon></button>
+        </div>
+        <div *ngIf="panel==='size'" class="fields">
+          <div class="pair">
+            <label>Ancho (m)<input type="number" min="4" max="100" step="0.1" [(ngModel)]="size.width" (ngModelChange)="changeSize()"></label>
+            <label>Largo (m)<input type="number" min="4" max="100" step="0.1" [(ngModel)]="size.height" (ngModelChange)="changeSize()"></label>
           </div>
-
-          <div *ngIf="!isInspectorCollapsed" style="display: flex; flex-direction: column; gap: 10px;">
-            <label class="nw-label" style="font-size: 12px;">
-              {{ isElementShape(selectedTable.shape) ? 'Nombre del elemento' : 'Nombre de la mesa' }}
-              <input class="nw-input" [(ngModel)]="selectedTable.name" (change)="updateTableProperties(selectedTable)"
-                style="padding: 8px 10px; font-size: 13px;">
-            </label>
-
-            <label class="nw-label" *ngIf="!isElementShape(selectedTable.shape)" style="font-size: 12px;">
-              Capacidad (sillas)
-              <input class="nw-input" type="number" [(ngModel)]="selectedTable.capacity" min="1" max="100"
-                (change)="updateTableProperties(selectedTable)" style="padding: 8px 10px; font-size: 13px;">
-            </label>
-
-            <label class="nw-label" style="font-size: 12px;">
-              Nivel / Piso
-              <select class="nw-select" [ngModel]="selectedTable.floor || 1"
-                (ngModelChange)="setTableFloor(selectedTable, +$event)" style="padding: 8px 10px; font-size: 13px;">
-                <option *ngFor="let f of floorsList" [value]="f.id">🏢 {{ f.name }}</option>
-              </select>
-            </label>
-
-            <label class="nw-label" style="font-size: 12px;">
-              Tipo / Forma
-              <select class="nw-select" [(ngModel)]="selectedTable.shape"
-                (change)="updateTableProperties(selectedTable)" style="padding: 8px 10px; font-size: 13px;">
-                <option *ngFor="let s of shapes" [value]="s.value">{{ s.icon }} {{ s.label }}</option>
-              </select>
-            </label>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <label class="nw-label" style="font-size: 12px;">
-                Ancho (m)
-                <input class="nw-input" type="number" [ngModel]="selectedTable.width ? selectedTable.width / 100 : 1.2"
-                  (ngModelChange)="selectedTable.width = Math.round($event * 100)" step="0.1" min="0.4"
-                  (change)="updateTableProperties(selectedTable)" style="padding: 8px 10px; font-size: 13px;">
-              </label>
-              <label class="nw-label" style="font-size: 12px;">
-                Alto (m)
-                <input class="nw-input" type="number"
-                  [ngModel]="selectedTable.height ? selectedTable.height / 100 : 1.2"
-                  (ngModelChange)="selectedTable.height = Math.round($event * 100)" step="0.1" min="0.4"
-                  (change)="updateTableProperties(selectedTable)" style="padding: 8px 10px; font-size: 13px;">
-              </label>
-            </div>
-
+          <small>De 4 a 100 metros por lado · Todos los niveles</small>
+          <button class="save" (click)="saveLayout()" [disabled]="saving">Guardar medidas</button>
+          <button *ngIf="pending" (click)="resetDimensions()" [disabled]="saving">Restablecer medidas</button>
+        </div>
+        <div *ngIf="panel==='properties' && selectedTable as t" class="fields">
+          <label>Nombre<input #name [value]="t.name" required [readOnly]="!!t.guests?.length" (change)="changeProperty(t,'name',name)"></label>
+          <small *ngIf="t.guests?.length">El nombre vincula a los invitados asignados.</small>
+          <div class="pair form-shape">
+            <label>Forma<select #shape [value]="t.shape" (change)="changeProperty(t,'shape',shape)">
+              <ng-container *ngFor="let s of shapes"><option *ngIf="isElementShape(t.shape)===isElementShape(s.value)" [value]="s.value" [selected]="t.shape===s.value">{{s.label}}</option></ng-container>
+            </select></label>
+            <label>Nivel<select [ngModel]="t.floor || 1" [disabled]="!!t.layoutGroup || pending" (ngModelChange)="setTableFloor(t,+$event)">
+              <option *ngFor="let f of floorsList" [value]="f.id">{{f.name}}</option></select></label>
+          </div>
+          <div class="pair">
+            <label>Ancho (m)<input #width [value]="(t.width||120)/100" type="number" step="0.01" min="0.1" max="12" required (change)="changeProperty(t,'width',width)"></label>
+            <label>Alto (m)<input #height [value]="(t.shape==='square'?t.width||120:t.height||120)/100" [disabled]="t.shape==='square'" type="number" step="0.01" min="0.1" max="12" required (change)="changeProperty(t,'height',height)"></label>
+          </div>
+          <label *ngIf="!isElementShape(t.shape)">Sillas<input #seats [value]="t.capacity" type="number" min="1" max="100" required (change)="changeProperty(t,'capacity',seats)"></label>
+          <button class="save" *ngIf="!isElementShape(t.shape)" (click)="togglePanel('guests')">Asignar invitados</button>
             <!-- Occupancy Status Badge -->
-            <div *ngIf="!isElementShape(selectedTable.shape)" style="margin-top: 2px;">
+            <div *ngIf="!isElementShape(t.shape)" style="margin-top: 2px;">
               <span style="font-size: 11px; color: var(--nw-text-2); font-weight: 600;">Estado de Capacidad:</span>
               <div style="margin-top: 4px;">
-                <span class="nw-pill" [class.success]="(selectedTable.occupied || 0) === selectedTable.capacity"
-                  [class.info]="(selectedTable.occupied || 0) < selectedTable.capacity"
-                  [class.danger]="(selectedTable.occupied || 0) > selectedTable.capacity"
+                <span class="nw-pill" [class.success]="(t.occupied || 0) === t.capacity"
+                  [class.info]="(t.occupied || 0) < t.capacity"
+                  [class.danger]="(t.occupied || 0) > t.capacity"
                   style="font-size: 11px; font-weight: 800; padding: 4px 10px; width: 100%; justify-content: center;">
-                  <ng-container *ngIf="(selectedTable.occupied || 0) === selectedTable.capacity">🟢 Completa ({{
-                    selectedTable.occupied }}/{{ selectedTable.capacity }})</ng-container>
-                  <ng-container *ngIf="(selectedTable.occupied || 0) < selectedTable.capacity">🔵 Lugares disponibles
-                    ({{ selectedTable.occupied }}/{{ selectedTable.capacity }})</ng-container>
-                  <ng-container *ngIf="(selectedTable.occupied || 0) > selectedTable.capacity">🔴 Personas de más ({{
-                    selectedTable.occupied }}/{{ selectedTable.capacity }})</ng-container>
+                  <ng-container *ngIf="(t.occupied || 0) === t.capacity">🟢 Completa ({{
+                    t.occupied }}/{{ t.capacity }})</ng-container>
+                  <ng-container *ngIf="(t.occupied || 0) < t.capacity">🔵 Lugares disponibles
+                    ({{ t.occupied }}/{{ t.capacity }})</ng-container>
+                  <ng-container *ngIf="(t.occupied || 0) > t.capacity">🔴 Personas de más ({{
+                    t.occupied }}/{{ t.capacity }})</ng-container>
                 </span>
               </div>
             </div>
 
             <!-- Lista de Invitados en la Mesa -->
-            <div *ngIf="selectedTable.guests?.length"
+            <div *ngIf="t.guests?.length"
               style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px;">
               <span
                 style="font-size: 11px; color: var(--nw-text-3); font-weight: 700; text-transform: uppercase;">Invitados
-                asignados ({{ selectedTable.guests?.length }}):</span>
-              <div *ngFor="let g of selectedTable.guests"
+                asignados ({{ t.guests?.length }}):</span>
+              <div *ngFor="let g of t.guests"
                 style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: var(--nw-surface); border-radius: 6px; font-size: 12px; gap: 6px; border: 1px solid var(--nw-border);">
                 <span class="nw-guest-avatar" (click)="openGuestDetailModal(g)" style="cursor: pointer;"
                   title="Ver información del invitado">
@@ -522,30 +331,20 @@
               </div>
             </div>
 
-            <button *ngIf="!isElementShape(selectedTable.shape)" class="nw-btn nw-btn-secondary nw-btn-sm"
+            <button *ngIf="!isElementShape(t.shape)" class="nw-btn nw-btn-secondary nw-btn-sm"
               style="margin-top: 8px; width: 100%; font-size: 12px; font-weight: 700;"
               [disabled]="exportingAsset"
-              (click)="downloadSingleTableQR(selectedTable)">
+              (click)="downloadSingleTableQR(t)">
               📱 Descargar QR de esta mesa
             </button>
 
             <button class="nw-btn nw-btn-danger nw-btn-sm" style="margin-top: 6px; width: 100%; font-size: 12px;"
-              (click)="deleteTable(selectedTable)">
-              🗑️ Eliminar esta mesa
+              [disabled]="pending" (click)="deleteTable(t)">
+              Eliminar {{isElementShape(t.shape)?'elemento':'mesa'}}
             </button>
-          </div>
         </div>
-
-      </div>
-    </div>
-
-    <!-- COLUMNA DERECHA: PANEL DE INVITADOS SIN MESA (DRAGGABLE CHIPS) -->
-    <div class="nw-guest-panel" data-tour="croquis-guests-panel">
-      <div class="nw-guest-panel-header" style="display: flex; align-items: center; justify-content: space-between;">
-        <span>👥 Invitados sin mesa</span>
-        <span class="nw-pill accent" style="font-size: 11px;">{{ unassignedGuests.length }}</span>
-      </div>
-
+    <div class="nw-guest-panel" *ngIf="panel==='guests'" data-tour="croquis-guests-panel">
+      <button *ngIf="selectedTable && !isElementShape(selectedTable.shape)" class="target" (click)="togglePanel('properties')">Asignar a {{selectedTable.name}}</button>
       <div class="nw-guest-panel-search">
         <input class="nw-input" [(ngModel)]="guestSearch" placeholder="🔍 Buscar invitado..."
           style="font-size: 13px; padding: 8px 12px;">
@@ -586,7 +385,8 @@
             </span>
           </div>
 
-          <span class="nw-pill"
+          <button *ngIf="selectedTable && !isElementShape(selectedTable.shape)" [title]="'Asignar a '+selectedTable.name" [attr.aria-label]="'Asignar a '+selectedTable.name" (click)="seatGuest(g,selectedTable)"><lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon></button>
+          <span *ngIf="!selectedTable || isElementShape(selectedTable.shape)" class="nw-pill"
             [ngClass]="{'success': g.status === 'confirmed', 'warning': g.status === 'pending', 'danger': g.status === 'declined'}"
             style="margin-left: auto; font-size: 10px; padding: 2px 6px;">
             {{ g.status === 'confirmed' ? '✓' : g.status === 'declined' ? '✕' : '…' }}
@@ -594,29 +394,29 @@
         </div>
       </div>
     </div>
-
-  </div>
-
+      </aside>
+    </div>
+  </ng-container>
   <!-- ═══════════════ MODALES DEL MÓDULO CROQUIS ═══════════════ -->
 
   <!-- 1. CREAR MESA / GENERACIÓN EN LOTE MODAL -->
   <div class="nw-modal-backdrop" *ngIf="showCreateModal" (click)="showCreateModal = false">
-    <div class="nw-modal" (click)="$event.stopPropagation()" style="max-width: 580px;">
-      <h2 style="margin: 0 0 4px;">➕ Agregar al croquis</h2>
+    <div class="nw-modal add-dialog" (click)="$event.stopPropagation()" style="max-width: 580px;">
+      <h2 style="margin: 0 0 4px;">Agregar al croquis</h2>
       <p style="font-size: 13px; color: var(--nw-text-3); margin: 0 0 14px;">
         Agrega mesas individuales, elementos del salón o genera un grupo de mesas por lote.
       </p>
 
       <!-- Pestañas de Modo (Individual vs Lote) -->
       <div
-        style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--nw-border); padding-bottom: 10px;">
+        class="switcher">
         <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'single'"
           [class.nw-btn-ghost]="createTab !== 'single'" (click)="createTab = 'single'">
-          🪑 Mesa o Elemento Individual
+          Mesa o elemento
         </button>
         <button type="button" class="nw-btn nw-btn-sm" [class.nw-btn-primary]="createTab === 'batch'"
           [class.nw-btn-ghost]="createTab !== 'batch'" (click)="createTab = 'batch'">
-          ⚡ Generación por Lote (N Mesas)
+          Por lote
         </button>
       </div>
 
@@ -675,11 +475,11 @@
               style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
               <label class="nw-label" style="margin: 0;">
                 Ancho (m)
-                <input class="nw-input" type="number" [(ngModel)]="newTable.width" min="0.4" max="12.0" step="0.1">
+                <input class="nw-input" type="number" [(ngModel)]="newTable.width" min="0.1" max="12.0" step="0.1">
               </label>
               <label class="nw-label" style="margin: 0;">
                 Alto (m)
-                <input class="nw-input" type="number" [(ngModel)]="newTable.height" min="0.4" max="12.0" step="0.1">
+                <input class="nw-input" type="number" [(ngModel)]="newTable.height" min="0.1" max="12.0" step="0.1">
               </label>
             </div>
           </div>
@@ -749,11 +549,11 @@
               style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
               <label class="nw-label" style="margin: 0;">
                 Ancho (m)
-                <input class="nw-input" type="number" [(ngModel)]="batchForm.width" min="0.4" max="12.0" step="0.1">
+                <input class="nw-input" type="number" [(ngModel)]="batchForm.width" min="0.1" max="12.0" step="0.1">
               </label>
               <label class="nw-label" style="margin: 0;">
                 Alto (m)
-                <input class="nw-input" type="number" [(ngModel)]="batchForm.height" min="0.4" max="12.0" step="0.1">
+                <input class="nw-input" type="number" [(ngModel)]="batchForm.height" min="0.1" max="12.0" step="0.1">
               </label>
             </div>
           </div>
