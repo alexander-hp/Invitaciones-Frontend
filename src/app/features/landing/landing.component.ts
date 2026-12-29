@@ -1,3 +1,4 @@
+import { watchSections } from '../../core/preview-sections';
 import {
   Component,
   ElementRef,
@@ -309,6 +310,8 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopStudioFollow?.();
+    clearTimeout(this.scrollDebounceTimer);
     this.detachIframeInputListener();
     if (this.mutationObserver) {
       this.mutationObserver.disconnect();
@@ -545,6 +548,8 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   closeTemplateStudio(): void {
+    this.stopStudioFollow?.();
+    clearTimeout(this.scrollDebounceTimer);
     this.captureInlineEditsFromStudioIframe();
     this.persistStudioFormToDraft();
     if (this.mutationObserver) {
@@ -619,52 +624,6 @@ export class LandingComponent implements OnInit, OnDestroy {
           );
         } catch {}
       }
-
-      try {
-        const doc = this.studioIframe?.nativeElement?.contentDocument || win?.document;
-        if (!doc) return;
-
-        if (section === 'hero') {
-          win?.scrollTo({ top: 0, behavior: 'smooth' });
-          doc.documentElement?.scrollTo({ top: 0, behavior: 'smooth' });
-          doc.body?.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-
-        let el: HTMLElement | null = null;
-        if (section === 'story') {
-          el = doc.querySelector<HTMLElement>('[data-section-key="story"], [data-section="story"], #story, #historia, .story-section');
-        } else if (section === 'dressCode') {
-          el = doc.querySelector<HTMLElement>('[data-section-key="dressCode"], [data-section-key="dress-code"], [data-section="dressCode"], #dressCode, #dress-code, #codigo, [class*="dresscode"], [class*="dress-code"]');
-        } else if (section === 'locations') {
-          el = doc.querySelector<HTMLElement>('[data-section-key="locations"], [data-section="locations"], #locations, #sedes, #ubicaciones, [class*="locations"], [class*="venue"]');
-        } else if (section === 'itinerary') {
-          el = doc.querySelector<HTMLElement>('[data-section-key="itinerary"], [data-section="itinerary"], #itinerary, #horarios, #programa, [class*="itinerary"]');
-        }
-
-        if (!el) {
-          const terms = section === 'story'
-            ? ['historia', 'story', 'nuestra historia']
-            : section === 'dressCode'
-            ? ['código de vestimenta', 'dress code', 'etiqueta', 'vestimenta']
-            : section === 'locations'
-            ? ['dónde', 'donde', 'ubicación', 'ubicacion', 'lugares', 'recepción', 'ceremonia']
-            : ['itinerario', 'horario', 'programa', 'cronograma'];
-
-          const elements = Array.from(doc.querySelectorAll('section, article, div, h2, h3, h4'));
-          for (const candidate of elements) {
-            const txt = (candidate.textContent || '').toLowerCase();
-            if (terms.some(t => txt.includes(t)) && (candidate as HTMLElement).offsetHeight > 20) {
-              el = candidate as HTMLElement;
-              break;
-            }
-          }
-        }
-
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      } catch {}
     }, 50);
   }
 
@@ -767,8 +726,17 @@ export class LandingComponent implements OnInit, OnDestroy {
     } catch {}
   }
 
+  private stopStudioFollow?:()=>void;
   onStudioIframeLoad(iframe: HTMLIFrameElement): void {
     this.studioIframeLoaded = true;
+    this.stopStudioFollow?.();
+    if (iframe.contentDocument) this.stopStudioFollow=watchSections(iframe.contentDocument,key=>{
+      if (!this.studioOpen || this.studioTab==='inline' || document.activeElement?.matches('input,textarea,select')) return;
+      if (key==='story' || key==='dressCode') this.studioTab='story';
+      else if (key==='locations' || key==='itinerary') this.studioTab='schedule';
+      else if (key==='content') this.studioTab='main';
+      this.lastScrolledSection=key==='content'?'hero':key;
+    });
     setTimeout(() => {
       try {
         const doc = iframe.contentDocument || iframe.contentWindow?.document;
@@ -812,6 +780,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   selectStudioTab(tab: StudioTab): void {
+    if (tab!=='inline' && this.inlineTextMode) this.toggleInlineTextMode(false);
     this.studioTab = tab;
     if (tab === 'main') {
       this.scrollToStudioSection('hero', true);

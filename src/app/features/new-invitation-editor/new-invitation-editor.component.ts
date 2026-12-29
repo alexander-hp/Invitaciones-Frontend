@@ -224,6 +224,18 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       !['visual-builder','custom-html','html-css','custom'].includes(tpl) && this.activeTab!=='access');
   }
 
+  followSection(key:string):void {
+    if (this.showTextEditorModal || this.assetUploading || this.saving || this.recovery || this.recoveryBlocked) return;
+    const row=this.pickerRows.find(r=>r.key===key);
+    if (!row?.active || row.locked || this.activeTab===key) return;
+    this.activeTab=key;
+    this.collapsedSections[key]=false;
+    const intro=document.querySelector('.paired .form-aside');
+    if (intro && intro.getBoundingClientRect().top<0 && window.innerWidth>1100) {
+      intro.scrollIntoView({block:'start'});
+    }
+  }
+
   editTemplateText():void {
     const key = this.selectedTemplateKey();
     if (!key || !this.invitation || !this.canOpenSections) return;

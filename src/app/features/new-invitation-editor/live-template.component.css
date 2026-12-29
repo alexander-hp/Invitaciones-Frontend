@@ -9,3 +9,4 @@ iframe{flex:none;transform-origin:top center;border:0;background:white}
 .loading{position:absolute;inset:0;display:grid;place-items:center;background:#fcfaf8;color:#734550}
 .actions{justify-content:center;flex-wrap:wrap}
 .actions button{color:#852c44;padding:0 10px}
+.actions small{flex-basis:100%;text-align:center;color:#684f46;padding-bottom:5px}

@@ -163,7 +163,7 @@
       <div [class.form-stage]="editingForm" [class.paired]="nativePreview">
         <app-live-template *ngIf="nativePreview" [invitation]="invitation" [event]="event" [active]="activeTab"
           [change]="previewChange" [texts]="lastTextSave" [busy]="!editorReady || autoSaveInFlight || publishing || saving"
-          (full)="viewPreview()"></app-live-template>
+          (follow)="followSection($event)" (full)="viewPreview()"></app-live-template>
         <aside *ngIf="editingForm && formSection as row" class="form-aside" [attr.data-tone]="row.groupIndex">
           <header>
             <span class="form-symbol"><lucide-icon [name]="row.icon" [size]="22"></lucide-icon></span>

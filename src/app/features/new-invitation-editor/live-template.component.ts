@@ -1,5 +1,6 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { jumpToSection, watchSections } from '../../core/preview-sections';
 import { draftPreviewUrl } from '../../core/draft-preview';
 import { InvitationModel, EventModel } from '../../core/models';
 
@@ -18,7 +19,9 @@ import { InvitationModel, EventModel } from '../../core/models';
       <span class="loading" *ngIf="!ready" role="status">{{failed ? 'Vista no disponible. Pulsa recargar.' : 'Preparando la plantilla…'}}</span>
     </div>
     <div class="tools actions">
+      <button type="button" (click)="jump()" [disabled]="!ready"><lucide-icon name="navigation" [size]="16"></lucide-icon> Ir a sección</button>
       <button type="button" (click)="full.emit()" [disabled]="busy"><lucide-icon name="eye" [size]="17"></lucide-icon> Vista completa</button>
+      <small role="status" *ngIf="missing">Esta sección aún no se muestra en la plantilla.</small>
     </div>
   `,
   styleUrls:['./live-template.component.css']
@@ -31,6 +34,12 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   @Input() texts = '';
   @Input() busy = false;
   @Output() full = new EventEmitter<void>();
+  @Output() follow = new EventEmitter<string>();
+  private stop?:()=>void;
+  private jumpTimer?:ReturnType<typeof setTimeout>;
+  private position='';
+  private lockUntil=0;
+  missing=false;
   @ViewChild('frame') frame?:ElementRef<HTMLIFrameElement>;
   @ViewChild('stage') set stage(ref:ElementRef<HTMLElement>) {
     this.observer = new ResizeObserver(([entry]) => {
@@ -65,6 +74,8 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   }
 
   reload():void {
+    this.stop?.();
+    this.position='';
     this.failed=this.ready=false;
     this.url=this.sanitizer.bypassSecurityTrustResourceUrl(this.source+'&_v='+Date.now());
     clearTimeout(this.timeout);
@@ -77,6 +88,13 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
     if (event.data?.type==='STUDIO_READY') {
       clearTimeout(this.timeout);
       this.ready=true;
+      const doc=this.frame.nativeElement.contentDocument;
+      if (doc) this.stop=watchSections(doc,key=>{
+        if (Date.now()<this.lockUntil || key===this.active || document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return;
+        this.position=key;
+        this.missing=false;
+        this.follow.emit(key);
+      });
       this.update();
     }
   }
@@ -86,9 +104,23 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
     const {visualDesign,visualDesignDraft,customHtml,privateAlbum,accessScreen,...fields}=content;
     const event={title:this.event?.title,date:this.event?.date,time:this.event?.time};
     this.frame?.nativeElement.contentWindow?.postMessage({type:'STUDIO_PATCH',fields,rsvpSettings,event},location.origin);
+    if (this.position!==this.active || this.missing) {
+      clearTimeout(this.jumpTimer);
+      this.jumpTimer=setTimeout(()=>this.jump(),150);
+    }
+  }
+
+  jump():void {
+    const doc=this.frame?.nativeElement.contentDocument;
+    if (!doc) return;
+    this.lockUntil=Date.now()+560;
+    this.position=this.active;
+    this.missing=!jumpToSection(doc,this.active);
   }
 
   ngOnDestroy():void {
+    this.stop?.();
+    clearTimeout(this.jumpTimer);
     this.observer?.disconnect();
     clearTimeout(this.timeout);
     clearTimeout(this.delay);

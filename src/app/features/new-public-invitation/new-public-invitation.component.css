@@ -293,6 +293,10 @@
 .nw-preview-short { display: none; }
 
 .draft-context {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
   padding: 6px 12px 0;
   font: 500 12px/1.4 system-ui, sans-serif;
   text-align: center;
@@ -301,6 +305,8 @@
   text-overflow: ellipsis;
 }
 
+.draft-context span{overflow:hidden;text-overflow:ellipsis}
+.draft-context button{flex:none;min-height:36px;background:none;border:0;color:white;text-decoration:underline;cursor:pointer}
 .nw-draft-preview-bar-inner {
   box-sizing: border-box;
   flex-wrap: wrap;

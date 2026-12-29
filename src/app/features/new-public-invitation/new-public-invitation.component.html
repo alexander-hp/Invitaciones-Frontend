@@ -611,7 +611,10 @@
   <!-- BARRA DE CONTROL DE VISTA PREVIA BORRADOR -->
   <aside *ngIf="showPreviewDeviceToolbar" class="nw-draft-preview-bar" [class.is-collapsed]="previewBarCollapsed"
     aria-label="Controles de vista previa borrador">
-    <div *ngIf="!previewBarCollapsed && draftContext" class="draft-context" [title]="draftContext">{{ draftContext }}</div>
+    <div *ngIf="!previewBarCollapsed && draftContext" class="draft-context">
+      <span [title]="draftContext">{{draftContext}}</span>
+      <button type="button" *ngIf="targetTab" (click)="jumpToCurrent()">Ir a sección</button>
+    </div>
     <div class="nw-draft-preview-bar-inner">
 
       <!-- GRUPO IZQUIERDO: Marca, Título y Modo -->
