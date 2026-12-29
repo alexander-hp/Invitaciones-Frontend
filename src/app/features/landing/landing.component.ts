@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  NgZone,
   OnDestroy,
   OnInit,
   ViewChild
@@ -289,6 +290,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   ];
 
   constructor(
+    private zone: NgZone,
     public auth: AuthService,
     public landingDraft: LandingDraftService,
     private textOverlay: TemplateTextOverlayService,
@@ -730,13 +732,13 @@ export class LandingComponent implements OnInit, OnDestroy {
   onStudioIframeLoad(iframe: HTMLIFrameElement): void {
     this.studioIframeLoaded = true;
     this.stopStudioFollow?.();
-    if (iframe.contentDocument) this.stopStudioFollow=watchSections(iframe.contentDocument,key=>{
+    if (iframe.contentDocument) this.stopStudioFollow=watchSections(iframe.contentDocument,key=>this.zone.run(()=>{
       if (!this.studioOpen || this.studioTab==='inline' || document.activeElement?.matches('input,textarea,select')) return;
       if (key==='story' || key==='dressCode') this.studioTab='story';
       else if (key==='locations' || key==='itinerary') this.studioTab='schedule';
       else if (key==='content') this.studioTab='main';
       this.lastScrolledSection=key==='content'?'hero':key;
-    });
+    }));
     setTimeout(() => {
       try {
         const doc = iframe.contentDocument || iframe.contentWindow?.document;

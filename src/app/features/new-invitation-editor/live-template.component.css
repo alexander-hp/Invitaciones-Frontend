@@ -10,3 +10,10 @@ iframe{flex:none;transform-origin:top center;border:0;background:white}
 .actions{justify-content:center;flex-wrap:wrap}
 .actions button{color:#852c44;padding:0 10px}
 .actions small{flex-basis:100%;text-align:center;color:#684f46;padding-bottom:5px}
+@media(max-width:1100px) {
+  :host{display:flex;flex-direction:column}
+  .stage{height:auto;min-height:0;flex:1}
+  strong{min-width:0;overflow-wrap:anywhere}
+  .tools{padding-inline:7px;gap:3px}
+  .actions button{min-height:44px;font-size:13px;padding-inline:7px}
+}

@@ -1,5 +1,6 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { invitationChoices } from '../../shared/invitation-choices';
 import { jumpToSection, watchSections } from '../../core/preview-sections';
 import { draftPreviewUrl } from '../../core/draft-preview';
 import { InvitationModel, EventModel } from '../../core/models';
@@ -8,7 +9,7 @@ import { InvitationModel, EventModel } from '../../core/models';
   selector:'app-live-template',
   template: `
     <div class="tools">
-      <strong>Vista en vivo</strong>
+      <strong>{{choices[active]?.label || 'Vista en vivo'}}</strong>
       <button type="button" aria-label="Celular" title="Celular" [attr.aria-pressed]="!wide" (click)="wide=false"><lucide-icon name="smartphone" [size]="18"></lucide-icon></button>
       <button type="button" aria-label="Escritorio" title="Escritorio" [attr.aria-pressed]="wide" (click)="wide=true"><lucide-icon name="monitor" [size]="18"></lucide-icon></button>
       <button type="button" aria-label="Recargar" title="Recargar" (click)="reload()"><lucide-icon name="redo-2" [size]="16"></lucide-icon></button>
@@ -27,6 +28,7 @@ import { InvitationModel, EventModel } from '../../core/models';
   styleUrls:['./live-template.component.css']
 })
 export class LiveTemplateComponent implements OnChanges, OnDestroy {
+  readonly choices=invitationChoices;
   @Input() invitation!: InvitationModel;
   @Input() event?: EventModel;
   @Input() active = '';
@@ -42,10 +44,10 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   missing=false;
   @ViewChild('frame') frame?:ElementRef<HTMLIFrameElement>;
   @ViewChild('stage') set stage(ref:ElementRef<HTMLElement>) {
-    this.observer = new ResizeObserver(([entry]) => {
+    this.observer = new ResizeObserver(([entry]) => this.zone.run(() => {
       this.width = entry.contentRect.width;
       this.height = entry.contentRect.height;
-    });
+    }));
     this.observer.observe(ref.nativeElement);
   }
   private observer?:ResizeObserver;
@@ -61,7 +63,7 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   private delay?:ReturnType<typeof setTimeout>;
   private timeout?:ReturnType<typeof setTimeout>;
   private source='';
-  constructor(private sanitizer:DomSanitizer){}
+  constructor(private sanitizer:DomSanitizer, private zone:NgZone){}
 
   ngOnChanges():void {
     const id = this.invitation._id || this.invitation.id || '';
@@ -93,7 +95,8 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
         if (Date.now()<this.lockUntil || key===this.active || document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return;
         this.position=key;
         this.missing=false;
-        this.follow.emit(key);
+        // Scroll events originate in a separate Angular application inside the frame.
+        this.zone.run(()=>this.follow.emit(key));
       });
       this.update();
     }

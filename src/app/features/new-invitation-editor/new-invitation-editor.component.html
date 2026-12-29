@@ -160,7 +160,14 @@
 
       <!-- CARDS DE CONTENIDO -->
       <div class="settings-space" [hidden]="!sectionsNavigatorCollapsed" data-tour="inv-editor-workspace">
-      <div [class.form-stage]="editingForm" [class.paired]="nativePreview">
+      <div [class.form-stage]="editingForm" [class.paired]="nativePreview" [class.show-stage]="nativePreview && mobilePreview">
+        <nav *ngIf="nativePreview" class="mobile-dock" aria-label="Herramientas de invitación">
+          <button type="button" (click)="openSectionMenu()"><lucide-icon name="layers" [size]="17"></lucide-icon>Secciones</button>
+          <button id="mobilePreviewAction" type="button" [attr.aria-pressed]="mobilePreview" (click)="showMobilePreview(!mobilePreview)">
+            <lucide-icon [name]="mobilePreview?'sliders-horizontal':'eye'" [size]="17"></lucide-icon>
+            {{mobilePreview?'Editar '+choices[activeTab].label:'Ver invitación'}}
+          </button>
+        </nav>
         <app-live-template *ngIf="nativePreview" [invitation]="invitation" [event]="event" [active]="activeTab"
           [change]="previewChange" [texts]="lastTextSave" [busy]="!editorReady || autoSaveInFlight || publishing || saving"
           (follow)="followSection($event)" (full)="viewPreview()"></app-live-template>

@@ -15,9 +15,27 @@
 .editing-form .paired .form-aside button.visibility:before{display:none}
 .editing-form .paired .form-aside button.edit-copy,.editing-form .paired .form-aside .preview-form{width:auto;margin:0;min-height:40px;font-size:14px}
 .editing-form .paired .form-note{flex-basis:100%}
+.mobile-dock{display:none}
+.invitation-studio.editing-form .inv-editor-autosave{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 @media(max-width:1100px){
- .editing-form .form-stage.paired{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "sample" "sheet";grid-template-rows:auto auto 1fr}
- .paired app-live-template{position:static}
+ .editing-form .form-stage.paired{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "sheet";grid-template-rows:auto 1fr;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .paired app-live-template{display:none}
+ .editing-form:has(.paired) .form-route:not(.form-route-end){padding-left:48px}
+ .editing-form:has(.paired) .form-route:not(.form-route-end) button:first-child{display:none}
+ .paired.show-stage app-live-template{display:flex;position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom));z-index:10005;border-radius:0;padding-top:env(safe-area-inset-top)}
+ .mobile-dock{display:grid;grid-template-columns:2fr 3fr;gap:7px;position:fixed;z-index:999;inset:auto 0 0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:white;box-shadow:0 -2px 16px #39282a15;border-top:1px solid #ebdedb}
+ .show-stage .mobile-dock{z-index:10006}
+ .mobile-dock button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;border:0;background:#f6edeb;color:#732f41;border-radius:7px;font:600 14px/1.2 Arial;cursor:pointer}
+ .mobile-dock button:last-child{background:#85384a;color:#fff}
+ .paired .form-sheet{min-width:0}
+ .editing-form .paired .form-aside button.visibility{padding-inline:3px}
+ body:has(.paired.show-stage){overflow:hidden}
+ .invitation-studio:has(.paired.show-stage) > :not(.settings-space),.paired.show-stage :is(.form-aside,.form-sheet){visibility:hidden}
+ .paired.show-stage app-live-template,.paired.show-stage .mobile-dock{visibility:visible}
+}
+@media(max-width:380px){
+ .mobile-dock{padding-inline:7px}
+ .mobile-dock button{font-size:13px}
 }
 .form-aside{grid-area:sample;min-width:0;position:sticky;top:20px;--tone:#834158;--wash:#faedf0;color:#372a2c}
 .form-aside[data-tone="1"]{--tone:#8e5232;--wash:#fbefe4}

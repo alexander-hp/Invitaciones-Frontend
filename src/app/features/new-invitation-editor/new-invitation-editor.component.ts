@@ -1,3 +1,4 @@
+import { LiveTemplateComponent } from './live-template.component';
 import { draftPreviewUrl } from '../../core/draft-preview';
 import { coverSample } from '../../shared/template-cover';
 import { DraftSnapshot, LocalDraft } from '../../core/invitation-draft';
@@ -226,6 +227,21 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       !['visual-builder','custom-html','html-css','custom'].includes(tpl) && this.activeTab!=='access');
   }
 
+  mobilePreview=false;
+  @ViewChild(LiveTemplateComponent) liveTemplate?: LiveTemplateComponent;
+  @HostListener('window:keydown.escape')
+  closeMobilePreview():void {
+    if (this.mobilePreview) this.showMobilePreview(false);
+  }
+
+  showMobilePreview(open:boolean):void {
+    this.mobilePreview=open;
+    setTimeout(()=>{
+      if (open) this.liveTemplate?.jump();
+      else document.getElementById('mobilePreviewAction')?.focus({preventScroll:true});
+    },80);
+  }
+
   followSection(key:string):void {
     if (this.showTextEditorModal || this.assetUploading || this.saving || this.recovery || this.recoveryBlocked) return;
     const row=this.pickerRows.find(r=>r.key===key);
@@ -233,7 +249,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
     this.activeTab=key;
     this.collapsedSections[key]=false;
     const intro=document.querySelector('.paired .form-aside');
-    if (intro && intro.getBoundingClientRect().top<0 && window.innerWidth>1100) {
+    if (intro && intro.getBoundingClientRect().top<0) {
       intro.scrollIntoView({block:'start'});
     }
   }
@@ -354,6 +370,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   openSectionMenu(): void {
+    this.mobilePreview=false;
     if (!this.sectionsNavigatorCollapsed) return;
 
     this.sectionsNavigatorCollapsed = false;
@@ -365,6 +382,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   }
 
   setActiveTab(tab: string, scrollToEditor = false): void {
+    this.mobilePreview=false;
     if (tab==='plans' && this.activeTab==='plans') this.plansTab?.showMethods();
     if (this.invitation && tab !== this.activeTab) {
       this.scheduleAutoSave(0);
@@ -811,7 +829,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
   onEditorInteraction(event: Event): void {
     const target = event.target as HTMLElement | null;
     if (!target) return;
-    if (target.closest('app-editor-audio-preview, app-live-template, .track-link')) return;
+    if (target.closest('app-editor-audio-preview, app-live-template, .mobile-dock, .track-link')) return;
     if (target.closest('app-invitation-section-panel, .form-route, .form-aside, summary, .inv-editor-toolbar, .nw-editor-stepper-wrapper, .nw-editor-bottom-nav, .nw-cat-grid-wrapper, .section-trail, .data-next, a')) return;
     this.scheduleAutoSave();
   }
