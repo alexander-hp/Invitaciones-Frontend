@@ -275,6 +275,16 @@ export class UniversalRsvpFormComponent implements OnInit, OnChanges, AfterViewI
       this.localError = 'Por favor ingresa tu nombre completo.';
       return;
     }
+    const emailVal = String(this.rsvp?.email || '').trim();
+    const phoneDigits = String(this.rsvp?.phoneNationalNumber || '').replace(/\D/g, '');
+    if (!this.verifiedGuest && !emailVal && !phoneDigits) {
+      this.localError = 'Ingresa tu teléfono WhatsApp o tu correo electrónico para confirmar.';
+      return;
+    }
+    if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      this.localError = 'Por favor ingresa un correo electrónico válido.';
+      return;
+    }
     if (this.rsvp.response === 'declined' && this.requiresDeclineConfirmation && !this.declineConfirmed) {
       this.localError = 'Marca la casilla de confirmación para registrar que no podrás asistir.';
       return;

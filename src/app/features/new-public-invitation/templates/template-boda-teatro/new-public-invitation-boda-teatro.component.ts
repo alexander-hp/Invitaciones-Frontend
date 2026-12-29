@@ -125,6 +125,9 @@ export class NewPublicInvitationBodaTeatroComponent implements OnInit, OnChanges
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
     this.refreshMusicTrackTitle();
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.envelopeOpened = true;

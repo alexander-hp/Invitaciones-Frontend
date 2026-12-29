@@ -1461,14 +1461,35 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     delete payload.email;
     if (resolvedEmail) payload.email = resolvedEmail;
     this.api.submitRsvp(this.invitation.slug, payload, this.guestSessionToken).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         this.success = response.updated ? '¡Tu respuesta fue actualizada con éxito!' : '¡Muchas gracias! Tu respuesta fue registrada.';
+        if (!this.verifiedGuest) {
+          const rsvpDoc = response?.rsvp;
+          const guestDoc = response?.guest;
+          this.verifiedGuest = guestDoc || {
+            id: rsvpDoc?.guest || '',
+            name: rsvpDoc?.name || payload.name || 'Invitado',
+            email: rsvpDoc?.email || resolvedEmail || '',
+            phone: rsvpDoc?.phoneE164 || cleanDigits || '',
+            status: rsvpDoc?.response || payload.response || 'confirmed'
+          };
+        }
+        if (response?.guestSessionToken && this.invitation?.slug) {
+          this.guestSessionToken = response.guestSessionToken;
+          sessionStorage.setItem(this.guestSessionStorageKey(this.invitation.slug), response.guestSessionToken);
+        }
+        const confirmedName = (this.verifiedGuest?.name || payload.name || '').trim();
+        if (confirmedName && !this.dedication.publicName) {
+          this.dedication = { ...this.dedication, publicName: confirmedName };
+        }
         this.sending = false;
         this.showToast(this.success);
+        this.cdr?.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message || 'No se pudo enviar tu RSVP.';
         this.sending = false;
+        this.cdr?.markForCheck();
       }
     });
   }
@@ -2399,7 +2420,11 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     }, this.guestSessionToken).subscribe({
       next: () => {
         this.dedicationMessage = '¡Gracias! Tu dedicatoria fue enviada para revisión.';
-        this.dedication = { publicName: '', message: '', type: 'dedication' };
+        this.dedication = {
+          publicName: (this.verifiedGuest?.name || this.rsvp.name || '').trim(),
+          message: '',
+          type: 'dedication'
+        };
         this.sending = false;
         this.showToast('Dedicatoria recibida');
         this.loadDedications();

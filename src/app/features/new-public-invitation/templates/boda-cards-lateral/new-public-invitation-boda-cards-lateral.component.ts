@@ -117,6 +117,9 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.envelopeOpened = true;
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;

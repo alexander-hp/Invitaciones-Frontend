@@ -113,6 +113,9 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
     if (changes['invitation'] || changes['event']) {
       this.updateHeadlineCouple();
     }
