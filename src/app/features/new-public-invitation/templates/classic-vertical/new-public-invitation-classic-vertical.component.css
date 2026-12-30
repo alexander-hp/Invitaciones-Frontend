@@ -1,14 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
 /* ═════════════════════════════════════════════════════════════════════
    LUXURY PUBLIC INVITATION DESIGN SYSTEM
    ═════════════════════════════════════════════════════════════════════ */
 
 :host {
   display: block;
-  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--theme-text-main, #1e293b);
   background-color: var(--secondary, #f8f5f0);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:host h1,
+:host h2,
+:host h3,
+:host h4,
+.nw-pub-headline,
+.nw-pub-section-header h2,
+.cv-opt-title,
+.cv-hotel-name,
+.cv-perk-title {
+  font-family: 'Bodoni Moda', Georgia, serif !important;
+  letter-spacing: 0.01em;
+}
+
+.nw-pub-section-icon {
+  display: none !important;
+}
+
+.nw-pub-section-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 22px !important;
+  border-bottom: 1px solid rgba(197, 155, 108, 0.28) !important;
+}
+
+.nw-pub-section-header h2 {
+  font-size: clamp(1.55rem, 3vw, 2rem) !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  color: #231f1d !important;
+}
+
+.nw-pub-story-text,
+.nw-pub-section-intro,
+.nw-pub-dresscode-val {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* ── Base Wrapper & Dynamic Palette Variables ── */
@@ -459,14 +505,14 @@
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: brightness(0.68) scale(1.02);
+  filter: brightness(0.84) scale(1.01);
   transition: transform 12s ease;
 }
 
 .nw-pub-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.75) 100%);
+  background: linear-gradient(180deg, rgba(20, 18, 16, 0.34) 0%, rgba(20, 18, 16, 0.62) 100%);
 }
 
 .nw-pub-hero-card {
@@ -614,14 +660,16 @@
 }
 
 .nw-pub-btn-gold {
-  background: linear-gradient(135deg, var(--theme-accent, #c59b6c), #a87848);
-  color: #ffffff;
-  box-shadow: 0 6px 20px rgba(197, 155, 108, 0.35);
+  background: var(--primary, #2b2623);
+  color: #fcfaf5;
+  border: 1px solid rgba(197, 155, 108, 0.55);
+  box-shadow: 0 6px 18px rgba(43, 38, 35, 0.16);
 }
 
 .nw-pub-btn-gold:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(197, 155, 108, 0.45);
+  background: #3d3530;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(43, 38, 35, 0.22);
 }
 
 .nw-pub-btn-primary {
@@ -1373,8 +1421,8 @@
 
 /* ── Digital Envelope ── */
 .nw-pub-envelope-card {
-  border: 1.5px dashed var(--theme-accent, #c59b6c);
-  background: linear-gradient(135deg, #ffffff, #fffdfa);
+  border: 1px solid rgba(197, 155, 108, 0.28);
+  background: #ffffff;
 }
 
 .nw-pub-envelope-details {
@@ -2095,4 +2143,448 @@
     left: 16px;
     font-size: 0.85rem;
   }
+}
+
+/* --- VEL-07 EDITORIAL UPGRADE (CLASSIC VERTICAL) --- */
+.nw-pub-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cv-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.cv-btn-row .nw-pub-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cv-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.cv-schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #f5efe6;
+  color: #3d332a;
+  border: 1px solid rgba(197, 155, 108, 0.42);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cv-accordion {
+  width: 100%;
+  margin: 12px 0 8px;
+  border: 1px solid rgba(197, 155, 108, 0.36);
+  border-radius: 14px;
+  background: #fdfbf8;
+  overflow: hidden;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.cv-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2b2623;
+  background: #f6f1e9;
+  user-select: none;
+}
+
+.cv-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cv-accordion-chevron {
+  color: #a67c52;
+  transition: transform 0.22s ease;
+}
+
+.cv-accordion[open] .cv-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.cv-accordion-body {
+  padding: 14px 15px 15px;
+  border-top: 1px solid rgba(197, 155, 108, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cv-detail-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cv-detail-tile {
+  background: #ffffff;
+  border: 1px solid rgba(197, 155, 108, 0.32);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cv-detail-tile-wide {
+  grid-column: 1 / -1;
+}
+
+.cv-detail-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9e7548;
+}
+
+.cv-detail-value {
+  font-size: 0.87rem;
+  color: #2b2623;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.cv-detail-link {
+  color: #2b2623;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.cv-editorial-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #c59b6c;
+  background: #f8f4ed;
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: #4a3f36;
+}
+
+.cv-dress-lead {
+  font-style: italic;
+  font-size: 1.08rem;
+  color: #4a3f36;
+  max-width: 560px;
+  margin: 14px auto 20px;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(197, 155, 108, 0.38);
+  border-bottom: 1px solid rgba(197, 155, 108, 0.38);
+  text-align: center;
+}
+
+.cv-dress-split,
+.cv-hotel-split {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.cv-dress-split.has-photo,
+.cv-hotel-split.has-photo {
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.cv-moodboard-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: #fdfbf8;
+  border: 1px solid rgba(197, 155, 108, 0.38);
+  border-radius: 16px;
+}
+
+.cv-moodboard-img {
+  width: 100%;
+  max-height: 310px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+  display: block;
+}
+
+.cv-dress-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: center;
+  text-align: left;
+}
+
+.cv-dress-split:not(.has-photo) .cv-dress-options {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.cv-dress-opt-card {
+  background: #fdfbf8;
+  border: 1px solid rgba(197, 155, 108, 0.36);
+  border-top: 3px solid #2b2623;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.cv-opt-eyebrow {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #9e7548;
+  margin-bottom: 5px;
+}
+
+.cv-opt-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #2b2623;
+  margin: 0 0 6px;
+}
+
+.cv-opt-desc {
+  font-size: 0.89rem;
+  color: #5c5147;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.cv-lodging-editorial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.cv-hotel-photo-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 155, 108, 0.38);
+  cursor: pointer;
+  min-height: 200px;
+}
+
+.cv-hotel-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  max-height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.cv-hotel-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(43, 38, 35, 0.88);
+  color: #f3dfbe;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cv-hotel-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cv-hotel-name {
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #2b2623;
+  margin: 0;
+}
+
+.cv-hotel-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #5c5147;
+}
+
+.cv-perk-box {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #f8f4ed;
+  border: 1px dashed #c59b6c;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cv-perk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cv-price-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #2b2623;
+  color: #f3dfbe;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.cv-perk-title {
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #2b2623;
+}
+
+.cv-perk-desc {
+  font-size: 0.85rem;
+  color: #5c5147;
+}
+
+.cv-code-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: #2b2623;
+}
+
+.cv-code-pill {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #c59b6c;
+  color: #2b2623;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+
+.cv-services-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cv-service-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f5efe6;
+  color: #3d332a;
+  border: 1px solid rgba(197, 155, 108, 0.38);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .nw-pub-bank-grid,
+  .cv-detail-grid,
+  .cv-dress-split.has-photo,
+  .cv-hotel-split.has-photo,
+  .nw-pub-locations-grid,
+  .nw-pub-lodging-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nw-pub-card,
+  .nw-pub-card-inner,
+  .cv-lodging-editorial,
+  .cv-hotel-split,
+  .cv-hotel-main,
+  .cv-hotel-photo-wrap,
+  .cv-dress-split,
+  .cv-moodboard-frame,
+  .cv-accordion {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .nw-pub-card-inner {
+    overflow: hidden;
+  }
+}
+
+/* --- COHESIVE EDITORIAL PALETTE & CARD HARMONY --- */
+.nw-pub-card {
+  border: 1px solid rgba(197, 155, 108, 0.26) !important;
+  box-shadow: 0 12px 34px rgba(35, 31, 29, 0.06) !important;
+}
+
+.nw-pub-hero-card .nw-pub-subheadline {
+  color: #ebd4b0 !important;
+}
+
+.nw-pub-hero-card .nw-pub-countdown-item .num {
+  color: #ffffff !important;
+}
+
+.nw-pub-story-ornament,
+.nw-pub-location-badge,
+.nw-pub-timeline-time,
+.nw-pub-timeline-icon,
+.nw-pub-dedication-header .author svg {
+  color: #8c6a43 !important;
+}
+
+.nw-pub-location-badge {
+  background: #f5efe6 !important;
+  border: 1px solid rgba(197, 155, 108, 0.42) !important;
+}
+
+.nw-pub-timeline-icon {
+  border-color: rgba(197, 155, 108, 0.55) !important;
+  background: #fdfbf8 !important;
+}
+
+.nw-pub-dedication-card {
+  border: 1px solid rgba(197, 155, 108, 0.28) !important;
+  border-left: 3px solid #c59b6c !important;
+  background: #fdfbf8 !important;
+}
+
+.nw-pub-envelope-qr {
+  border: 1px solid rgba(197, 155, 108, 0.42) !important;
+  padding: 8px !important;
+}
+
+.nw-pub-footer {
+  padding-bottom: 92px;
 }
