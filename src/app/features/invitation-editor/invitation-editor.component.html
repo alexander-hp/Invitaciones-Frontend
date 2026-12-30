@@ -252,7 +252,7 @@
         <div class="repeat-list">
           <article *ngFor="let item of invitation.content.itinerary; let i = index" class="repeat-item">
             <div class="form-grid">
-              <label>Hora<input [name]="'itineraryTime' + i" [(ngModel)]="item.time" placeholder="18:00"></label>
+              <label>Hora<app-venue-clock [name]="'itineraryTime' + i" [(ngModel)]="item.time"></app-venue-clock></label>
               <label>Momento<input [name]="'itineraryTitle' + i" [(ngModel)]="item.title" placeholder="Ceremonia"></label>
               <label class="wide">Detalle<input [name]="'itineraryDescription' + i" [(ngModel)]="item.description" placeholder="Jardin principal"></label>
             </div>
@@ -315,7 +315,11 @@
 
         <h2>Reglas RSVP</h2>
         <div class="form-grid" *ngIf="invitation.rsvpSettings as rsvpSettings">
-          <label>Fecha limite RSVP<input name="rsvpDeadline" type="datetime-local" [(ngModel)]="rsvpSettings.deadline"></label>
+          <label>Fecha límite RSVP<input name="rsvpDeadline" type="date" [ngModel]="rsvpSettings.deadline?.slice(0,10)"
+            (ngModelChange)="rsvpSettings.deadline = $event ? $event + 'T' + (rsvpSettings.deadline?.slice(11,16) || '23:59') : ''"></label>
+          <label>Hora de cierre<app-venue-clock [value]="rsvpSettings.deadline?.slice(11,16) || ''"
+            [disabled]="!rsvpSettings.deadline" [clearable]="false"
+            (chosen)="rsvpSettings.deadline = rsvpSettings.deadline?.slice(0,10) + 'T' + $event"></app-venue-clock></label>
           <label>Dias antes para recordatorio<input name="reminderDaysBeforeDeadline" type="number" min="0" max="60" [(ngModel)]="rsvpSettings.reminderDaysBeforeDeadline"></label>
           <label class="check-row">
             <span class="nw-switch">

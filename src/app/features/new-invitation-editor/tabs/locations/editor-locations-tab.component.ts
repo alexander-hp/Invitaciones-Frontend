@@ -7,8 +7,7 @@ const manualHint = 'No se pudo identificar el lugar. Completa el nombre y la dir
 
 @Component({
   selector: 'app-editor-locations-tab',
-  templateUrl: './editor-locations-tab.component.html',
-  styleUrls: ['./editor-locations-tab.component.css']
+  templateUrl: './editor-locations-tab.component.html'
 })
 export class EditorLocationsTabComponent {
   @Input() invitation!: InvitationModel;
@@ -73,43 +72,5 @@ export class EditorLocationsTabComponent {
     } finally {
       state.loading = false;
     }
-  }
-
-  // The API stores one display line per moment. Keep free text and ranges intact.
-  scheduleFields(line: string) {
-    const match = /^(?:(.*?)\s+)?([01]?\d|2[0-3]):([0-5]\d)$/.exec(line);
-    if (!match || /\d:\d|[-–—]$/.test(match[1] || '')) return { label: line, time: '' };
-    return { label: match[1] || '', time: match[2].padStart(2, '0') + ':' + match[3] };
-  }
-
-  addSchedule(index: number): void {
-    const location = this.invitation.content.locations?.[index];
-    if (!location || (location.schedule?.length || 0) >= 14) return;
-    location.schedule = [...(location.schedule || []), ''];
-  }
-
-  updateSchedule(location: InvitationLocation, index: number, label: string, time: string): void {
-    if (!location.schedule) return;
-    location.schedule[index] = time ? [label, time].filter(Boolean).join(' ') : label;
-  }
-
-  removeSchedule(index: number, scheduleIndex: number): void {
-    const location = this.invitation.content.locations?.[index];
-    if (!location?.schedule) return;
-    location.schedule.splice(scheduleIndex, 1);
-    this.locationChanged.emit();
-  }
-
-  moveSchedule(index: number, scheduleIndex: number, direction: number): void {
-    const schedule = this.invitation.content.locations?.[index]?.schedule;
-    if (!schedule) return;
-    const target = scheduleIndex + direction;
-    if (target < 0 || target >= schedule.length) return;
-    [schedule[scheduleIndex], schedule[target]] = [schedule[target], schedule[scheduleIndex]];
-    this.locationChanged.emit();
-  }
-
-  trackByIndex(index: number): number {
-    return index;
   }
 }

@@ -4,6 +4,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AudioClockModule } from '../../audio-clock.component';
+import { EventClockModule } from '../../shared/event-clock/event-clock.module';
 import { VisualInvitationEditorComponent } from './visual-invitation-editor.component';
 import { PlanUpgradeSharedModule } from '../../shared/components/plan-upgrade/plan-upgrade-shared.module';
 import { VisualInvitationRendererModule } from '../../shared/components/visual-invitation-renderer/visual-invitation-renderer.module';
@@ -23,6 +24,7 @@ import { PublishTemplateModalComponent } from './publish-template-modal.componen
   ],
   imports: [
     AudioClockModule,
+    EventClockModule,
     CommonModule,
     FormsModule,
     DragDropModule,

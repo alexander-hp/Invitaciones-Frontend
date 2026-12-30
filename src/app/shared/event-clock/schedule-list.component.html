@@ -1,0 +1,27 @@
+<section class="nw-repeat-editor">
+  <div class="list-heading">
+    <div><strong>{{ lodging ? 'Horarios del hospedaje' : 'Horarios del evento' }}</strong><small>Hora local del lugar · {{ lines?.length || 0 }}/{{ limit }}</small></div>
+    <button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="add()"
+      [disabled]="(lines?.length || 0) >= limit">+ Añadir horario</button>
+  </div>
+  <div class="venue-moments" *ngIf="lines?.length">
+    <ng-container *ngFor="let schedule of lines; let j = index; trackBy: trackByIndex">
+      <div class="venue-moment" *ngIf="scheduleFields(schedule) as moment">
+        <div class="nw-label">Hora
+          <app-venue-clock [value]="moment.time" [disabled]="moment.label.length > maxLength - 6 && !moment.time"
+            (chosen)="editing.emit(); update(j, moment.label, $event)"></app-venue-clock>
+        </div>
+        <label class="nw-label">{{ lodging ? 'Indicación' : 'Momento' }} (opcional)
+          <input class="nw-input" type="text" [maxlength]="moment.time ? maxLength - 6 : maxLength" [placeholder]="lodging ? 'Ej. Check-in' : 'Ej. Ceremonia'"
+            [ngModel]="moment.label" (focus)="editing.emit()" (ngModelChange)="update(j, $event, moment.time)">
+        </label>
+        <div class="moment-actions">
+          <button type="button" (click)="move(j,-1)" [disabled]="j===0" title="Subir horario" aria-label="Subir horario"><lucide-icon name="arrow-up" [size]="17"></lucide-icon></button>
+          <button type="button" (click)="move(j,1)" [disabled]="j===(lines?.length || 0)-1" title="Bajar horario" aria-label="Bajar horario"><lucide-icon name="arrow-down" [size]="17"></lucide-icon></button>
+          <button type="button" (click)="remove(j)" title="Quitar horario" aria-label="Quitar horario"><lucide-icon name="trash-2" [size]="17"></lucide-icon></button>
+        </div>
+        <small *ngIf="moment.label.length > maxLength - 6 && !moment.time">Acorta el texto a {{ maxLength - 6 }} caracteres para añadir la hora.</small>
+      </div>
+    </ng-container>
+  </div>
+</section>

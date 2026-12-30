@@ -631,18 +631,6 @@ export class EventInfoTabComponent implements OnInit, OnChanges {
     return this.event?.access?.permissions?.includes('edit_event') || false;
   }
 
-  openTimePicker(inputEl: HTMLInputElement): void {
-    try {
-      const el = inputEl as any;
-      if (el && typeof el.showPicker === 'function') {
-        el.showPicker();
-      } else {
-        inputEl?.focus();
-      }
-    } catch {
-      inputEl?.focus();
-    }
-  }
 
   openEditDetails(): void {
     if (!this.event) return;

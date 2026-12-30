@@ -898,8 +898,8 @@
                 </div>
                 <div class="vl-field">
                   <label>Hora de inicio</label>
-                  <input type="time" [(ngModel)]="draftState.event.time" (focus)="scrollToStudioSection('hero')"
-                    (ngModelChange)="onStudioFieldChange('hero')" />
+                  <app-venue-clock [(ngModel)]="draftState.event.time" (opened)="scrollToStudioSection('hero')"
+                    (chosen)="onStudioFieldChange('hero')"></app-venue-clock>
                 </div>
               </div>
 
@@ -980,8 +980,8 @@
                     (click)="removeItineraryItem(j)">Eliminar</button>
                 </div>
                 <div class="vl-field-row">
-                  <input type="text" [(ngModel)]="item.time" (focus)="scrollToStudioSection('itinerary')"
-                    (ngModelChange)="onStudioFieldChange('itinerary')" placeholder="19:00" />
+                  <app-venue-clock [(ngModel)]="item.time" (opened)="scrollToStudioSection('itinerary')"
+                    (chosen)="onStudioFieldChange('itinerary')"></app-venue-clock>
                   <input type="text" [(ngModel)]="item.title" (focus)="scrollToStudioSection('itinerary')"
                     (ngModelChange)="onStudioFieldChange('itinerary')" placeholder="Actividad (Ej. Recepción)" />
                 </div>

@@ -50,25 +50,4 @@ describe('Ubicaciones de la invitación', () => {
     expect(location.name).toBeUndefined();
     expect(tab.mapState(location)).toBeUndefined();
   });
-
-  it('separa la hora local y conserva indicaciones antiguas y rangos', () => {
-    expect(tab.scheduleFields('Ceremonia 17:30')).toEqual({ label: 'Ceremonia', time: '17:30' });
-    expect(tab.scheduleFields('9:05')).toEqual({ label: '', time: '09:05' });
-    for (const text of ['Solo con pase', '20:00 a 21:00', '7:00 p. m.', '24:00']) {
-      expect(tab.scheduleFields(text)).toEqual({ label: text, time: '' });
-    }
-    tab.updateSchedule(location, 0, 'Recepción', '00:05');
-    expect(location.schedule?.[0]).toBe('Recepción 00:05');
-    tab.updateSchedule(location, 0, 'Recepción', '');
-    expect(location.schedule?.[0]).toBe('Recepción');
-  });
-
-  it('avisa al autoguardado al reordenar y quitar horas sin conversión de zona', () => {
-    const save = spyOn(tab.locationChanged, 'emit');
-    tab.moveSchedule(0, 1, -1);
-    expect(location.schedule).toEqual(['Fiesta 20:00', '17:30']);
-    tab.removeSchedule(0, 0);
-    expect(location.schedule).toEqual(['17:30']);
-    expect(save).toHaveBeenCalledTimes(2);
-  });
 });

@@ -2156,7 +2156,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
       lodging.websiteUrl = result.websiteUrl;
       if (!lodging.url) lodging.url = result.websiteUrl;
     }
-    if (result.schedule?.length) lodging.schedule = result.schedule;
+    if (result.schedule?.length && !lodging.schedule?.some(line => line.trim())) lodging.schedule = result.schedule;
     lodging.lat = result.lat;
     lodging.lon = result.lon;
     this.lodgingSearchResults[index] = [];
@@ -2180,7 +2180,7 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
         lodging.websiteUrl = parsed.websiteUrl;
         if (!lodging.url) lodging.url = parsed.websiteUrl;
       }
-      if (parsed.schedule?.length) lodging.schedule = parsed.schedule;
+      if (parsed.schedule?.length && !lodging.schedule?.some(line => line.trim())) lodging.schedule = parsed.schedule;
       if (parsed.lat !== undefined) lodging.lat = parsed.lat;
       if (parsed.lon !== undefined) lodging.lon = parsed.lon;
       this.message = 'Datos del hospedaje extraídos desde Google Maps.';

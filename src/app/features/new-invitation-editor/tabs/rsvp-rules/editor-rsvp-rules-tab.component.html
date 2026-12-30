@@ -54,7 +54,7 @@
           </label>
           <label class="deadline-field">
             <span>Hora del evento (opcional)</span>
-            <input type="time" [ngModel]="eventTimeInput" (ngModelChange)="onEventTimeInputChange($event)">
+            <app-venue-clock [value]="eventTimeInput" (chosen)="onEventTimeInputChange($event)"></app-venue-clock>
           </label>
           <div class="deadline-summary" [class.has-value]="eventDateInput && !isEventInPast">
             <span>Celebración del evento</span>
@@ -91,8 +91,8 @@
           </label>
           <label class="deadline-field">
             <span>Hora de cierre</span>
-            <input type="time" [ngModel]="deadlineTime" (ngModelChange)="onDeadlineTimeChange($event)"
-              [min]="deadlineMinTime" [max]="deadlineMaxTime" [disabled]="!deadlineDate">
+            <app-venue-clock [value]="deadlineTime" (chosen)="onDeadlineTimeChange($event); deadlineChanged.emit()"
+              [min]="deadlineMinTime" [max]="deadlineMaxTime" [disabled]="!deadlineDate" [clearable]="false"></app-venue-clock>
           </label>
           <div class="deadline-summary" [class.has-value]="selectedDeadlineLabel">
             <span>{{ selectedDeadlineLabel ? 'Las respuestas cierran' : 'Selecciona fecha y hora' }}</span>

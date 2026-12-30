@@ -1,4 +1,4 @@
-:host { display: block; min-width: 0; --wine: #873c4c; --rose: #f8ebeb; }
+:host { display: block; min-width: 0; width: 100%; --wine: #873c4c; --rose: #f8ebeb; }
 button {
   display: inline-flex;
   align-items: center;
@@ -15,6 +15,10 @@ button:disabled { opacity: .45; cursor: default; }
 button:hover:not(:disabled) { background: var(--rose); color: var(--wine); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
 .clock-field {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
   width: 100%;
   min-height: 46px;
   padding: 0 12px;
@@ -27,6 +31,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--wine); outl
 }
 .clock-field lucide-icon { color: var(--wine); }
 dialog {
+  text-align: left;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0;
   position: fixed;
   inset: 0;
   margin: auto;
@@ -43,7 +51,7 @@ dialog {
   font: 500 15px/1.25 Arial, sans-serif;
 }
 dialog::backdrop { background: #25141b52; backdrop-filter: blur(3px); }
-.clock-body { display: grid; gap: 14px; padding: 14px 18px 16px; }
+.clock-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 14px 18px 16px; }
 header, footer, .digits, .precision { display: flex; align-items: center; }
 header { justify-content: space-between; font-size: 18px; }
 header button, .precision button { width: 38px; height: 38px; color: var(--wine); }

@@ -1767,10 +1767,16 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     return !!this.design && this.designSnapshot() !== this.lastSavedSnapshot;
   }
 
-  get rsvpDeadlineDate(): string {
+  private get localDeadline(): string {
     const value = this.invitation?.rsvpSettings?.deadline;
-    return value ? String(value).slice(0, 10) : '';
+    if (!value) return '';
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return '';
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
+
+  get rsvpDeadlineDate(): string { return this.localDeadline.slice(0, 10); }
+  get rsvpDeadlineTime(): string { return this.localDeadline.slice(11, 16); }
 
   setDevice(device: DeviceMode): void {
     this.device = device;
@@ -6939,9 +6945,9 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     this.recordHistory();
   }
 
-  setRsvpDeadlineDate(value: string): void {
+  setRsvpDeadlineDate(value: string, time = this.rsvpDeadlineTime || '23:59'): void {
     if (!this.invitation?.rsvpSettings) return;
-    this.invitation.rsvpSettings.deadline = value ? `${value}T23:59:59.000Z` : undefined;
+    this.invitation.rsvpSettings.deadline = value ? new Date(value + 'T' + time).toISOString() : undefined;
   }
 
   identityMethodEnabled(method: 'email' | 'phone'): boolean {
@@ -7005,14 +7011,6 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     item.services = [...new Set(value.split(/[;,\n]/).map((service) => service.trim()).filter(Boolean))];
   }
 
-  locationSchedule(location: InvitationLocation): string {
-    return (location.schedule || []).join('\n');
-  }
-
-  setLocationSchedule(location: InvitationLocation, value: string): void {
-    location.schedule = value.split('\n').map((line) => line.trim()).filter(Boolean);
-  }
-
   searchLocation(index: number, query: string): void {
     if (this.locationSearchTimeouts[index]) clearTimeout(this.locationSearchTimeouts[index]);
     const trimmed = query.trim();
@@ -7033,8 +7031,7 @@ export class VisualInvitationEditorComponent implements OnInit, OnDestroy {
     Object.assign(location, {
       type: place.type || location.type, name: place.name, address: place.address,
       mapUrl: place.mapUrl, wazeUrl: place.wazeUrl, lat: place.lat, lon: place.lon,
-      phone: place.phone || location.phone, websiteUrl: place.websiteUrl || location.websiteUrl,
-      schedule: place.schedule?.length ? place.schedule : location.schedule
+      phone: place.phone || location.phone, websiteUrl: place.websiteUrl || location.websiteUrl
     });
     this.locationSearchResults[index] = [];
   }

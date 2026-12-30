@@ -92,18 +92,6 @@ export class EventsComponent implements OnInit {
     });
   }
 
-  openTimePicker(inputEl: HTMLInputElement): void {
-    try {
-      const el = inputEl as any;
-      if (el && typeof el.showPicker === 'function') {
-        el.showPicker();
-      } else {
-        inputEl?.focus();
-      }
-    } catch {
-      inputEl?.focus();
-    }
-  }
 
   create(): void {
     this.saving = true;

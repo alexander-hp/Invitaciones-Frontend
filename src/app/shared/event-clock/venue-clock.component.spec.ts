@@ -27,6 +27,48 @@ describe('Reloj de ubicaciones', () => {
     expect(chosen).toHaveBeenCalledWith('00:00');
   });
 
+  it('respeta los límites de cierre, incluidos los minutos exactos', () => {
+    clock.min = '15:05';
+    clock.max = '18:23';
+    clock.open();
+    expect(clock.selectedTime).toBe('15:05');
+    clock.adjustMinute(-1);
+    clock.confirm();
+    clock.hours = '06';
+    clock.minutes = '24';
+    clock.confirm();
+    expect(chosen).not.toHaveBeenCalled();
+    clock.adjustMinute(-1);
+    clock.confirm();
+    expect(chosen).toHaveBeenCalledOnceWith('18:23');
+  });
+
+  it('actualiza el formulario sólo al elegir otra hora y respeta campos desactivados', () => {
+    const changed = jasmine.createSpy('changed');
+    clock.registerOnChange(changed);
+    clock.writeValue('7:05 p. m.');
+    clock.open();
+    expect(clock.selectedTime).toBe('19:05');
+    clock.confirm();
+    clock.open();
+    clock.adjustMinute(1);
+    clock.close();
+    expect(changed).not.toHaveBeenCalled();
+    clock.open();
+    clock.adjustMinute(2);
+    clock.confirm();
+    expect(changed).toHaveBeenCalledOnceWith('19:07');
+    expect(clock.display).toBe('07:07 p. m.');
+    clock.open();
+    expect(clock.selectedTime).toBe('19:07');
+    clock.close('');
+    expect(clock.display).toBe('Elegir hora');
+    clock.setDisabledState(true);
+    const show = spyOn(clock.picker.nativeElement, 'showModal');
+    clock.open();
+    expect(show).not.toHaveBeenCalled();
+  });
+
   it('selecciona horas y minutos exactos sin emitir hasta confirmar', () => {
     clock.open();
     clock.selectMark(5);

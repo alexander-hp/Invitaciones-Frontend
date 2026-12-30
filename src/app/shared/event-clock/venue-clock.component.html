@@ -4,6 +4,7 @@
 </button>
 
 <dialog #picker aria-label="Elegir hora" (click)="$event.stopPropagation(); $event.target === picker && close()"
+  (keydown)="$event.stopPropagation()" (close)="markTouched()"
   (input)="$event.stopPropagation()" (change)="$event.stopPropagation()">
   <div class="clock-body">
     <header><strong>Elegir hora</strong>
@@ -13,18 +14,19 @@
       <input #hour aria-label="Hora" inputmode="numeric" maxlength="2" autocomplete="off" [value]="hours"
         [class.selected]="!pickingMinutes" [attr.aria-invalid]="!validHour"
         (focus)="pickingMinutes=false; hour.select()" (click)="hour.select()" (input)="hours=hour.value"
-        (keydown.enter)="minute.focus()">
+        (keydown.enter)="$event.preventDefault(); minute.focus()">
       <span>:</span>
       <input #minute aria-label="Minutos" inputmode="numeric" maxlength="2" autocomplete="off" [value]="minutes"
         [class.selected]="pickingMinutes" [attr.aria-invalid]="!validMinute"
         (focus)="pickingMinutes=true; minute.select()" (click)="minute.select()" (input)="minutes=minute.value"
-        (keydown.enter)="confirm()">
+        (keydown.enter)="$event.preventDefault(); confirm()">
       <div class="period">
         <button type="button" [attr.aria-pressed]="!pm" (click)="pm=false">a. m.</button>
         <button type="button" [attr.aria-pressed]="pm" (click)="pm=true">p. m.</button>
       </div>
     </div>
     <p role="alert" *ngIf="!validHour || !validMinute">{{ !validHour ? 'Hora del 1 al 12' : 'Minutos del 00 al 59' }}</p>
+    <p role="alert" *ngIf="selectedTime && !allowed">Elige una hora entre {{ min }} y {{ max }}.</p>
     <div class="dial" role="group" [attr.aria-label]="pickingMinutes ? 'Minutos' : 'Horas'">
       <span *ngIf="position >= 0" class="hand" [style.transform]="'rotate(' + position * 30 + 'deg)'"></span>
       <button type="button" *ngFor="let mark of marks" [style.left.%]="mark.x" [style.top.%]="mark.y"
@@ -38,9 +40,9 @@
       <button type="button" aria-label="Sumar un minuto" title="Sumar un minuto" (click)="adjustMinute(1)"><lucide-icon [img]="plus" [size]="16"></lucide-icon></button>
     </div>
     <footer>
-      <button type="button" class="clear" *ngIf="value" (click)="close('')">Quitar</button>
+      <button type="button" class="clear" *ngIf="clearable && value" (click)="close('')">Quitar</button>
       <button type="button" (click)="close()">Cancelar</button>
-      <button type="button" class="apply" [disabled]="!validHour || !validMinute" (click)="confirm()">Listo</button>
+      <button type="button" class="apply" [disabled]="!allowed" (click)="confirm()">Listo</button>
     </footer>
   </div>
 </dialog>

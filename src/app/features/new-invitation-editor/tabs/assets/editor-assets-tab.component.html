@@ -360,17 +360,8 @@
             </div>
             <ng-template #noLodgingServices><p class="nw-repeat-empty">Sin servicios. Puedes añadir desayuno, estacionamiento, transporte u otro beneficio.</p></ng-template>
           </section>
-          <section class="nw-repeat-editor nw-form-wide">
-            <header><div><strong>Horarios del hospedaje</strong><small>Usa una fila para cada horario o condición.</small></div><button class="nw-btn nw-btn-ghost nw-btn-sm" type="button" (click)="addLodgingSchedule(i)">+ Añadir horario</button></header>
-            <div *ngIf="item.schedule?.length; else noLodgingSchedule" class="nw-repeat-list">
-              <div *ngFor="let schedule of item.schedule; let scheduleIndex = index; trackBy: trackByIndex" class="nw-repeat-row">
-                <span class="nw-repeat-number">{{ scheduleIndex + 1 }}</span>
-                <input class="nw-input" [ngModel]="schedule" (ngModelChange)="updateLodgingSchedule(i, scheduleIndex, $event)" placeholder="Ej. Check-in: 15:00">
-                <div class="nw-repeat-actions"><button type="button" (click)="moveListItem(item.schedule, scheduleIndex, -1)" [disabled]="scheduleIndex === 0" title="Subir">↑</button><button type="button" (click)="moveListItem(item.schedule, scheduleIndex, 1)" [disabled]="scheduleIndex === (item.schedule?.length || 0) - 1" title="Bajar">↓</button><button type="button" class="danger" (click)="removeLodgingSchedule(i, scheduleIndex)" title="Quitar horario">×</button></div>
-              </div>
-            </div>
-            <ng-template #noLodgingSchedule><p class="nw-repeat-empty">Sin horarios. Agrega check-in, check-out, recepción u otra indicación.</p></ng-template>
-          </section>
+          <app-schedule-list class="nw-form-wide" [lines]="item.schedule" [lodging]="true"
+            (linesChange)="item.schedule=$event; scheduleChanged.emit()"></app-schedule-list>
           <label class="nw-label nw-form-wide">Notas para reservar
             <textarea class="nw-input" [(ngModel)]="item.notes" rows="2" placeholder="Reserva antes del 10 de noviembre y menciona el evento."></textarea>
           </label>

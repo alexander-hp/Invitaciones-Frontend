@@ -56,6 +56,7 @@ export class EditorAssetsTabComponent implements OnChanges {
   @Output() searchLodging = new EventEmitter<{ index: number; query: string }>();
   @Output() selectLodgingResult = new EventEmitter<{ index: number; result: PlaceSearchResult }>();
   @Output() extractLodgingMapInfo = new EventEmitter<number>();
+  @Output() scheduleChanged = new EventEmitter<void>();
   @Output() toggleSectionActive = new EventEmitter<{ key: string; active: boolean }>();
 
   ngOnChanges(): void {
@@ -140,25 +141,6 @@ export class EditorAssetsTabComponent implements OnChanges {
     const item = this.invitation.content.lodging?.[index];
     if (!item?.services) return;
     item.services.splice(serviceIndex, 1);
-  }
-
-  addLodgingSchedule(index: number): void {
-    const item = this.invitation.content.lodging?.[index];
-    if (!item) return;
-    item.schedule = [...(item.schedule || []), ''];
-  }
-
-  updateLodgingSchedule(index: number, scheduleIndex: number, value: string): void {
-    const item = this.invitation.content.lodging?.[index];
-    if (!item) return;
-    item.schedule = [...(item.schedule || [])];
-    item.schedule[scheduleIndex] = value;
-  }
-
-  removeLodgingSchedule(index: number, scheduleIndex: number): void {
-    const item = this.invitation.content.lodging?.[index];
-    if (!item?.schedule) return;
-    item.schedule.splice(scheduleIndex, 1);
   }
 
   moveListItem(values: string[] | undefined, index: number, direction: number): void {

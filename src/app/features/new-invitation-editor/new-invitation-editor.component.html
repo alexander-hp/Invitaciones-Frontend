@@ -615,7 +615,7 @@
 
       <!-- 6. Itinerario -->
       <app-editor-itinerary-tab *ngIf="activeTab === 'itinerary' || activeTab === 'all'" [invitation]="invitation"
-        [event]="event" (addItineraryItem)="addItineraryItem()" (removeItineraryItem)="removeItineraryItem($event)"
+        [event]="event" (timeChanged)="scheduleAutoSave()" (addItineraryItem)="addItineraryItem()" (removeItineraryItem)="removeItineraryItem($event)"
         (moveItineraryItem)="moveItineraryItem($event.index, $event.dir)"
         (toggleSectionActive)="toggleSectionActive($event.key, $event.active)">
       </app-editor-itinerary-tab>
@@ -638,7 +638,7 @@
         (addCustomQuestion)="addCustomQuestion()" (removeCustomQuestion)="removeCustomQuestion($event)"
         (addQuestionPreset)="addQuestionPreset($event)" (syncQuestions)="syncCustomQuestionsToPayload()"
         (toggleSectionActive)="toggleSectionActive($event.key, $event.active)"
-        (eventDateTimeChange)="onEventDateTimeChange($event)"
+        (eventDateTimeChange)="onEventDateTimeChange($event)" (deadlineChanged)="scheduleAutoSave()"
         (openAccessSettings)="setActiveTab('access', true)">
       </app-editor-rsvp-rules-tab>
 
@@ -662,7 +662,7 @@
       <app-editor-assets-tab
         *ngIf="activeTab === 'assets' || activeTab === 'gallery' || activeTab === 'lodging' || activeTab === 'backgroundMusic' || activeTab === 'all'"
         [invitation]="invitation" [defaultCover]="templateArtwork" [activeTab]="activeTab" [assetUploading]="assetUploading"
-        [saveStatus]="autoSaveStatus" [saveMessage]="autoSaveStatusText" (musicChanged)="scheduleAutoSave(0)"
+        [saveStatus]="autoSaveStatus" [saveMessage]="autoSaveStatusText" (musicChanged)="scheduleAutoSave(0)" (scheduleChanged)="scheduleAutoSave()"
         [lodgingSearchResults]="lodgingSearchResults" [lodgingSearchLoading]="lodgingSearchLoading"
         [lodgingExtractLoading]="lodgingExtractLoading"
         (selectAsset)="selectAsset($event, $event.folder)" (removeCover)="removeCover()"

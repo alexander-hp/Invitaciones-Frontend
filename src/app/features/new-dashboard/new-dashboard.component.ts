@@ -30,18 +30,6 @@ export class NewDashboardComponent implements OnInit {
   creating = false;
   createError = '';
 
-  openTimePicker(inputEl: HTMLInputElement): void {
-    try {
-      const el = inputEl as any;
-      if (el && typeof el.showPicker === 'function') {
-        el.showPicker();
-      } else {
-        inputEl?.focus();
-      }
-    } catch {
-      inputEl?.focus();
-    }
-  }
 
   locationSearchResults: Array<{ name: string; address: string; mapUrl: string; wazeUrl: string }> = [];
   locationSearchLoading = false;

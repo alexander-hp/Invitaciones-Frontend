@@ -174,7 +174,7 @@
                   placeholder="Calle, colonia, ciudad"></label>
               <label class="wide">Maps<input formControlName="mapUrl" placeholder="https://maps.google.com/..."></label>
               <label class="wide">Waze<input formControlName="wazeUrl" placeholder="https://waze.com/..."></label>
-              <label>Horario<input formControlName="time" placeholder="18:00"></label>
+              <label>Horario<app-venue-clock formControlName="time"></app-venue-clock></label>
               <label class="wide">Notas<input formControlName="notes"
                   placeholder="Estacionamiento por puerta norte"></label>
               <button class="ghost small" type="button" (click)="removeArrayItem('locations', i)">Eliminar</button>

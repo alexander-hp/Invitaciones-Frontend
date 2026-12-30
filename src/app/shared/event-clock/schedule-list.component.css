@@ -1,3 +1,10 @@
+:host { display: block; min-width: 0; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.list-heading div { display: grid; gap: 3px; }
+.list-heading small { font-size: 12px; color: #766368; }
+.list-heading button { min-height: 40px; }
+.venue-moment .nw-label { display: grid; gap: 5px; font-size: 14px; min-width: 0; }
+.venue-moment input.nw-input { box-sizing: border-box; min-width: 0; min-height: 46px; }
 .venue-moments { min-width: 0; }
 .venue-moment {
   display: grid;

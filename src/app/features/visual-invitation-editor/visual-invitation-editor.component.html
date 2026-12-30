@@ -4596,9 +4596,7 @@
                               type="text"></label>
                           <label>Accesibilidad<input [(ngModel)]="location.accessibility" (focus)="beginContentEdit()"
                               type="text"></label>
-                          <label>Horarios<textarea [ngModel]="locationSchedule(location)"
-                              (ngModelChange)="setLocationSchedule(location, $event)" (focus)="beginContentEdit()"
-                              rows="3" placeholder="Sábado: acceso desde 16:00"></textarea></label>
+                          <app-schedule-list [(lines)]="location.schedule" (editing)="beginContentEdit()"></app-schedule-list>
                           <label>Notas<textarea [(ngModel)]="location.notes" (focus)="beginContentEdit()" rows="2"
                               placeholder="Estacionamiento, acceso, referencias..."></textarea></label>
                         </article>
@@ -4614,7 +4612,8 @@
                           <header><button type="button" cdkDragHandle title="Reordenar">⋮⋮</button><strong>Actividad {{
                               index + 1 }}</strong><button type="button" class="content-remove" title="Eliminar"
                               (click)="removeContentItem('itinerary', index)">×</button></header>
-                          <label>Hora<input [(ngModel)]="item.time" (focus)="beginContentEdit()" type="time"></label>
+                          <label>Hora<app-venue-clock [value]="item.time || ''"
+                            (chosen)="beginContentEdit(); item.time=$event"></app-venue-clock></label>
                           <label>Icono<input [(ngModel)]="item.icon" (focus)="beginContentEdit()" type="text"
                               maxlength="80" placeholder="Ej. 💍, ♪ o Cena"></label>
                           <label>Actividad<input [(ngModel)]="item.title" (focus)="beginContentEdit()" type="text"
@@ -4754,6 +4753,7 @@
                             <label>Notas<textarea [(ngModel)]="hotel.notes" (focus)="beginContentEdit()"
                                 rows="2"></textarea></label>
                           </div>
+                          <app-schedule-list [(lines)]="hotel.schedule" [lodging]="true" (editing)="beginContentEdit()"></app-schedule-list>
                         </article>
                       </div>
                       <button type="button" class="content-add" (click)="addContentItem('lodging')">+ Agregar
@@ -4827,6 +4827,8 @@
                       <label>Fecha límite de confirmación<input [ngModel]="rsvpDeadlineDate"
                           (ngModelChange)="setRsvpDeadlineDate($event)" (focus)="beginContentEdit()"
                           type="date"></label>
+                      <label>Hora de cierre<app-venue-clock [value]="rsvpDeadlineTime" [clearable]="false"
+                        [disabled]="!rsvpDeadlineDate" (chosen)="beginContentEdit(); setRsvpDeadlineDate(rsvpDeadlineDate, $event)"></app-venue-clock></label>
                       <label>Cupo máximo total<input [(ngModel)]="currentInvitation.rsvpSettings!.maxAttendees"
                           (focus)="beginContentEdit()" type="number" min="1" max="10000"
                           placeholder="Sin límite"></label>

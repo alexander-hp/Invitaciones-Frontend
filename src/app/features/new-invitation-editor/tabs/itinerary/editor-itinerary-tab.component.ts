@@ -12,6 +12,7 @@ export class EditorItineraryTabComponent {
   @Output() removeItineraryItem = new EventEmitter<number>();
   @Output() moveItineraryItem = new EventEmitter<{ index: number; dir: 1 | -1 }>();
   @Output() toggleSectionActive = new EventEmitter<{ key: string; active: boolean }>();
+  @Output() timeChanged = new EventEmitter<void>();
 
   isSectionActive(key: string): boolean {
     if (!this.invitation?.content.sectionSettings) return true;
@@ -19,16 +20,4 @@ export class EditorItineraryTabComponent {
     return settings[key] !== false;
   }
 
-  openTimePicker(inputEl: HTMLInputElement): void {
-    try {
-      const el = inputEl as any;
-      if (el && typeof el.showPicker === 'function') {
-        el.showPicker();
-      } else {
-        inputEl?.focus();
-      }
-    } catch {
-      inputEl?.focus();
-    }
-  }
 }

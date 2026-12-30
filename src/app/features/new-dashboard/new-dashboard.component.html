@@ -413,17 +413,7 @@
               <span>Hora</span>
               <small style="font-weight: 400; color: var(--nw-text-3); font-size: 11px;">(opcional)</small>
             </span>
-            <div style="position: relative; display: flex; align-items: center;">
-              <input #newDashTimeInput class="nw-input" type="time" [(ngModel)]="newEvent.time"
-                (click)="openTimePicker(newDashTimeInput)" style="width: 100%; cursor: pointer; padding-right: 32px;">
-              <button type="button" (click)="openTimePicker(newDashTimeInput)" title="Abrir reloj"
-                style="position: absolute; right: 8px; background: transparent; border: none; cursor: pointer; color: var(--nw-text-3); display: flex; align-items: center; justify-content: center; padding: 2px;">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-              </button>
-            </div>
+            <app-venue-clock [(ngModel)]="newEvent.time"></app-venue-clock>
           </label>
           <label class="nw-label nw-form-wide">
             Anfitriones
