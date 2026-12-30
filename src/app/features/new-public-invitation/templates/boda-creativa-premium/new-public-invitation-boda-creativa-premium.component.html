@@ -691,6 +691,7 @@
 
       <!-- 13. FOOTER REAL -->
       <footer class="bcp-footer">
+      <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
         <div class="bcp-footer-crest">
           <div class="line"></div>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>

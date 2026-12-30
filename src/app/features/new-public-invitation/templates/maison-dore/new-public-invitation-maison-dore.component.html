@@ -97,7 +97,7 @@
     <img [src]="invitation?.content?.coverImageUrl || assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-bg" draggable="false" />
 
     <div class="md-hero-content" [style.opacity]="heroTextVisible ? '1' : '0'">
-      <img [src]="invitation?.content?.brandLogoUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Logo del evento" class="md-monogram" style="border-radius:10px;" />
+      <img [src]="invitation?.content?.brandMonogramUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Monograma" class="md-monogram" style="border-radius:50%;object-fit:contain;" />
 
       <h1 class="md-hero-names">
         {{ headlineCouple.partner1 }}
@@ -605,7 +605,7 @@
   <!-- ==================== 15. FOOTER EDITORIAL ==================== -->
   <footer class="md-footer-section">
     <div data-aos="fade-up">
-      <img [src]="invitation?.content?.brandMonogramUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Monograma" class="md-footer-monogram" style="border-radius:50%;object-fit:contain;" />
+      <img [src]="invitation?.content?.brandLogoUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Logo del evento" class="md-footer-monogram" style="border-radius:10px;object-fit:contain;max-width:210px;width:auto;height:auto;max-height:60px;" />
       <h2 class="md-footer-names">
         {{ headlineCouple.partner1 }}
         <span style="font-style: italic; opacity: 0.7;">&amp;</span>

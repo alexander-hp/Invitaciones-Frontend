@@ -100,8 +100,8 @@
           <img src="assets/boda-eleganza/villa-illustration.png" alt="Villa" class="villa-sketch-img">
         </div>
 
-        <div *ngIf="invitation?.content?.brandLogoUrl" class="vel-hero-logo" style="display:flex;justify-content:center;margin:0 auto 14px;">
-            <img [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" style="max-height:54px;max-width:190px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.88);border:1px solid rgba(180,150,90,0.28);box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+        <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
+            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
           </div>
           <span class="eleganza-hero-tag">La Boda de</span>
         <h1 class="eleganza-hero-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
@@ -645,7 +645,7 @@
 
     <!-- 16. PIE DE PÁGINA (FOOTER) -->
     <footer class="eleganza-footer">
-      <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" class="vel-footer-monogram" style="width:72px;height:72px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 20px rgba(0,0,0,0.18);margin:0 auto 14px;display:block;">
+      <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
       <div class="eleganza-footer-names">{{ invitation?.content?.headline || event?.title }}</div>
       <p class="eleganza-footer-sub">Gracias de corazón por compartir este día con nosotros</p>
       <div class="eleganza-branding" *ngIf="!invitation?.content?.hideBranding">
