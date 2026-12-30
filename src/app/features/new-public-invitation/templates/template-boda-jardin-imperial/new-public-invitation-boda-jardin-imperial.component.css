@@ -1673,11 +1673,62 @@
 }
 
 .ji-detail-grid {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 16px 0;
+  margin: 0;
   text-align: left;
+}
+
+.ji-accordion {
+  width: 100%;
+  margin: 14px 0 8px;
+  border: 1px solid var(--ji-border);
+  border-radius: 16px;
+  background: var(--ji-paper);
+  overflow: hidden;
+  text-align: left;
+}
+
+.ji-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-family: var(--ji-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ji-cypress);
+  background: rgba(235, 240, 235, 0.48);
+  user-select: none;
+}
+
+.ji-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ji-accordion-chevron {
+  transition: transform 0.22s ease;
+  color: var(--ji-gold);
+  font-size: 1rem;
+}
+
+.ji-accordion[open] .ji-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.ji-accordion-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--ji-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ji-detail-tile {
@@ -1747,10 +1798,25 @@
   text-align: center;
 }
 
+.ji-dress-split {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.ji-dress-split.has-photo {
+  grid-template-columns: minmax(220px, 310px) 1fr;
+  align-items: stretch;
+}
+
 .ji-dress-moodboard-frame {
-  display: inline-flex;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  margin: 4px auto 22px;
+  margin: 0;
   padding: 10px;
   background: var(--ji-paper);
   border: 1px solid var(--ji-border);
@@ -1759,8 +1825,8 @@
 }
 
 .ji-dress-moodboard-img {
-  max-width: 100%;
-  max-height: 290px;
+  width: 100%;
+  max-height: 320px;
   border-radius: 14px;
   object-fit: cover;
   cursor: pointer;
@@ -1769,10 +1835,14 @@
 
 .ji-dress-options-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 14px;
-  margin-top: 8px;
+  align-content: center;
   text-align: left;
+}
+
+.ji-dress-split:not(.has-photo) .ji-dress-options-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
 .ji-dress-opt-card {
@@ -1815,21 +1885,49 @@
 .ji-hotel-card-editorial {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
+  text-align: left;
+}
+
+.ji-hotel-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.ji-hotel-split.has-photo {
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  align-items: stretch;
+}
+
+.ji-hotel-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+
+.ji-hotel-actions-left {
+  justify-content: flex-start;
+  margin-top: 6px;
 }
 
 .ji-hotel-photo-wrap {
   position: relative;
-  margin: -6px -6px 12px;
+  margin: 0;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--ji-border);
   cursor: pointer;
+  min-height: 210px;
 }
 
 .ji-hotel-photo {
   width: 100%;
-  height: 210px;
+  height: 100%;
+  min-height: 210px;
+  max-height: 280px;
   object-fit: cover;
   display: block;
 }
@@ -1925,4 +2023,16 @@
   border: 1px solid rgba(29, 53, 40, 0.16);
   font-size: 0.76rem;
   font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .ji-dress-split.has-photo,
+  .ji-hotel-split.has-photo,
+  .ji-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ji-hotel-actions-left {
+    justify-content: center;
+  }
 }
