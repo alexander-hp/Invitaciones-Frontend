@@ -248,15 +248,32 @@
               <h3 class="ji-venue-name">{{ loc.name }}</h3>
               <p *ngIf="loc.time" class="ji-venue-time">Cita: <strong>{{ loc.time }}</strong></p>
               <p *ngIf="loc.address" class="ji-venue-address">{{ loc.address }}</p>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.schedule?.length"><strong>Horarios:</strong> {{ loc.schedule?.join(' · ') }}</div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
-            </div>
+            <div *ngIf="loc.schedule?.length" class="ji-venue-schedule-row">
+                <span *ngFor="let sch of loc.schedule" class="ji-schedule-pill">✦ {{ sch }}</span>
+              </div>
+
+              <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="ji-detail-grid">
+                <div *ngIf="loc.phone" class="ji-detail-tile">
+                  <span class="ji-detail-label">TELÉFONO</span>
+                  <a [href]="'tel:' + loc.phone" class="ji-detail-value ji-detail-link">{{ loc.phone }}</a>
+                </div>
+                <div *ngIf="loc.parking" class="ji-detail-tile">
+                  <span class="ji-detail-label">ESTACIONAMIENTO</span>
+                  <span class="ji-detail-value">{{ loc.parking }}</span>
+                </div>
+                <div *ngIf="loc.transport" class="ji-detail-tile">
+                  <span class="ji-detail-label">TRANSPORTE</span>
+                  <span class="ji-detail-value">{{ loc.transport }}</span>
+                </div>
+                <div *ngIf="loc.accessibility" class="ji-detail-tile">
+                  <span class="ji-detail-label">ACCESIBILIDAD</span>
+                  <span class="ji-detail-value">{{ loc.accessibility }}</span>
+                </div>
+              </div>
+
+              <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="ji-editorial-note">
+                “{{ loc.notes }}”
+              </p>
 
               <div class="ji-venue-actions">
                 <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-cypress ji-btn-sm">
@@ -264,6 +281,9 @@
                 </a>
                 <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
                   <span>Abrir en Waze</span>
+                </a>
+                <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
+                  <span>Sitio Web</span>
                 </a>
               </div>
             </div>
@@ -307,20 +327,21 @@
           <img src="assets/boda-jardin-imperial/divider-olive-gold.svg" alt="" aria-hidden="true" class="ji-divider-svg">
 
           <div class="ji-dress-badge">{{ invitation?.content?.dressCode }}</div>
-            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:14px;display:grid;gap:10px;text-align:center;">
-              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
-                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:260px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
-              </div>
-              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;margin-top:4px;">
-                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.06);">
-                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
-                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
-                </div>
-              </div>
-            </div>
-          <p class="ji-dress-desc">
+            <p class="ji-dress-editorial-lead">
             {{ invitation?.content?.dressCodeDescription || 'Inspirado en la elegancia atemporal de un jardín europeo. Agradecemos reservar el blanco, marfil y alabastro exclusivamente para la novia.' }}
-          </p></div>
+          </p>
+
+          <div *ngIf="invitation?.content?.dressCodeImageUrl" class="ji-dress-moodboard-frame">
+            <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="ji-dress-moodboard-img" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+          </div>
+
+          <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="ji-dress-options-grid">
+            <article *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="ji-dress-opt-card">
+              <span class="ji-dress-opt-eyebrow">✦ GUÍA {{ i + 1 }}</span>
+              <h4 *ngIf="opt.title" class="ji-dress-opt-title">{{ opt.title }}</h4>
+              <p *ngIf="opt.description" class="ji-dress-opt-desc">{{ opt.description }}</p>
+            </article>
+          </div></div>
       </div>
     </section>
 
@@ -440,32 +461,63 @@
         </div>
 
         <div class="ji-lodging-grid">
-          <article *ngFor="let hotel of invitation?.content?.lodging" class="ji-hotel-card" data-aos="fade-up">
-            <span class="ji-hotel-tag">ESTANCIA SUGERIDA</span>
+          <article *ngFor="let hotel of invitation?.content?.lodging" class="ji-hotel-card ji-hotel-card-editorial" data-aos="fade-up">
+            <div *ngIf="hotel.imageUrl" class="ji-hotel-photo-wrap" (click)="openLightbox(hotel.imageUrl)">
+              <img [src]="hotel.imageUrl" [alt]="hotel.name || 'Hospedaje'" class="ji-hotel-photo">
+              <span class="ji-hotel-photo-tag">ESTANCIA SUGERIDA</span>
+            </div>
+            <span *ngIf="!hotel.imageUrl" class="ji-hotel-tag">ESTANCIA SUGERIDA</span>
             <h3 class="ji-hotel-name">{{ hotel.name }}</h3>
             <p *ngIf="hotel.description" class="ji-hotel-desc">{{ hotel.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="hotel.imageUrl" [src]="hotel.imageUrl" [alt]="hotel.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="hotel.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ hotel.address }}</div>
-              <div *ngIf="hotel.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + hotel.phone" style="color:inherit;text-decoration:underline;">{{ hotel.phone }}</a></div>
-              <div *ngIf="hotel.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ hotel.agreementLabel }}</div>
-              <div *ngIf="hotel.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ hotel.discountCode }}</code></div>
-              <div *ngIf="hotel.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ hotel.discountDescription }}</div>
-              <div *ngIf="hotel.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ hotel.priceLabel }}</div>
-              <div *ngIf="hotel.notes" style="opacity:0.85;">{{ hotel.notes }}</div>
-              <div *ngIf="hotel.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ hotel.schedule?.join(' · ') }}</div>
-              <div *ngIf="hotel.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of hotel.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+
+            <div *ngIf="hotel.agreementLabel || hotel.discountCode || hotel.discountDescription || hotel.priceLabel" class="ji-hotel-perk-box">
+              <div class="ji-hotel-perk-header">
+                <span class="ji-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+                <span *ngIf="hotel.priceLabel" class="ji-hotel-price-pill">{{ hotel.priceLabel }}</span>
               </div>
-              <div *ngIf="hotel.mapUrl || hotel.wazeUrl || hotel.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="hotel.mapUrl" [href]="hotel.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="hotel.wazeUrl" [href]="hotel.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="hotel.websiteUrl" [href]="hotel.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              <div *ngIf="hotel.agreementLabel" class="ji-hotel-perk-title">{{ hotel.agreementLabel }}</div>
+              <div *ngIf="hotel.discountDescription" class="ji-hotel-perk-desc">{{ hotel.discountDescription }}</div>
+              <div *ngIf="hotel.discountCode" class="ji-hotel-code-row">
+                <span>Código de reserva:</span>
+                <strong class="ji-hotel-code-pill">{{ hotel.discountCode }}</strong>
               </div>
             </div>
-            <a *ngIf="hotel.url" [href]="hotel.url" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
-              <span>Ver Tarifas &amp; Reservar</span>
-            </a>
+
+            <div *ngIf="hotel.address || hotel.phone || hotel.schedule?.length" class="ji-detail-grid">
+              <div *ngIf="hotel.address" class="ji-detail-tile ji-detail-tile-wide">
+                <span class="ji-detail-label">DIRECCIÓN</span>
+                <span class="ji-detail-value">{{ hotel.address }}</span>
+              </div>
+              <div *ngIf="hotel.phone" class="ji-detail-tile">
+                <span class="ji-detail-label">TELÉFONO</span>
+                <a [href]="'tel:' + hotel.phone" class="ji-detail-value ji-detail-link">{{ hotel.phone }}</a>
+              </div>
+              <div *ngIf="hotel.schedule?.length" class="ji-detail-tile">
+                <span class="ji-detail-label">HORARIOS</span>
+                <span class="ji-detail-value">{{ hotel.schedule?.join(' · ') }}</span>
+              </div>
+            </div>
+
+            <div *ngIf="hotel.services?.length" class="ji-hotel-services-row">
+              <span *ngFor="let srv of hotel.services" class="ji-service-chip">✦ {{ srv }}</span>
+            </div>
+
+            <p *ngIf="hotel.notes" class="ji-editorial-note">“{{ hotel.notes }}”</p>
+
+            <div class="ji-venue-actions">
+              <a *ngIf="hotel.url" [href]="hotel.url" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-cypress ji-btn-sm">
+                <span>Ver Tarifas &amp; Reservar</span>
+              </a>
+              <a *ngIf="hotel.mapUrl" [href]="hotel.mapUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
+                <span>Google Maps</span>
+              </a>
+              <a *ngIf="hotel.wazeUrl" [href]="hotel.wazeUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
+                <span>Waze</span>
+              </a>
+              <a *ngIf="hotel.websiteUrl" [href]="hotel.websiteUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
+                <span>Sitio Oficial</span>
+              </a>
+            </div>
           </article>
         </div>
       </div>
