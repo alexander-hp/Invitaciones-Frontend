@@ -10,7 +10,7 @@ const SECTION_KEYS = new Set([
 @Component({
   selector: 'app-section-music-prompt',
   template: `
-    <div *ngIf="visibleSectionKey && !isCurrentSectionPlaying" class="vel-smp-wrap" role="region" aria-label="Música de esta sección">
+    <div *ngIf="visibleSectionKey && !isCurrentSectionPlaying" class="vel-smp-wrap" [ngStyle]="anchorStyle" role="region" aria-label="Música de esta sección">
       <div class="vel-smp-pill">
         <button type="button" class="vel-smp-action" (click)="onToggle()">
           <span>▶ Reproducir canción de la sección</span>
@@ -85,6 +85,7 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
   @Output() toggleSectionMusic = new EventEmitter<string>();
 
   visibleSectionKey = '';
+  anchorStyle: Record<string, string> = { bottom: '74px', right: '20px', top: 'auto' };
 
   private rafId = 0;
   private dismissedSections = new Set<string>();
@@ -196,7 +197,34 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
 
     if (this.visibleSectionKey !== matchedKey) {
       this.visibleSectionKey = matchedKey;
+      this.updateAnchorPosition(vh);
       this.cdr.markForCheck();
+    }
+  }
+
+  private updateAnchorPosition(vh: number): void {
+    const btn = document.querySelector<HTMLElement>(
+      '[class*="audio-floating"], [class*="audio-btn"], .nw-pub-audio-toggle, .md-music-btn'
+    );
+    if (!btn) {
+      this.anchorStyle = { bottom: '74px', right: '20px', top: 'auto' };
+      return;
+    }
+    const rect = btn.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const rightGap = Math.max(14, Math.round(window.innerWidth - rect.right));
+    if (rect.top < vh / 2) {
+      this.anchorStyle = {
+        top: `${Math.round(rect.bottom + 8)}px`,
+        right: `${rightGap}px`,
+        bottom: 'auto'
+      };
+    } else {
+      this.anchorStyle = {
+        bottom: `${Math.round(vh - rect.top + 8)}px`,
+        right: `${rightGap}px`,
+        top: 'auto'
+      };
     }
   }
 
