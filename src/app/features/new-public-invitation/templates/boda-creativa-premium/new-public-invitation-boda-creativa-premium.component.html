@@ -227,45 +227,48 @@
           </div>
 
           <div class="bcp-locations-grid">
-            <article *ngFor="let loc of displayLocations" class="bcp-location-card">
-              <span class="bcp-badge-pill">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
-              <h3>{{ loc.name || 'Lugar de la Boda' }}</h3>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))">
-  <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row">
-    <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
-  </div>
-  <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="vel-ed-accordion">
-    <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
-    <div class="vel-ed-accordion-body">
-      <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-detail-grid">
-        <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
-        <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
-        <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
-        <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
-      </div>
-      <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="vel-ed-note">“{{ loc.notes }}”</p>
-    </div>
-  </details>
-  <div *ngIf="loc.websiteUrl" class="vel-ed-btn-row">
-    <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Sitio Web</a>
-  </div>
-</div>
-              <p class="addr">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span>{{ loc.address }}</span>
-              </p>
-              <p *ngIf="loc.notes" class="notes">{{ loc.notes }}</p>
+            <article *ngFor="let loc of displayLocations" class="bcp-location-card bcp-loc-concierge">
+              <div class="bcp-loc-concierge-main">
+                <div class="bcp-loc-concierge-info">
+                  <span class="bcp-badge-pill">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
+                  <h3>{{ loc.name || 'Lugar de la Boda' }}</h3>
+                  <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row" style="justify-content:flex-start;margin:6px 0 10px;">
+                    <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+                  </div>
+                  <p class="addr">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    <span>{{ loc.address }}</span>
+                  </p>
+                  <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="notes">{{ loc.notes }}</p>
+                </div>
 
-              <div class="bcp-loc-btns no-print">
-                <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-gold bcp-btn-sm">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-                  <span>Google Maps</span>
-                </a>
-                <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-glass bcp-btn-sm">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-                  <span>Waze</span>
-                </a>
+                <div class="bcp-loc-concierge-actions no-print">
+                  <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-gold bcp-btn-sm">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                    <span>Google Maps</span>
+                  </a>
+                  <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-glass bcp-btn-sm">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+                    <span>Waze</span>
+                  </a>
+                  <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="bcp-btn bcp-btn-glass bcp-btn-sm">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span>Sitio Web</span>
+                  </a>
+                </div>
               </div>
+
+              <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-accordion" style="margin-top:14px;">
+                <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                <div class="vel-ed-accordion-body">
+                  <div class="vel-ed-detail-grid">
+                    <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+                    <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+                    <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+                    <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+                  </div>
+                </div>
+              </details>
             </article>
           </div>
         </div>
@@ -318,21 +321,28 @@
             <div class="bcp-filigree-divider"><span></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span></span></div>
           </div>
 
-          <div class="bcp-dresscode-display">
-            <div class="bcp-dresscode-ornament">
-              
-            </div>
-            <h3 *ngIf="invitation.content.dressCode" class="bcp-dresscode-val">{{ invitation.content.dressCode }}</h3>
-            <p *ngIf="invitation.content.dressCodeDescription" class="bcp-dresscode-desc">{{ invitation.content.dressCodeDescription }}</p>
+          <div class="bcp-dresscode-showcase" [class.has-photo]="!!invitation.content.dressCodeImageUrl">
+            <div class="bcp-dresscode-left">
+              <div class="bcp-dresscode-banner">
+                <span class="bcp-eyebrow" style="margin-bottom:4px;">Código Sugerido</span>
+                <h3 *ngIf="invitation.content.dressCode" class="bcp-dresscode-val">{{ invitation.content.dressCode }}</h3>
+                <p *ngIf="invitation.content.dressCodeDescription" class="bcp-dresscode-lead">“{{ invitation.content.dressCodeDescription }}”</p>
+              </div>
 
-            <div *ngIf="invitation.content.dressCodeImageUrl" class="bcp-dresscode-img-wrap">
-              <img [src]="invitation.content.dressCodeImageUrl" alt="Código de vestimenta" class="bcp-dresscode-img" loading="lazy">
+              <div *ngIf="invitation.content.dressCodeOptions?.length" class="bcp-dresscode-stack">
+                <div *ngFor="let opt of invitation.content.dressCodeOptions; let idx = index" class="bcp-dresscode-item">
+                  <span class="bcp-dresscode-num">0{{ idx + 1 }}</span>
+                  <div>
+                    <h4 class="bcp-dresscode-item-title">{{ opt.title }}</h4>
+                    <p class="bcp-dresscode-item-desc" *ngIf="opt.description">{{ opt.description }}</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div *ngIf="invitation.content.dressCodeOptions?.length" class="bcp-dresscode-grid">
-              <div *ngFor="let opt of invitation.content.dressCodeOptions" class="bcp-dresscode-item">
-                <h4 class="bcp-dresscode-item-title">{{ opt.title }}</h4>
-                <p class="bcp-dresscode-item-desc" *ngIf="opt.description">{{ opt.description }}</p>
+            <div *ngIf="invitation.content.dressCodeImageUrl" class="bcp-dresscode-right">
+              <div class="bcp-dresscode-img-wrap">
+                <img [src]="invitation.content.dressCodeImageUrl" alt="Código de vestimenta" class="bcp-dresscode-img" (click)="openLightbox(invitation.content.dressCodeImageUrl || '')" loading="lazy">
               </div>
             </div>
           </div>
@@ -383,14 +393,14 @@
               <p *ngIf="invitation.content.giftSettings?.introText" class="bcp-card-p">{{ invitation.content.giftSettings?.introText }}</p>
             </div>
 
-            <div class="bcp-stores-list">
-              <article *ngFor="let reg of invitation.content.giftRegistry" class="bcp-store-item">
+            <div class="bcp-stores-boutique">
+              <article *ngFor="let reg of invitation.content.giftRegistry" class="bcp-store-boutique-card">
                 <div *ngIf="getStoreLogo(reg)" class="bcp-logo-card" (click)="openLightbox(getStoreLogo(reg))">
                   <img [src]="getStoreLogo(reg)" alt="Logo tienda" class="bcp-store-logo">
                 </div>
                 <h4>{{ reg.title || reg.label || reg.store || 'Mesa' }}</h4>
                 <p *ngIf="reg.note">{{ reg.note }}</p>
-                <a *ngIf="reg.url" [href]="reg.url" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-gold bcp-btn-xs no-print">
+                <a *ngIf="reg.url" [href]="reg.url" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-gold bcp-btn-xs bcp-btn-block no-print">
                   <span>Ir a la Mesa</span>
                 </a>
               </article>
@@ -406,32 +416,49 @@
               <div class="bcp-filigree-divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg><span></span></div>
             </div>
 
-            <div class="bcp-bank-deck">
-              <p *ngIf="invitation.content.digitalEnvelope?.bank"><strong>Banco:</strong> {{ invitation.content.digitalEnvelope?.bank }}</p>
-              <p *ngIf="invitation.content.digitalEnvelope?.holder"><strong>Titular:</strong> {{ invitation.content.digitalEnvelope?.holder }}</p>
-
-              <div *ngIf="invitation.content.digitalEnvelope?.account" class="bcp-copy-line">
-                <span><strong>Cuenta:</strong> {{ invitation.content.digitalEnvelope?.account }}</span>
-                <button type="button" class="bcp-btn bcp-btn-glass bcp-btn-xs no-print" (click)="copyText(invitation.content.digitalEnvelope?.account || '', 'account')">
-                  {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                </button>
+            <div class="bcp-vip-bank-card">
+              <div class="bcp-vip-bank-head">
+                <div *ngIf="invitation.content.digitalEnvelope?.bank" class="bcp-vip-bank-field">
+                  <span class="bcp-vip-bank-lbl">Institución</span>
+                  <strong>{{ invitation.content.digitalEnvelope?.bank }}</strong>
+                </div>
+                <div *ngIf="invitation.content.digitalEnvelope?.holder" class="bcp-vip-bank-field">
+                  <span class="bcp-vip-bank-lbl">Beneficiario</span>
+                  <strong>{{ invitation.content.digitalEnvelope?.holder }}</strong>
+                </div>
               </div>
 
-              <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="bcp-copy-line">
-                <span><strong>CLABE:</strong> {{ invitation.content.digitalEnvelope?.clabe }}</span>
-                <button type="button" class="bcp-btn bcp-btn-gold bcp-btn-xs no-print" (click)="copyText(invitation.content.digitalEnvelope?.clabe || '', 'clabe')">
-                  {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
-                </button>
+              <div class="bcp-vip-bank-numbers">
+                <div *ngIf="invitation.content.digitalEnvelope?.account" class="bcp-copy-line">
+                  <div>
+                    <span class="bcp-vip-bank-lbl">Cuenta</span>
+                    <span class="bcp-mono">{{ invitation.content.digitalEnvelope?.account }}</span>
+                  </div>
+                  <button type="button" class="bcp-btn bcp-btn-glass bcp-btn-xs no-print" (click)="copyText(invitation.content.digitalEnvelope?.account || '', 'account')">
+                    {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
+                  </button>
+                </div>
+
+                <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="bcp-copy-line">
+                  <div>
+                    <span class="bcp-vip-bank-lbl">CLABE</span>
+                    <span class="bcp-mono">{{ invitation.content.digitalEnvelope?.clabe }}</span>
+                  </div>
+                  <button type="button" class="bcp-btn bcp-btn-gold bcp-btn-xs no-print" (click)="copyText(invitation.content.digitalEnvelope?.clabe || '', 'clabe')">
+                    {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
+                  </button>
+                </div>
               </div>
 
-              <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="bcp-bank-qr-wrap" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
-                <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="bcp-qr-transfer">
-                <span class="bcp-hint">Toca para ampliar QR</span>
+              <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl || invitation.content.digitalEnvelope?.note" class="bcp-vip-bank-foot">
+                <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="bcp-vip-qr-badge" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
+                  <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="bcp-qr-transfer-sm">
+                  <span class="bcp-hint">Ampliar QR</span>
+                </div>
+                <p *ngIf="invitation.content.digitalEnvelope?.note" class="bcp-vip-bank-note">
+                  “{{ invitation.content.digitalEnvelope?.note }}”
+                </p>
               </div>
-
-              <p *ngIf="invitation.content.digitalEnvelope?.note" class="bcp-card-p" style="font-style: italic;">
-                {{ invitation.content.digitalEnvelope?.note }}
-              </p>
             </div>
           </div>
         </div>
@@ -447,46 +474,66 @@
             <div class="bcp-filigree-divider"><span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span></span></div>
           </div>
 
-          <div class="bcp-lodging-grid">
-            <article *ngFor="let h of invitation.content.lodging" class="bcp-hotel-card">
-              <h3>{{ h.name || 'Hotel Sugerido' }}</h3>
-              <p *ngIf="h.description">{{ h.description }}</p>
-            <div class="vel-lodging-extras">
-  <div *ngIf="h.imageUrl" class="vel-ed-hotel-photo-wrap">
-    <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="vel-ed-hotel-photo">
-  </div>
-  <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="vel-ed-perk-box">
-    <div class="vel-ed-perk-header">
-      <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
-      <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
-    </div>
-    <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.96rem;">{{ h.agreementLabel }}</div>
-    <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
-    <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
-  </div>
-  <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion">
-    <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
-    <div class="vel-ed-accordion-body">
-      <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
-        <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
-        <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
-        <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
-      </div>
-      <div *ngIf="h.services?.length" class="vel-ed-services">
-        <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
-      </div>
-      <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
-    </div>
-  </details>
-  <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" class="vel-ed-btn-row">
-    <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Google Maps</a>
-    <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Waze</a>
-    <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Sitio Oficial</a>
-  </div>
-</div>
-              <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-gold bcp-btn-sm no-print">
-                <span>Ver y Reservar</span>
-              </a>
+          <div class="bcp-lodging-showcase">
+            <article *ngFor="let h of invitation.content.lodging" class="bcp-hotel-card bcp-hotel-suite">
+              <div class="bcp-hotel-split" [class.has-photo]="!!h.imageUrl">
+                <div *ngIf="h.imageUrl" class="bcp-hotel-media" (click)="openLightbox(h.imageUrl || '')">
+                  <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="bcp-hotel-img" loading="lazy">
+                  <span *ngIf="h.priceLabel" class="bcp-hotel-price-tag">{{ h.priceLabel }}</span>
+                </div>
+
+                <div class="bcp-hotel-body">
+                  <div class="bcp-hotel-title-row">
+                    <h3>{{ h.name || 'Hotel Sugerido' }}</h3>
+                    <span *ngIf="!h.imageUrl && h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+                  </div>
+                  <p *ngIf="h.description" class="bcp-hotel-desc">{{ h.description }}</p>
+
+                  <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription" class="bcp-hotel-perk">
+                    <span class="vel-ed-detail-label">CONVENIO PREFERENCIAL</span>
+                    <div class="bcp-hotel-perk-row">
+                      <div>
+                        <strong *ngIf="h.agreementLabel" style="display:block;font-size:0.95rem;">{{ h.agreementLabel }}</strong>
+                        <span *ngIf="h.discountDescription" style="font-size:0.84rem;opacity:0.82;">{{ h.discountDescription }}</span>
+                      </div>
+                      <div *ngIf="h.discountCode" class="bcp-hotel-code">
+                        <span>Código</span>
+                        <strong>{{ h.discountCode }}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bcp-hotel-actions no-print">
+                    <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noreferrer" class="bcp-btn bcp-btn-gold bcp-btn-sm">
+                      <span>Ver y Reservar</span>
+                    </a>
+                    <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="bcp-btn bcp-btn-glass bcp-btn-sm">
+                      <span>Google Maps</span>
+                    </a>
+                    <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="bcp-btn bcp-btn-glass bcp-btn-sm">
+                      <span>Waze</span>
+                    </a>
+                    <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="bcp-btn bcp-btn-glass bcp-btn-sm">
+                      <span>Sitio Oficial</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion" style="margin-top:14px;">
+                <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                <div class="vel-ed-accordion-body">
+                  <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+                    <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+                    <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+                    <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+                  </div>
+                  <div *ngIf="h.services?.length" class="vel-ed-services">
+                    <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+                  </div>
+                  <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+                </div>
+              </details>
             </article>
           </div>
         </div>

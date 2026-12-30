@@ -1867,3 +1867,17 @@ app-new-public-invitation *::-webkit-scrollbar-thumb:hover {
     overflow-y: visible !important;
   }
 }
+
+@media (max-width: 480px) {
+  app-new-public-invitation section h2,
+  app-new-public-invitation [class*="section-title"],
+  app-new-public-invitation [class*="section-heading"],
+  app-new-public-invitation .bcp-heading,
+  app-new-public-invitation .bcp-heading-sm {
+    font-size: clamp(1.15rem, 5.3vw, 1.5rem) !important;
+    line-height: 1.22 !important;
+    letter-spacing: 0.03em !important;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+}
