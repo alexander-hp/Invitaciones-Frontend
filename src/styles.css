@@ -1705,16 +1705,20 @@ th {
 
 .vel-ed-hotel-photo-wrap {
   position: relative;
+  width: 100%;
+  max-width: 560px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(197, 155, 108, 0.38);
-  margin: 8px 0 10px;
+  margin: 10px auto 12px;
   cursor: pointer;
 }
 
 .vel-ed-hotel-photo {
   width: 100%;
-  height: 195px;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 320px;
   object-fit: cover;
   display: block;
 }
@@ -1784,14 +1788,18 @@ th {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 10px 0 4px;
+  width: 100%;
+  margin: 10px 0 6px;
 }
 
 .vel-ed-pill-link {
+  flex: 1 1 0;
+  min-width: 110px;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(197, 155, 108, 0.55);
   background: rgba(128, 128, 128, 0.08);
