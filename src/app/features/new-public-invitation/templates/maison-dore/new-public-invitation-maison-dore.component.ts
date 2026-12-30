@@ -236,7 +236,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
       try {
         AOS.refresh();
       } catch (e) {}
-    }, 600);
+    }, 850);
   }
 
   skipIntro(): void {
