@@ -813,7 +813,7 @@
         </app-new-public-invitation-classic-vertical>
 
         <!-- PLANTILLA 2: SOBRE INTERACTIVO & CARDS -->
-        <app-new-public-invitation-envelope-cards *ngIf="isEnvelopeCardsTemplate()" [invitation]="templateInvitation!"
+        <app-new-public-invitation-envelope-cards (musicOnOpening)="playOpeningMusic()" *ngIf="isEnvelopeCardsTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [sending]="sending" [checkingGuest]="checkingGuest"
@@ -1075,7 +1075,7 @@
         </app-new-public-invitation-template-otro>
 
         <!-- PLANTILLA TEMÁTICA: LA MAISON DORÉE (ALTA COSTURA EDITORIAL) -->
-        <app-new-public-invitation-maison-dore *ngIf="isMaisonDoreTemplate()" [invitation]="templateInvitation!" [event]="event"
+        <app-new-public-invitation-maison-dore (musicOnOpening)="playOpeningMusic()" *ngIf="isMaisonDoreTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1098,7 +1098,7 @@
         </app-new-public-invitation-maison-dore>
 
         <!-- PLANTILLA TEMÁTICA: BODA VILLA PERLE -->
-        <app-new-public-invitation-boda-villa-perle *ngIf="isBodaVillaPerleTemplate()" [invitation]="templateInvitation!"
+        <app-new-public-invitation-boda-villa-perle (musicOnOpening)="playOpeningMusic()" *ngIf="isBodaVillaPerleTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1121,7 +1121,7 @@
         </app-new-public-invitation-boda-villa-perle>
 
         <!-- PLANTILLA TEMÁTICA: BODA TEATRO -->
-        <app-new-public-invitation-boda-teatro *ngIf="isBodaTeatroTemplate()" [invitation]="templateInvitation!" [event]="event"
+        <app-new-public-invitation-boda-teatro (musicOnOpening)="playOpeningMusic()" *ngIf="isBodaTeatroTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1144,7 +1144,7 @@
         </app-new-public-invitation-boda-teatro>
 
         <!-- PLANTILLA TEMÁTICA: BODA ELEGANZA -->
-        <app-new-public-invitation-boda-eleganza *ngIf="isBodaEleganzaTemplate()" [invitation]="templateInvitation!"
+        <app-new-public-invitation-boda-eleganza (musicOnOpening)="playOpeningMusic()" *ngIf="isBodaEleganzaTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1167,7 +1167,7 @@
         </app-new-public-invitation-boda-eleganza>
 
         <!-- PLANTILLA TEMÁTICA: BODA ROSAS -->
-        <app-new-public-invitation-boda-rosas *ngIf="isBodaRosasTemplate()" [invitation]="templateInvitation!" [event]="event"
+        <app-new-public-invitation-boda-rosas (musicOnOpening)="playOpeningMusic()" *ngIf="isBodaRosasTemplate()" [invitation]="templateInvitation!" [event]="event"
           [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"
@@ -1259,7 +1259,7 @@
         </app-new-public-invitation-xv-burgundy>
 
         <!-- PLANTILLA TEMÁTICA #20: JARDÍN IMPERIAL · L’ORANGERIE -->
-        <app-new-public-invitation-boda-jardin-imperial *ngIf="isBodaJardinImperialTemplate()" [invitation]="templateInvitation!"
+        <app-new-public-invitation-boda-jardin-imperial (musicOnOpening)="playOpeningMusic()" *ngIf="isBodaJardinImperialTemplate()" [invitation]="templateInvitation!"
           [event]="event" [countdown]="countdown" [verifiedGuest]="verifiedGuest" [publicAlbumAssets]="allAlbumAssets"
           [dedications]="dedications" [isPlayingMusic]="isPlayingMusic"
           [currentPlayingTrackUrl]="currentPlayingTrackUrl" [currentActiveSection]="currentActiveSection"

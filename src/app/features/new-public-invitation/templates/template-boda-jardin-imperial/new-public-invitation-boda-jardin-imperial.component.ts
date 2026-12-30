@@ -93,6 +93,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   @Input() guestAccessEmail = '';
 
   @Output('toggleMusic') toggleMusicOutput = new EventEmitter<void>();
+  @Output() musicOnOpening = new EventEmitter<void>();
   @Output('toggleSectionMusic') toggleSectionMusicOutput = new EventEmitter<string>();
   @Output('verifyGuestAccess') verifyGuestAccessOutput = new EventEmitter<{ email: string; phone: string }>();
   @Output('submitRsvp') submitRsvpOutput = new EventEmitter<void>();
@@ -390,7 +391,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   onOpenGatefold(): void {
     if (!this.requiresGuestValidation) {
       if (!this.isPlayingMusic && this.isSectionActive('music')) {
-        this.toggleMusicOutput.emit();
+        this.musicOnOpening.emit();
       }
       this.triggerGatefoldOpen();
       return;

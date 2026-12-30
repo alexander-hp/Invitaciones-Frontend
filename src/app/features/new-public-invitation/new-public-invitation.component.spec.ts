@@ -1,3 +1,4 @@
+import { fakeAsync, tick } from '@angular/core/testing';
 import { convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { draftPreviewUrl } from '../../core/draft-preview';
@@ -106,6 +107,87 @@ describe('NewPublicInvitationComponent public loading', () => {
     expect(component.showVisualMusicFallback()).toBeFalse();
   });
 
+  function musicPlayer() {
+    const component = new NewPublicInvitationComponent(route as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+    spyOnProperty(component, 'isEmbeddedOrPreview', 'get').and.returnValue(false);
+    component.invitation = { content: {
+      musicUrl: 'assets/general.mp3', sectionMusic: { story: 'assets/story.mp3' },
+      sectionMusicCues: { story: { startSeconds: 12, endSeconds: 25 } },
+      musicSettings: { sectionChangeMode: 'automatic' }
+    } } as any;
+    const audio = {
+      play: jasmine.createSpy().and.returnValue(Promise.resolve()),
+      pause: jasmine.createSpy(), load: jasmine.createSpy(), readyState: 1,
+      src: 'https://example.test/assets/general.mp3', currentTime: 32
+    };
+    (component as any).audioRef = audio;
+    component.currentPlayingTrackUrl = 'assets/general.mp3';
+    component.isPlayingMusic = true;
+    return { component, audio };
+  }
+
+  it('does not toggle music again on opening or override a pause or manual playback', () => {
+    const {component} = musicPlayer();
+    const play = spyOn(component, 'playTrackUrl');
+    spyOnProperty(component, 'requiresGuestValidation', 'get').and.returnValue(false);
+    component.playOpeningMusic();
+    component.isPlayingMusic = false;
+    component.invitation!.content.musicSettings!.playbackMode = 'manual';
+    component.playOpeningMusic();
+    expect(play).not.toHaveBeenCalled();
+    component.invitation!.content.musicSettings!.playbackMode = 'first_interaction';
+    component.playOpeningMusic();
+    expect(play).toHaveBeenCalledTimes(1);
+    component.isPlayingMusic = true;
+    component.toggleMusic();
+    component.playOpeningMusic();
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the general track position and skips transient sections', fakeAsync(() => {
+    const { component, audio } = musicPlayer();
+    component.onSectionFocusChange('story');
+    component.onSectionFocusChange('locations');
+    tick(500);
+    expect(audio.load).not.toHaveBeenCalled();
+    expect(audio.currentTime).toBe(32);
+    component.onSectionFocusChange('story');
+    tick(500);
+    expect(audio.src).toBe('assets/story.mp3');
+    expect(audio.currentTime).toBe(12);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+  }));
+
+  it('gives pause priority over a pending automatic switch and late play results', fakeAsync(() => {
+    const { component, audio } = musicPlayer();
+    component.onSectionFocusChange('story');
+    component.toggleMusic();
+    tick(500);
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(component.isPlayingMusic).toBeFalse();
+    component.toggleMusic();
+    tick(0);
+    expect(audio.src).toBe('assets/story.mp3');
+    component.playTrackUrl('assets/general.mp3', true);
+    component.toggleMusic();
+    tick(0);
+    expect(component.isPlayingMusic).toBeFalse();
+  }));
+
+  it('does not switch a manual track on pause or resume', fakeAsync(() => {
+    const { component, audio } = musicPlayer();
+    component.invitation!.content.musicSettings!.sectionChangeMode = 'manual';
+    component.onSectionFocusChange('story');
+    component.toggleMusic();
+    component.toggleMusic();
+    tick(500);
+    expect(audio.load).not.toHaveBeenCalled();
+    expect(audio.currentTime).toBe(32);
+    component.toggleSectionMusic('story');
+    tick(0);
+    expect(audio.currentTime).toBe(12);
+  }));
+
   it('preloads the configured YouTube track into the global player', () => {
     const component = new NewPublicInvitationComponent(route as any, {} as any, {} as any, {} as any, {} as any, {} as any);
     const container = document.createElement('div');
@@ -121,6 +203,16 @@ describe('NewPublicInvitationComponent public loading', () => {
     (component as any).createYouTubePlayer();
 
     expect(playerOptions.videoId).toBe('wC7IH002Ypk');
+    const player = (component as any).ytPlayer;
+    player.pauseVideo = jasmine.createSpy();
+    player.playVideo = jasmine.createSpy();
+    component.isPlayingMusic = true;
+    component.toggleMusic();
+    playerOptions.events.onStateChange({data: 1});
+    playerOptions.events.onStateChange({data: 0});
+    expect(component.isPlayingMusic).toBeFalse();
+    expect(player.pauseVideo).toHaveBeenCalled();
+    expect(player.playVideo).not.toHaveBeenCalled();
     container.remove();
     (window as any).YT = previousYt;
   });

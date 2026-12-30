@@ -60,6 +60,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   private isYtApiLoaded = false;
   private isYtReady = false;
   private pendingYtVideoId?: string;
+  private trackSection = 'hero';
+  private playbackId = 0;
+  private playbackPaused = false;
+  private sectionTimer?: ReturnType<typeof setTimeout>;
   private firstInteractionHandler?: (event: Event) => void;
   private suppressNextMusicClick = false;
   private suppressNextMusicClickTimer?: ReturnType<typeof setTimeout>;
@@ -575,44 +579,38 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     return isIframe || isPreview || isEditor || isPreviewId;
   }
 
+  private cancelSectionChange(): void {
+    if (this.sectionTimer !== undefined) clearTimeout(this.sectionTimer);
+    this.sectionTimer = undefined;
+  }
+
   private pauseAllAudio(): void {
-    if (this.audioRef && !this.audioRef.paused) {
-      try { this.audioRef.pause(); } catch { }
-    }
-    if (this.ytPlayer && this.isYtReady && typeof this.ytPlayer.pauseVideo === 'function') {
-      try { this.ytPlayer.pauseVideo(); } catch { }
-    }
+    this.cancelSectionChange();
+    this.playbackPaused = true;
+    this.playbackId++;
+    this.pendingYtVideoId = undefined;
+    this.spotifyPlayerVisible = false;
     this.isPlayingMusic = false;
+    this.audioRef?.pause();
+    if (this.isYtReady) this.ytPlayer?.pauseVideo?.();
   }
 
   private resumeAudio(): void {
     if (this.isEmbeddedOrPreview) return;
-    const currentUrl = this.currentPlayingTrackUrl || this.getAudioUrlForSection(this.currentActiveSection);
-    if (!currentUrl) return;
+    const url = this.currentPlayingTrackUrl || this.getAudioUrlForSection(this.currentActiveSection);
+    if (url) this.playTrackUrl(url, true, this.trackSection);
+  }
 
-    const ytId = this.extractYouTubeVideoId(currentUrl);
-    if (ytId && this.ytPlayer && this.isYtReady && typeof this.ytPlayer.playVideo === 'function') {
-      try {
-        this.ytPlayer.playVideo();
-        this.isPlayingMusic = true;
-      } catch {
-        this.isPlayingMusic = false;
-      }
-      return;
-    }
-
-    if (this.isSpotifyUrl(currentUrl)) {
-      this.isPlayingMusic = true;
-      return;
-    }
-
-    if (this.audioRef) {
-      this.audioRef.play().then(() => {
-        this.isPlayingMusic = true;
-      }).catch(() => {
-        this.isPlayingMusic = false;
-      });
-    }
+  private startHtmlAudio(): void {
+    const audio = this.audioRef;
+    if (!audio) return;
+    const id = this.playbackId;
+    // A previous play() may settle after the guest paused or chose another track.
+    audio.play().then(() => {
+      if (id === this.playbackId) this.isPlayingMusic = true;
+    }).catch(() => {
+      if (id === this.playbackId) this.isPlayingMusic = false;
+    });
   }
 
   load(): void {
@@ -1042,7 +1040,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (this.requiresGuestValidation && !this.verifiedGuest) return;
     this.firstInteractionHandler = (event: Event) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('.nw-pub-audio-btn, [aria-label*="música"], [aria-label*="Música"]')) return;
+      if (target?.closest('[class*="audio-btn"], [class*="music-btn"], .vel-smp-wrap, [aria-label*="música" i]')) return;
       this.removeFirstInteractionPlayback();
       const url = this.getAudioUrlForSection(this.currentActiveSection);
       if (url && !this.isPlayingMusic) this.playTrackUrl(url, true, this.currentActiveSection);
@@ -1150,21 +1148,28 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         events: {
           onReady: () => {
             this.isYtReady = true;
-            if (this.pendingYtVideoId) {
-              const vid = this.pendingYtVideoId;
-              this.pendingYtVideoId = undefined;
-              this.playYouTubeVideo(vid, true);
-            } else if (initialVideoId && this.shouldAutoplayMusic()) {
-              this.playYouTubeVideo(initialVideoId, true, this.currentActiveSection);
+            if (this.playbackPaused) return;
+            const activeId = this.extractYouTubeVideoId(this.currentPlayingTrackUrl);
+            const pending = this.pendingYtVideoId;
+            this.pendingYtVideoId = undefined;
+            if (activeId && (pending === activeId || (initialVideoId === activeId && this.shouldAutoplayMusic()))) {
+              this.playYouTubeVideo(activeId, true, this.trackSection);
             }
           },
           onStateChange: (event: any) => {
+            const activeId = this.extractYouTubeVideoId(this.currentPlayingTrackUrl);
+            if (this.playbackPaused || !activeId) {
+              if (event.data === 1) this.ytPlayer?.pauseVideo?.();
+              return;
+            }
+            const reportedId = event.target?.getVideoData?.()?.video_id;
+            if (reportedId && reportedId !== activeId) return;
             if (event.data === 1) {
               this.isPlayingMusic = true;
             } else if (event.data === 2) {
               this.isPlayingMusic = false;
             } else if (event.data === 0) {
-              const cue = this.getMusicCue(this.currentActiveSection);
+              const cue = this.getMusicCue(this.trackSection);
               if (cue.loop && this.ytPlayer && typeof this.ytPlayer.seekTo === 'function') {
                 this.ytPlayer.seekTo(cue.startSeconds || 0, true);
                 this.ytPlayer.playVideo();
@@ -1174,7 +1179,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
             }
           },
           onError: () => {
-            this.isPlayingMusic = false;
+            if (this.extractYouTubeVideoId(this.currentPlayingTrackUrl)) this.isPlayingMusic = false;
           }
         }
       });
@@ -1214,16 +1219,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     const targetUrl = this.getSectionSpecificMusicUrl(sectionKey) || this.getAudioUrlForSection(sectionKey);
     if (!targetUrl) return;
 
+    this.removeFirstInteractionPlayback();
     this.currentActiveSection = sectionKey;
-
     if (this.isPlayingMusic && this.currentPlayingTrackUrl === targetUrl) {
-      const ytId = this.extractYouTubeVideoId(targetUrl);
-      if (ytId && this.ytPlayer && this.isYtReady && typeof this.ytPlayer.pauseVideo === 'function') {
-        this.ytPlayer.pauseVideo();
-      } else if (this.audioRef) {
-        this.audioRef.pause();
-      }
-      this.isPlayingMusic = false;
+      this.pauseAllAudio();
       return;
     }
 
@@ -1264,16 +1263,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
     this.audioRef = new Audio(initialUrl);
     this.configureHtmlAudio('hero', true);
-    this.audioRef.onerror = () => {
-      this.isPlayingMusic = false;
-    };
-    if (this.shouldAutoplayMusic()) {
-      this.audioRef.play().then(() => {
-        this.isPlayingMusic = true;
-      }).catch(() => {
-        this.isPlayingMusic = false;
-      });
-    }
+    if (this.shouldAutoplayMusic()) this.startHtmlAudio();
   }
 
   private setupSectionObserver(): void {
@@ -1298,60 +1288,62 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   onSectionFocusChange(sectionKey: string): void {
-    if (this.isEmbeddedOrPreview) return;
-    if (!this.invitation || !this.isPlayingMusic) return;
+    this.cancelSectionChange();
+    this.currentActiveSection = sectionKey;
+    if (this.isEmbeddedOrPreview || !this.invitation || !this.isPlayingMusic) return;
     if (this.getMusicSettings().sectionChangeMode === 'manual') return;
-    const targetUrl = this.getAudioUrlForSection(sectionKey);
-    if (targetUrl) this.playTrackUrl(targetUrl, false, sectionKey);
+    const url = this.getAudioUrlForSection(sectionKey);
+    if (!url || url === this.currentPlayingTrackUrl) return;
+    // Ignore transient sections during a swipe and give a pause gesture priority.
+    this.sectionTimer = setTimeout(() => {
+      this.sectionTimer = undefined;
+      if (this.isPlayingMusic && this.currentActiveSection === sectionKey) {
+        this.playTrackUrl(url, false, sectionKey);
+      }
+    }, 250);
   }
 
-  playTrackUrl(url: string, forcePlay: boolean = false, sectionKey = this.currentActiveSection): void {
-    if (!url) return;
+  playTrackUrl(url: string, forcePlay = false, sectionKey = this.currentActiveSection): void {
+    if (!url || this.invitation?.content?.sectionSettings?.backgroundMusic === false) return;
+    this.cancelSectionChange();
+    const sameTrack = this.currentPlayingTrackUrl === url;
+    if (!forcePlay && (sameTrack || !this.isPlayingMusic)) return;
+    this.playbackId++;
+    this.playbackPaused = false;
+    this.pendingYtVideoId = undefined;
+    if (!sameTrack) this.trackSection = sectionKey;
     this.currentPlayingTrackUrl = url;
 
     const ytId = this.extractYouTubeVideoId(url);
     if (ytId) {
       this.spotifyPlayerVisible = false;
-      if (this.audioRef) {
-        this.audioRef.pause();
+      this.audioRef?.pause();
+      if (sameTrack && this.isYtReady && this.ytPlayer?.getVideoData?.()?.video_id === ytId) {
+        this.ytPlayer.playVideo();
+      } else {
+        this.playYouTubeVideo(ytId, true, this.trackSection);
       }
-      this.playYouTubeVideo(ytId, forcePlay, sectionKey);
       return;
     }
 
-
-    if (this.isSpotifyUrl(url)) {
-      if (this.audioRef) this.audioRef.pause();
-      if (this.ytPlayer && this.isYtReady && typeof this.ytPlayer.pauseVideo === 'function') this.ytPlayer.pauseVideo();
-      this.spotifyPlayerVisible = forcePlay || this.spotifyPlayerVisible;
-      this.isPlayingMusic = this.spotifyPlayerVisible;
+    if (this.isYtReady) this.ytPlayer?.pauseVideo?.();
+    this.spotifyPlayerVisible = this.isSpotifyUrl(url);
+    if (this.spotifyPlayerVisible) {
+      this.audioRef?.pause();
+      this.isPlayingMusic = true;
       return;
     }
 
-    this.spotifyPlayerVisible = false;
-
-    if (this.ytPlayer && this.isYtReady && typeof this.ytPlayer.pauseVideo === 'function') {
-      this.ytPlayer.pauseVideo();
-    }
-
+    const reset = !sameTrack || !this.audioRef;
     if (!this.audioRef) {
       this.audioRef = new Audio(url);
-      this.audioRef.onerror = () => { this.isPlayingMusic = false; };
-    } else if (this.audioRef.src !== url) {
+    } else if (!sameTrack) {
       this.audioRef.pause();
       this.audioRef.src = url;
       this.audioRef.load();
     }
-    this.configureHtmlAudio(sectionKey, true);
-
-    const shouldPlay = forcePlay || this.isPlayingMusic;
-    if (shouldPlay) {
-      this.audioRef.play().then(() => {
-        this.isPlayingMusic = true;
-      }).catch(() => {
-        this.isPlayingMusic = false;
-      });
-    }
+    if (reset) this.configureHtmlAudio(this.trackSection, true);
+    this.startHtmlAudio();
   }
 
   private configureHtmlAudio(sectionKey: string, resetPosition: boolean): void {
@@ -1365,66 +1357,38 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     };
     if (this.audioRef.readyState >= 1) seekToStart();
     else this.audioRef.onloadedmetadata = seekToStart;
-    this.audioRef.ontimeupdate = () => {
-      if (!this.audioRef || cue.endSeconds === undefined || this.audioRef.currentTime < cue.endSeconds) return;
-      if (cue.loop) {
-        this.audioRef.currentTime = cue.startSeconds || 0;
-        void this.audioRef.play();
-      } else {
-        this.audioRef.pause();
-        this.isPlayingMusic = false;
-      }
+    const url = this.currentPlayingTrackUrl;
+    const finished = () => {
+      if (url === this.currentPlayingTrackUrl) this.isPlayingMusic = false;
     };
-    this.audioRef.onended = () => { if (!cue.loop) this.isPlayingMusic = false; };
+    this.audioRef.onerror = finished;
+    this.audioRef.ontimeupdate = () => {
+      if (url !== this.currentPlayingTrackUrl || this.playbackPaused || !this.audioRef ||
+          cue.endSeconds === undefined || this.audioRef.currentTime < cue.endSeconds) return;
+      this.audioRef.currentTime = cue.startSeconds || 0;
+      if (cue.loop) this.startHtmlAudio();
+      else this.pauseAllAudio();
+    };
+    this.audioRef.onended = () => { if (!cue.loop) finished(); };
+  }
+
+  playOpeningMusic(): void {
+    if (this.playbackPaused || this.isPlayingMusic || this.pendingYtVideoId || this.isEmbeddedOrPreview) return;
+    if (this.getMusicSettings().playbackMode === 'manual' || (this.requiresGuestValidation && !this.verifiedGuest)) return;
+    const url = this.getAudioUrlForSection(this.currentActiveSection);
+    if (url) this.playTrackUrl(url, true);
   }
 
   toggleMusic(): void {
-    const targetUrl = this.getAudioUrlForSection(this.currentActiveSection) || this.invitation?.content.musicUrl || '';
-    if (!targetUrl) return;
     this.removeFirstInteractionPlayback();
-    if (this.currentPlayingTrackUrl !== targetUrl) {
-      this.playTrackUrl(targetUrl, true, this.currentActiveSection);
+    if (this.isPlayingMusic || this.pendingYtVideoId) {
+      this.pauseAllAudio();
       return;
     }
-
-    const ytId = this.extractYouTubeVideoId(targetUrl);
-    if (ytId) {
-      if (!this.isYtReady || !this.ytPlayer) {
-        this.playTrackUrl(targetUrl, true);
-        return;
-      }
-      if (this.isPlayingMusic) {
-        this.ytPlayer.pauseVideo();
-        this.isPlayingMusic = false;
-      } else {
-        this.ytPlayer.playVideo();
-      }
-      return;
-    }
-
-    if (this.isSpotifyUrl(targetUrl)) {
-      this.spotifyPlayerVisible = !this.spotifyPlayerVisible;
-      this.isPlayingMusic = this.spotifyPlayerVisible;
-      return;
-    }
-
-    if (!this.audioRef && targetUrl) {
-      this.playTrackUrl(targetUrl, true);
-      return;
-    }
-    if (!this.audioRef) return;
-
-    if (this.isPlayingMusic) {
-      this.audioRef.pause();
-      this.isPlayingMusic = false;
-    } else {
-      this.audioRef.play().then(() => {
-        this.isPlayingMusic = true;
-      }).catch(() => {
-        this.showToast('Haz clic de nuevo para reproducir la música.');
-        this.isPlayingMusic = false;
-      });
-    }
+    const manual = this.getMusicSettings().sectionChangeMode === 'manual';
+    const target = (manual && this.currentPlayingTrackUrl) ||
+      this.getAudioUrlForSection(this.currentActiveSection) || this.currentPlayingTrackUrl;
+    if (target) this.playTrackUrl(target, true);
   }
 
   activateMusicOnPointerDown(event: PointerEvent): void {

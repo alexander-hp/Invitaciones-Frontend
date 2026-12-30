@@ -69,6 +69,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   @Input() guestAccessEmail = '';
 
   @Output('toggleMusic') toggleMusicOutput = new EventEmitter<void>();
+  @Output() musicOnOpening = new EventEmitter<void>();
   @Output('toggleSectionMusic') toggleSectionMusicOutput = new EventEmitter<string>();
   @Output('verifyGuestAccess') verifyGuestAccessOutput = new EventEmitter<{ email: string; phone: string }>();
   @Output('submitRsvp') submitRsvpOutput = new EventEmitter<void>();
@@ -189,7 +190,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
     // Emite inicio de música de fondo
     if (!this.isPlayingMusic) {
-      this.toggleMusicOutput.emit();
+      this.musicOnOpening.emit();
     }
 
     const envVid = this.envelopeVideoRef?.nativeElement;
@@ -246,7 +247,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
     if (introVid) introVid.pause();
     this.finishOpening();
     if (!this.isPlayingMusic) {
-      this.toggleMusicOutput.emit();
+      this.musicOnOpening.emit();
     }
   }
 

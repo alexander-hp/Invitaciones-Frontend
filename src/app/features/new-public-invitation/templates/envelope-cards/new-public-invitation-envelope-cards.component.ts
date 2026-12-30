@@ -66,6 +66,7 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
   @Input() allowDedicationsEnabled = true;
 
   @Output() toggleMusic = new EventEmitter<void>();
+  @Output() musicOnOpening = new EventEmitter<void>();
   @Output() verifyGuestAccess = new EventEmitter<{ email: string; phone: string }>();
   @Output() submitRsvp = new EventEmitter<void>();
   @Output() submitDedication = new EventEmitter<{ publicName: string; message: string; type?: string }>();
@@ -214,7 +215,7 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
     setTimeout(() => {
       this.envelopeOpened = true;
       this.isOpeningEnvelope = false;
-      this.toggleMusic.emit();
+      this.musicOnOpening.emit();
     }, 800);
   }
 
