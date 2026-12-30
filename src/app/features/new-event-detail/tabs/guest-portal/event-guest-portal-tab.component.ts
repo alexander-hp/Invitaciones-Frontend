@@ -318,7 +318,7 @@ export class EventGuestPortalTabComponent implements OnInit, OnChanges {
     const id = this.targetEventId;
     if (!id || this.creating) return;
     this.creating = true;
-    const days = Math.min(90, Math.max(1, Number(this.createForm.days || 30)));
+    const days = Math.min(365, Math.max(1, Number(this.createForm.days || 30)));
     const label = this.createForm.label.trim() || 'Portal de Invitados del Evento';
 
     this.api.createEventAccessLink(id, {
