@@ -628,7 +628,7 @@
           <div class="sub-header">
             <span class="tag">Fiesta de Gala</span>
             <h3>Peticiones de Música para la Fiesta</h3>
-            <p>Peticiones enviadas: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></p>
+            <p *ngIf="!isSectionActive('rsvp') || verifiedGuest">Peticiones enviadas: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></p>
           </div>
 
           <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>

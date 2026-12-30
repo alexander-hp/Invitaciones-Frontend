@@ -469,10 +469,32 @@
 
   <div class="md-divider" *ngIf="invitation?.content?.sectionSettings?.lodging !== false"></div>
 
+  <!-- ==================== 11b. GALERÍA FOTOGRÁFICA ==================== -->
+  <section *ngIf="invitation?.content?.gallery?.length && invitation?.content?.sectionSettings?.gallery !== false"
+           class="md-welcome-section"
+           id="gallery"
+           data-section-key="gallery">
+    <div class="md-module-card" data-aos="fade-up" style="max-width: 920px;">
+      <h2 class="md-section-title">Galería</h2>
+      <p class="md-section-subtitle">Nuestros momentos especiales</p>
+      <div class="md-album-grid" style="margin-top: 22px;">
+        <img *ngFor="let img of invitation?.content?.gallery"
+             [src]="img"
+             alt="Foto de galería"
+             class="md-album-thumb"
+             loading="lazy"
+             (click)="openLightboxOutput.emit(img)" />
+      </div>
+    </div>
+  </section>
+
+  <div class="md-divider" *ngIf="invitation?.content?.gallery?.length && invitation?.content?.sectionSettings?.gallery !== false"></div>
+
   <!-- ==================== 12. MESA DE REGALOS & SOBRE DIGITAL ==================== -->
   <section *ngIf="invitation?.content?.sectionSettings?.digitalEnvelope !== false || invitation?.content?.sectionSettings?.giftRegistry !== false"
            class="md-gifts-section"
-           id="gifts">
+           id="gifts"
+           data-section-key="giftRegistry">
     <div class="md-gifts-card" data-aos="fade-up">
       <!-- Jarrones y soportes de flores a los lados -->
       <img [src]="assetBaseUrl + 'flower-stand-BmJQHDXB.png'" alt="" style="position: absolute; top: -20px; left: -20px; width: 100px; pointer-events: none;" />
@@ -480,7 +502,16 @@
 
       <h2 class="md-section-title">Regalos</h2>
       <p *ngIf="invitation?.content?.giftSettings?.introText" class="md-card-details" style="max-width: 500px; margin: 0 auto 14px; font-style: italic;">{{ invitation?.content?.giftSettings?.introText }}</p>
-      <p class="md-card-details" style="max-width: 500px; margin: 0 auto 24px; font-style: italic;">
+
+      <div *ngIf="invitation?.content?.sectionSettings?.giftRegistry !== false && invitation?.content?.giftRegistry?.length" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 18px 0 24px;">
+        <div *ngFor="let reg of invitation?.content?.giftRegistry" style="padding: 16px; border: 1px solid var(--md-border, rgba(212,175,55,0.3)); border-radius: 12px; text-align: center; background: rgba(255,255,255,0.03);">
+          <h4 class="md-card-title" style="font-size: 1.1rem; margin: 0 0 6px;">{{ reg.title || reg.label || reg.store || 'Mesa de Regalos' }}</h4>
+          <p *ngIf="reg.note" class="md-card-details" style="font-size: 0.9rem; margin: 0 0 12px;">{{ reg.note }}</p>
+          <a *ngIf="reg.url" [href]="reg.url" target="_blank" rel="noopener noreferrer" class="md-btn-outline" style="font-size: 0.78rem; padding: 8px 16px;">Ver Mesa</a>
+        </div>
+      </div>
+
+      <p *ngIf="invitation?.content?.sectionSettings?.digitalEnvelope !== false" class="md-card-details" style="max-width: 500px; margin: 0 auto 24px; font-style: italic;">
         {{ invitation?.content?.digitalEnvelope?.note || 'Tu presencia es nuestro mejor regalo. Si deseas hacernos un obsequio en efectivo, te dejamos nuestros datos bancarios:' }}
       </p>
 
@@ -552,12 +583,16 @@
 
   <!-- ==================== 14. MÓDULOS DEL SISTEMA: ÁLBUM, DEDICATORIAS & DJ ==================== -->
   <!-- Álbum Interactivo de Invitados -->
-  <section *ngIf="invitation?.content?.sectionSettings?.guestAlbum" class="md-welcome-section">
+  <section *ngIf="invitation?.content?.sectionSettings?.guestAlbum !== false && invitation?.content?.privateAlbumEnabled" class="md-welcome-section" data-section-key="guestAlbum">
     <div class="md-module-card" data-aos="fade-up">
       <h3 class="md-card-title">Álbum de Invitados</h3>
       <p class="md-card-badge">Comparte tus mejores fotos del evento</p>
 
-      <div style="margin: 20px 0;">
+      <div *ngIf="invitation?.content?.sectionSettings?.rsvp !== false && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:14px auto;max-width:480px;font-size:0.9rem;">
+        Confirma tu asistencia primero para subir fotos al álbum.
+      </div>
+
+      <div *ngIf="invitation?.content?.sectionSettings?.rsvp === false || verifiedGuest" style="margin: 20px 0;">
         <label class="md-btn-outline" style="cursor: pointer;">
           📷 Subir una Foto
           <input type="file" accept="image/*" (change)="onFileSelected($event)" style="display: none;" />
@@ -575,14 +610,19 @@
   </section>
 
   <!-- Libro de Firmas y Dedicatorias -->
-  <section *ngIf="invitation?.content?.sectionSettings?.dedications" class="md-welcome-section">
+  <section *ngIf="invitation?.content?.sectionSettings?.dedications !== false" class="md-welcome-section" data-section-key="dedications">
     <div class="md-module-card" data-aos="fade-up">
       <h3 class="md-card-title">Libro de Dedicatorias</h3>
       <p class="md-card-badge">Deja tus felicitaciones a los festejados</p>
 
-      <div style="margin-top: 20px;">
-        <input type="text" class="md-input" [(ngModel)]="dedication.publicName" placeholder="Tu nombre" style="margin-bottom: 10px;" />
+      <div *ngIf="invitation?.content?.sectionSettings?.rsvp !== false && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:14px auto;max-width:480px;font-size:0.9rem;">
+        Confirma tu asistencia primero para dejar una dedicatoria.
+      </div>
+
+      <div *ngIf="invitation?.content?.sectionSettings?.rsvp === false || verifiedGuest" style="margin-top: 20px;">
+        <input type="text" class="md-input" [(ngModel)]="dedication.publicName" [placeholder]="verifiedGuest?.name || 'Tu nombre'" style="margin-bottom: 10px;" />
         <textarea class="md-textarea" rows="2" [(ngModel)]="dedication.message" placeholder="Tu mensaje o felicitación..."></textarea>
+        <p *ngIf="dedicationMessage" style="margin: 8px 0 0; font-size: 0.9rem; color: var(--md-gold, #c59b6c);">{{ dedicationMessage }}</p>
         <button type="button" class="md-submit-btn" style="margin-top: 12px;" (click)="sendDedication()">
           Publicar Mensaje
         </button>
@@ -598,28 +638,41 @@
   </section>
 
   <!-- Canciones para el DJ -->
-  <section *ngIf="event?.externalContent?.songRequestSettings?.enabled" class="md-welcome-section">
+  <section *ngIf="invitation?.content?.sectionSettings?.songRequests !== false" class="md-welcome-section" data-section-key="songRequests">
     <div class="md-module-card" data-aos="fade-up">
       <h3 class="md-card-title">Pide tu Canción al DJ</h3>
       <p class="md-card-badge">¿Qué canción no puede faltar en la fiesta?</p>
 
-      <div style="margin-top: 16px;">
+      <div *ngIf="invitation?.content?.sectionSettings?.rsvp !== false && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:14px auto;max-width:480px;font-size:0.9rem;">
+        Confirma tu asistencia primero para sugerir canciones al DJ.
+      </div>
+
+      <div *ngIf="invitation?.content?.sectionSettings?.rsvp === false || verifiedGuest" style="margin-top: 16px;">
         <input type="text"
                class="md-input"
                [(ngModel)]="songSearchQuery"
                (input)="onSongSearchInput()"
                placeholder="Busca por título o artista..." />
-      </div>
 
-      <div *ngIf="songSearchResults?.length" style="margin-top: 14px; text-align: left;">
-        <div *ngFor="let song of songSearchResults"
-             (click)="onSelectSong(song)"
-             style="padding: 10px; border-bottom: 1px solid var(--md-border); cursor: pointer; display: flex; align-items: center; gap: 10px;">
-          <img [src]="song.thumbnailUrl" alt="" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover;" />
-          <div>
-            <strong style="font-family: var(--md-font-display); font-size: 0.95rem;">{{ song.title }}</strong>
-            <p style="margin: 0; font-size: 0.85rem; color: var(--md-muted);">{{ song.artist }}</p>
+        <div *ngIf="songSearchResults?.length" style="margin-top: 14px; text-align: left;">
+          <div *ngFor="let song of songSearchResults"
+               (click)="onSelectSong(song)"
+               style="padding: 10px; border-bottom: 1px solid var(--md-border); cursor: pointer; display: flex; align-items: center; gap: 10px;">
+            <img [src]="song.thumbnailUrl" alt="" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover;" />
+            <div>
+              <strong style="font-family: var(--md-font-display); font-size: 0.95rem;">{{ song.title }}</strong>
+              <p style="margin: 0; font-size: 0.85rem; color: var(--md-muted);">{{ song.artist }}</p>
+            </div>
           </div>
+        </div>
+
+        <div style="margin-top: 12px; display: grid; gap: 8px;">
+          <input type="text" class="md-input" [(ngModel)]="songRequest.title" placeholder="Título de la canción *" />
+          <input type="text" class="md-input" [(ngModel)]="songRequest.artist" placeholder="Artista" />
+          <p *ngIf="songRequestMessage" style="margin: 4px 0 0; font-size: 0.9rem; color: var(--md-gold, #c59b6c);">{{ songRequestMessage }}</p>
+          <button type="button" class="md-submit-btn" [disabled]="songRequestSending || !songRequest.title.trim()" (click)="requestSongOutput.emit()">
+            {{ songRequestSending ? 'Enviando...' : 'Sugerir al DJ' }}
+          </button>
         </div>
       </div>
     </div>

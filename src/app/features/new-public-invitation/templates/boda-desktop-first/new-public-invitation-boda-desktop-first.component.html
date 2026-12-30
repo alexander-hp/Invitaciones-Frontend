@@ -298,41 +298,80 @@
 
       <!-- 5. ITINERARIO & DRESS CODE SPREAD -->
       <div class="bdf-grid-2col">
-        <!-- ITINERARIO TIMELINE -->
-        <section *ngIf="invitation.content.itinerary?.length && isSectionActive('itinerary')"
-          class="bdf-section" data-section-key="itinerary" data-aos="fade-right">
-          <div class="bdf-editorial-card">
-            <span class="bdf-tagline">Minuto a Minuto</span>
-            <h2 class="bdf-section-heading">Itinerario</h2>
-            <div class="bdf-gold-line"></div>
+        <!-- COLUMNA IZQUIERDA: ITINERARIO + ENVÍA UN SOBRE -->
+        <div class="bdf-col-stack">
+          <!-- ITINERARIO TIMELINE -->
+          <section *ngIf="invitation.content.itinerary?.length && isSectionActive('itinerary')"
+            class="bdf-section" data-section-key="itinerary" data-aos="fade-right">
+            <div class="bdf-editorial-card">
+              <span class="bdf-tagline">Minuto a Minuto</span>
+              <h2 class="bdf-section-heading">Itinerario</h2>
+              <div class="bdf-gold-line"></div>
 
-            <div class="bdf-timeline-flow">
-              <div *ngFor="let item of invitation.content.itinerary" class="bdf-timeline-row">
-                <div class="time-col">
-                  <span class="time-text">{{ item.time }}</span>
-                </div>
-                <div class="icon-col">
-                  <div class="icon-circle">
-                    <ng-container [ngSwitch]="getItineraryIconKey(item.title)">
-                      <svg *ngSwitchCase="'church'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M7 8h10"></path></svg>
-                      <svg *ngSwitchCase="'cocktail'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8m-4 0v-7l7-9H5l7 9v7"></path></svg>
-                      <svg *ngSwitchCase="'dinner'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2v20M6 2v20M2 7h8a4 4 0 0 1-4 4V2"></path></svg>
-                      <svg *ngSwitchCase="'party'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                      <svg *ngSwitchCase="'toast'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8m-4 0v-7l7-9H5l7 9v7"></path><path d="M12 2v2"></path></svg>
-                      <svg *ngSwitchDefault viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    </ng-container>
+              <div class="bdf-timeline-flow">
+                <div *ngFor="let item of invitation.content.itinerary" class="bdf-timeline-row">
+                  <div class="time-col">
+                    <span class="time-text">{{ item.time }}</span>
                   </div>
-                </div>
-                <div class="content-col">
-                  <h4 class="title">{{ item.title }}</h4>
-                  <p *ngIf="item.description" class="desc">{{ item.description }}</p>
+                  <div class="icon-col">
+                    <div class="icon-circle">
+                      <ng-container [ngSwitch]="getItineraryIconKey(item.title)">
+                        <svg *ngSwitchCase="'church'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M7 8h10"></path></svg>
+                        <svg *ngSwitchCase="'cocktail'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8m-4 0v-7l7-9H5l7 9v7"></path></svg>
+                        <svg *ngSwitchCase="'dinner'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2v20M6 2v20M2 7h8a4 4 0 0 1-4 4V2"></path></svg>
+                        <svg *ngSwitchCase="'party'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg *ngSwitchCase="'toast'" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8m-4 0v-7l7-9H5l7 9v7"></path><path d="M12 2v2"></path></svg>
+                        <svg *ngSwitchDefault viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      </ng-container>
+                    </div>
+                  </div>
+                  <div class="content-col">
+                    <h4 class="title">{{ item.title }}</h4>
+                    <p *ngIf="item.description" class="desc">{{ item.description }}</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- DRESS CODE & SOBRE DIGITAL EN COLUMNA PARALELA -->
+          <!-- SOBRE DIGITAL / TRANSFERENCIAS (DEBAJO DE ITINERARIO) -->
+          <section *ngIf="invitation.content.giftSettings?.showEnvelope !== false && isSectionActive('digitalEnvelope') && (invitation.content.digitalEnvelope?.bank || invitation.content.digitalEnvelope?.clabe || invitation.content.digitalEnvelope?.account || invitation.content.digitalEnvelope?.qrImageUrl || invitation.content.digitalEnvelope?.note)"
+            class="bdf-section" data-section-key="digitalEnvelope" data-aos="fade-right">
+            <div class="bdf-editorial-card">
+              <span class="bdf-tagline">Muestra de Cariño</span>
+              <h2 class="bdf-section-heading">Envía un Sobre</h2>
+              <div class="bdf-gold-line"></div>
+
+              <div class="bdf-bank-details-deck">
+                <p *ngIf="invitation.content.digitalEnvelope?.bank"><strong>Banco:</strong> {{ invitation.content.digitalEnvelope?.bank }}</p>
+                <p *ngIf="invitation.content.digitalEnvelope?.holder"><strong>Beneficiario:</strong> {{ invitation.content.digitalEnvelope?.holder }}</p>
+
+                <div *ngIf="invitation.content.digitalEnvelope?.account" class="bdf-copy-row">
+                  <span><strong>Cuenta:</strong> {{ invitation.content.digitalEnvelope?.account }}</span>
+                  <button type="button" class="bdf-copy-btn" (click)="copyText(invitation.content.digitalEnvelope?.account || '', 'account')">
+                    {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
+                  </button>
+                </div>
+
+                <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="bdf-copy-row">
+                  <span><strong>CLABE:</strong> {{ invitation.content.digitalEnvelope?.clabe }}</span>
+                  <button type="button" class="bdf-copy-btn" (click)="copyText(invitation.content.digitalEnvelope?.clabe || '', 'clabe')">
+                    {{ copiedClabe ? '¡Copiado!' : 'Copiar CLABE' }}
+                  </button>
+                </div>
+
+                <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="bdf-bank-qr-box" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
+                  <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="bdf-bank-qr-img">
+                  <span class="bdf-hint">Clic para ver QR ampliado</span>
+                </div>
+
+                <p *ngIf="invitation.content.digitalEnvelope?.note" class="bdf-bank-note">{{ invitation.content.digitalEnvelope?.note }}</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- COLUMNA DERECHA: CÓDIGO DE VESTIMENTA -->
         <div class="bdf-col-stack">
           <section *ngIf="(invitation.content.dressCode || invitation.content.dressCodeOptions?.length) && isSectionActive('dressCode')"
             class="bdf-section" data-section-key="dressCode" data-aos="fade-left">
@@ -366,42 +405,6 @@
                     <p *ngIf="opt.description">{{ opt.description }}</p>
                   </div>
                 </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- SOBRE DIGITAL / TRANSFERENCIAS -->
-          <section *ngIf="invitation.content.giftSettings?.showEnvelope !== false && isSectionActive('digitalEnvelope') && (invitation.content.digitalEnvelope?.bank || invitation.content.digitalEnvelope?.clabe || invitation.content.digitalEnvelope?.account || invitation.content.digitalEnvelope?.qrImageUrl || invitation.content.digitalEnvelope?.note)"
-            class="bdf-section" data-section-key="digitalEnvelope" data-aos="fade-left">
-            <div class="bdf-editorial-card">
-              <span class="bdf-tagline">Muestra de Cariño</span>
-              <h2 class="bdf-section-heading">Lluvia de Sobres</h2>
-              <div class="bdf-gold-line"></div>
-
-              <div class="bdf-bank-details-deck">
-                <p *ngIf="invitation.content.digitalEnvelope?.bank"><strong>Banco:</strong> {{ invitation.content.digitalEnvelope?.bank }}</p>
-                <p *ngIf="invitation.content.digitalEnvelope?.holder"><strong>Beneficiario:</strong> {{ invitation.content.digitalEnvelope?.holder }}</p>
-
-                <div *ngIf="invitation.content.digitalEnvelope?.account" class="bdf-copy-row">
-                  <span><strong>Cuenta:</strong> {{ invitation.content.digitalEnvelope?.account }}</span>
-                  <button type="button" class="bdf-copy-btn" (click)="copyText(invitation.content.digitalEnvelope?.account || '', 'account')">
-                    {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                  </button>
-                </div>
-
-                <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="bdf-copy-row">
-                  <span><strong>CLABE:</strong> {{ invitation.content.digitalEnvelope?.clabe }}</span>
-                  <button type="button" class="bdf-copy-btn" (click)="copyText(invitation.content.digitalEnvelope?.clabe || '', 'clabe')">
-                    {{ copiedClabe ? '¡Copiado!' : 'Copiar CLABE' }}
-                  </button>
-                </div>
-
-                <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="bdf-bank-qr-box" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
-                  <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="bdf-bank-qr-img">
-                  <span class="bdf-hint">Clic para ver QR ampliado</span>
-                </div>
-
-                <p *ngIf="invitation.content.digitalEnvelope?.note" class="bdf-bank-note">{{ invitation.content.digitalEnvelope?.note }}</p>
               </div>
             </div>
           </section>
@@ -612,12 +615,12 @@
 
           <!-- PETICIONES AL DJ -->
           <section *ngIf="isSectionActive('songRequests')" class="bdf-section" data-section-key="songRequests" data-aos="fade-left">
-            <div class="bdf-editorial-card" *ngIf="!isSectionActive('rsvp') || verifiedGuest">
+            <div class="bdf-editorial-card">
               <span class="bdf-tagline">Pista de Baile</span>
               <h2 class="bdf-section-heading">Peticiones al DJ</h2>
               <div class="bdf-gold-line"></div>
 
-              <div class="bdf-dj-status-deck">
+              <div class="bdf-dj-status-deck" *ngIf="!isSectionActive('rsvp') || verifiedGuest">
                 <span>Peticiones: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></span>
                 <span *ngIf="requireSongApproval" class="status warning">Requiere validación del DJ</span>
                 <span *ngIf="!requireSongApproval" class="status success">Directo a la playlist</span>
