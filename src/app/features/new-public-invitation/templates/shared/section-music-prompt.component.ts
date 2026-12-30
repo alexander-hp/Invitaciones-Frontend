@@ -88,8 +88,14 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
   anchorStyle: Record<string, string> = { bottom: '74px', right: '20px', top: 'auto' };
 
   private rafId = 0;
+  private clickTimer?: ReturnType<typeof setTimeout>;
   private dismissedSections = new Set<string>();
   private boundOnScroll = () => this.scheduleDetect();
+  private boundOnInteract = () => {
+    this.scheduleDetect();
+    if (this.clickTimer) clearTimeout(this.clickTimer);
+    this.clickTimer = setTimeout(() => this.scheduleDetect(), 360);
+  };
 
   constructor(private cdr: ChangeDetectorRef) { }
 
@@ -97,6 +103,9 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
     if (typeof window === 'undefined') return;
     window.addEventListener('scroll', this.boundOnScroll, { passive: true });
     document.addEventListener('scroll', this.boundOnScroll, { passive: true, capture: true });
+    document.addEventListener('click', this.boundOnInteract, { passive: true, capture: true });
+    document.addEventListener('touchend', this.boundOnInteract, { passive: true, capture: true });
+    document.addEventListener('keyup', this.boundOnInteract, { passive: true, capture: true });
     window.addEventListener('resize', this.boundOnScroll, { passive: true });
     this.scheduleDetect();
   }
@@ -113,8 +122,12 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
     if (typeof window !== 'undefined') {
       window.removeEventListener('scroll', this.boundOnScroll);
       document.removeEventListener('scroll', this.boundOnScroll, { capture: true } as any);
+      document.removeEventListener('click', this.boundOnInteract, { capture: true } as any);
+      document.removeEventListener('touchend', this.boundOnInteract, { capture: true } as any);
+      document.removeEventListener('keyup', this.boundOnInteract, { capture: true } as any);
       window.removeEventListener('resize', this.boundOnScroll);
       if (this.rafId) cancelAnimationFrame(this.rafId);
+      if (this.clickTimer) clearTimeout(this.clickTimer);
     }
   }
 
@@ -163,7 +176,9 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
     }
 
     const vh = window.innerHeight || 800;
+    const vw = window.innerWidth || 1200;
     const anchorY = vh * 0.42;
+    const anchorX = vw * 0.5;
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-section-key]'));
 
     let matchedKey = '';
@@ -171,36 +186,36 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
       const key = el.getAttribute('data-section-key') || '';
       if (!SECTION_KEYS.has(key)) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.height <= 0) continue;
-      if (rect.top <= anchorY && rect.bottom >= anchorY) {
-        matchedKey = key;
-        break;
+        if (rect.height <= 0 || rect.width <= 0) continue;
+        if (rect.left <= anchorX && rect.right >= anchorX && rect.top <= anchorY && rect.bottom >= anchorY) {
+          matchedKey = key;
+          break;
+        }
       }
-    }
 
-    if (!matchedKey) {
-      if (this.visibleSectionKey) {
-        this.visibleSectionKey = '';
+      if (!matchedKey) {
+        if (this.visibleSectionKey) {
+          this.visibleSectionKey = '';
+          this.cdr.markForCheck();
+        }
+        return;
+      }
+
+      const url = this.getSectionUrl(matchedKey);
+      if (!url || this.dismissedSections.has(matchedKey)) {
+        if (this.visibleSectionKey) {
+          this.visibleSectionKey = '';
+          this.cdr.markForCheck();
+        }
+        return;
+      }
+
+      if (this.visibleSectionKey !== matchedKey) {
+        this.visibleSectionKey = matchedKey;
+        this.updateAnchorPosition(vh);
         this.cdr.markForCheck();
       }
-      return;
     }
-
-    const url = this.getSectionUrl(matchedKey);
-    if (!url || this.dismissedSections.has(matchedKey)) {
-      if (this.visibleSectionKey) {
-        this.visibleSectionKey = '';
-        this.cdr.markForCheck();
-      }
-      return;
-    }
-
-    if (this.visibleSectionKey !== matchedKey) {
-      this.visibleSectionKey = matchedKey;
-      this.updateAnchorPosition(vh);
-      this.cdr.markForCheck();
-    }
-  }
 
   private updateAnchorPosition(vh: number): void {
     const btn = document.querySelector<HTMLElement>(
