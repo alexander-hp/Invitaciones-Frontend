@@ -224,7 +224,7 @@
           </div>
         </div>
 
-        <div class="wide communication-panel" formArrayName="giftRegistry">
+        <div class="wide communication-panel">
           <div class="section-heading">
             <div>
               <p class="eyebrow">Regalos</p>
@@ -239,7 +239,7 @@
             regalos</label>
           <label class="checkline"><input type="checkbox" formControlName="giftShowEnvelope"> Mostrar sobre
             digital</label>
-          <div class="item-list">
+          <div class="item-list" formArrayName="giftRegistry">
             <article *ngFor="let group of giftItems.controls; let i = index" [formGroupName]="i">
               <label>Tienda<input formControlName="store" placeholder="Liverpool, Amazon, Palacio"></label>
               <label>Titulo<input formControlName="title" placeholder="Mesa de regalos"></label>
