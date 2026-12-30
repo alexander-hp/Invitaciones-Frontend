@@ -210,11 +210,6 @@
 
     <!-- 5. CAPÍTULO I: NUESTRA HISTORIA & ANFITRIONES -->
     <section *ngIf="isSectionActive('story')" id="ji-story" class="ji-section" data-section-key="story">
-      <div *ngIf="hasSectionMusic('story')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('story')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('story') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <article class="ji-editorial-sheet" data-aos="fade-up">
           <span class="ji-chapter-numeral">CAPÍTULO I · NUESTRA HISTORIA</span>
@@ -236,11 +231,6 @@
 
     <!-- 6. CAPÍTULO II: SEDES & ARQUITECTURA DEL EVENTO -->
     <section *ngIf="isSectionActive('locations') && displayLocations.length" id="ji-locations" class="ji-section ji-section-tinted" data-section-key="locations">
-      <div *ngIf="hasSectionMusic('locations')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('locations')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('locations') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <div class="ji-section-header" data-aos="fade-up">
           <span class="ji-chapter-numeral">CAPÍTULO II · COORDENADAS</span>
@@ -284,11 +274,6 @@
 
     <!-- 7. CAPÍTULO III: PROGRAMA / ITINERARIO BOTÁNICO -->
     <section *ngIf="isSectionActive('itinerary') && invitation?.content?.itinerary?.length" id="ji-itinerary" class="ji-section" data-section-key="itinerary">
-      <div *ngIf="hasSectionMusic('itinerary')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('itinerary')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('itinerary') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <div class="ji-editorial-sheet" data-aos="fade-up">
           <span class="ji-chapter-numeral">CAPÍTULO III · PROGRAMA</span>
@@ -315,11 +300,6 @@
 
     <!-- 8. CAPÍTULO IV: CÓDIGO DE VESTIMENTA & PALETA SUGERIDA -->
     <section *ngIf="isSectionActive('dressCode') && invitation?.content?.dressCode" class="ji-section ji-section-tinted" data-section-key="dressCode">
-      <div *ngIf="hasSectionMusic('dressCode')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('dressCode')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('dressCode') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <div class="ji-editorial-sheet ji-dress-sheet" data-aos="fade-up">
           <span class="ji-chapter-numeral">CAPÍTULO IV · PROTOCOLO &amp; ESTILO</span>
@@ -346,11 +326,6 @@
 
     <!-- 9. CAPÍTULO V: CONFIRMACIÓN DE ASISTENCIA (RSVP) -->
     <section *ngIf="isSectionActive('rsvp')" id="ji-rsvp" class="ji-section" data-section-key="rsvp">
-      <div *ngIf="hasSectionMusic('rsvp')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('rsvp')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('rsvp') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <div class="ji-editorial-sheet ji-rsvp-sheet" data-aos="fade-up">
           <span class="ji-chapter-numeral">CAPÍTULO V · CONFIRMACIÓN DE ASISTENCIA</span>
@@ -383,11 +358,6 @@
     <div id="ji-gifts">
       <!-- 10. Mesa de Regalos -->
       <section *ngIf="isSectionActive('giftRegistry') && invitation?.content?.giftRegistry?.length" class="ji-section ji-section-tinted" data-section-key="giftRegistry">
-      <div *ngIf="hasSectionMusic('giftRegistry')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('giftRegistry')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('giftRegistry') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="ji-container">
           <div class="ji-section-header" data-aos="fade-up">
             <span class="ji-chapter-numeral">CAPÍTULO VI · OBSEQUIOS</span>
@@ -415,11 +385,6 @@
       <!-- 11. Sobre Digital / Datos Bancarios -->
       <section *ngIf="isSectionActive('digitalEnvelope') && invitation?.content?.giftSettings?.showEnvelope !== false && (invitation?.content?.digitalEnvelope?.bank || invitation?.content?.digitalEnvelope?.clabe || invitation?.content?.digitalEnvelope?.account || invitation?.content?.digitalEnvelope?.qrImageUrl || invitation?.content?.digitalEnvelope?.note)"
         class="ji-section" data-section-key="digitalEnvelope">
-      <div *ngIf="hasSectionMusic('digitalEnvelope')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('digitalEnvelope')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('digitalEnvelope') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="ji-container">
           <div class="ji-editorial-sheet ji-envelope-sheet" data-aos="fade-up">
             <span class="ji-chapter-numeral">DETALLE DIGITAL · LLUVIA DE SOBRES</span>
@@ -467,11 +432,6 @@
 
     <!-- 12. HOSPEDAJE SUGERIDO -->
     <section *ngIf="isSectionActive('lodging') && invitation?.content?.lodging?.length" class="ji-section ji-section-tinted" data-section-key="lodging">
-      <div *ngIf="hasSectionMusic('lodging')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('lodging')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('lodging') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <div class="ji-section-header" data-aos="fade-up">
           <span class="ji-chapter-numeral">CONCIERGE DE VIAJE</span>
@@ -513,11 +473,6 @@
 
     <!-- 13. GALERÍA EDITORIAL EN ARCOS -->
     <section *ngIf="isSectionActive('gallery') && invitation?.content?.gallery?.length" id="ji-gallery" class="ji-section" data-section-key="gallery">
-      <div *ngIf="hasSectionMusic('gallery')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('gallery')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('gallery') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="ji-container">
         <div class="ji-section-header" data-aos="fade-up">
           <span class="ji-chapter-numeral">CAPÍTULO VII · RETRATOS</span>
@@ -542,11 +497,6 @@
     <div id="ji-community">
       <!-- A. Álbum Colectivo en Vivo -->
       <section *ngIf="isSectionActive('guestAlbum')" class="ji-section ji-section-tinted" data-section-key="guestAlbum">
-      <div *ngIf="hasSectionMusic('guestAlbum')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('guestAlbum')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('guestAlbum') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="ji-container">
           <div class="ji-editorial-sheet" data-aos="fade-up">
             <span class="ji-chapter-numeral">MEMORIAS COMPARTIDAS</span>
@@ -577,11 +527,6 @@
 
       <!-- B. Libro de Firmas & Dedicatorias -->
       <section *ngIf="isSectionActive('dedications')" class="ji-section" data-section-key="dedications">
-      <div *ngIf="hasSectionMusic('dedications')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('dedications')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('dedications') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="ji-container">
           <div class="ji-editorial-sheet" data-aos="fade-up">
             <span class="ji-chapter-numeral">LIBRO DE HONOR</span>
@@ -616,11 +561,6 @@
 
       <!-- C. Curaduría Musical & Peticiones al DJ -->
       <section *ngIf="isSectionActive('songRequests')" class="ji-section ji-section-tinted" data-section-key="songRequests">
-      <div *ngIf="hasSectionMusic('songRequests')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('songRequests')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('songRequests') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="ji-container">
           <div class="ji-editorial-sheet" data-aos="fade-up">
             <span class="ji-chapter-numeral">CURADURÍA MUSICAL · PISTA DE BAILE</span>
@@ -681,3 +621,4 @@
 
   </main>
 </div>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

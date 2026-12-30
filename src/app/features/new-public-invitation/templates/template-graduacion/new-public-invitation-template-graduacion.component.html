@@ -13,7 +13,7 @@
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
       </span>
-      <span class="tgrad-audio-text">{{ isPlayingMusic ? 'Pausar' : 'Himno' }}</span>
+      <span class="tgrad-audio-text" [title]="isPlayingMusic ? musicTrackTitle : 'Himno'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom;">{{ isPlayingMusic ? musicTrackTitle : 'Himno' }}</span>
       <div *ngIf="isPlayingMusic" class="tgrad-audio-bars">
         <span></span><span></span><span></span>
       </div>
@@ -233,11 +233,6 @@
     <!-- 3. MENSAJE GENERACIONAL & HISTORIA -->
     <section *ngIf="isSectionActive('story') && (invitation.content.message || invitation.content.storyBody || invitation.content.storyTitle || invitation.content.subheadline)"
       class="tgrad-section-wrap" data-section-key="story">
-      <div *ngIf="hasSectionMusic('story')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('story')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('story') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-editorial-card" data-aos="fade-up">
           <div class="card-header">
@@ -268,11 +263,6 @@
     <!-- 4. UBICACIONES & CÓMO LLEGAR -->
     <section *ngIf="isSectionActive('locations') && displayLocations.length"
       class="tgrad-section-wrap" data-section-key="locations">
-      <div *ngIf="hasSectionMusic('locations')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('locations')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('locations') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-section-header" data-aos="fade-up">
           <span class="tag">Sedes del Evento</span>
@@ -317,11 +307,6 @@
     <!-- 5. ITINERARIO (TIMELINE) -->
     <section *ngIf="isSectionActive('itinerary') && invitation.content.itinerary?.length"
       class="tgrad-section-wrap" data-section-key="itinerary">
-      <div *ngIf="hasSectionMusic('itinerary')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('itinerary')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('itinerary') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-section-header" data-aos="fade-up">
           <span class="tag">Protocolo</span>
@@ -350,11 +335,6 @@
     <!-- 6. CÓDIGO DE VESTIMENTA -->
     <section *ngIf="isSectionActive('dressCode') && (invitation.content.dressCode || invitation.content.dressCodeOptions?.length)"
       class="tgrad-section-wrap" data-section-key="dressCode">
-      <div *ngIf="hasSectionMusic('dressCode')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('dressCode')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('dressCode') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-dresscode-card" data-aos="fade-up">
           <span class="tag">Protocolo de Vestimenta</span>
@@ -395,11 +375,6 @@
     <!-- 7. CONFIRMACIÓN DE ASISTENCIA (RSVP COMPLETO) -->
     <section *ngIf="isSectionActive('rsvp')"
       class="tgrad-section-wrap" data-section-key="rsvp">
-      <div *ngIf="hasSectionMusic('rsvp')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('rsvp')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('rsvp') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-rsvp-card" data-aos="fade-up">
           <div class="card-header">
@@ -427,11 +402,6 @@
     <!-- 8. MESA DE REGALOS -->
     <section *ngIf="isSectionActive('giftRegistry') && invitation.content.giftSettings?.enabled !== false && invitation.content.giftSettings?.showRegistry !== false && invitation.content.giftRegistry?.length"
       class="tgrad-section-wrap" data-section-key="giftRegistry">
-      <div *ngIf="hasSectionMusic('giftRegistry')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('giftRegistry')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('giftRegistry') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-section-header" data-aos="fade-up">
           <span class="tag">Reconocimientos</span>
@@ -459,11 +429,6 @@
     <!-- 9. LLUVIA DE SOBRES / TRANSFERENCIAS -->
     <section *ngIf="isSectionActive('digitalEnvelope') && invitation.content.giftSettings?.showEnvelope !== false && (invitation.content.digitalEnvelope?.bank || invitation.content.digitalEnvelope?.clabe || invitation.content.digitalEnvelope?.account || invitation.content.digitalEnvelope?.qrImageUrl || invitation.content.digitalEnvelope?.note)"
       class="tgrad-section-wrap" data-section-key="digitalEnvelope">
-      <div *ngIf="hasSectionMusic('digitalEnvelope')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('digitalEnvelope')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('digitalEnvelope') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-envelope-card" data-aos="fade-up">
           <span class="tag">Aporte de Graduación</span>
@@ -512,11 +477,6 @@
     <!-- 10. HOSPEDAJE RECOMENDADO -->
     <section *ngIf="isSectionActive('lodging') && invitation.content.lodging?.length"
       class="tgrad-section-wrap" data-section-key="lodging">
-      <div *ngIf="hasSectionMusic('lodging')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('lodging')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('lodging') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-section-header" data-aos="fade-up">
           <span class="tag">Familiares Foráneos</span>
@@ -558,11 +518,6 @@
     <!-- 11. GALERÍA DE FOTOS -->
     <section *ngIf="isSectionActive('gallery') && invitation.content.gallery?.length"
       class="tgrad-section-wrap" data-section-key="gallery">
-      <div *ngIf="hasSectionMusic('gallery')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('gallery')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('gallery') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
       <div class="tgrad-container">
         <div class="tgrad-section-header" data-aos="fade-up">
           <span class="tag">Memorias Universitarias</span>
@@ -587,11 +542,6 @@
 
         <!-- Álbum Colectivo -->
         <div *ngIf="isSectionActive('guestAlbum') && invitation.content.privateAlbumEnabled" class="tgrad-submodule-card" data-aos="fade-up" data-section-key="guestAlbum">
-      <div *ngIf="hasSectionMusic('guestAlbum')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('guestAlbum')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('guestAlbum') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
           <div class="sub-header">
             <span class="tag">Álbum Colectivo</span>
             <h3>Fotos de la Graduación</h3>
@@ -620,11 +570,6 @@
 
         <!-- Muro de Dedicatorias -->
         <div *ngIf="isSectionActive('dedications') && invitation.content.dedicationSettings?.enabled !== false" class="tgrad-submodule-card" data-aos="fade-up" data-section-key="dedications">
-      <div *ngIf="hasSectionMusic('dedications')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('dedications')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('dedications') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
           <div class="sub-header">
             <span class="tag">Muro de Honor</span>
             <h3>Felicitaciones para los Graduados</h3>
@@ -655,11 +600,6 @@
 
         <!-- Peticiones al DJ -->
         <div *ngIf="isSectionActive('songRequests')" class="tgrad-submodule-card" data-aos="fade-up" data-section-key="songRequests">
-      <div *ngIf="hasSectionMusic('songRequests')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('songRequests')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('songRequests') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
           <div class="sub-header">
             <span class="tag">Fiesta de Gala</span>
             <h3>Peticiones de Música para la Fiesta</h3>
@@ -724,3 +664,4 @@
   </main>
 
 </ng-container>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

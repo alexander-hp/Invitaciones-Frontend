@@ -13,7 +13,7 @@
         <polygon points="5 3 19 12 5 21 5 3"></polygon>
       </svg>
     </span>
-    <span class="nw-pub-audio-text">{{ isPlayingMusic ? 'Pausar música' : 'Música del evento' }}</span>
+    <span class="nw-pub-audio-text" [title]="isPlayingMusic ? musicTrackTitle : 'Música del evento'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom;">{{ isPlayingMusic ? musicTrackTitle : 'Música del evento' }}</span>
     <div *ngIf="isPlayingMusic" class="nw-pub-audio-bars">
       <span></span><span></span><span></span>
     </div>
@@ -1233,3 +1233,4 @@
     </div>
   </main>
 </ng-container>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

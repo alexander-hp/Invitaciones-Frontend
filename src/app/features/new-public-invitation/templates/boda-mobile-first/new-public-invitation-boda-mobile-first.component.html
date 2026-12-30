@@ -13,7 +13,7 @@
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
       </span>
-      <span class="bmf-audio-text">{{ isPlayingMusic ? 'Pausar' : 'Música' }}</span>
+      <span class="bmf-audio-text" [title]="isPlayingMusic ? musicTrackTitle : 'Música'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom;">{{ isPlayingMusic ? musicTrackTitle : 'Música' }}</span>
       <div *ngIf="isPlayingMusic" class="bmf-audio-bars">
         <span></span><span></span><span></span>
       </div>
@@ -397,11 +397,6 @@
       <!-- 5. ITINERARIO (TIMELINE STORY) -->
       <section *ngIf="invitation.content.itinerary?.length && isSectionActive('itinerary')"
         class="bmf-card-section" data-section-key="itinerary" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('itinerary')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('itinerary')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('itinerary') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Momentos Clave</span>
@@ -439,11 +434,6 @@
       <!-- 6. CÓDIGO DE VESTIMENTA (DRESS CODE) -->
       <section *ngIf="(invitation.content.dressCode || invitation.content.dressCodeOptions?.length) && isSectionActive('dressCode')"
         class="bmf-card-section" data-section-key="dressCode" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('dressCode')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('dressCode')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('dressCode') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card bmf-dresscode-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Etiqueta</span>
@@ -487,11 +477,6 @@
 
       <!-- 7. RSVP FORM SECTION (CONFIRMACIÓN DE ASISTENCIA) -->
       <section *ngIf="isSectionActive('rsvp')" id="rsvp-section" class="bmf-card-section" data-section-key="rsvp" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('rsvp')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('rsvp')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('rsvp') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card bmf-rsvp-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Tu compañía es nuestro mejor regalo</span>
@@ -532,11 +517,6 @@
       <!-- 8. MESA DE REGALOS (GIFT REGISTRY) -->
       <section *ngIf="invitation.content.giftSettings?.enabled !== false && isSectionActive('giftRegistry') && invitation.content.giftSettings?.showRegistry !== false && invitation.content.giftRegistry?.length"
         class="bmf-card-section" data-section-key="giftRegistry" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('giftRegistry')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('giftRegistry')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('giftRegistry') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Sugerencias</span>
@@ -567,11 +547,6 @@
       <!-- 9. LLUVIA DE SOBRES / TRANSFERENCIAS BANCARIAS -->
       <section *ngIf="invitation.content.giftSettings?.showEnvelope !== false && isSectionActive('digitalEnvelope') && (invitation.content.digitalEnvelope?.bank || invitation.content.digitalEnvelope?.clabe || invitation.content.digitalEnvelope?.account || invitation.content.digitalEnvelope?.qrImageUrl || invitation.content.digitalEnvelope?.note)"
         class="bmf-card-section" data-section-key="digitalEnvelope" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('digitalEnvelope')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('digitalEnvelope')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('digitalEnvelope') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card bmf-bank-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Muestra de cariño</span>
@@ -627,11 +602,6 @@
       <!-- 10. HOSPEDAJE RECOMENDADO -->
       <section *ngIf="invitation.content.lodging?.length && isSectionActive('lodging')"
         class="bmf-card-section" data-section-key="lodging" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('lodging')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('lodging')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('lodging') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Para tu descanso</span>
@@ -673,11 +643,6 @@
       <!-- 11. GALERÍA DE FOTOS DE LOS NOVIOS -->
       <section *ngIf="invitation.content.gallery?.length && isSectionActive('gallery')"
         class="bmf-card-section" data-section-key="gallery" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('gallery')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('gallery')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('gallery') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Nuestros recuerdos</span>
@@ -700,11 +665,6 @@
       <!-- 12a. ÁLBUM COLECTIVO DE INVITADOS -->
       <section *ngIf="invitation.content.privateAlbumEnabled && isSectionActive('guestAlbum')"
         class="bmf-card-section" data-section-key="guestAlbum" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('guestAlbum')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('guestAlbum')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('guestAlbum') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Comparte tu perspectiva</span>
@@ -742,11 +702,6 @@
       <!-- 12b. MURO DE DEDICATORIAS & BUENOS DESEOS -->
       <section *ngIf="invitation.content.dedicationSettings?.enabled !== false && isSectionActive('dedications')"
         class="bmf-card-section" data-section-key="dedications" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('dedications')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('dedications')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('dedications') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">Libro de firmas</span>
@@ -805,11 +760,6 @@
 
       <!-- 12c. PETICIONES AL DJ & MÚSICA -->
       <section *ngIf="isSectionActive('songRequests')" class="bmf-card-section" data-section-key="songRequests" data-aos="fade-up">
-      <div *ngIf="hasSectionMusic('songRequests')" class="vel-sec-music-top" style="display:flex;justify-content:center;margin:0 auto 16px;">
-        <button type="button" (click)="toggleSectionMusic('songRequests')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,0.12);color:inherit;font-size:0.82rem;font-weight:600;letter-spacing:0.03em;cursor:pointer;backdrop-filter:blur(6px);">
-          <span>{{ isSectionMusicPlaying('songRequests') ? '⏸ Pausar música de esta sección' : '🎵 Escuchar música de esta sección' }}</span>
-        </button>
-      </div>
         <div class="bmf-card">
           <div class="bmf-section-title-wrap">
             <span class="bmf-cursive-label">¡A bailar!</span>
@@ -900,3 +850,4 @@
   </main>
 
 </ng-container>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

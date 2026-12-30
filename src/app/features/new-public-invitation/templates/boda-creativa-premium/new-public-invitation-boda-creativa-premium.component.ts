@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import { calendarDateRange } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
 import * as AOS from 'aos';
@@ -91,8 +92,27 @@ export class NewPublicInvitationBodaCreativaPremiumComponent implements OnInit, 
   private activeTweens: any[] = [];
   private _cachedLocationsVenue?: any;
   private _cachedLocationsFallback: InvitationLocation[] = [];
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.currentPlayingTrackUrl || this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     if (this.verifiedGuest) {
       this.rsvp.name = this.verifiedGuest.name || '';
       if (this.verifiedGuest.email) this.rsvp.email = this.verifiedGuest.email;

@@ -93,7 +93,7 @@ export class NewPublicInvitationBodaGirasolesComponent implements OnInit, OnChan
   private lastResolvedMusicUrl = '';
 
   private refreshMusicTrackTitle(): void {
-    const url = (this.invitation?.content?.musicUrl || '').trim();
+    const url = (this.currentPlayingTrackUrl || this.invitation?.content?.musicUrl || '').trim();
     if (url === this.lastResolvedMusicUrl) return;
     this.lastResolvedMusicUrl = url;
     if (!url) {

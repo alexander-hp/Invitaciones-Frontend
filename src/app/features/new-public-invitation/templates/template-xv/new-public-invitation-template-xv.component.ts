@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import { calendarDateRange } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
 import * as AOS from 'aos';
@@ -89,8 +90,27 @@ export class NewPublicInvitationTemplateXvComponent implements OnInit, OnChanges
   dedication = { publicName: '', message: '', type: 'dedication' };
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.currentPlayingTrackUrl || this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
     }
@@ -101,6 +121,7 @@ export class NewPublicInvitationTemplateXvComponent implements OnInit, OnChanges
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.refreshMusicTrackTitle();
     if (this.verifiedGuest?.name && !this.dedication.publicName) {
       this.dedication.publicName = this.verifiedGuest.name;
     }
