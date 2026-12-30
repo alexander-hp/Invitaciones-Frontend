@@ -698,20 +698,22 @@
 }
 
 .bdf-dresscode-img-wrap {
-  margin: 12px 0 6px;
-  width: 100%;
-  max-width: 440px;
+  margin: 12px auto 6px;
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid rgba(223, 186, 135, 0.4);
 }
 
 .bdf-dresscode-img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: 420px;
   object-fit: contain;
-  background: #ffffff;
+  background: transparent;
   cursor: pointer;
   display: block;
 }
