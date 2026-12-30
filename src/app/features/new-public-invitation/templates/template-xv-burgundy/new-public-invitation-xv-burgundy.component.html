@@ -15,7 +15,7 @@
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         </svg>
       </div>
-      <span class="xv-audio-label">{{ isPlayingMusic ? 'Vals Real' : 'Música' }}</span>
+      <span class="xv-audio-label" [title]="isPlayingMusic ? musicTrackTitle : 'Música'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">{{ isPlayingMusic ? musicTrackTitle : 'Música' }}</span>
       <div *ngIf="isPlayingMusic" class="xv-sound-bars">
         <span></span><span></span><span></span><span></span>
       </div>
@@ -58,7 +58,10 @@
           <img src="assets/templates/xv-burgundy/tiara-banner.jpg" alt="Tiara Real" class="xv-tiara-img">
         </div>
 
-        <span class="xv-hero-badge">MIS QUINCE AÑOS</span>
+        <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
+            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
+          </div>
+          <span class="xv-hero-badge">MIS QUINCE AÑOS</span>
         <h1 class="xv-hero-title">{{ invitation?.content?.headline || event?.title || 'Mis Quince Años' }}</h1>
         <p class="xv-hero-subtitle">{{ invitation?.content?.subheadline || 'Una noche mágica donde los sueños se vuelven realidad' }}</p>
 
@@ -194,15 +197,6 @@
               <p class="hosts-list">{{ event?.hosts?.join(' • ') }}</p>
             </div>
 
-            <div *ngIf="hasSectionMusic('story')" class="section-music-player">
-              <button type="button" class="sec-music-btn" (click)="toggleSectionMusic('story')">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polygon points="10 8 16 12 10 16 10 8"></polygon>
-                </svg>
-                <span>{{ isSectionMusicPlaying('story') ? 'Pausar melodía' : 'Escuchar melodía de bienvenida' }}</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -230,6 +224,14 @@
               <h3 class="loc-name">{{ loc.name }}</h3>
               <app-location-hours [location]="loc"></app-location-hours>
               <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
+              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
+              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
+              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
+              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            </div>
 
               <div class="loc-actions">
                 <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-gold xv-btn-sm">
@@ -287,11 +289,16 @@
             <p class="dresscode-text">
               {{ invitation?.content?.dressCodeDescription || 'Agradecemos asistir en atuendo formal de noche para festejar esta ocasión especial. Se reserva el color borgoña exclusivamente para la quinceañera.' }}
             </p>
-            <div class="dresscode-palettes">
-              <span class="palette-swatch gold" title="Dorado Imperial"></span>
-              <span class="palette-swatch midnight" title="Negro / Azul Medianoche"></span>
-              <span class="palette-swatch emerald" title="Verde Esmeralda"></span>
-              <span class="palette-swatch champagne" title="Champagne / Perla"></span>
+            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:12px;display:grid;gap:10px;">
+              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
+                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:240px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+              </div>
+              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;">
+                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.35);background:rgba(255,255,255,0.05);">
+                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
+                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -333,7 +340,7 @@
     </section>
 
     <!-- 10. MESA DE REGALOS & SOBRE DIGITAL -->
-    <section *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" class="xv-section" data-section-key="gifts">
+    <section *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" class="xv-section" data-section-key="giftRegistry">
       <div class="xv-container">
         <div class="xv-card" data-aos="fade-up">
           <div class="xv-gift-header">
@@ -450,7 +457,8 @@
             Sube las fotografías que tomes durante la misa y la fiesta. ¡Ayúdame a guardar cada instante de esta noche!
           </p>
 
-          <div class="xv-album-upload-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-album-upload-box">
             <label class="xv-file-upload-label">
               <input type="file" accept="image/*" (change)="selectAlbumFile($event)" class="file-hidden-input">
               <span class="upload-icon">📷</span>
@@ -474,7 +482,7 @@
     </section>
 
     <!-- 13. PETICIONES AL DJ -->
-    <section *ngIf="isSectionActive('songRequests') || isSectionActive('dj')" class="xv-section" data-section-key="songs">
+    <section *ngIf="isSectionActive('songRequests') || isSectionActive('dj')" class="xv-section" data-section-key="songRequests">
       <div class="xv-container">
         <div class="xv-card" data-aos="fade-up">
           <span class="section-tag">LA PISTA DE BAILE</span>
@@ -487,7 +495,8 @@
             ¿Cuál es esa canción que no puede faltar en la fiesta? Búscala y agrégala a la lista de peticiones.
           </p>
 
-          <div class="xv-song-search-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-song-search-box">
             <input type="text" [(ngModel)]="songSearchQuery" placeholder="Buscar artista o canción..."
                    class="xv-input" (keyup.enter)="searchSongForRequest()">
             <button type="button" class="xv-btn xv-btn-gold" (click)="searchSongForRequest()" [disabled]="searchingSongs || !songSearchQuery.trim()">
@@ -520,7 +529,8 @@
             <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
           </div>
 
-          <div class="xv-dedication-form">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-dedication-form">
             <input type="text" [(ngModel)]="dedication.publicName" placeholder="Tu nombre..." class="xv-input">
             <textarea [(ngModel)]="dedication.message" rows="3" placeholder="Deja tus hermosas palabras a la quinceañera..." class="xv-textarea"></textarea>
             <button type="button" class="xv-btn xv-btn-gold" (click)="submitDedication()" [disabled]="!dedication.message.trim()">
@@ -539,7 +549,44 @@
     </section>
 
     <!-- 15. PIE DE PÁGINA REAL -->
+
+    <!-- HOSPEDAJE RECOMENDADO -->
+    <section *ngIf="isSectionActive('lodging') && invitation?.content?.lodging?.length" class="xv-section" data-section-key="lodging" style="padding: 48px 16px;">
+      <div style="max-width: 960px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h2 style="margin: 0 0 8px;">Hospedaje Recomendado</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+          <article *ngFor="let h of invitation?.content?.lodging" style="padding: 20px; border-radius: 14px; border: 1px solid rgba(212,175,55,0.35); background: rgba(255,255,255,0.04);">
+            <h3 style="margin: 0 0 6px;">{{ h.name }}</h3>
+            <p *ngIf="h.description" style="margin: 0 0 8px; opacity: 0.9;">{{ h.description }}</p>
+            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
+              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
+              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
+              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
+              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
+              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
+              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
+              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
+              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
+              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+              </div>
+              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              </div>
+            </div>
+            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 999px; border: 1px solid currentColor; color: inherit; text-decoration: none; font-size: 0.85rem;">Ver tarifas y reservar</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <footer class="xv-footer">
+      <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
       <div class="xv-footer-roses">
         <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
       </div>
@@ -550,3 +597,4 @@
 
   </main>
 </div>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

@@ -13,7 +13,7 @@
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
       </span>
-      <span class="tboda-audio-text">{{ isPlayingMusic ? 'Pausar' : 'Música' }}</span>
+      <span class="tboda-audio-text" [title]="isPlayingMusic ? musicTrackTitle : 'Música'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom;">{{ isPlayingMusic ? musicTrackTitle : 'Música' }}</span>
       <div *ngIf="isPlayingMusic" class="tboda-audio-bars">
         <span></span><span></span><span></span>
       </div>
@@ -257,15 +257,6 @@
             </div>
           </div>
 
-          <div *ngIf="hasSectionMusic('story')" class="section-music-ctrl">
-            <button type="button" class="tboda-sec-music-btn" (click)="toggleSectionMusic('story')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polygon points="10 8 16 12 10 16 10 8"></polygon>
-              </svg>
-              <span>{{ isSectionMusicPlaying('story') ? 'Pausar música' : 'Escuchar canción nupcial' }}</span>
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -285,6 +276,14 @@
             <span class="loc-type">{{ loc.type || 'Ceremonia & Recepción' }}</span>
             <h3>{{ loc.name || 'Lugar de Boda' }}</h3>
             <app-location-hours [location]="loc"></app-location-hours>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
+              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
+              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
+              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
+              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            </div>
             <p class="loc-addr">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>{{ loc.address }}</span>
@@ -409,6 +408,7 @@
           <span class="tag">Muestras de Cariño</span>
           <h2>Mesa de Regalos</h2>
           <div class="divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><rect x="3" y="8" width="18" height="13" rx="2"></rect><path d="M12 8v13"></path><path d="M19 12H5"></path></svg><span></span></div>
+          <p *ngIf="invitation?.content?.giftSettings?.introText" style="margin: 12px auto 0; max-width: 620px; font-size: 0.98rem; line-height: 1.55; opacity: 0.88;">{{ invitation?.content?.giftSettings?.introText }}</p>
         </div>
 
         <div class="tboda-gifts-grid">
@@ -489,6 +489,25 @@
           <article *ngFor="let h of invitation.content.lodging" class="tboda-lodging-card" data-aos="fade-up">
             <h3>{{ h.name }}</h3>
             <p *ngIf="h.description" class="desc">{{ h.description }}</p>
+            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
+              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
+              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
+              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
+              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
+              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
+              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
+              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
+              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
+              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+              </div>
+              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              </div>
+            </div>
             <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline">
               <span>Reservar Habitación</span>
             </a>
@@ -523,13 +542,14 @@
       <div class="tboda-container">
 
         <!-- Álbum Colectivo -->
-        <div *ngIf="isSectionActive('guestAlbum') && invitation.content.privateAlbumEnabled" class="tboda-submodule-card" data-aos="fade-up">
+        <div *ngIf="isSectionActive('guestAlbum') && invitation.content.privateAlbumEnabled" class="tboda-submodule-card" data-aos="fade-up" data-section-key="guestAlbum">
           <div class="sub-header">
             <span class="tag">Álbum Colectivo</span>
             <h3>Captura Nuestra Boda</h3>
             <p>Comparte tus fotos favoritas de la ceremonia o recepción con los novios en tiempo real:</p>
           </div>
-          <div class="upload-zone">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="upload-zone">
             <input type="file" accept="image/*" (change)="selectAlbumFile($event)" id="tbodaAlbumInput" class="hidden-input">
             <label for="tbodaAlbumInput" class="tboda-btn tboda-btn-outline">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
@@ -550,14 +570,15 @@
         </div>
 
         <!-- Muro de Dedicatorias -->
-        <div *ngIf="isSectionActive('dedications') && invitation.content.dedicationSettings?.enabled !== false" class="tboda-submodule-card" data-aos="fade-up">
+        <div *ngIf="isSectionActive('dedications') && invitation.content.dedicationSettings?.enabled !== false" class="tboda-submodule-card" data-aos="fade-up" data-section-key="dedications">
           <div class="sub-header">
             <span class="tag">Libro de Firmas</span>
             <h3>Muro de Buenos Deseos</h3>
             <p>{{ dedicationIntroText || 'Dedica unas palabras inolvidables para los novios en su gran día:' }}</p>
           </div>
 
-          <form class="tboda-form" (ngSubmit)="submitDedication()">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="tboda-form" (ngSubmit)="submitDedication()">
             <div class="form-group">
               <input type="text" class="tboda-input" [(ngModel)]="dedication.publicName" name="tbodaDedName" placeholder="Tu nombre">
             </div>
@@ -579,14 +600,15 @@
         </div>
 
         <!-- Peticiones al DJ -->
-        <div *ngIf="isSectionActive('songRequests')" class="tboda-submodule-card" data-aos="fade-up">
+        <div *ngIf="isSectionActive('songRequests')" class="tboda-submodule-card" data-aos="fade-up" data-section-key="songRequests">
           <div class="sub-header">
             <span class="tag">Pista de Baile</span>
             <h3>Peticiones Musicales al DJ</h3>
             <p>Peticiones: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></p>
           </div>
 
-          <div class="search-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="search-box">
             <input type="text" class="tboda-input" [(ngModel)]="songSearchQuery" (keyup.enter)="searchSongForRequest()" [disabled]="songRequestsLimitReached" placeholder="Canción o artista (ej: Perfect de Ed Sheeran)">
             <button type="button" class="tboda-btn tboda-btn-gold" (click)="searchSongForRequest()" [disabled]="searchingSongs || !songSearchQuery.trim() || songRequestsLimitReached">
               <span>{{ searchingSongs ? 'Buscando...' : 'Buscar' }}</span>
@@ -603,7 +625,7 @@
             </div>
           </div>
 
-          <form class="tboda-form" (ngSubmit)="submitSongRequest()">
+          <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="tboda-form" (ngSubmit)="submitSongRequest()">
             <div class="form-group">
               <input type="text" class="tboda-input" [(ngModel)]="songRequest.title" name="tbodaSongT" required [disabled]="songRequestsLimitReached" placeholder="Título de la canción">
             </div>
@@ -625,6 +647,7 @@
 
     <!-- 13. PIE DE PÁGINA (FOOTER) -->
     <footer class="tboda-footer">
+      <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
       <div class="tboda-footer-content">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" class="footer-ring">
           <circle cx="9" cy="12" r="5"></circle>
@@ -643,3 +666,4 @@
   </main>
 
 </ng-container>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

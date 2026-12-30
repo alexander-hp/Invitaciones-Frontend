@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import {
   Component,
   ElementRef,
@@ -127,8 +128,27 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   private resizeListener?: () => void;
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.currentPlayingTrackUrl || this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     const inPreviewOrIframe = this.isEditorOrPreviewContext();
     if (inPreviewOrIframe || this.verifiedGuest) {
       this.gatefoldOpened = true;
@@ -139,6 +159,10 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
+    this.refreshMusicTrackTitle();
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.triggerGatefoldOpen();
       if (!this.rsvp.name && this.verifiedGuest.name) {
@@ -152,6 +176,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
       setTimeout(() => {
         try {
           AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'),
             duration: 850,
             easing: 'ease-out-cubic',
             once: true,
@@ -199,6 +224,9 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
     if (typeof window === 'undefined') return true;
     try {
       const search = window.location.search || '';
+      if (search.includes('forceIntro=1')) {
+        return false;
+      }
       if (search.includes('preview=true') || search.includes('clean=1') || search.includes('editTexts=1')) {
         return true;
       }
@@ -323,9 +351,9 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   }
 
   hasSectionMusic(sectionKey: string): boolean {
-    if (!this.invitation) return false;
+    if (!this.invitation || !this.isSectionActive('music')) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
-    return Boolean(specific || this.invitation.content?.musicUrl);
+    return Boolean(specific);
   }
 
   getSectionSpecificMusicUrl(sectionKey: string): string {

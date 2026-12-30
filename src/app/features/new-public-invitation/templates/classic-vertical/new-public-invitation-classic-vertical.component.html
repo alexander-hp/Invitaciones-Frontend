@@ -13,7 +13,7 @@
         <polygon points="5 3 19 12 5 21 5 3"></polygon>
       </svg>
     </span>
-    <span class="nw-pub-audio-text">{{ isPlayingMusic ? 'Pausar música' : 'Música del evento' }}</span>
+    <span class="nw-pub-audio-text" [title]="isPlayingMusic ? musicTrackTitle : 'Música del evento'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom;">{{ isPlayingMusic ? musicTrackTitle : 'Música del evento' }}</span>
     <div *ngIf="isPlayingMusic" class="nw-pub-audio-bars">
       <span></span><span></span><span></span>
     </div>
@@ -128,7 +128,7 @@
 
       <div class="nw-pub-hero-card">
         <!-- Logo or Monogram -->
-        <img *ngIf="invitation.content.brandLogoUrl" class="nw-pub-brand-logo" [src]="invitation.content.brandLogoUrl"
+        <img *ngIf="invitation.content.brandMonogramUrl" class="nw-pub-brand-logo" [src]="invitation.content.brandMonogramUrl"
           alt="Logo o Monograma del Evento">
 
         <!-- Subtitle & Main Headline -->
@@ -351,6 +351,14 @@
               <div class="nw-pub-location-badge">{{ location.type || 'Lugar del evento' }}</div>
               <h3 class="nw-pub-location-title">{{ location.name || 'Ubicación' }}</h3>
               <app-location-hours [location]="location"></app-location-hours>
+            <div class="vel-location-extras" *ngIf="location.phone || location.websiteUrl || location.parking || location.transport || location.accessibility || (location.notes && !location.notes.startsWith('http') && !location.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="location.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + location.phone" style="color:inherit;text-decoration:underline;">{{ location.phone }}</a></div>
+              <div *ngIf="location.websiteUrl"><strong>Sitio web:</strong> <a [href]="location.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="location.parking"><strong>Estacionamiento:</strong> {{ location.parking }}</div>
+              <div *ngIf="location.transport"><strong>Transporte:</strong> {{ location.transport }}</div>
+              <div *ngIf="location.accessibility"><strong>Accesibilidad:</strong> {{ location.accessibility }}</div>
+              <div *ngIf="location.notes && !location.notes.startsWith('http') && !location.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ location.notes }}</div>
+            </div>
               <p class="nw-pub-location-address">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -764,6 +772,25 @@
             <article *ngFor="let hotel of invitation.content.lodging" class="nw-pub-card-inner nw-pub-lodging-card">
               <h4>{{ hotel.name || 'Hotel recomendado' }}</h4>
               <p *ngIf="hotel.description">{{ hotel.description }}</p>
+            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+              <img *ngIf="hotel.imageUrl" [src]="hotel.imageUrl" [alt]="hotel.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
+              <div *ngIf="hotel.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ hotel.address }}</div>
+              <div *ngIf="hotel.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + hotel.phone" style="color:inherit;text-decoration:underline;">{{ hotel.phone }}</a></div>
+              <div *ngIf="hotel.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ hotel.agreementLabel }}</div>
+              <div *ngIf="hotel.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ hotel.discountCode }}</code></div>
+              <div *ngIf="hotel.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ hotel.discountDescription }}</div>
+              <div *ngIf="hotel.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ hotel.priceLabel }}</div>
+              <div *ngIf="hotel.notes" style="opacity:0.85;">{{ hotel.notes }}</div>
+              <div *ngIf="hotel.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ hotel.schedule?.join(' · ') }}</div>
+              <div *ngIf="hotel.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                <span *ngFor="let srv of hotel.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+              </div>
+              <div *ngIf="hotel.mapUrl || hotel.wazeUrl || hotel.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a *ngIf="hotel.mapUrl" [href]="hotel.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+                <a *ngIf="hotel.wazeUrl" [href]="hotel.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+                <a *ngIf="hotel.websiteUrl" [href]="hotel.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              </div>
+            </div>
               <a *ngIf="hotel.url" [href]="hotel.url" target="_blank" rel="noreferrer"
                 class="nw-pub-btn nw-pub-btn-sm nw-pub-btn-secondary">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -864,7 +891,8 @@
           </p>
 
           <!-- UPLOAD BOX -->
-          <div class="nw-pub-album-upload-box">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="nw-pub-album-upload-box">
             <input type="file" id="albumFileInput" accept="image/*" (change)="selectAlbumFile($event)" style="display:none;">
             <label for="albumFileInput" class="nw-pub-btn nw-pub-btn-secondary nw-pub-btn-sm" style="cursor:pointer;">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -940,7 +968,8 @@
           <!-- FORM -->
           <div class="nw-pub-dedication-form-card">
             <h3 class="nw-pub-form-subtitle">Deja tus felicitaciones o buenos deseos</h3>
-            <form (ngSubmit)="submitDedication()">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="submitDedication()">
               <div class="nw-pub-form-grid">
                 <div class="nw-pub-field">
                   <label>Tu Nombre</label>
@@ -1084,7 +1113,8 @@
           </div>
 
           <!-- BUSCADOR INTERACTIVO DE CANCIONES -->
-          <div class="nw-pub-song-search-box" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="nw-pub-song-search-box" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
             <label class="nw-pub-search-label">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -1141,7 +1171,7 @@
           </div>
 
           <!-- FORMULARIO DE ENVÍO DE CANCIÓN -->
-          <form (ngSubmit)="submitSongRequest()" class="nw-pub-card-inner" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
+          <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="submitSongRequest()" class="nw-pub-card-inner" [style.opacity]="songRequestsLimitReached ? '0.6' : '1'">
             <div class="nw-pub-form-grid">
               <div class="nw-pub-field">
                 <label>Título de la Canción *</label>
@@ -1191,6 +1221,7 @@
 
       <!-- 13. FOOTER BRANDING -->
       <footer *ngIf="!invitation.content.hideBranding" class="nw-pub-footer">
+        <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
         <div class="nw-pub-footer-ornament">
           <span></span>
           <img src="assets/logos/velisse.svg" alt="Velisse" style="width: 18px; height: 18px; object-fit: contain; display: inline-block;" />
@@ -1202,3 +1233,4 @@
     </div>
   </main>
 </ng-container>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

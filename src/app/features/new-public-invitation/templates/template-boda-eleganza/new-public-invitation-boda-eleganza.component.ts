@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
 import * as AOS from 'aos';
 import * as confettiNamespace from 'canvas-confetti';
@@ -93,8 +94,27 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   introFinished = false;
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.currentPlayingTrackUrl || this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
     }
@@ -105,6 +125,10 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.refreshMusicTrackTitle();
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.envelopeOpened = true;
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;
@@ -114,7 +138,8 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
 
   ngAfterViewInit(): void {
     try {
-      AOS.init({ duration: 800, once: true, offset: 40 });
+      AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'), duration: 800, once: true, offset: 40 });
     } catch (e) {}
 
     try {
@@ -218,9 +243,9 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   }
 
   hasSectionMusic(sectionKey: string): boolean {
-    if (!this.invitation) return false;
+    if (!this.invitation || !this.isSectionActive('music')) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
-    return Boolean(specific || this.invitation.content?.musicUrl);
+    return Boolean(specific);
   }
 
   getSectionSpecificMusicUrl(sectionKey: string): string {

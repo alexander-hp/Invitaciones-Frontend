@@ -15,7 +15,7 @@
       </span>
       <span class="ji-audio-meta">
         <span class="ji-audio-eyebrow">{{ isPlayingMusic ? 'SONANDO AHORA' : 'AMBIENTACIÓN' }}</span>
-        <span class="ji-audio-label">{{ isPlayingMusic ? 'L’Orangerie Suite' : 'Activar Música' }}</span>
+        <span class="ji-audio-label" [title]="isPlayingMusic ? musicTrackTitle : 'Activar Música'" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">{{ isPlayingMusic ? musicTrackTitle : 'Activar Música' }}</span>
       </span>
       <span *ngIf="isPlayingMusic" class="ji-eq-bars" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -80,7 +80,7 @@
         <button *ngIf="isSectionActive('rsvp')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-rsvp'" (click)="scrollToChapter('ji-rsvp')">RSVP</button>
         <button *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-gifts'" (click)="scrollToChapter('ji-gifts')">Regalos</button>
         <button *ngIf="isSectionActive('gallery') && invitation?.content?.gallery?.length" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-gallery'" (click)="scrollToChapter('ji-gallery')">Galería</button>
-        <button *ngIf="isSectionActive('dedications') || isSectionActive('songRequests') || isSectionActive('collectiveAlbum')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-community'" (click)="scrollToChapter('ji-community')">Deseos &amp; DJ</button>
+        <button *ngIf="isSectionActive('dedications') || isSectionActive('songRequests') || isSectionActive('guestAlbum')" type="button" class="ji-nav-pill" [class.active]="activeNavChapter === 'ji-community'" (click)="scrollToChapter('ji-community')">Deseos &amp; DJ</button>
       </div>
     </nav>
 
@@ -98,8 +98,11 @@
         <img src="assets/boda-jardin-imperial/arch-botanical-frame.svg" alt="" aria-hidden="true" class="ji-arch-svg-overlay">
 
         <div class="ji-hero-inner-content">
-          <img src="assets/boda-jardin-imperial/crest-orangery.svg" alt="Escudo Jardín Imperial" class="ji-hero-crest">
+          <img *ngIf="!invitation?.content?.brandMonogramUrl" src="assets/boda-jardin-imperial/crest-orangery.svg" alt="Escudo Jardín Imperial" class="ji-hero-crest">
 
+          <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
+            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
+          </div>
           <span class="ji-hero-kicker">Tenemos el honor de invitarte a nuestra boda</span>
           <h1 class="ji-hero-headline">{{ invitation?.content?.headline || event?.title || 'Sofía & Mateo' }}</h1>
           <p class="ji-hero-subheadline">{{ invitation?.content?.subheadline || 'Donde el sol acaricia los olivos comienza nuestra eternidad' }}</p>
@@ -222,12 +225,6 @@
             </div>
           </div>
 
-          <div *ngIf="hasSectionMusic('story')" class="ji-section-audio-wrap">
-            <button type="button" class="ji-sec-audio-btn" (click)="toggleSectionMusic('story')">
-              <span class="ji-sec-audio-dot" [class.playing]="isSectionMusicPlaying('story')"></span>
-              <span>{{ isSectionMusicPlaying('story') ? 'Pausar melodía del capítulo' : 'Escuchar melodía de nuestra historia' }}</span>
-            </button>
-          </div>
         </article>
       </div>
     </section>
@@ -251,6 +248,14 @@
               <h3 class="ji-venue-name">{{ loc.name }}</h3>
               <app-location-hours [location]="loc"></app-location-hours>
               <p *ngIf="loc.address" class="ji-venue-address">{{ loc.address }}</p>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
+              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
+              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
+              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
+              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            </div>
 
               <div class="ji-venue-actions">
                 <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-cypress ji-btn-sm">
@@ -301,17 +306,20 @@
           <img src="assets/boda-jardin-imperial/divider-olive-gold.svg" alt="" aria-hidden="true" class="ji-divider-svg">
 
           <div class="ji-dress-badge">{{ invitation?.content?.dressCode }}</div>
+            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:14px;display:grid;gap:10px;text-align:center;">
+              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
+                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:260px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+              </div>
+              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;margin-top:4px;">
+                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.06);">
+                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
+                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
+                </div>
+              </div>
+            </div>
           <p class="ji-dress-desc">
             {{ invitation?.content?.dressCodeDescription || 'Inspirado en la elegancia atemporal de un jardín europeo. Agradecemos reservar el blanco, marfil y alabastro exclusivamente para la novia.' }}
-          </p>
-
-          <div class="ji-swatch-row" aria-label="Tonos armónicos sugeridos">
-            <div *ngFor="let sw of dressPaletteSwatches" class="ji-swatch-item">
-              <span class="ji-swatch-circle" [style.backgroundColor]="sw.hex"></span>
-              <span class="ji-swatch-label">{{ sw.name }}</span>
-            </div>
-          </div>
-        </div>
+          </p></div>
       </div>
     </section>
 
@@ -319,7 +327,7 @@
     <section *ngIf="isSectionActive('rsvp')" id="ji-rsvp" class="ji-section" data-section-key="rsvp">
       <div class="ji-container">
         <div class="ji-editorial-sheet ji-rsvp-sheet" data-aos="fade-up">
-          <span class="ji-chapter-numeral">CAPÍTULO V · RÉPONDEZ S’IL VOUS PLAÎT</span>
+          <span class="ji-chapter-numeral">CAPÍTULO V · CONFIRMACIÓN DE ASISTENCIA</span>
           <h2 class="ji-section-title">Confirmación de Asistencia</h2>
           <p class="ji-rsvp-deadline" *ngIf="invitation?.rsvpSettings?.deadline">
             Agradecemos confirmar antes del <strong>{{ invitation?.rsvpSettings?.deadline | date:'longDate':'':'es' }}</strong>
@@ -353,7 +361,7 @@
           <div class="ji-section-header" data-aos="fade-up">
             <span class="ji-chapter-numeral">CAPÍTULO VI · OBSEQUIOS</span>
             <h2 class="ji-section-title">Mesa de Regalos</h2>
-            <p class="ji-section-lead">Su presencia es nuestro mejor regalo; si desean tener un detalle con nosotros, hemos dispuesto las siguientes opciones.</p>
+            <p class="ji-section-lead">{{ invitation?.content?.giftSettings?.introText || 'Su presencia es nuestro mejor regalo; si desean tener un detalle con nosotros, hemos dispuesto las siguientes opciones.' }}</p>
             <img src="assets/boda-jardin-imperial/divider-olive-gold.svg" alt="" aria-hidden="true" class="ji-divider-svg">
           </div>
 
@@ -435,6 +443,25 @@
             <span class="ji-hotel-tag">ESTANCIA SUGERIDA</span>
             <h3 class="ji-hotel-name">{{ hotel.name }}</h3>
             <p *ngIf="hotel.description" class="ji-hotel-desc">{{ hotel.description }}</p>
+            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+              <img *ngIf="hotel.imageUrl" [src]="hotel.imageUrl" [alt]="hotel.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
+              <div *ngIf="hotel.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ hotel.address }}</div>
+              <div *ngIf="hotel.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + hotel.phone" style="color:inherit;text-decoration:underline;">{{ hotel.phone }}</a></div>
+              <div *ngIf="hotel.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ hotel.agreementLabel }}</div>
+              <div *ngIf="hotel.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ hotel.discountCode }}</code></div>
+              <div *ngIf="hotel.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ hotel.discountDescription }}</div>
+              <div *ngIf="hotel.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ hotel.priceLabel }}</div>
+              <div *ngIf="hotel.notes" style="opacity:0.85;">{{ hotel.notes }}</div>
+              <div *ngIf="hotel.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ hotel.schedule?.join(' · ') }}</div>
+              <div *ngIf="hotel.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                <span *ngFor="let srv of hotel.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+              </div>
+              <div *ngIf="hotel.mapUrl || hotel.wazeUrl || hotel.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a *ngIf="hotel.mapUrl" [href]="hotel.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+                <a *ngIf="hotel.wazeUrl" [href]="hotel.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+                <a *ngIf="hotel.websiteUrl" [href]="hotel.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              </div>
+            </div>
             <a *ngIf="hotel.url" [href]="hotel.url" target="_blank" rel="noopener noreferrer" class="ji-btn ji-btn-outline ji-btn-sm">
               <span>Ver Tarifas &amp; Reservar</span>
             </a>
@@ -468,14 +495,15 @@
     <!-- 14. COMUNIDAD EN VIVO: ÁLBUM COLECTIVO, DEDICATORIAS & DJ -->
     <div id="ji-community">
       <!-- A. Álbum Colectivo en Vivo -->
-      <section *ngIf="isSectionActive('collectiveAlbum')" class="ji-section ji-section-tinted" data-section-key="collectiveAlbum">
+      <section *ngIf="isSectionActive('guestAlbum')" class="ji-section ji-section-tinted" data-section-key="guestAlbum">
         <div class="ji-container">
           <div class="ji-editorial-sheet" data-aos="fade-up">
             <span class="ji-chapter-numeral">MEMORIAS COMPARTIDAS</span>
             <h2 class="ji-section-title">Álbum Colectivo en Vivo</h2>
             <p class="ji-section-lead">Captura la magia desde tu mirada y súbela en tiempo real a nuestro álbum nupcial.</p>
 
-            <div class="ji-album-uploader">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para subir fotos al álbum.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="ji-album-uploader">
               <input type="file" accept="image/*" (change)="onAlbumFileChange($event)" id="ji-album-file-input" class="ji-sr-only">
               <label for="ji-album-file-input" class="ji-btn ji-btn-outline">
                 <span>{{ selectedAlbumFile ? selectedAlbumFile.name : 'Seleccionar Fotografía' }}</span>
@@ -504,7 +532,8 @@
             <h2 class="ji-section-title">Dedicatorias &amp; Buenos Deseos</h2>
             <img src="assets/boda-jardin-imperial/divider-olive-gold.svg" alt="" aria-hidden="true" class="ji-divider-svg">
 
-            <form (ngSubmit)="onSubmitDedication()" class="ji-dedication-form">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="ji-dedication-form">
               <div class="ji-field-group">
                 <label for="jiDedName">Tu Nombre o Familia *</label>
                 <input id="jiDedName" type="text" [(ngModel)]="dedication.publicName" name="jiDedName" required class="ji-input" placeholder="Ej. Familia Morales...">
@@ -537,7 +566,8 @@
             <h2 class="ji-section-title">Sugiere una Canción al DJ</h2>
             <p class="ji-section-lead">¿Qué melodía hará que te levantes a celebrar con nosotros toda la noche?</p>
 
-            <div class="ji-dj-box">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>
+<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="ji-dj-box">
               <div class="ji-dj-search-bar">
                 <input type="text" [(ngModel)]="songSearchQuery" placeholder="Busca por canción, artista o enlace..."
                   class="ji-input" (keyup.enter)="onSearchSong()">
@@ -579,7 +609,8 @@
 
     <!-- 15. COLOFÓN EDITORIAL (FOOTER) -->
     <footer class="ji-footer">
-      <img src="assets/boda-jardin-imperial/crest-orangery.svg" alt="" aria-hidden="true" class="ji-footer-crest">
+      <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
+      <img *ngIf="!invitation?.content?.brandLogoUrl" src="assets/boda-jardin-imperial/crest-orangery.svg" alt="" aria-hidden="true" class="ji-footer-crest">
       <div class="ji-footer-names">{{ invitation?.content?.headline || event?.title || 'Nuestra Celebración' }}</div>
       <p class="ji-footer-quote">Gracias por florecer junto a nosotros en el día más luminoso de nuestra historia.</p>
       <div *ngIf="!invitation?.content?.hideBranding" class="ji-footer-colophon">
@@ -589,3 +620,4 @@
 
   </main>
 </div>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusic($event)"></app-section-music-prompt>

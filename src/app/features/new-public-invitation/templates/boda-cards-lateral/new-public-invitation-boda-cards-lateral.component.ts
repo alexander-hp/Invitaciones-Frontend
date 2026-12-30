@@ -1,3 +1,4 @@
+import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
 import { calendarDateRange } from '../../../../core/event-date';
 import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, HostListener, NgZone } from '@angular/core';
 import * as AOS from 'aos';
@@ -103,8 +104,27 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   private touchStartY = 0;
 
   constructor(private ngZone: NgZone) {}
+  musicTrackTitle = 'Reproduciendo';
+  private lastResolvedMusicUrl = '';
+
+  private refreshMusicTrackTitle(): void {
+    const url = (this.currentPlayingTrackUrl || this.invitation?.content?.musicUrl || '').trim();
+    if (url === this.lastResolvedMusicUrl) return;
+    this.lastResolvedMusicUrl = url;
+    if (!url) {
+      this.musicTrackTitle = 'Reproduciendo';
+      return;
+    }
+    resolveMusicTrackTitle(url, 'Reproduciendo').then((title) => {
+      if (this.lastResolvedMusicUrl === url) {
+        this.musicTrackTitle = title;
+      }
+    });
+  }
+
 
   ngOnInit(): void {
+    this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
     }
@@ -117,6 +137,10 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.refreshMusicTrackTitle();
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
     if (changes['verifiedGuest'] && this.verifiedGuest) {
       this.envelopeOpened = true;
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;
@@ -131,7 +155,8 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   ngAfterViewInit(): void {
     this.ngZone.runOutsideAngular(() => {
       try {
-        AOS.init({ duration: 750, once: true });
+        AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'), duration: 750, once: true });
       } catch (e) {}
 
       try {
@@ -388,9 +413,9 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   }
 
   hasSectionMusic(sectionKey: string): boolean {
-    if (!this.invitation) return false;
+    if (!this.invitation || !this.isSectionActive('music')) return false;
     const specific = this.getSectionSpecificMusicUrl(sectionKey);
-    return Boolean(specific || this.invitation.content?.musicUrl);
+    return Boolean(specific);
   }
 
   getSectionSpecificMusicUrl(sectionKey: string): string {

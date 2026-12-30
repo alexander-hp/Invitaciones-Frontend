@@ -94,6 +94,7 @@ import { UniversalRsvpFormComponent } from './features/new-public-invitation/com
 import { NewPublicInvitationBodaNavyBlueComponent } from './features/new-public-invitation/templates/template-boda-navy-blue/new-public-invitation-boda-navy-blue.component';
 import { NewPublicInvitationXvBurgundyComponent } from './features/new-public-invitation/templates/template-xv-burgundy/new-public-invitation-xv-burgundy.component';
 import { NewPublicInvitationBodaJardinImperialComponent } from './features/new-public-invitation/templates/template-boda-jardin-imperial/new-public-invitation-boda-jardin-imperial.component';
+import { SectionMusicPromptComponent } from './features/new-public-invitation/templates/shared/section-music-prompt.component';
 import { NewCustomTemplatesComponent } from './features/new-custom-templates/new-custom-templates.component';
 import { NewAdminAnalyticsComponent } from './features/new-admin-analytics/new-admin-analytics.component';
 import { NewAdminStorageComponent } from './features/new-admin-storage/new-admin-storage.component';
@@ -227,6 +228,7 @@ import { environment } from '../environments/environment';
     NewPublicInvitationBodaNavyBlueComponent,
     NewPublicInvitationXvBurgundyComponent,
     NewPublicInvitationBodaJardinImperialComponent,
+    SectionMusicPromptComponent,
     RegisterComponent,
     NewContactComponent,
     NewSidebarComponent,

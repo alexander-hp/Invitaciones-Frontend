@@ -113,6 +113,9 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.verifiedGuest?.name && !this.dedication.publicName) {
+      this.dedication.publicName = this.verifiedGuest.name;
+    }
     if (changes['invitation'] || changes['event']) {
       this.updateHeadlineCouple();
     }
@@ -132,7 +135,8 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
   ngAfterViewInit(): void {
     try {
-      AOS.init({ duration: 900, once: true, offset: 40 });
+      AOS.init({
+          disable: () => typeof window !== 'undefined' && window.location.search.includes('preview=true'), duration: 900, once: true, offset: 40 });
     } catch (e) {
       console.warn('[MaisonDore] AOS error:', e);
     }

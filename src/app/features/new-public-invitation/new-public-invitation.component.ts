@@ -1503,14 +1503,35 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     delete payload.email;
     if (resolvedEmail) payload.email = resolvedEmail;
     this.api.submitRsvp(this.invitation.slug, payload, this.guestSessionToken).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         this.success = response.updated ? '¡Tu respuesta fue actualizada con éxito!' : '¡Muchas gracias! Tu respuesta fue registrada.';
+        if (!this.verifiedGuest) {
+          const rsvpDoc = response?.rsvp;
+          const guestDoc = response?.guest;
+          this.verifiedGuest = guestDoc || {
+            id: rsvpDoc?.guest || '',
+            name: rsvpDoc?.name || payload.name || 'Invitado',
+            email: rsvpDoc?.email || resolvedEmail || '',
+            phone: rsvpDoc?.phoneE164 || cleanDigits || '',
+            status: rsvpDoc?.response || payload.response || 'confirmed'
+          };
+        }
+        if (response?.guestSessionToken && this.invitation?.slug) {
+          this.guestSessionToken = response.guestSessionToken;
+          sessionStorage.setItem(this.guestSessionStorageKey(this.invitation.slug), response.guestSessionToken);
+        }
+        const confirmedName = (this.verifiedGuest?.name || payload.name || '').trim();
+        if (confirmedName && !this.dedication.publicName) {
+          this.dedication = { ...this.dedication, publicName: confirmedName };
+        }
         this.sending = false;
         this.showToast(this.success);
+        this.cdr?.markForCheck();
       },
       error: (error) => {
         this.error = error.error?.message || 'No se pudo enviar tu RSVP.';
         this.sending = false;
+        this.cdr?.markForCheck();
       }
     });
   }
@@ -2450,25 +2471,34 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (!this.invitation || !this.dedication.message.trim()) return;
     if (this.isPreviewMode) { this.dedicationMessage = 'Modo prueba: no se envió la dedicatoria.'; return; }
     this.sending = true;
-    this.error = '';
     this.dedicationMessage = '';
+    const resolvedEmail = (this.verifiedGuest?.email || this.rsvp.email || this.guestAccessEmail || '').trim();
+    const resolvedName = (this.dedication.publicName || this.verifiedGuest?.name || this.rsvp.name || '').trim();
     this.api.createPublicInvitationDedication(this.invitation.slug, {
-      guest: this.verifiedGuest?.id,
-      publicName: this.dedication.publicName || this.verifiedGuest?.name || this.rsvp.name,
-      email: this.verifiedGuest?.email || this.rsvp.email || this.guestAccessEmail,
-      message: this.dedication.message,
+      guest: this.verifiedGuest?.id || undefined,
+      publicName: resolvedName || undefined,
+      email: resolvedEmail || undefined,
+      message: this.dedication.message.trim(),
       type: this.dedication.type
     }, this.guestSessionToken).subscribe({
       next: () => {
         this.dedicationMessage = '¡Gracias! Tu dedicatoria fue enviada para revisión.';
-        this.dedication = { publicName: '', message: '', type: 'dedication' };
+        this.dedication = {
+          publicName: (this.verifiedGuest?.name || this.rsvp.name || '').trim(),
+          message: '',
+          type: 'dedication'
+        };
         this.sending = false;
         this.showToast('Dedicatoria recibida');
         this.loadDedications();
+        this.cdr?.markForCheck();
       },
       error: (error) => {
-        this.error = error.error?.message || 'No se pudo enviar la dedicatoria.';
+        const msg = error.error?.message || 'No se pudo enviar la dedicatoria.';
+        this.dedicationMessage = msg;
         this.sending = false;
+        this.showToast(msg);
+        this.cdr?.markForCheck();
       }
     });
   }

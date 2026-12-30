@@ -97,7 +97,7 @@
     <img [src]="invitation?.content?.coverImageUrl || assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-bg" draggable="false" />
 
     <div class="md-hero-content" [style.opacity]="heroTextVisible ? '1' : '0'">
-      <img [src]="assetBaseUrl + 'monogram-Dd4GSvtc.png'" alt="Monograma" class="md-monogram" />
+      <img [src]="invitation?.content?.brandMonogramUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Monograma" class="md-monogram" style="border-radius:50%;object-fit:contain;" />
 
       <h1 class="md-hero-names">
         {{ headlineCouple.partner1 }}
@@ -228,6 +228,14 @@
           <p class="md-card-badge">{{ loc.type || 'Lugar' }}</p>
           <h3 class="md-card-title">{{ loc.name || loc.type || 'Celebración' }}</h3>
           <app-location-hours [location]="loc"></app-location-hours>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
+              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
+              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
+              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
+              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
+              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
+              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            </div>
           <p class="md-card-subtitle" *ngIf="loc.notes">{{ loc.notes }}</p>
           <p class="md-card-details">{{ loc.address }}</p>
 
@@ -389,6 +397,33 @@
       <p class="md-section-subtitle">Hoteles sugeridos cerca del evento</p>
     </div>
 
+    <div class="md-hotels-grid" *ngIf="invitation?.content?.lodging?.length; else defaultMdHotels">
+      <div class="md-hotel-card" *ngFor="let h of invitation?.content?.lodging" data-aos="fade-up">
+        <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hotel'" class="md-hotel-img" />
+        <h4 class="md-hotel-title">{{ h.name }}</h4>
+        <p *ngIf="h.description" class="md-card-badge">{{ h.description }}</p>
+        <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
+          <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
+          <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
+          <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
+          <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
+          <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
+          <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
+          <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
+          <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
+              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+            <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+          </div>
+          <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl || h.url" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Reservar</a>
+            <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
+            <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
+            <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ng-template #defaultMdHotels>
     <div class="md-hotels-grid">
       <div class="md-hotel-card" data-aos="fade-up">
         <img [src]="assetBaseUrl + 'hotel-peninsula-Is4jSbdC.png'" alt="Hotel" class="md-hotel-img" />
@@ -406,6 +441,7 @@
         <p class="md-card-badge">Habitaciones estándar y suites</p>
       </div>
     </div>
+    </ng-template>
   </section>
 
   <div class="md-divider" *ngIf="invitation?.content?.sectionSettings?.lodging !== false"></div>
@@ -420,6 +456,7 @@
       <img [src]="assetBaseUrl + 'flower-vase-B9_turUq.png'" alt="" style="position: absolute; bottom: -20px; right: -20px; width: 100px; pointer-events: none;" />
 
       <h2 class="md-section-title">Regalos</h2>
+      <p *ngIf="invitation?.content?.giftSettings?.introText" class="md-card-details" style="max-width: 500px; margin: 0 auto 14px; font-style: italic;">{{ invitation?.content?.giftSettings?.introText }}</p>
       <p class="md-card-details" style="max-width: 500px; margin: 0 auto 24px; font-style: italic;">
         {{ invitation?.content?.digitalEnvelope?.note || 'Tu presencia es nuestro mejor regalo. Si deseas hacernos un obsequio en efectivo, te dejamos nuestros datos bancarios:' }}
       </p>
@@ -568,7 +605,7 @@
   <!-- ==================== 15. FOOTER EDITORIAL ==================== -->
   <footer class="md-footer-section">
     <div data-aos="fade-up">
-      <img [src]="assetBaseUrl + 'monogram-Dd4GSvtc.png'" alt="Monograma" class="md-footer-monogram" />
+      <img [src]="invitation?.content?.brandLogoUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Logo del evento" class="md-footer-monogram" style="border-radius:10px;object-fit:contain;max-width:210px;width:auto;height:auto;max-height:60px;" />
       <h2 class="md-footer-names">
         {{ headlineCouple.partner1 }}
         <span style="font-style: italic; opacity: 0.7;">&amp;</span>
@@ -594,3 +631,4 @@
   </footer>
 
 </div>
+<app-section-music-prompt [invitation]="invitation" [isPlayingMusic]="isPlayingMusic" [currentPlayingTrackUrl]="currentPlayingTrackUrl" (toggleSectionMusic)="toggleSectionMusicOutput.emit($event)"></app-section-music-prompt>

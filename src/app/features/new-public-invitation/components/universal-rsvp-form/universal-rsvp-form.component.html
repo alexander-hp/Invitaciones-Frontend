@@ -39,6 +39,14 @@
     </div>
   </div>
 
+  <div class="ursvp-field">
+    <label class="ursvp-label" for="ursvp-email">Correo electrónico <span style="font-weight:400;opacity:0.72;text-transform:none;letter-spacing:0;">(opcional si ingresas teléfono)</span></label>
+    <input id="ursvp-email" type="email" [(ngModel)]="rsvp.email" name="ursvpEmail"
+      class="ursvp-input" [readonly]="!!verifiedGuest?.email"
+      [class.ursvp-readonly]="!!verifiedGuest?.email"
+      placeholder="ejemplo@correo.com">
+  </div>
+
   <!-- 2. Confirmación de asistencia (tarjetas interactivas) -->
   <div class="ursvp-field">
     <label class="ursvp-label">¿Podrás acompañarnos? <span class="ursvp-req">*</span></label>
