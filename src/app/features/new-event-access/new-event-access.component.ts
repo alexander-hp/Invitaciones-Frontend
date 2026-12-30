@@ -221,14 +221,17 @@ export class NewEventAccessComponent implements OnInit {
     const total = event.files.length;
     let completed = 0;
     let hasError = false;
+    let lastErrorMessage = '';
 
     const uploadNext = (index: number) => {
       if (index >= total) {
         this.albumUploading = false;
         if (!hasError) {
           this.showSuccess(`¡${total} ${total === 1 ? 'fotografía subida' : 'fotografías subidas'} con éxito!`);
+        } else if (completed === 0) {
+          this.showError(lastErrorMessage || 'No se pudieron subir las fotografías. Intenta de nuevo.');
         } else {
-          this.showSuccess(`Subida finalizada (${completed} de ${total} fotos procesadas).`);
+          this.showError(`Solo se subieron ${completed} de ${total} fotos.${lastErrorMessage ? ' ' + lastErrorMessage : ''}`);
         }
         return;
       }
@@ -246,8 +249,9 @@ export class NewEventAccessComponent implements OnInit {
           }
           uploadNext(index + 1);
         },
-        error: () => {
+        error: (err) => {
           hasError = true;
+          lastErrorMessage = err?.error?.message || lastErrorMessage;
           uploadNext(index + 1);
         }
       });
