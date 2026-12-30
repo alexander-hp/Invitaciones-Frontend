@@ -57,7 +57,10 @@
           <img src="assets/boda-navy-blue/flor-navy-3.webp" alt="Flor" class="top-flower-img">
         </div>
 
-        <span class="navy-hero-tag">Nuestra Boda</span>
+        <div *ngIf="invitation?.content?.brandLogoUrl" class="vel-hero-logo" style="display:flex;justify-content:center;margin:0 auto 14px;">
+            <img [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" style="max-height:54px;max-width:190px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.88);border:1px solid rgba(180,150,90,0.28);box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+          </div>
+          <span class="navy-hero-tag">Nuestra Boda</span>
         <h1 class="navy-hero-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
         <p class="navy-hero-subtitle">{{ invitation?.content?.subheadline || 'Una historia escrita para la eternidad' }}</p>
 
@@ -614,6 +617,7 @@
 
     <!-- 15. PIE DE PÁGINA (FOOTER) -->
     <footer class="navy-footer">
+      <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" class="vel-footer-monogram" style="width:72px;height:72px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 20px rgba(0,0,0,0.18);margin:0 auto 14px;display:block;">
       <div class="navy-gold-divider mini">
         <img src="assets/boda-navy-blue/flores-divisor-gold.png" alt="Divisor" class="gold-divider-img">
       </div>

@@ -114,7 +114,10 @@
         </div>
 
         <span class="perle-tag-top">Nuestra Boda</span>
-        <h1 class="perle-hero-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
+        <div *ngIf="invitation?.content?.brandLogoUrl" class="vel-hero-logo" style="display:flex;justify-content:center;margin:0 auto 14px;">
+            <img [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" style="max-height:54px;max-width:190px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.88);border:1px solid rgba(180,150,90,0.28);box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+          </div>
+          <h1 class="perle-hero-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
         <p class="perle-hero-subtitle">{{ invitation?.content?.subheadline || '¡Nos Casamos!' }}</p>
 
         <!-- Marco Oval de Perlas con Fecha -->
@@ -676,6 +679,7 @@
 
     <!-- 16. PIE DE PÁGINA (FOOTER) -->
     <footer class="perle-footer">
+      <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" class="vel-footer-monogram" style="width:72px;height:72px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 20px rgba(0,0,0,0.18);margin:0 auto 14px;display:block;">
       <img src="assets/boda-villa-perle/pearl-divider.png" alt="Perlas" class="perle-divider-img">
       <div class="perle-footer-names">{{ invitation?.content?.headline || event?.title }}</div>
       <p class="perle-footer-sub">Gracias por acompañarnos a celebrar este capítulo de amor</p>
