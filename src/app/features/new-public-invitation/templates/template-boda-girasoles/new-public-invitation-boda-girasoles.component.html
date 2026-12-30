@@ -48,52 +48,53 @@
 
     <!-- 3. PORTADA HERO RÚSTICA CON GIRASOLES Y ANILLOS -->
     <header *ngIf="isSectionActive('hero')" class="girasoles-hero-section">
-      <div class="girasoles-hero-bg" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : 'url(assets/boda-girasoles/portada-bg-clean.jpg)'"></div>
-      <div class="girasoles-hero-overlay"></div>
+      <div class="girasoles-hero-bg" [class.default-sunflower-bg]="!invitation?.content?.coverImageUrl" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : null"></div>
+      <div class="girasoles-hero-overlay" [class.has-custom-cover]="!!invitation?.content?.coverImageUrl"></div>
 
       <div class="girasoles-hero-content" data-aos="fade-up">
-        <!-- Bouquet Superior de Girasoles -->
-        <div class="girasoles-header-bouquet">
-          <img src="assets/boda-girasoles/flores-girasoles.webp" alt="Ramo Girasoles" class="bouquet-img">
-        </div>
-
-        <!-- Anillos Dorados -->
-        <div class="girasoles-rings-box">
-          <img src="assets/boda-girasoles/wedding-rings.png" alt="Anillos de Boda" class="rings-img">
-        </div>
-
-        <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
-            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
+        <!-- Emblema Floral Superior -->
+        <div class="girasoles-crest-lockup" [class.has-monogram]="!!invitation?.content?.brandMonogramUrl">
+          <div class="girasoles-header-bouquet">
+            <img src="assets/boda-girasoles/flores-girasoles-corona.png" alt="Corona de Girasoles" class="bouquet-img">
           </div>
-          <span class="girasoles-hero-tag">Nuestra Boda</span>
+          <div *ngIf="invitation?.content?.brandMonogramUrl" class="girasoles-monogram-seal">
+            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" class="girasoles-monogram-img">
+          </div>
+          <div *ngIf="!invitation?.content?.brandMonogramUrl" class="girasoles-rings-in-wreath">
+            <img src="assets/boda-girasoles/wedding-rings.png" alt="Anillos de Boda" class="rings-img">
+          </div>
+        </div>
+        <span class="girasoles-hero-tag">Nuestra Boda</span>
         <h1 class="girasoles-hero-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
         <p class="girasoles-hero-subtitle">{{ invitation?.content?.subheadline || 'El amor florece en cada momento' }}</p>
 
-        <div class="girasoles-date-badge">
-          <span class="date-icon">🌻</span>
-          <span class="date-text">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Fecha de Nuestra Boda' }}</span>
-        </div>
+        <div class="girasoles-hero-schedule">
+          <div class="girasoles-date-badge">
+            <span class="date-icon">🌻</span>
+            <span class="date-text">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Fecha de Nuestra Boda' }}</span>
+          </div>
 
-        <!-- CUENTA REGRESIVA RÚSTICA -->
-        <div *ngIf="isSectionActive('countdown')" class="girasoles-countdown-board" data-aos="zoom-in" data-aos-delay="200">
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.days }}</span>
-            <span class="cd-lbl">Días</span>
-          </div>
-          <span class="cd-sep">🌻</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.hours }}</span>
-            <span class="cd-lbl">Horas</span>
-          </div>
-          <span class="cd-sep">🌻</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.minutes }}</span>
-            <span class="cd-lbl">Minutos</span>
-          </div>
-          <span class="cd-sep">🌻</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.seconds }}</span>
-            <span class="cd-lbl">Segundos</span>
+          <!-- CUENTA REGRESIVA RÚSTICA -->
+          <div *ngIf="isSectionActive('countdown')" class="girasoles-countdown-board" data-aos="zoom-in" data-aos-delay="200">
+            <div class="cd-box">
+              <span class="cd-val">{{ countdown.days }}</span>
+              <span class="cd-lbl">Días</span>
+            </div>
+            <span class="cd-sep">🌻</span>
+            <div class="cd-box">
+              <span class="cd-val">{{ countdown.hours }}</span>
+              <span class="cd-lbl">Horas</span>
+            </div>
+            <span class="cd-sep">🌻</span>
+            <div class="cd-box">
+              <span class="cd-val">{{ countdown.minutes }}</span>
+              <span class="cd-lbl">Minutos</span>
+            </div>
+            <span class="cd-sep">🌻</span>
+            <div class="cd-box">
+              <span class="cd-val">{{ countdown.seconds }}</span>
+              <span class="cd-lbl">Segundos</span>
+            </div>
           </div>
         </div>
 
@@ -195,15 +196,39 @@
             <span class="loc-type">{{ loc.type || 'Ceremonia & Recepción' }}</span>
             <h3 class="loc-name">{{ loc.name }}</h3>
             <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.schedule?.length"><strong>Horarios:</strong> {{ loc.schedule?.join(' · ') }}</div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+            <div *ngIf="loc.schedule?.length" class="girasoles-schedule-row">
+              <span *ngFor="let sch of loc.schedule" class="girasoles-schedule-pill">🌻 {{ sch }}</span>
             </div>
+
+            <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="girasoles-accordion">
+              <summary class="girasoles-accordion-summary">
+                <span>Ver logística y detalles del lugar</span>
+                <span class="girasoles-accordion-chevron">▾</span>
+              </summary>
+              <div class="girasoles-accordion-body">
+                <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="girasoles-detail-grid">
+                  <div *ngIf="loc.phone" class="girasoles-detail-tile">
+                    <span class="girasoles-detail-label">TELÉFONO</span>
+                    <a [href]="'tel:' + loc.phone" class="girasoles-detail-value girasoles-detail-link">{{ loc.phone }}</a>
+                  </div>
+                  <div *ngIf="loc.parking" class="girasoles-detail-tile">
+                    <span class="girasoles-detail-label">ESTACIONAMIENTO</span>
+                    <span class="girasoles-detail-value">{{ loc.parking }}</span>
+                  </div>
+                  <div *ngIf="loc.transport" class="girasoles-detail-tile">
+                    <span class="girasoles-detail-label">TRANSPORTE</span>
+                    <span class="girasoles-detail-value">{{ loc.transport }}</span>
+                  </div>
+                  <div *ngIf="loc.accessibility" class="girasoles-detail-tile">
+                    <span class="girasoles-detail-label">ACCESIBILIDAD</span>
+                    <span class="girasoles-detail-value">{{ loc.accessibility }}</span>
+                  </div>
+                </div>
+                <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="girasoles-editorial-note">
+                  “{{ loc.notes }}”
+                </p>
+              </div>
+            </details>
 
             <div class="loc-actions">
               <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-gold girasoles-btn-sm">
@@ -211,6 +236,9 @@
               </a>
               <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-outline girasoles-btn-sm">
                 <span>Waze</span>
+              </a>
+              <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-outline girasoles-btn-sm">
+                <span>Sitio Web</span>
               </a>
             </div>
           </article>
@@ -252,19 +280,23 @@
 
           <div class="girasoles-dresscode-box">
             <div class="dress-title">{{ invitation?.content?.dressCode }}</div>
-            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:14px;display:grid;gap:10px;text-align:center;">
-              <p *ngIf="invitation?.content?.dressCodeDescription" style="margin:0;opacity:0.9;">{{ invitation?.content?.dressCodeDescription }}</p>
-              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
-                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:260px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+            <p class="girasoles-dress-lead">
+              {{ invitation?.content?.dressCodeDescription || 'Agradecemos lucir elegantes en tonos tierra, beige, terracota o verde bosque. El color blanco se reserva con amor para la novia.' }}
+            </p>
+
+            <div class="girasoles-dress-split" [class.has-photo]="!!invitation?.content?.dressCodeImageUrl">
+              <div *ngIf="invitation?.content?.dressCodeImageUrl" class="girasoles-moodboard-frame">
+                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="girasoles-moodboard-img" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
               </div>
-              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;margin-top:4px;">
-                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.06);">
-                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
-                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
-                </div>
+
+              <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="girasoles-dress-options">
+                <article *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="girasoles-dress-opt-card">
+                  <span class="girasoles-opt-eyebrow">🌻 GUÍA {{ i + 1 }}</span>
+                  <h4 *ngIf="opt.title" class="girasoles-opt-title">{{ opt.title }}</h4>
+                  <p *ngIf="opt.description" class="girasoles-opt-desc">{{ opt.description }}</p>
+                </article>
               </div>
             </div>
-            <p class="dress-notes">Agradecemos lucir elegantes en tonos tierra, beige, terracota o verde bosque. El color blanco se reserva con amor para la novia.</p>
           </div>
         </div>
       </div>
@@ -380,31 +412,74 @@
         </div>
 
         <div class="girasoles-lodging-grid">
-          <article *ngFor="let h of invitation?.content?.lodging" class="girasoles-lodging-card" data-aos="fade-up">
-            <h3>{{ h.name }}</h3>
-            <p *ngIf="h.description">{{ h.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
-              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
-              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
-              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
-              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
-              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
-              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
-              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
-              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+          <article *ngFor="let h of invitation?.content?.lodging" class="girasoles-lodging-card girasoles-lodging-editorial" data-aos="fade-up">
+            <div class="girasoles-hotel-split" [class.has-photo]="!!h.imageUrl">
+              <div *ngIf="h.imageUrl" class="girasoles-hotel-photo-wrap" (click)="openLightbox(h.imageUrl)">
+                <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="girasoles-hotel-photo">
+                <span class="girasoles-hotel-badge">ESTANCIA SUGERIDA</span>
               </div>
-              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+
+              <div class="girasoles-hotel-main">
+                <span *ngIf="!h.imageUrl" class="girasoles-opt-eyebrow">🌻 ESTANCIA SUGERIDA</span>
+                <h3 class="girasoles-hotel-name">{{ h.name }}</h3>
+                <p *ngIf="h.description" class="girasoles-hotel-desc">{{ h.description }}</p>
+
+                <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="girasoles-perk-box">
+                  <div class="girasoles-perk-header">
+                    <span class="girasoles-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+                    <span *ngIf="h.priceLabel" class="girasoles-price-pill">{{ h.priceLabel }}</span>
+                  </div>
+                  <div *ngIf="h.agreementLabel" class="girasoles-perk-title">{{ h.agreementLabel }}</div>
+                  <div *ngIf="h.discountDescription" class="girasoles-perk-desc">{{ h.discountDescription }}</div>
+                  <div *ngIf="h.discountCode" class="girasoles-code-row">
+                    <span>Código de descuento:</span>
+                    <strong class="girasoles-code-pill">{{ h.discountCode }}</strong>
+                  </div>
+                </div>
+
+                <div class="loc-actions girasoles-hotel-actions">
+                  <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-gold girasoles-btn-sm">
+                    <span>Reservar</span>
+                  </a>
+                  <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-outline girasoles-btn-sm">
+                    <span>Google Maps</span>
+                  </a>
+                  <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-outline girasoles-btn-sm">
+                    <span>Waze</span>
+                  </a>
+                  <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-outline girasoles-btn-sm">
+                    <span>Sitio Oficial</span>
+                  </a>
+                </div>
               </div>
             </div>
-            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="girasoles-btn girasoles-btn-gold girasoles-btn-sm">
-              <span>Reservar</span>
-            </a>
+
+            <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="girasoles-accordion">
+              <summary class="girasoles-accordion-summary">
+                <span>Ver dirección, horarios y servicios incluidos</span>
+                <span class="girasoles-accordion-chevron">▾</span>
+              </summary>
+              <div class="girasoles-accordion-body">
+                <div *ngIf="h.address || h.phone || h.schedule?.length" class="girasoles-detail-grid">
+                  <div *ngIf="h.address" class="girasoles-detail-tile girasoles-detail-tile-wide">
+                    <span class="girasoles-detail-label">DIRECCIÓN</span>
+                    <span class="girasoles-detail-value">{{ h.address }}</span>
+                  </div>
+                  <div *ngIf="h.phone" class="girasoles-detail-tile">
+                    <span class="girasoles-detail-label">TELÉFONO</span>
+                    <a [href]="'tel:' + h.phone" class="girasoles-detail-value girasoles-detail-link">{{ h.phone }}</a>
+                  </div>
+                  <div *ngIf="h.schedule?.length" class="girasoles-detail-tile">
+                    <span class="girasoles-detail-label">HORARIOS</span>
+                    <span class="girasoles-detail-value">{{ h.schedule?.join(' · ') }}</span>
+                  </div>
+                </div>
+                <div *ngIf="h.services?.length" class="girasoles-services-row">
+                  <span *ngFor="let srv of h.services" class="girasoles-service-chip">🌻 {{ srv }}</span>
+                </div>
+                <p *ngIf="h.notes" class="girasoles-editorial-note">“{{ h.notes }}”</p>
+              </div>
+            </details>
           </article>
         </div>
       </div>
@@ -542,9 +617,11 @@
 
     <!-- 15. PIE DE PÁGINA (FOOTER) -->
     <footer class="girasoles-footer">
-      <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
-      <div class="girasoles-footer-bouquet">
-        <img src="assets/boda-girasoles/flores-girasoles.webp" alt="Girasoles" class="footer-bouquet-img">
+      <div *ngIf="invitation?.content?.brandLogoUrl" class="girasoles-footer-logo-wrap">
+        <img [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="girasoles-footer-logo">
+      </div>
+      <div *ngIf="!invitation?.content?.brandLogoUrl" class="girasoles-footer-bouquet">
+        <img src="assets/boda-girasoles/flores-girasoles-corona.png" alt="Girasoles" class="footer-bouquet-img">
       </div>
       <div class="girasoles-footer-names">{{ invitation?.content?.headline || event?.title }}</div>
       <p class="girasoles-footer-sub">Gracias por florecer junto a nosotros en este día tan especial</p>

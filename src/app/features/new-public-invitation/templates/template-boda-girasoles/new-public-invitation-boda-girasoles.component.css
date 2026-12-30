@@ -162,15 +162,22 @@
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: brightness(0.92);
   z-index: 0;
+}
+
+.girasoles-hero-bg.default-sunflower-bg {
+  background-image: url('/assets/boda-girasoles/portada-girasoles-bg.jpg');
 }
 
 .girasoles-hero-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, rgba(253, 250, 244, 0.78) 0%, rgba(253, 250, 244, 0.95) 100%);
+  background: radial-gradient(circle, rgba(253, 250, 244, 0.32) 0%, rgba(253, 250, 244, 0.12) 100%);
   z-index: 1;
+}
+
+.girasoles-hero-overlay.has-custom-cover {
+  background: radial-gradient(circle, rgba(253, 250, 244, 0.72) 0%, rgba(253, 250, 244, 0.88) 100%);
 }
 
 .girasoles-hero-content {
@@ -695,7 +702,8 @@
 
 /* 8. DRESS CODE */
 .girasoles-dresscode-box {
-  max-width: 440px;
+  max-width: 780px;
+  width: 100%;
   margin: 25px auto 0;
 }
 
@@ -863,7 +871,7 @@
 
 .girasoles-banking-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   text-align: left;
   margin-bottom: 24px;
@@ -1242,5 +1250,657 @@
   }
   .cd-val {
     font-size: 22px;
+  }
+}
+
+/* --- VEL-07 REFINED RUSTIC SUNFLOWER SECTIONS --- */
+.girasoles-crest-lockup {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.girasoles-crest-lockup .girasoles-header-bouquet {
+  width: 235px;
+  max-width: 72vw;
+  margin: 0 auto;
+}
+
+.girasoles-monogram-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.96);
+  border: 2px solid #e6a117;
+  box-shadow: 0 10px 26px rgba(54, 34, 20, 0.16);
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.girasoles-rings-in-wreath {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.girasoles-monogram-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.girasoles-hero-schedule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto 30px;
+}
+
+.girasoles-hero-schedule .girasoles-date-badge,
+.girasoles-hero-schedule .girasoles-countdown-board {
+  width: 100%;
+  margin-bottom: 0;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.girasoles-hero-schedule .girasoles-date-badge {
+  padding: 15px 28px;
+  border-radius: 50px;
+  border: 1px solid #fae6c0;
+  box-shadow: 0 8px 24px rgba(230, 161, 23, 0.12);
+}
+
+.girasoles-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.girasoles-schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff4d9;
+  color: #7c4a08;
+  border: 1px solid #ebd8b7;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.girasoles-accordion {
+  width: 100%;
+  margin: 14px 0 12px;
+  border: 1px solid #ebd8b7;
+  border-radius: 16px;
+  background: #fffdf8;
+  overflow: hidden;
+  text-align: left;
+}
+
+.girasoles-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #5c3a1a;
+  background: #fff8ea;
+  user-select: none;
+}
+
+.girasoles-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.girasoles-accordion-chevron {
+  color: #c97a10;
+  transition: transform 0.22s ease;
+  font-size: 1rem;
+}
+
+.girasoles-accordion[open] .girasoles-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.girasoles-accordion-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #fae6c0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.girasoles-detail-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+.girasoles-detail-tile {
+  background: #fdfaf4;
+  border: 1px solid #fae6c0;
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.girasoles-detail-tile-wide {
+  grid-column: 1 / -1;
+}
+
+.girasoles-detail-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #c97a10;
+  text-transform: uppercase;
+}
+
+.girasoles-detail-value {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #362214;
+  word-break: break-word;
+}
+
+.girasoles-detail-link {
+  color: #9e5c08;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.girasoles-editorial-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #e6a117;
+  background: #fff8ea;
+  border-radius: 0 10px 10px 0;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #5c3a1a;
+}
+
+.girasoles-dress-lead {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: #5c3a1a;
+  max-width: 560px;
+  margin: 14px auto 20px;
+  padding: 12px 18px;
+  border-top: 1px solid #fae6c0;
+  border-bottom: 1px solid #fae6c0;
+}
+
+.girasoles-dress-split,
+.girasoles-hotel-split {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.girasoles-dress-split.has-photo,
+.girasoles-hotel-split.has-photo {
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  align-items: stretch;
+}
+
+.girasoles-moodboard-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: #fffdf8;
+  border: 1px solid #ebd8b7;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(54, 34, 20, 0.08);
+}
+
+.girasoles-moodboard-img {
+  width: 100%;
+  max-height: 310px;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: pointer;
+  display: block;
+}
+
+.girasoles-dress-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-content: center;
+  text-align: left;
+}
+
+.girasoles-dress-split:not(.has-photo) .girasoles-dress-options {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.girasoles-dress-opt-card {
+  background: #fffdf8;
+  border: 1px solid #ebd8b7;
+  border-top: 3px solid #e6a117;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 18px rgba(230, 161, 23, 0.08);
+}
+
+.girasoles-opt-eyebrow {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #c97a10;
+  margin-bottom: 5px;
+}
+
+.girasoles-opt-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  color: #362214;
+  margin: 0 0 6px;
+}
+
+.girasoles-opt-desc {
+  font-size: 0.9rem;
+  color: #6b4e38;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.girasoles-lodging-editorial {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.girasoles-hotel-photo-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #ebd8b7;
+  cursor: pointer;
+  min-height: 210px;
+}
+
+.girasoles-hotel-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  max-height: 270px;
+  object-fit: cover;
+  display: block;
+}
+
+.girasoles-hotel-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(54, 34, 20, 0.86);
+  color: #fde4a4;
+  font-family: 'Cinzel', serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.girasoles-hotel-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.girasoles-hotel-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  color: #362214;
+  margin: 0;
+}
+
+.girasoles-hotel-desc {
+  margin: 0;
+  color: #6b4e38;
+  font-size: 0.92rem;
+}
+
+.girasoles-perk-box {
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff8ea, #fdfaf4);
+  border: 1px dashed #e6a117;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.girasoles-perk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.girasoles-price-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #362214;
+  color: #fde4a4;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.girasoles-perk-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #362214;
+}
+
+.girasoles-perk-desc {
+  font-size: 0.86rem;
+  color: #6b4e38;
+}
+
+.girasoles-code-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #362214;
+}
+
+.girasoles-code-pill {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e6a117;
+  color: #8c5206;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+
+.girasoles-hotel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.girasoles-hotel-actions .girasoles-btn,
+.loc-actions .girasoles-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.loc-actions {
+  flex-wrap: wrap;
+}
+
+.girasoles-services-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.girasoles-service-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff4d9;
+  color: #7c4a08;
+  border: 1px solid #ebd8b7;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.girasoles-footer-logo-wrap {
+  display: inline-flex;
+  justify-content: center;
+  margin: 0 auto 16px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  background: rgba(253, 250, 244, 0.95);
+  border: 1.5px solid rgba(230, 161, 23, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.girasoles-footer-logo {
+  max-height: 52px;
+  max-width: 210px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .girasoles-hero-bg.default-sunflower-bg {
+    background-image: url('/assets/boda-girasoles/portada-girasoles-bg-mobile.jpg');
+  }
+
+  .girasoles-banking-grid,
+  .girasoles-detail-grid,
+  .girasoles-dress-split.has-photo,
+  .girasoles-hotel-split.has-photo,
+  .girasoles-locations-grid,
+  .girasoles-lodging-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .girasoles-lodging-card,
+  .girasoles-loc-card,
+  .girasoles-card,
+  .girasoles-hotel-split,
+  .girasoles-hotel-main,
+  .girasoles-hotel-photo-wrap,
+  .girasoles-dress-split,
+  .girasoles-moodboard-frame,
+  .girasoles-accordion {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .girasoles-lodging-card {
+    padding: 18px 14px;
+    overflow: hidden;
+  }
+
+  .girasoles-hotel-actions {
+    justify-content: center;
+  }
+}
+
+/* --- DECORACIÓN BOTÁNICA FLOTANTE EN MÁRGENES DE SECCIONES (6 VARIANTES) --- */
+.girasoles-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.girasoles-section .girasoles-container {
+  position: relative;
+  z-index: 1;
+}
+
+.girasoles-section::before,
+.girasoles-section::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.88;
+}
+
+.girasoles-section:nth-of-type(6n+1)::before {
+  top: 10px;
+  left: -34px;
+  width: 310px;
+  height: 490px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-2.png');
+  transform: rotate(8deg);
+}
+.girasoles-section:nth-of-type(6n+1)::after {
+  bottom: 8px;
+  right: -36px;
+  width: 280px;
+  height: 440px;
+  background-image: url('/assets/boda-girasoles/girasol-rama-lateral.png');
+  transform: scaleX(-1) rotate(10deg);
+}
+
+.girasoles-section:nth-of-type(6n+2)::before {
+  bottom: 12px;
+  left: -30px;
+  width: 320px;
+  height: 470px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-3.png');
+  transform: rotate(-6deg);
+}
+.girasoles-section:nth-of-type(6n+2)::after {
+  top: 14px;
+  right: -32px;
+  width: 330px;
+  height: 490px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-4.png');
+  transform: scaleX(-1) rotate(-8deg);
+}
+
+.girasoles-section:nth-of-type(6n+3)::before {
+  top: 16px;
+  left: -28px;
+  width: 340px;
+  height: 480px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-5.png');
+  transform: rotate(6deg);
+}
+.girasoles-section:nth-of-type(6n+3)::after {
+  bottom: 10px;
+  right: -30px;
+  width: 310px;
+  height: 480px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-6.png');
+  transform: scaleX(-1) rotate(7deg);
+}
+
+.girasoles-section:nth-of-type(6n+4)::before {
+  top: 18px;
+  left: -32px;
+  width: 320px;
+  height: 490px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-4.png');
+  transform: rotate(9deg);
+}
+.girasoles-section:nth-of-type(6n+4)::after {
+  bottom: 12px;
+  right: -28px;
+  width: 320px;
+  height: 470px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-2.png');
+  transform: scaleX(-1) rotate(-5deg);
+}
+
+.girasoles-section:nth-of-type(6n+5)::before {
+  bottom: 10px;
+  left: -28px;
+  width: 310px;
+  height: 480px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-6.png');
+  transform: rotate(-7deg);
+}
+.girasoles-section:nth-of-type(6n+5)::after {
+  top: 14px;
+  right: -28px;
+  width: 340px;
+  height: 480px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-5.png');
+  transform: scaleX(-1) rotate(6deg);
+}
+
+.girasoles-section:nth-of-type(6n)::before {
+  top: 12px;
+  left: -36px;
+  width: 280px;
+  height: 450px;
+  background-image: url('/assets/boda-girasoles/girasol-rama-lateral.png');
+  transform: rotate(-8deg);
+}
+.girasoles-section:nth-of-type(6n)::after {
+  bottom: 14px;
+  right: -30px;
+  width: 330px;
+  height: 480px;
+  background-image: url('/assets/boda-girasoles/girasol-deco-3.png');
+  transform: scaleX(-1) rotate(9deg);
+}
+
+@media (max-width: 1120px) {
+  .girasoles-section::before,
+  .girasoles-section::after {
+    width: 190px !important;
+    height: 300px !important;
+    opacity: 0.80;
+  }
+}
+
+@media (max-width: 720px) {
+  .girasoles-section::before {
+    width: 135px !important;
+    height: 210px !important;
+    opacity: 0.78;
+  }
+  .girasoles-section::after {
+    display: none;
   }
 }

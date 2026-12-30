@@ -2028,8 +2028,29 @@
 @media (max-width: 720px) {
   .ji-dress-split.has-photo,
   .ji-hotel-split.has-photo,
-  .ji-detail-grid {
-    grid-template-columns: 1fr;
+  .ji-detail-grid,
+  .ji-locations-grid,
+  .ji-lodging-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ji-hotel-card,
+  .ji-venue-card,
+  .ji-editorial-sheet,
+  .ji-hotel-split,
+  .ji-hotel-main-col,
+  .ji-hotel-photo-wrap,
+  .ji-dress-split,
+  .ji-dress-moodboard-frame,
+  .ji-accordion {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ji-hotel-card {
+    padding: 20px 14px;
+    overflow: hidden;
   }
 
   .ji-hotel-actions-left {
