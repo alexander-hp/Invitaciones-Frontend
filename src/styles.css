@@ -1822,3 +1822,48 @@ th {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* --- VEL-07 SLEEK SCROLLBARS ACROSS ALL INVITATION TEMPLATES --- */
+app-new-public-invitation * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(197, 155, 108, 0.55) transparent;
+}
+
+app-new-public-invitation *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+app-new-public-invitation *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+app-new-public-invitation *::-webkit-scrollbar-thumb {
+  background: rgba(197, 155, 108, 0.5);
+  border-radius: 999px;
+}
+
+app-new-public-invitation *::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 155, 108, 0.85);
+}
+
+@media (max-width: 768px) {
+  app-new-public-invitation *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+
+  app-new-public-invitation * {
+    scrollbar-width: none;
+  }
+
+  app-new-public-invitation [class*="dedication"][class*="deck"],
+  app-new-public-invitation [class*="dedication"][class*="list"],
+  app-new-public-invitation [class*="dedication"][class*="stream"],
+  app-new-public-invitation [class*="dedication"][class*="wall"],
+  app-new-public-invitation [class*="dedication"][class*="grid"] {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+}

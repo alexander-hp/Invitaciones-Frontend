@@ -391,34 +391,14 @@
           <div class="card-glass dresscode-card-layout">
             <div class="card-top-content">
               <div class="card-header-badge">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 4l4-1.5 4 4 4-4L20 4v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"></path>
-                  <path d="M8 2.5l4 4.5 4-4.5"></path>
-                  <path d="M9.5 8l2.5 1.2 2.5-1.2v1.5l-2.5-1.2-2.5 1.2V8z" fill="currentColor"></path>
-                  <circle cx="12" cy="8.6" r="0.8" fill="currentColor"></circle>
-                  <path d="M8 7l-2 5 2 9"></path>
-                  <path d="M16 7l2 5-2 9"></path>
-                  <path d="M15 13.5h2.5"></path>
-                  <circle cx="12" cy="14.5" r="0.6" fill="currentColor"></circle>
-                  <circle cx="12" cy="17.5" r="0.6" fill="currentColor"></circle>
-                </svg>
+                
                 <span>CÓDIGO DE VESTIMENTA</span>
               </div>
               <h3 class="card-title">Dress Code</h3>
 
               <div class="dresscode-main-content">
                 <div class="dresscode-icon-box">
-                  <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4l4-1.5 4 4 4-4L20 4v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"></path>
-                    <path d="M8 2.5l4 4.5 4-4.5"></path>
-                    <path d="M9.5 8l2.5 1.2 2.5-1.2v1.5l-2.5-1.2-2.5 1.2V8z" fill="currentColor"></path>
-                    <circle cx="12" cy="8.6" r="0.8" fill="currentColor"></circle>
-                    <path d="M8 7l-2 5 2 9"></path>
-                    <path d="M16 7l2 5-2 9"></path>
-                    <path d="M15 13.5h2.5"></path>
-                    <circle cx="12" cy="14.5" r="0.6" fill="currentColor"></circle>
-                    <circle cx="12" cy="17.5" r="0.6" fill="currentColor"></circle>
-                  </svg>
+                  
                 </div>
                 <div class="dresscode-highlight-card" *ngIf="invitation?.content?.dressCode">
                   <span class="dresscode-label">Etiqueta Requerida:</span>
@@ -677,7 +657,7 @@
                 <div class="dedications-bubble-list" *ngIf="dedications.length > 0">
                   <div *ngFor="let d of dedications" class="dedication-bubble">
                     <p class="ded-msg">“{{ d.message }}”</p>
-                    <span class="ded-author">— {{ d.publicName || 'Invitado' }} ({{ d.type || 'dedicatoria' }})</span>
+                    <span class="ded-author">— {{ d.publicName || 'Invitado' }} ({{ d.type === 'wish' ? 'Deseo' : d.type === 'memory' ? 'Recuerdo' : d.type === 'toast' ? 'Brindis' : 'Dedicatoria' }})</span>
                   </div>
                 </div>
               </div>

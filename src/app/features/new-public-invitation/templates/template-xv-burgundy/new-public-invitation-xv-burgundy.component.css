@@ -788,7 +788,7 @@
 .dresscode-art-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain; width: auto; max-width: 100%; height: auto; max-height: 400px; background: transparent;
 }
 
 .dresscode-text {

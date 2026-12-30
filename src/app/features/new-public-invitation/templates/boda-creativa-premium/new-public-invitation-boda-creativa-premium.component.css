@@ -597,7 +597,7 @@
   line-height: 1.6;
 }
 
-.bcp-dresscode-img-wrap {
+.bcp-dresscode-img-wrap { display: inline-block; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; 
   margin: 20px auto 10px;
   max-width: 480px;
   border-radius: 12px;
@@ -609,7 +609,7 @@
 .bcp-dresscode-img {
   width: 100%;
   max-height: 320px;
-  object-fit: cover;
+  object-fit: contain; width: auto; max-width: 100%; height: auto; max-height: 400px; background: transparent;
   display: block;
 }
 
