@@ -16,7 +16,7 @@
           <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Monograma" class="vel-door-seal-img" />
           <img *ngIf="!invitation?.content?.brandMonogramUrl" src="assets/boda-eleganza/key-tassel.png" alt="Llave Italiana" class="vel-door-seal-img" />
         </div>
-        <span class="vel-door-eyebrow">Invitación Oficial · Lago di Como</span>
+        <span class="vel-door-eyebrow">Invitación Oficial</span>
         <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
         <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Una historia eterna' }}</p>
         <span class="vel-door-cta">Toca la llave para entrar</span>

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PlanPermissionsService } from './plan-permissions.service';
+import { AuthService } from './auth.service';
 import { normalizeMediaUrlsDeep } from './utils/media-url';
 
 const TOKEN_KEY = 'invitaciones_token';
@@ -46,9 +47,10 @@ export class AuthTokenInterceptor implements HttpInterceptor {
         const isPublicGuestUrl = ['/public/', '/public-event/', '/external/', '/event-access/'].some((path) => req.url.includes(path));
         const isCurrentRoutePublic = ['/i/', '/new/i/', '/e/', '/new/e/', '/external-access/', '/new/external-access/', '/check-in/'].some((p) => this.router.url.includes(p));
 
-        if (isApiRequest && error.status === 401 && !isAuthEntryPoint && !isPublicGuestUrl && !isCurrentRoutePublic) {
-          localStorage.removeItem(TOKEN_KEY);
-          this.router.navigate(['/new/login']);
+        // Only a request sent with the current owner's token can expire that session.
+        if (error.status === 401 && authReq !== req && token === localStorage.getItem(TOKEN_KEY)
+          && !isAuthEntryPoint && !isCurrentRoutePublic) {
+          this.injector.get(AuthService).logout();
         }
 
         // Background saves already show an inline error. Retries must not reopen the plan dialog.

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, RouteConfigLoadEnd, RouteConfigLoadStart, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { AuthService } from './core/auth.service';
@@ -55,6 +55,11 @@ export class AppComponent implements OnInit, OnDestroy {
     this.fallbackTimer = setTimeout(() => {
       this.isAppLoading = false;
     }, 2500);
+  }
+
+  @HostListener('window:online')
+  onReconnect(): void {
+    this.auth.loadCurrentUser();
   }
 
   ngOnDestroy(): void {

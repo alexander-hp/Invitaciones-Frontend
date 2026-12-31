@@ -208,7 +208,18 @@ export class NewEventsComponent implements OnInit {
     if (!this.creating) this.showCreateModal = false;
   }
 
+  retryEventsOnReconnect = false;
+
+  @HostListener('window:online')
+  onReconnect(): void {
+    if (!this.retryEventsOnReconnect) return;
+    this.load();
+    this.loadAccountPlan();
+  }
+
   load(): void {
+    this.retryEventsOnReconnect = false;
+    this.error = '';
     this.loading = true;
     this.api.listEvents().subscribe({
       next: ({ events }) => {
@@ -217,7 +228,10 @@ export class NewEventsComponent implements OnInit {
         this.loadInvitationsCoverMap();
       },
       error: (err) => {
-        this.error = err.error?.message || 'Error cargando eventos';
+        this.retryEventsOnReconnect = err.status === 0 || err.status === 504 || !navigator.onLine;
+        this.error = this.retryEventsOnReconnect && !navigator.onLine
+          ? 'Sin conexión. Volveremos a cargar tus eventos cuando tengas internet.'
+          : err.error?.message || 'Error cargando eventos';
         this.loading = false;
       }
     });

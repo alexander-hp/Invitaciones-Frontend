@@ -79,7 +79,7 @@ export const ACCESS_SCREEN_TEMPLATES: AccessScreenTemplateOption[] = [
     buttonRadius: 30,
     headingFont: 'Cormorant Garamond',
     bodyFont: 'Montserrat',
-    badgeText: '✦ CHÂTEAU D’OR · HAUTE COUTURE ✦',
+    badgeText: '✦ INVITACIÓN PERSONAL · ACCESO EXCLUSIVO ✦',
     defaultTitle: 'Invitación Personal de Gala',
     defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu sobre digital y pase VIP.',
     inputLabel: 'Correo o teléfono registrado',

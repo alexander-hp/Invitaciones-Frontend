@@ -104,7 +104,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'envelope-grid',
     ambientGlowColor: 'rgba(197, 155, 108, 0.28)',
     secondaryGlowColor: 'rgba(180, 130, 80, 0.16)',
-    footerLabel: 'SOBRE DIGITAL PRIVADO · EDICIÓN DE AUTOR',
+    footerLabel: 'SOBRE DIGITAL PRIVADO · ACCESO PERSONAL',
     isDark: false,
     scriptAccentText: 'Invitación Especial',
     scriptFont: "'Great Vibes', cursive"
@@ -118,10 +118,10 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'marble',
     ambientGlowColor: 'rgba(197, 155, 108, 0.22)',
     secondaryGlowColor: 'rgba(220, 198, 162, 0.18)',
-    footerLabel: 'ÉDITION CLASSIQUE · MONOGRAFÍA NUPCIAL',
+    footerLabel: 'EDICIÓN CLÁSICA · INVITACIÓN PERSONAL',
     isDark: false,
-    mastheadLeft: 'N° 01 · ÉDITION PRIVÉE',
-    mastheadRight: 'ACCÈS RÉSERVÉ'
+    mastheadLeft: 'EDICIÓN PRIVADA',
+    mastheadRight: 'ACCESO RESERVADO'
   },
   'modern-minimal': {
     layoutVariant: 'modern-minimal-pass',
@@ -131,10 +131,10 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'constellation',
     ambientGlowColor: 'rgba(56, 189, 248, 0.24)',
     secondaryGlowColor: 'rgba(99, 102, 241, 0.16)',
-    footerLabel: 'GALLERY EDITION · ACCESO PRIVADO',
+    footerLabel: 'EDICIÓN MODERNA · ACCESO PRIVADO',
     isDark: true,
-    mastheadLeft: 'VIP PASS',
-    mastheadRight: 'PRIVATE ACCESS'
+    mastheadLeft: 'PASE VIP',
+    mastheadRight: 'ACCESO PRIVADO'
   },
   // #4 Boda Mobile-First (Story Vertical — crema cálido #faf7f2 + champagne #c59b6c)
   'boda-mobile-first': {
@@ -145,7 +145,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'linen',
     ambientGlowColor: 'rgba(197, 155, 108, 0.26)',
     secondaryGlowColor: 'rgba(212, 175, 55, 0.16)',
-    footerLabel: 'STORY VERTICAL · PASE PERSONAL',
+    footerLabel: 'INVITACIÓN DIGITAL · PASE PERSONAL',
     isDark: false,
     scriptAccentText: 'Nuestra Historia',
     scriptFont: "'Great Vibes', cursive"
@@ -159,9 +159,9 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'linen',
     ambientGlowColor: 'rgba(167, 124, 56, 0.18)',
     secondaryGlowColor: 'rgba(197, 155, 108, 0.14)',
-    footerLabel: 'REVISTA EDITORIAL · ACCESO DE INVITADOS',
+    footerLabel: 'EDICIÓN ESPECIAL · ACCESO DE INVITADOS',
     isDark: false,
-    mastheadLeft: 'REVISTA NUPCIAL',
+    mastheadLeft: 'EDICIÓN NUPCIAL',
     mastheadRight: 'LISTA OFICIAL'
   },
   // #6 Boda Cards Lateral (App Deck — crema #faf7f2 + oro #a77c38 + mazo de tarjetas)
@@ -173,9 +173,9 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'envelope-grid',
     ambientGlowColor: 'rgba(197, 155, 108, 0.24)',
     secondaryGlowColor: 'rgba(167, 124, 56, 0.15)',
-    footerLabel: 'DECK INTERACTIVO · DESLIZA TU PASE',
+    footerLabel: 'INVITACIÓN INTERACTIVA · PASE PERSONAL',
     isDark: false,
-    mastheadLeft: 'CARD 01 / ACCESO',
+    mastheadLeft: 'ACCESO PRIVADO',
     mastheadRight: 'INVITADO VIP'
   },
   // #7 Boda Creativa Premium (Obsidiana nocturna #0b090f + aurora ámbar/violeta + champagne #dfba87)
@@ -187,12 +187,12 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'artdeco-rays',
     ambientGlowColor: 'rgba(122, 80, 38, 0.42)',
     secondaryGlowColor: 'rgba(84, 45, 104, 0.42)',
-    footerLabel: 'ROYAL CINEMATIC · CHAMPAGNE GLOW',
+    footerLabel: 'VELADA DE GALA · ACCESO EXCLUSIVO',
     isDark: true,
     mastheadLeft: 'GALA NOCTURNA',
-    mastheadRight: 'VIP PASS'
+    mastheadRight: 'PASE VIP'
   },
-  // #8 La Maison Dorée (Haute Couture Parisina — crema #fbf9f5 + oro #b58952 + rosas reales + monograma)
+  // #8 La Maison Dorée (crema #fbf9f5 + oro #b58952 + rosas reales + monograma)
   'maison-dore': {
     layoutVariant: 'parisian-couture',
     cornerStyle: 'baroque',
@@ -201,7 +201,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'linen',
     ambientGlowColor: 'rgba(181, 137, 82, 0.24)',
     secondaryGlowColor: 'rgba(242, 236, 226, 0.35)',
-    footerLabel: 'LA MAISON DORÉE · HAUTE COUTURE PARIS',
+    footerLabel: 'INVITACIÓN DE GALA · ACCESO RESERVADO',
     isDark: false,
     bgImageUrl: 'assets/templates/maison-dore/hero-desktop-16x9.jpg',
     bgImageMode: 'cover',
@@ -251,7 +251,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     secondaryGlowColor: 'rgba(30, 58, 138, 0.32)',
     footerLabel: 'CLASE DE HONOR · CEREMONIA DE GRADUACIÓN',
     isDark: true,
-    mastheadLeft: 'HONOR ROLL',
+    mastheadLeft: 'CLASE DE HONOR',
     mastheadRight: 'PROMOCIÓN OFICIAL'
   },
   // #12 Temática Cumpleaños (Fiesta nocturna vibrante #0b0f19 + rosa #ec4899 + ámbar #f59e0b)
@@ -263,12 +263,12 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'confetti-dots',
     ambientGlowColor: 'rgba(236, 72, 153, 0.32)',
     secondaryGlowColor: 'rgba(245, 158, 11, 0.26)',
-    footerLabel: 'VIP PARTY PASS · ACCESO DE INVITADO',
+    footerLabel: 'PASE DE FIESTA · ACCESO DE INVITADO',
     isDark: true,
     scriptAccentText: '¡A Celebrar!',
     scriptFont: "'Pacifico', cursive",
-    mastheadLeft: 'ADMIT ONE',
-    mastheadRight: 'VIP PARTY'
+    mastheadLeft: 'PASE DE ENTRADA',
+    mastheadRight: 'FIESTA VIP'
   },
   // #13 Temática Bautizo (Cielo acuarela #f0f9ff + azul cielo #0284c7 + oro #d4af37)
   'template-bautizo': {
@@ -295,7 +295,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     secondaryGlowColor: 'rgba(15, 23, 42, 0.10)',
     footerLabel: 'EVENTO PRIVADO · ACCESO PERSONALIZADO',
     isDark: false,
-    mastheadLeft: 'PASS · 01',
+    mastheadLeft: 'PASE PERSONAL',
     mastheadRight: 'LISTA PRIVADA'
   },
   // #15 Villa Perlè (Marfil perlado #fbf9f5 + carbón #3b3633 + champagne #c8aa6e + assets reales)
@@ -307,13 +307,13 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'linen',
     ambientGlowColor: 'rgba(216, 195, 165, 0.34)',
     secondaryGlowColor: 'rgba(200, 170, 110, 0.22)',
-    footerLabel: 'VILLA PERLÈ · ATELIER DE LUZ',
+    footerLabel: 'INVITACIÓN DE BODA · ACCESO RESERVADO',
     isDark: false,
     bgImageUrl: 'assets/boda-villa-perle/hero-end-frame.webp',
     bgImageMode: 'cover',
     bgOverlayGradient: 'linear-gradient(180deg, rgba(251, 249, 245, 0.86) 0%, rgba(247, 242, 234, 0.80) 50%, rgba(242, 234, 222, 0.90) 100%)',
     dividerAssetUrl: 'assets/boda-villa-perle/pearl-divider.png',
-    scriptAccentText: 'Villa Perlè',
+    scriptAccentText: 'Nuestra Boda',
     scriptFont: "'Cormorant Garamond', serif"
   },
   // #16 Gran Teatro (Terciopelo carmesí #1a0307 + oro teatro #d4af37 + telones y candelabro reales)
@@ -325,7 +325,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'velvet-folds',
     ambientGlowColor: 'rgba(212, 175, 55, 0.34)',
     secondaryGlowColor: 'rgba(138, 18, 32, 0.42)',
-    footerLabel: 'GRAN TEATRO · PALCO RESERVADO',
+    footerLabel: 'NOCHE DE GALA · ACCESO RESERVADO',
     isDark: true,
     bgImageUrl: 'assets/boda-teatro/curtain-closed.jpg',
     bgImageMode: 'cover',
@@ -335,7 +335,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     topAssetUrl: 'assets/boda-teatro/ornament-chandelier.png',
     topAssetStyle: 'crown',
     mastheadLeft: 'FUNCIÓN DE GALA',
-    mastheadRight: 'PALCO VIP'
+    mastheadRight: 'PASE VIP'
   },
   // #17 Eleganza Italiana (Lino italiano #fcfaf7 + oro toscano #d29a43 + terracota #b96041 + olivo y llave reales)
   'boda-eleganza': {
@@ -346,7 +346,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'linen',
     ambientGlowColor: 'rgba(210, 154, 67, 0.24)',
     secondaryGlowColor: 'rgba(185, 96, 65, 0.16)',
-    footerLabel: 'ELEGANZA ITALIANA · LAGO DI COMO',
+    footerLabel: 'INVITACIÓN EXCLUSIVA · ACCESO RESERVADO',
     isDark: false,
     bgImageUrl: 'assets/boda-eleganza/hero-desktop-16x9.jpg',
     bgImageMode: 'cover',
@@ -364,7 +364,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'botanical',
     ambientGlowColor: 'rgba(212, 122, 131, 0.28)',
     secondaryGlowColor: 'rgba(251, 207, 232, 0.30)',
-    footerLabel: 'ROMANCE FLORAL · JARDÍN DE ROSAS',
+    footerLabel: 'CELEBRACIÓN NUPCIAL · ACCESO PRIVADO',
     isDark: false,
     bgImageUrl: 'assets/boda-rosas/hero-desktop-16x9.jpg',
     bgImageMode: 'cover',
@@ -373,7 +373,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     sideRightAssetUrl: 'assets/boda-rosas/floral-border-right.png',
     cornerAssetUrl: 'assets/boda-rosas/floral-corner.png',
     dividerAssetUrl: 'assets/boda-rosas/floral-divider.png',
-    scriptAccentText: 'Romance Floral',
+    scriptAccentText: 'Nuestra Boda',
     scriptFont: "'Pinyon Script', cursive"
   },
   // #2 Elegancia Rústica / Girasoles (Crema cálido #fdfaf4 + dorado girasol #e6a117 + olivo #5d7148 + corona real)
@@ -385,7 +385,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'sunflower-field',
     ambientGlowColor: 'rgba(230, 161, 23, 0.26)',
     secondaryGlowColor: 'rgba(93, 113, 72, 0.20)',
-    footerLabel: 'ELEGANCIA RÚSTICA · CAMPO DE GIRASOLES',
+    footerLabel: 'INVITACIÓN DE BODA · ACCESO PERSONAL',
     isDark: false,
     bgImageUrl: 'assets/boda-girasoles/portada-girasoles-bg.jpg',
     bgImageMode: 'cover',
@@ -404,7 +404,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'watercolor-blue',
     ambientGlowColor: 'rgba(223, 183, 108, 0.28)',
     secondaryGlowColor: 'rgba(30, 58, 138, 0.36)',
-    footerLabel: 'NAVY BLUE & GOLD · NOCHE DE ZAFIRO',
+    footerLabel: 'NOCHE DE GALA · ACCESO RESERVADO',
     isDark: true,
     bgImageUrl: 'assets/boda-navy-blue/watercolor-navy-bg.jpg',
     bgImageMode: 'cover',
@@ -422,7 +422,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'damask',
     ambientGlowColor: 'rgba(223, 186, 71, 0.34)',
     secondaryGlowColor: 'rgba(128, 18, 38, 0.45)',
-    footerLabel: 'MIS XV BORGOÑA REAL · CORONA IMPERIAL',
+    footerLabel: 'MIS XV AÑOS · ACCESO DE HONOR',
     isDark: true,
     bgImageUrl: 'assets/templates/xv-burgundy/velvet-bg.jpg',
     bgImageMode: 'cover',
@@ -441,7 +441,7 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     backdropPattern: 'botanical',
     ambientGlowColor: 'rgba(182, 139, 58, 0.26)',
     secondaryGlowColor: 'rgba(29, 53, 40, 0.22)',
-    footerLabel: 'JARDÍN IMPERIAL · L’ORANGERIE BOTÁNICA',
+    footerLabel: 'INVITACIÓN PRIVADA · ACCESO RESERVADO',
     isDark: false,
     bgImageUrl: 'assets/boda-jardin-imperial/orangery-bg-pattern.svg',
     bgImageMode: 'tile',

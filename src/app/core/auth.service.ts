@@ -46,10 +46,16 @@ export class AuthService {
   }
 
   loadCurrentUser(): void {
-    if (!this.token) return;
+    const token = this.token;
+    if (!token) return;
     this.api.me().subscribe({
-      next: ({ user }) => this.userSubject.next(user),
-      error: () => this.logout(false)
+      next: ({ user }) => {
+        if (this.token === token) this.userSubject.next(user);
+      },
+      // A network failure (including a service worker 504) cannot invalidate a session.
+      error: error => {
+        if (error.status === 401 && this.token === token) this.logout(false);
+      }
     });
   }
 

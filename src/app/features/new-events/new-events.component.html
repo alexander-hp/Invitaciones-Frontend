@@ -117,7 +117,7 @@
     </div>
 
     <!-- Events Grid -->
-    <div *ngIf="!loading && filteredEvents.length === 0 && events.length === 0" class="nw-empty">
+    <div *ngIf="!loading && !error && !retryEventsOnReconnect && filteredEvents.length === 0 && events.length === 0" class="nw-empty">
       <span class="empty-icon" aria-hidden="true">+</span>
       <h3>Aún no tienes eventos</h3>
       <p>Crea tu primer evento para comenzar a gestionar invitados, mesas y RSVP.</p>

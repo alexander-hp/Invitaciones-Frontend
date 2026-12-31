@@ -12,7 +12,7 @@
           <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Sello" class="vel-door-seal-img" />
           <span *ngIf="!invitation?.content?.brandMonogramUrl" class="vel-door-seal-glyph">&#10047;</span>
         </div>
-        <span class="vel-door-eyebrow">Save The Date · Villa Perlè</span>
+        <span class="vel-door-eyebrow">Reserva la Fecha · Invitación</span>
         <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
         <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'longDate':'':'es') : 'Una fecha inolvidable' }}</p>
         <span class="vel-door-cta">Haz clic para abrir la invitación</span>
@@ -33,7 +33,7 @@
           </div>
         </div>
         <div class="perle-intro-header">
-          <span class="perle-intro-subtitle">Save The Date</span>
+          <span class="perle-intro-subtitle">Reserva la Fecha</span>
           <h1 class="perle-intro-names">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
           <p class="perle-intro-date">{{ event?.date ? (event?.date | eventDate:'longDate':'':'es') : 'Una fecha inolvidable' }}</p>
           <button type="button" class="perle-btn perle-btn-gold" (click)="startVideoIntro()">

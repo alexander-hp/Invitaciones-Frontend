@@ -16,17 +16,58 @@ const types = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg'
 };
 
-function send(res, filePath) {
+function send(res, filePath, req) {
+  const contentType = types[path.extname(filePath)] || 'application/octet-stream';
+  const range = req && req.headers && req.headers.range;
+  if (range) {
+    fs.stat(filePath, (statErr, stat) => {
+      if (statErr) {
+        res.writeHead(500);
+        res.end('Error loading file');
+        return;
+      }
+      const total = stat.size;
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!m || (!m[1] && !m[2])) {
+        res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+        res.end();
+        return;
+      }
+      // For bytes=-N the player wants the final N bytes, not bytes 0 through N.
+      const start = m[1] ? Number(m[1]) : Math.max(total - Number(m[2]), 0);
+      const end = m[1] && m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+      if (start > end || start >= total) {
+        res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, {
+        'Content-Type': contentType,
+        'Content-Range': `bytes ${start}-${end}/${total}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': String(end - start + 1)
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+    });
+    return;
+  }
   fs.readFile(filePath, (error, data) => {
     if (error) {
       res.writeHead(500);
       res.end('Error loading file');
       return;
     }
-    res.writeHead(200, { 'Content-Type': types[path.extname(filePath)] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(data.length)
+    });
     res.end(data);
   });
 }
@@ -109,7 +150,7 @@ http.createServer((req, res) => {
   const candidate = path.join(root, safePath === '/' ? 'index.html' : safePath);
 
   if (candidate.startsWith(root) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    send(res, candidate);
+    send(res, candidate, req);
     return;
   }
 

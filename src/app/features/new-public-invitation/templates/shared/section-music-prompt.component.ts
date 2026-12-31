@@ -10,7 +10,7 @@ const SECTION_KEYS = new Set([
 @Component({
   selector: 'app-section-music-prompt',
   template: `
-    <div *ngIf="visibleSectionKey && !isCurrentSectionPlaying" class="vel-smp-wrap" [ngStyle]="anchorStyle" role="region" aria-label="Música de esta sección">
+    <div *ngIf="isManualSectionChange && visibleSectionKey && !isCurrentSectionPlaying" class="vel-smp-wrap" [ngStyle]="anchorStyle" role="region" aria-label="Música de esta sección">
       <div class="vel-smp-pill">
         <button type="button" class="vel-smp-action" (click)="onToggle()">
           <span>▶ Reproducir canción de la sección</span>
@@ -135,6 +135,10 @@ export class SectionMusicPromptComponent implements AfterViewInit, OnChanges, On
     const s = this.invitation?.content?.sectionSettings as Record<string, boolean> | undefined;
     if (!s) return true;
     return s['music'] !== false && s['backgroundMusic'] !== false;
+  }
+
+  get isManualSectionChange(): boolean {
+    return this.invitation?.content?.musicSettings?.sectionChangeMode === 'manual';
   }
 
   get isCurrentSectionPlaying(): boolean {

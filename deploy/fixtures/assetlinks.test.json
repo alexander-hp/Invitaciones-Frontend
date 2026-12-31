@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.trycloudflare.eclipse_landing_housing_lightweight.twa",
+      "package_name": "com.trycloudflare.conduct_integrate_pork_skip.twa",
       "sha256_cert_fingerprints": [
-        "A2:91:94:EF:0E:4F:FF:EA:CB:91:A2:67:79:72:D2:0F:EB:DB:E9:DC:8E:AC:53:6C:3A:09:A8:2C:23:B1:41:B6"
+        "37:C3:DD:0D:AD:D7:1F:58:9A:B6:06:00:42:38:71:B4:67:D4:79:0F:18:17:AA:C5:9B:D4:92:C3:88:46:B3:B3"
       ]
     }
   }

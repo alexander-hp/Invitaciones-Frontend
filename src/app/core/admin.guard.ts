@@ -14,7 +14,8 @@ export class AdminGuard implements CanActivate {
   ) {}
 
   canActivate(): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    if (!this.auth.token) {
+    const token = this.auth.token;
+    if (!token) {
       return this.router.createUrlTree(['/new/login']);
     }
 
@@ -27,14 +28,16 @@ export class AdminGuard implements CanActivate {
 
     return this.api.me().pipe(
       map(({ user }) => {
-        if (user && user.role === 'admin') {
+        if (this.auth.token === token && user && user.role === 'admin') {
           return true;
         }
         return this.router.createUrlTree(['/new/unauthorized']);
       }),
-      catchError(() => {
-        this.auth.logout(false);
-        return of(this.router.createUrlTree(['/new/login']));
+      catchError(error => {
+        if (error.status === 401 && this.auth.token === token) this.auth.logout(false);
+        if (!this.auth.token) return of(this.router.createUrlTree(['/new/login']));
+        // Keep the protected view closed until the server can verify the role.
+        return of(this.router.createUrlTree([error.status === 403 ? '/new/unauthorized' : '/new/events']));
       })
     );
   }

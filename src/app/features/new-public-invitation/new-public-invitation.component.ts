@@ -310,6 +310,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       document.removeEventListener('visibilitychange', this.visibilityListener);
       this.visibilityListener = undefined;
     }
+    if (this.sectionRescanListener && typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.sectionRescanListener);
+      this.sectionRescanListener = undefined;
+    }
     this.wasPlayingBeforeHidden = false;
     this.pauseAllAudio();
     if (this.timerInterval) {
@@ -573,10 +577,11 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
 
   get isEmbeddedOrPreview(): boolean {
     if (typeof window === 'undefined') return true;
-    const isIframe = window.self !== window.top;
     const isPreview = this.isPreviewMode;
     const isEditor = this.route.snapshot.queryParamMap.get('editor') === 'true';
     const isPreviewId = Boolean(this.invitation?.id?.startsWith('preview-'));
+    const forcePublicInIframe = this.route.snapshot.queryParamMap.get('forceIntro') === '1';
+    const isIframe = window.self !== window.top && !forcePublicInIframe;
     return isIframe || isPreview || isEditor || isPreviewId;
   }
 
@@ -1040,20 +1045,38 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (typeof document === 'undefined' || !this.shouldAutoplayMusic()) return;
     if (this.requiresGuestValidation && !this.verifiedGuest) return;
     this.firstInteractionHandler = (event: Event) => {
+      if (this.playbackPaused || this.isPlayingMusic) {
+        this.removeFirstInteractionPlayback();
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (target?.closest('[class*="audio-btn"], [class*="music-btn"], .vel-smp-wrap, [aria-label*="música" i]')) return;
-      this.removeFirstInteractionPlayback();
-      const url = this.getAudioUrlForSection(this.currentActiveSection);
-      if (url && !this.isPlayingMusic) this.playTrackUrl(url, true, this.currentActiveSection);
+      const url = this.getAudioUrlForSection(this.currentActiveSection) || this.currentPlayingTrackUrl;
+      if (!url) return;
+      this.playTrackUrl(url, true, this.currentActiveSection);
+      // Solo desuscribir si el reproductor ya está listo/activo; si YouTube aún cargaba,
+      // dejamos el listener vivo para el siguiente gesto en caso de bloqueo de autoplay.
+      const isYt = Boolean(this.extractYouTubeVideoId(url));
+      if (!isYt || this.isYtReady) {
+        this.removeFirstInteractionPlayback();
+      }
     };
     document.addEventListener('pointerdown', this.firstInteractionHandler, true);
+    document.addEventListener('touchstart', this.firstInteractionHandler, { capture: true, passive: true });
+    document.addEventListener('click', this.firstInteractionHandler, true);
     document.addEventListener('keydown', this.firstInteractionHandler, true);
+    window.addEventListener('wheel', this.firstInteractionHandler, { passive: true });
   }
 
   private removeFirstInteractionPlayback(): void {
     if (!this.firstInteractionHandler || typeof document === 'undefined') return;
     document.removeEventListener('pointerdown', this.firstInteractionHandler, true);
+    document.removeEventListener('touchstart', this.firstInteractionHandler, { capture: true } as any);
+    document.removeEventListener('click', this.firstInteractionHandler, true);
     document.removeEventListener('keydown', this.firstInteractionHandler, true);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('wheel', this.firstInteractionHandler);
+    }
     this.firstInteractionHandler = undefined;
   }
 
@@ -1267,8 +1290,26 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (this.shouldAutoplayMusic()) this.startHtmlAudio();
   }
 
+  private observedSectionNodes = new WeakSet<Element>();
+  private sectionRescanListener?: () => void;
+
+  private observeSectionElements(): void {
+    if (!this.observer || typeof document === 'undefined') return;
+    const sectionElements = document.querySelectorAll('[data-section-key]');
+    sectionElements.forEach((el) => {
+      if (!this.observedSectionNodes.has(el)) {
+        this.observedSectionNodes.add(el);
+        this.observer?.observe(el);
+      }
+    });
+  }
+
   private setupSectionObserver(): void {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    if (this.observer) {
+      this.observeSectionElements();
+      return;
+    }
 
     this.observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -1282,10 +1323,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
       });
     }, { threshold: [0.2] });
 
-    setTimeout(() => {
-      const sectionElements = document.querySelectorAll('[data-section-key]');
-      sectionElements.forEach(el => this.observer?.observe(el));
-    }, 600);
+    setTimeout(() => this.observeSectionElements(), 600);
+    setTimeout(() => this.observeSectionElements(), 1800);
+    this.sectionRescanListener = () => this.observeSectionElements();
+    window.addEventListener('scroll', this.sectionRescanListener, { passive: true });
   }
 
   onSectionFocusChange(sectionKey: string): void {
@@ -1580,6 +1621,13 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
           sessionStorage.setItem(this.guestSessionStorageKey(slug), res.guestSessionToken);
           if (!this.invitation) {
             this.fetchPublishedInvitation(slug, res.guestSessionToken);
+          } else {
+            this.setupFirstInteractionPlayback();
+            this.observeSectionElements();
+            if (this.shouldAutoplayMusic() && !this.isPlayingMusic && !this.playbackPaused) {
+              const url = this.getAudioUrlForSection(this.currentActiveSection) || this.currentPlayingTrackUrl;
+              if (url) this.playTrackUrl(url, true, this.currentActiveSection);
+            }
           }
           this.applyVerifiedGuestToRsvp(res.guest, this.guestAccessEmail, this.guestAccessPhone);
           this.loadGuestActivity(false);
