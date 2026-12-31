@@ -4,7 +4,7 @@
   <!-- 1. VIDEO INTRO OVERLAY (Puertas Italianas de Lino & Llave en Web + Video en Móvil) -->
   <div *ngIf="hasVideoIntro && !introFinished" class="eleganza-video-intro-overlay" [class.playing]="introStarted" [class.fading]="introFading" [class.desktop-opening]="desktopDoorsOpening">
     <!-- VERSIÓN WEB ESCRITORIO (≥ 769px): Puertas de Lino Toscano & Llave con Borla -->
-    <div class="vel-desktop-doors vel-doors-eleganza" (click)="startVideoIntro()">
+    <div class="vel-desktop-doors vel-doors-eleganza" (click)="startVideoIntro('doors')">
       <div class="vel-door vel-door-left">
         <img src="assets/boda-eleganza/villa-illustration.png" alt="" class="vel-door-art vel-door-art-bl" style="width:210px;opacity:0.28;" />
       </div>
@@ -50,6 +50,7 @@
     <!-- Video Cinemático de Apertura (en móvil visible directo con tap para abrir como #8) -->
     <div class="eleganza-intro-video-container" [class.is-playing]="introStarted" (click)="!introStarted && startVideoIntro()">
       <video
+        #introVideo
         id="eleganza-intro-video"
         src="assets/boda-eleganza/eleganza.mp4"
         poster="assets/boda-eleganza/eleganza-poster.jpg"

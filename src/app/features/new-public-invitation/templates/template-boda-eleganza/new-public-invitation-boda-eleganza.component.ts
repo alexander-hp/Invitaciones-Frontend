@@ -1,5 +1,5 @@
 import { resolveMusicTrackTitle } from '../shared/music-track-title.util';
-import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, AfterViewInit, OnDestroy, Output, NgZone, ViewChild } from '@angular/core';
 import * as AOS from 'aos';
 import * as confettiNamespace from 'canvas-confetti';
 const confetti: any = (confettiNamespace as any).default || confettiNamespace;
@@ -164,13 +164,11 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
 
   ngOnDestroy(): void { this.setScrollLock(false); }
 
-  startVideoIntro(): void {
-    const overlay = typeof document !== 'undefined'
-      ? (document.querySelector('.eleganza-video-intro-overlay') as HTMLElement | null)
-      : null;
-    const stageWidth = overlay?.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
-    if (stageWidth >= 769) {
-      if (this.desktopDoorsOpening) return;
+  @ViewChild('introVideo') private introVideo?: ElementRef<HTMLVideoElement>;
+
+  startVideoIntro(surface: 'doors' | 'video' = 'video'): void {
+    if (this.desktopDoorsOpening || this.introStarted || this.introFading || this.introFinished) return;
+    if (surface === 'doors') {
       this.desktopDoorsOpening = true;
       this.setScrollLock(false);
       if (!this.isPlayingMusic) {
@@ -186,18 +184,19 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
       }, 950);
       return;
     }
+    const video = this.introVideo?.nativeElement;
+    if (!video) return;
     this.introStarted = true;
-    this.ngZone.runOutsideAngular(() => {
-      setTimeout(() => {
-        const video = document.getElementById('eleganza-intro-video') as HTMLVideoElement;
-        if (video) {
-          video.currentTime = 0;
-          video.play().catch(() => {
-            video.muted = true;
-            video.play();
-          });
-        }
-      }, 50);
+    // Play inside the actual tap, including when the simulator is embedded.
+    video.currentTime = 0;
+    video.play().catch(async () => {
+      if (this.introFading || this.introVideo?.nativeElement !== video) return;
+      video.muted = true;
+      try {
+        await video.play();
+      } catch {
+        this.introStarted = false;
+      }
     });
     if (!this.isPlayingMusic) {
       this.musicOnOpening.emit();
@@ -215,8 +214,7 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   }
 
   skipIntro(): void {
-    const video = document.getElementById('eleganza-intro-video') as HTMLVideoElement;
-    if (video) video.pause();
+    this.introVideo?.nativeElement.pause();
     this.introFading = true;
     this.setScrollLock(false);
     setTimeout(() => {
