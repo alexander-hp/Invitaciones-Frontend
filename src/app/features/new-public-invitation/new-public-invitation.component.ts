@@ -102,6 +102,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   activityNotifications: GuestActivityNotification[] = [];
   private guestSessionToken = '';
   private guestActivityTimer?: ReturnType<typeof setInterval>;
+  private rsvpHydratedFromActivity = false;
   companionNamesText = '';
   customAnswers: Record<string, string | boolean> = {};
   dedication = { publicName: '', message: '', type: 'dedication' };
@@ -1685,6 +1686,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     this.declineConfirmed = false;
     this.companionNamesText = '';
     this.customAnswers = {};
+    this.rsvpHydratedFromActivity = false;
     this.rsvp = { name: '', email: '', response: 'confirmed' as RsvpResponse, companions: 0, dietaryRestrictions: '', mealPreference: '', menuSelection: '', message: '', phoneCountryCode: '+52', phoneNationalNumber: '' };
     if (wasRestricted) {
       this.invitation = undefined;
@@ -2293,8 +2295,12 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         this.guestActivity = activity;
         this.verifiedGuest = activity.guest;
         this.applyVerifiedGuestToRsvp(activity.guest);
+        if (activity.rsvp && !this.rsvpHydratedFromActivity) {
+          this.applyGuestRsvpToForm(activity.rsvp);
+        }
         this.guestSubmittedSongsCount = activity.songRequests.length;
         this.guestActivityLoading = false;
+        this.cdr?.markForCheck();
         if (hadActivity && newestNotice) this.showToast(newestNotice.title);
       },
       error: (error) => {
@@ -3118,6 +3124,41 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     const max = this.maxCompanions;
     if (max !== null && max !== undefined && Number(this.rsvp.companions || 0) > max) {
       this.rsvp.companions = Math.max(0, max);
+    }
+  }
+
+  private applyGuestRsvpToForm(prevRsvp: any): void {
+    if (!prevRsvp) return;
+    this.rsvpHydratedFromActivity = true;
+    if (prevRsvp.response) {
+      this.rsvp.response = prevRsvp.response;
+    }
+    if (typeof prevRsvp.companions === 'number') {
+      this.rsvp.companions = prevRsvp.companions;
+    }
+    if (Array.isArray(prevRsvp.companionNames) && prevRsvp.companionNames.length) {
+      this.companionNamesText = prevRsvp.companionNames.join('\n');
+    }
+    if (typeof prevRsvp.mealPreference === 'string') {
+      this.rsvp.mealPreference = prevRsvp.mealPreference;
+    }
+    if (typeof prevRsvp.dietaryRestrictions === 'string') {
+      this.rsvp.dietaryRestrictions = prevRsvp.dietaryRestrictions;
+    }
+    if (typeof prevRsvp.menuSelection === 'string') {
+      this.rsvp.menuSelection = prevRsvp.menuSelection;
+    }
+    if (typeof prevRsvp.message === 'string') {
+      this.rsvp.message = prevRsvp.message;
+    }
+    if (Array.isArray(prevRsvp.customAnswers) && prevRsvp.customAnswers.length) {
+      const nextAnswers: Record<string, string | boolean> = { ...this.customAnswers };
+      for (const item of prevRsvp.customAnswers) {
+        if (item?.key && item.value !== undefined && item.value !== null) {
+          nextAnswers[item.key] = item.value;
+        }
+      }
+      this.customAnswers = nextAnswers;
     }
   }
 
