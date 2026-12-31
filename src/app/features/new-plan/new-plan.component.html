@@ -582,7 +582,15 @@
           </div>
 
           <!-- Sub-tab A: Complementos individuales (Add-ons para el evento) -->
-          <div *ngIf="extrasSubTab === 'addons'" class="np-extras-grid">
+          <div *ngIf="extrasSubTab === 'addons' && !selectedEventPlanDefinition" role="status">
+            <span *ngIf="!selectedEventId">Crea o selecciona un evento para consultar sus complementos.</span>
+            <span *ngIf="selectedEventId && !eventStatusError">Consultando complementos del evento…</span>
+            <ng-container *ngIf="eventStatusError">
+              No se pudieron verificar los complementos.
+              <button type="button" class="np-cta-btn np-cta-outline" (click)="onSelectedEventChange()">Reintentar</button>
+            </ng-container>
+          </div>
+          <div *ngIf="extrasSubTab === 'addons' && selectedEventPlanDefinition" class="np-extras-grid">
             <article *ngFor="let addon of addons" class="np-extra-card" [style.opacity]="isAddonIncluded(addon) ? 0.8 : 1">
               <div>
                 <div class="np-extra-card-head">
@@ -609,7 +617,7 @@
                   Subir a Essential
                 </button>
                 <span *ngIf="isAddonIncluded(addon)" style="font-size:12px; font-weight:700; color:#2f6f4e;">
-                  Incluido en {{ effectiveSelectedEventPlan.name }}
+                  Activo en este evento
                 </span>
               </div>
             </article>
@@ -750,11 +758,17 @@
                 <tr *ngFor="let payment of payments">
                   <td style="font-weight:700; color:#241d17;">{{ formatPackageName(payment.package) }}</td>
                   <td style="color:#6e6157;">{{ paymentDate(payment) | date:'medium' }}</td>
-                  <td style="font-weight:700; color:#241d17;">{{ formatAmount(payment) }}</td>
+                  <td style="font-weight:700; color:#241d17;">
+                    {{ formatAmount(payment) }}
+                    <small class="np-payment-detail" *ngIf="payment.reconciliation?.refundedAmount as refunded">
+                      Devuelto {{ formatAmount(payment, refunded) }}
+                    </small>
+                  </td>
                   <td>
-                    <span class="nw-pill" [class.success]="payment.status === 'paid'" [class.warning]="payment.status === 'pending'" [class.danger]="payment.status === 'failed'" style="font-size:10px; text-transform:uppercase;">
-                      {{ payment.status }}
+                    <span class="nw-pill" [class.success]="payment.status === 'paid' && !needsReview(payment)" [class.warning]="payment.status === 'pending' || needsReview(payment)" [class.danger]="payment.status === 'failed'" style="font-size:10px; text-transform:uppercase;">
+                      {{ paymentLabel(payment) }}
                     </span>
+                    <small class="np-payment-detail" *ngIf="needsReview(payment)">En revisión</small>
                   </td>
                 </tr>
               </tbody>

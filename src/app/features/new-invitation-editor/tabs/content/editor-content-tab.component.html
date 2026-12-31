@@ -309,7 +309,9 @@
           <span *ngIf="!canUseWhiteLabel">Incluido desde el plan Signature ($249 MXN) o como complemento Extra en Essential.</span>
         </div>
         <label class="nw-switch">
-          <input type="checkbox" [(ngModel)]="invitation.content.hideBranding" [disabled]="!canUseWhiteLabel">
+          <input type="checkbox" aria-label="Ocultar marca Velisse"
+            [ngModel]="canUseWhiteLabel && invitation.content.hideBranding"
+            (ngModelChange)="invitation.content.hideBranding = $event" [disabled]="!canUseWhiteLabel">
           <span class="nw-slider"></span>
         </label>
       </div>

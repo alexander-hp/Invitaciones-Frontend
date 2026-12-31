@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { EventModel, PaymentModel, PaymentPackage, PlanDefinition, SubscriptionStatus } from '../../core/models';
@@ -59,6 +60,8 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   userEvents: EventModel[] = [];
   selectedEventId = '';
   selectedEventPlanDefinition?: PlanDefinition;
+  private eventStatusRequest?: Subscription;
+  eventStatusError = false;
   coverImageMap: Record<string, string> = {};
   coverImageErrors: Record<string, boolean> = {};
   eventDropdownOpen = false;
@@ -117,6 +120,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.eventStatusRequest?.unsubscribe();
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
       this.toastTimer = null;
@@ -326,14 +330,15 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   }
 
   private loadSelectedEventPlanStatus(): void {
+    this.eventStatusRequest?.unsubscribe();
+    this.selectedEventPlanDefinition = undefined;
+    this.eventStatusError = false;
     this.eventPublicAvailability = undefined;
     this.eventValidityEnd = '';
-    if (!this.selectedEventId) {
-      this.selectedEventPlanDefinition = undefined;
-      return;
-    }
-    this.api.getPaymentStatus(this.selectedEventId).subscribe({
+    if (!this.selectedEventId) return;
+    this.eventStatusRequest = this.api.getPaymentStatus(this.selectedEventId).subscribe({
       next: ({ eventPlanDefinition, eventPublicAvailability, eventPlanExpiresAt }) => {
+        this.eventStatusError = !eventPlanDefinition;
         this.eventPublicAvailability = eventPublicAvailability;
         this.eventValidityEnd = eventPlanExpiresAt || '';
         this.selectedEventPlanDefinition = eventPlanDefinition
@@ -341,7 +346,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
           : undefined;
       },
       error: () => {
-        this.selectedEventPlanDefinition = undefined;
+        this.eventStatusError = true;
       }
     });
   }
@@ -503,15 +508,16 @@ export class NewPlanComponent implements OnInit, OnDestroy {
 
   isAddonIncluded(addon: VelisseAddon): boolean {
     return this.planPermissions.isAddonAlreadyIncluded(
-      this.selectedEvent?.plan || this.currentPlan,
+      this.effectiveSelectedEventPlan,
       addon,
       this.selectedEventId || undefined
     );
   }
 
   canBuyAddon(addon: VelisseAddon): boolean {
+    if (!this.selectedEventId || !this.selectedEventPlanDefinition) return false;
     return this.planPermissions.canPurchaseAddon(
-      this.selectedEvent?.plan || this.currentPlan,
+      this.effectiveSelectedEventPlan,
       addon,
       this.selectedEventId || undefined
     ).allowed;
@@ -520,7 +526,7 @@ export class NewPlanComponent implements OnInit, OnDestroy {
   addonDisabledReason(addon: VelisseAddon): string {
     return (
       this.planPermissions.canPurchaseAddon(
-        this.selectedEvent?.plan || this.currentPlan,
+        this.effectiveSelectedEventPlan,
         addon,
         this.selectedEventId || undefined
       ).reason || ''
@@ -873,8 +879,24 @@ export class NewPlanComponent implements OnInit, OnDestroy {
     return this.planPermissions.hasFeature(this.displayedPlan, featureKey);
   }
 
-  formatAmount(payment: PaymentModel): string {
-    return payment.amount ? `$${Math.round(payment.amount / 100).toLocaleString('es-MX')} ${payment.currency || 'MXN'}` : 'Sin monto';
+  formatAmount(payment: PaymentModel, cents = payment.amount): string {
+    if (cents == null) return 'Sin monto';
+    const value = (cents / 100).toLocaleString('es-MX', { minimumFractionDigits: cents % 100 ? 2 : 0 });
+    return `$${value} ${(payment.currency || 'MXN').toUpperCase()}`;
+  }
+
+  paymentLabel(payment: PaymentModel): string {
+    switch (payment.reconciliation?.state) {
+      case 'partial_review': return 'Devolución parcial';
+      case 'full_review': return 'Devolución total';
+      case 'dispute_review': return 'Disputa';
+      case 'revoking': return 'Procesando devolución';
+    }
+    return { paid: 'Pagado', pending: 'Pendiente', failed: 'Fallido', refunded: 'Reembolsado' }[payment.status];
+  }
+
+  needsReview(payment: PaymentModel): boolean {
+    return !!payment.reconciliation?.state?.endsWith('_review');
   }
 
   paymentDate(payment: PaymentModel): string | undefined {
