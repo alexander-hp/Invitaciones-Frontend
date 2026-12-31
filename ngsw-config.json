@@ -8,6 +8,8 @@
     "!/**/*__*/**",
     "!/api",
     "!/api/**",
+    "!/.well-known",
+    "!/.well-known/**",
     "!/media",
     "!/media/**",
     "!/privacidad",
