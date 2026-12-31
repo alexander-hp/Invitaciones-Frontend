@@ -32,16 +32,50 @@ function send(res, filePath) {
 }
 
 function proxyApi(req, res) {
+  const isApi = (req.url || '').startsWith('/api/');
+  const headers = { ...req.headers, host: apiTarget.host };
+  if (isApi) {
+    headers['accept-encoding'] = 'identity';
+    delete headers['if-none-match'];
+    delete headers['if-modified-since'];
+  }
   const options = {
     hostname: apiTarget.hostname,
     port: apiTarget.port || (apiTarget.protocol === 'https:' ? 443 : 80),
     path: req.url,
     method: req.method,
-    headers: { ...req.headers, host: apiTarget.host }
+    headers
   };
 
   const proxyReq = http.request(options, (proxyRes) => {
-    res.writeHead(proxyRes.statusCode || 500, proxyRes.headers);
+    const contentType = String(proxyRes.headers['content-type'] || '');
+    const outHeaders = { ...proxyRes.headers };
+    if (typeof outHeaders.location === 'string') {
+      outHeaders.location = outHeaders.location
+        .replace(/https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):4000/gi, '')
+        .replace(/https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):9000/gi, '/api/media');
+    }
+
+    if (isApi && contentType.includes('application/json')) {
+      const chunks = [];
+      proxyRes.on('data', (chunk) => chunks.push(chunk));
+      proxyRes.on('end', () => {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        const rewritten = raw
+          .replace(/https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):4000/gi, '')
+          .replace(/https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):9000/gi, '/api/media');
+        const outBuf = Buffer.from(rewritten, 'utf8');
+        delete outHeaders['content-encoding'];
+        delete outHeaders['etag'];
+        outHeaders['cache-control'] = 'no-store';
+        outHeaders['content-length'] = String(outBuf.length);
+        res.writeHead(proxyRes.statusCode || 500, outHeaders);
+        res.end(outBuf);
+      });
+      return;
+    }
+
+    res.writeHead(proxyRes.statusCode || 500, outHeaders);
     proxyRes.pipe(res, { end: true });
   });
 
@@ -54,7 +88,8 @@ function proxyApi(req, res) {
 }
 
 http.createServer((req, res) => {
-  if ((req.url || '').startsWith('/api/')) {
+  const urlPath = req.url || '';
+  if (urlPath.startsWith('/api/') || urlPath.startsWith('/uploads/') || urlPath.startsWith('/media/')) {
     proxyApi(req, res);
     return;
   }
