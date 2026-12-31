@@ -235,37 +235,60 @@
 .teatro-hero-stage-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 34%, #420c18 0%, #21050b 52%, #100205 100%);
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.02);
+  transition: transform 12s ease-out;
   opacity: 1;
 }
 
-.teatro-side-curtain {
+.teatro-locations-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.teatro-orn-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.teatro-orn-card > *:not(.teatro-orn) {
+  position: relative;
+  z-index: 3;
+}
+
+.teatro-orn {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  height: 100%;
-  width: auto;
-  max-width: 34vw;
-  object-fit: cover;
+  width: 112px;
+  height: auto;
   pointer-events: none;
   user-select: none;
+  opacity: 0.72;
   z-index: 1;
 }
 
-.teatro-side-curtain-left {
-  left: 0;
-  object-position: left center;
-}
+.teatro-orn-tl { top: -8px; left: -8px; }
+.teatro-orn-tr { top: -8px; right: -8px; transform: scaleX(-1); }
+.teatro-orn-br { bottom: -8px; right: -8px; transform: scale(-1); }
 
-.teatro-side-curtain-right {
-  right: 0;
-  object-position: right center;
+.teatro-orn-crown {
+  display: block;
+  width: 82px;
+  height: auto;
+  margin: 0 auto 10px;
+  opacity: 0.92;
+  filter: drop-shadow(0 4px 12px rgba(212, 175, 55, 0.25));
 }
 
 @media (max-width: 640px) {
-  .teatro-side-curtain {
-    max-width: 28vw;
-    opacity: 0.85;
+  .teatro-orn {
+    width: 68px;
+    opacity: 0.5;
+  }
+
+  .teatro-orn-crown {
+    width: 64px;
   }
 }
 

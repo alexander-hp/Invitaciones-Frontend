@@ -2475,6 +2475,83 @@ app-new-public-invitation *::-webkit-scrollbar-thumb:hover {
   .vel-ev-hotel-card {
     padding: 18px !important;
   }
+
+  /* #16 Gran Teatro: usar la misma apertura de telón en móvil que en web */
+  .teatro-video-intro-overlay {
+    background: transparent !important;
+  }
+
+  .vel-desktop-doors.vel-doors-teatro {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .vel-doors-teatro .vel-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background-image: linear-gradient(180deg, rgba(32, 4, 11, 0.32) 0%, rgba(18, 2, 7, 0.52) 100%), url('assets/boda-teatro/hero-desktop-16x9.jpg');
+    background-size: cover;
+    transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .vel-doors-teatro .vel-door-left { left: 0; background-position: left center; border-right: 1.5px solid rgba(212, 175, 55, 0.75); }
+  .vel-doors-teatro .vel-door-right { right: 0; background-position: right center; border-left: 1.5px solid rgba(212, 175, 55, 0.75); }
+  .desktop-opening .vel-doors-teatro .vel-door-left { transform: translateX(-100%); }
+  .desktop-opening .vel-doors-teatro .vel-door-right { transform: translateX(100%); }
+
+  .vel-doors-teatro .vel-door-center {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    width: min(300px, 82vw);
+    padding: 30px 22px;
+    margin: 0 auto;
+    border-radius: 24px;
+    background: rgba(24, 4, 9, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(212, 175, 55, 0.6);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    box-sizing: border-box;
+    transition: opacity 0.42s ease, transform 0.42s ease;
+  }
+
+  .desktop-opening .vel-doors-teatro .vel-door-center {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .vel-doors-teatro .vel-door-seal {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: radial-gradient(circle, #3d0914 0%, #1c0308 100%);
+    border: 2px solid #d4af37;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .vel-doors-teatro .vel-door-seal-img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+  .vel-doors-teatro .vel-door-seal-glyph { font-size: 1.9rem; color: #f3d778; }
+  .vel-doors-teatro .vel-door-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #e8c766; }
+  .vel-doors-teatro .vel-door-title { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 1.75rem; line-height: 1.15; color: #ffffff; margin: 0; }
+  .vel-doors-teatro .vel-door-date { font-size: 0.85rem; color: #f0dfbe; margin: 0 0 6px; }
+  .vel-doors-teatro .vel-door-cta { display: inline-block; width: 100%; box-sizing: border-box; padding: 11px 16px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; background: linear-gradient(135deg, #d4af37, #b5892b); color: #1c0308; }
+  .vel-doors-teatro .vel-door-skip { position: absolute; top: 16px; right: 16px; z-index: 25; padding: 6px 14px; border-radius: 999px; background: rgba(28, 25, 23, 0.6); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 0.7rem; text-transform: uppercase; }
 }
 
 @media (min-width: 769px) {

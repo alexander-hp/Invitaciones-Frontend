@@ -164,39 +164,19 @@ export class NewPublicInvitationBodaTeatroComponent implements OnInit, OnChanges
   ngOnDestroy(): void { this.setScrollLock(false); }
 
   startVideoIntro(): void {
-    if (typeof window !== 'undefined' && window.innerWidth >= 769) {
-      if (this.desktopDoorsOpening) return;
-      this.desktopDoorsOpening = true;
-      this.setScrollLock(false);
-      if (!this.isPlayingMusic) {
-        if (typeof (this as any).toggleGlobalMusic === 'function') (this as any).toggleGlobalMusic();
-        else if ((this as any).toggleMusicOutput) (this as any).toggleMusicOutput.emit();
-      }
-      setTimeout(() => {
-        this.introFading = true;
-        setTimeout(() => {
-          this.introFinished = true;
-          try { AOS.refresh(); } catch (e) {}
-        }, 450);
-      }, 950);
-      return;
-    }
-    this.introStarted = true;
-    this.ngZone.runOutsideAngular(() => {
-      setTimeout(() => {
-        const video = document.getElementById('teatro-intro-video') as HTMLVideoElement;
-        if (video) {
-          video.currentTime = 0;
-          video.play().catch(() => {
-            video.muted = true;
-            video.play();
-          });
-        }
-      }, 50);
-    });
+    if (this.desktopDoorsOpening) return;
+    this.desktopDoorsOpening = true;
+    this.setScrollLock(false);
     if (!this.isPlayingMusic) {
       this.toggleMusicOutput.emit();
     }
+    setTimeout(() => {
+      this.introFading = true;
+      setTimeout(() => {
+        this.introFinished = true;
+        try { AOS.refresh(); } catch (e) {}
+      }, 450);
+    }, 950);
   }
 
   onVideoEnded(): void {
