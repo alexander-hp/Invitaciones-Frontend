@@ -170,4 +170,16 @@ export class NewPublicInvitationTemplate3Component implements OnInit {
     this.copiedClabe = true;
     setTimeout(() => this.copiedClabe = false, 2500);
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

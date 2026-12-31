@@ -419,6 +419,7 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
   }
 
   get guestPassQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const rawQr = this.verifiedGuest?.qrCode || '';
     if (rawQr.startsWith('data:image/') || rawQr.startsWith('http://') || rawQr.startsWith('https://')) {
       return rawQr;
@@ -577,4 +578,16 @@ export class NewPublicInvitationBodaJardinImperialComponent implements OnInit, O
     if (storeLower.includes('mercado')) return '/assets/giftTable/mercado-libre-logo.png';
     return img;
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

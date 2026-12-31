@@ -227,7 +227,8 @@
               </svg>
               <span>Ver Pase QR</span>
             </button>
-            <button type="button" class="tcum-btn tcum-btn-party" (click)="downloadGuestPass()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="tcum-btn tcum-btn-party" (click)="downloadGuestPass()">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>

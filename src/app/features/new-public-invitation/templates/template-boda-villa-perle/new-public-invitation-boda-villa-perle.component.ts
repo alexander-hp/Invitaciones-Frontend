@@ -434,4 +434,34 @@ export class NewPublicInvitationBodaVillaPerleComponent implements OnInit, OnCha
     const text = encodeURIComponent(`¡Estás cordialmente invitado a celebrar nuestra boda! Descubre los detalles aquí: `);
     window.open(`https://api.whatsapp.com/send?text=${text}${url}`, '_blank');
   }
+
+  get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
+    const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || '';
+    if (!value) return '';
+    if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('data:')) {
+      return value;
+    }
+    return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}`;
+  }
+
+  get guestAttendanceStatus(): string {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    if (s === 'confirmed') return 'Ya confirmaste';
+    if (s === 'declined') return 'No asistirá';
+    return 'Aún no confirmas';
+  }
+
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

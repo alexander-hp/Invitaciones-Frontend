@@ -200,7 +200,8 @@
               </div>
 
               <div class="bdf-guest-pass-actions">
-                <button type="button" (click)="downloadGuestPass()" class="bdf-btn bdf-btn-gold bdf-btn-sm">
+                <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" (click)="downloadGuestPass()" class="bdf-btn bdf-btn-gold bdf-btn-sm">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                   <span>Descargar Pase Digital</span>
                 </button>

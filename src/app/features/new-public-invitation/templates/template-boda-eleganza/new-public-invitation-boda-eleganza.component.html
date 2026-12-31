@@ -203,15 +203,20 @@
               <span class="lbl">Lugares Reservados</span>
               <strong class="val">{{ (verifiedGuest.allowedCompanions || 0) + 1 }} personas</strong>
             </div>
+            <div class="info-item">
+              <span class="lbl">Estatus</span>
+              <strong class="val">{{ guestAttendanceStatus }}</strong>
+            </div>
           </div>
 
-          <div *ngIf="verifiedGuest.qrCode" class="pass-qr-wrap" (click)="openLightbox(verifiedGuest.qrCode)">
-            <img [src]="verifiedGuest.qrCode" alt="QR" class="pass-qr-img">
+          <div *ngIf="guestQrUrl" class="pass-qr-wrap" (click)="openLightbox(guestQrUrl)">
+            <img [src]="guestQrUrl" alt="QR" class="pass-qr-img">
             <span class="qr-hint">Toca para ampliar el código QR</span>
           </div>
 
           <div class="pass-footer">
-            <button type="button" class="eleganza-btn eleganza-btn-terra eleganza-btn-sm" (click)="downloadPassOutput.emit()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="eleganza-btn eleganza-btn-terra eleganza-btn-sm" (click)="downloadPassOutput.emit()">
               <span>Descargar Pase Digital</span>
             </button>
             <button type="button" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm" (click)="resetGuestOutput.emit()">

@@ -176,7 +176,8 @@
            (click)="openPassLightbox()" />
 
       <div class="md-actions-row">
-        <button type="button" class="md-btn-outline" (click)="downloadPassOutput.emit()">
+        <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="md-btn-outline" (click)="downloadPassOutput.emit()">
           Descargar Pase
         </button>
       </div>

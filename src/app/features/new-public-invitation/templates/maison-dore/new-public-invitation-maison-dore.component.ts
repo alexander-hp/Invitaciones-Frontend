@@ -279,6 +279,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   }
 
   get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const value = this.verifiedGuest?.checkInCode || (this.verifiedGuest as any)?.qrCode || '';
     return value ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}` : '';
   }
@@ -418,4 +419,16 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
     const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
     window.open(url, '_blank');
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

@@ -205,6 +205,7 @@ export class NewPublicInvitationClassicVerticalComponent implements OnInit {
   }
 
   get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || '';
     return value ? `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(value)}` : '';
   }
@@ -398,4 +399,16 @@ export class NewPublicInvitationClassicVerticalComponent implements OnInit {
       this.declineConfirmed = false;
     }
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

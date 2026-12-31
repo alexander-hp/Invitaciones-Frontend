@@ -313,15 +313,16 @@ export class NewPublicInvitationBodaCreativaPremiumComponent implements OnInit, 
   }
 
   get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || (this.verifiedGuest as any)?.invitationToken || this.verifiedGuest?.id || '';
     return value ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}` : '';
   }
 
   get guestAttendanceStatus(): string {
-    const s = (this.verifiedGuest as any)?.rsvpStatus;
-    if (s === 'confirmed') return 'Confirmado';
-    if (s === 'declined') return 'Declinado';
-    return 'VIP Validado';
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    if (s === 'confirmed') return 'Ya confirmaste';
+    if (s === 'declined') return 'No asistirá';
+    return 'Aún no confirmas';
   }
 
   get publicQrUrl(): string {
@@ -506,4 +507,16 @@ export class NewPublicInvitationBodaCreativaPremiumComponent implements OnInit, 
       this.declineConfirmed = false;
     }
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

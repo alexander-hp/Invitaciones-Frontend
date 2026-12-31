@@ -164,7 +164,7 @@
         <div class="teatro-ticket-card">
           <div class="ticket-header">
             <span class="ticket-badge">Boleto de Teatro Oficial • Zona VIP</span>
-            <h3>Invitado de Honor: {{ verifiedGuest.name }}</h3>
+            <h3>{{ verifiedGuest.name }}</h3>
           </div>
           <div class="ticket-body">
             <div class="ticket-info-grid">
@@ -181,13 +181,14 @@
                 <strong class="val">{{ (verifiedGuest.allowedCompanions || 0) + 1 }} personas</strong>
               </div>
             </div>
-            <div *ngIf="verifiedGuest.qrCode" class="ticket-qr-wrap" (click)="openLightbox(verifiedGuest.qrCode)">
-              <img [src]="verifiedGuest.qrCode" alt="Código QR" class="ticket-qr">
+            <div *ngIf="guestQrUrl" class="ticket-qr-wrap" (click)="openLightbox(guestQrUrl)">
+              <img [src]="guestQrUrl" alt="Código QR" class="ticket-qr">
               <span class="qr-hint">Escanear en recepción</span>
             </div>
           </div>
           <div class="ticket-footer">
-            <button type="button" class="teatro-btn teatro-btn-gold teatro-btn-sm" (click)="downloadPassOutput.emit()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="teatro-btn teatro-btn-gold teatro-btn-sm" (click)="downloadPassOutput.emit()">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>

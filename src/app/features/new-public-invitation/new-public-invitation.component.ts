@@ -1462,17 +1462,32 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (resolvedEmail) payload.email = resolvedEmail;
     this.api.submitRsvp(this.invitation.slug, payload, this.guestSessionToken).subscribe({
       next: (response: any) => {
-        this.success = response.updated ? '¡Tu respuesta fue actualizada con éxito!' : '¡Muchas gracias! Tu respuesta fue registrada.';
+        const rsvpDoc = response?.rsvp;
+        const guestDoc = response?.guest;
+        const nextStatus = guestDoc?.status || rsvpDoc?.response || payload.response || 'confirmed';
+        const pf = (this.invitation as any)?.planFeatures;
+        const canDownloadPass = nextStatus === 'confirmed' && (!pf || Boolean(pf.qrCheckIn || pf.vipPasses));
+        const baseMsg = response.updated
+          ? '¡Tu respuesta fue actualizada con éxito!'
+          : '¡Muchas gracias! Tu respuesta fue registrada.';
+        this.success = canDownloadPass
+          ? `${baseMsg} Ya puedes ver tu código QR y descargar tu pase de acceso en la parte superior.`
+          : baseMsg;
         if (!this.verifiedGuest) {
-          const rsvpDoc = response?.rsvp;
-          const guestDoc = response?.guest;
           this.verifiedGuest = guestDoc || {
             id: rsvpDoc?.guest || '',
             name: rsvpDoc?.name || payload.name || 'Invitado',
             email: rsvpDoc?.email || resolvedEmail || '',
             phone: rsvpDoc?.phoneE164 || cleanDigits || '',
-            status: rsvpDoc?.response || payload.response || 'confirmed'
+            status: nextStatus
           };
+        } else {
+          this.verifiedGuest = {
+            ...this.verifiedGuest,
+            ...(guestDoc || {}),
+            status: nextStatus,
+            rsvpStatus: nextStatus
+          } as any;
         }
         if (response?.guestSessionToken && this.invitation?.slug) {
           this.guestSessionToken = response.guestSessionToken;
