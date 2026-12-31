@@ -93,6 +93,8 @@ export class NewPublicInvitationBodaTeatroComponent implements OnInit, OnChanges
   hasVideoIntro = true;
   introStarted = false;
   introFinished = false;
+  introFading = false;
+  desktopDoorsOpening = false;
 
   constructor(private ngZone: NgZone) {}
   musicTrackTitle = 'Reproduciendo';
@@ -114,7 +116,15 @@ export class NewPublicInvitationBodaTeatroComponent implements OnInit, OnChanges
   }
 
 
+  private setScrollLock(locked: boolean): void {
+    if (typeof document === 'undefined') return;
+    const val = locked ? 'hidden' : '';
+    document.body.style.overflow = val;
+    document.documentElement.style.overflow = val;
+  }
+
   ngOnInit(): void {
+    this.setScrollLock(this.hasVideoIntro && !this.introFinished);
     this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
@@ -152,41 +162,43 @@ export class NewPublicInvitationBodaTeatroComponent implements OnInit, OnChanges
     } catch (e) {}
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void { this.setScrollLock(false); }
 
   startVideoIntro(): void {
-    this.introStarted = true;
-    this.ngZone.runOutsideAngular(() => {
-      setTimeout(() => {
-        const video = document.getElementById('teatro-intro-video') as HTMLVideoElement;
-        if (video) {
-          video.currentTime = 0;
-          video.play().catch(() => {
-            video.muted = true;
-            video.play();
-          });
-        }
-      }, 50);
-    });
+    if (this.desktopDoorsOpening) return;
+    this.desktopDoorsOpening = true;
+    this.setScrollLock(false);
     if (!this.isPlayingMusic) {
       this.musicOnOpening.emit();
     }
+    setTimeout(() => {
+      this.introFading = true;
+      setTimeout(() => {
+        this.introFinished = true;
+        try { AOS.refresh(); } catch (e) {}
+      }, 450);
+    }, 950);
   }
 
   onVideoEnded(): void {
-    this.introFinished = true;
-    try {
-      AOS.refresh();
-    } catch (e) {}
+    if (this.introFading || this.introFinished) return;
+    this.introFading = true;
+    this.setScrollLock(false);
+    setTimeout(() => {
+      this.introFinished = true;
+      try { AOS.refresh(); } catch (e) {}
+    }, 680);
   }
 
   skipIntro(): void {
     const video = document.getElementById('teatro-intro-video') as HTMLVideoElement;
     if (video) video.pause();
-    this.introFinished = true;
-    try {
-      AOS.refresh();
-    } catch (e) {}
+    this.introFading = true;
+    this.setScrollLock(false);
+    setTimeout(() => {
+      this.introFinished = true;
+      try { AOS.refresh(); } catch (e) {}
+    }, 680);
   }
 
   triggerCelebrationConfetti(): void {
@@ -403,4 +415,34 @@ export class NewPublicInvitationBodaTeatroComponent implements OnInit, OnChanges
     const text = encodeURIComponent(`¡Estás cordialmente invitado a la función más importante de nuestras vidas! Mira nuestra invitación aquí: `);
     window.open(`https://api.whatsapp.com/send?text=${text}${url}`, '_blank');
   }
+
+  get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
+    const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || '';
+    if (!value) return '';
+    if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('data:')) {
+      return value;
+    }
+    return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}`;
+  }
+
+  get guestAttendanceStatus(): string {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    if (s === 'confirmed') return 'Ya confirmaste';
+    if (s === 'declined') return 'No asistirá';
+    return 'Aún no confirmas';
+  }
+
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

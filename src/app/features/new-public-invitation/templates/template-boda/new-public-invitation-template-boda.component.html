@@ -216,7 +216,8 @@
               </svg>
               <span>Ver Código QR</span>
             </button>
-            <button type="button" class="tboda-btn tboda-btn-gold" (click)="downloadGuestPass()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="tboda-btn tboda-btn-gold" (click)="downloadGuestPass()">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -271,33 +272,49 @@
           <div class="divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span></span></div>
         </div>
 
-        <div class="tboda-locations-grid">
-          <article *ngFor="let loc of displayLocations; trackBy: trackByLocation" class="tboda-location-card" data-aos="fade-up">
-            <span class="loc-type">{{ loc.type || 'Ceremonia & Recepción' }}</span>
-            <h3>{{ loc.name || 'Lugar de Boda' }}</h3>
-            <app-location-hours [location]="loc"></app-location-hours>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
+        <div class="tboda-locations-grid tboda-loc-passport-list">
+          <article *ngFor="let loc of displayLocations; trackBy: trackByLocation" class="tboda-location-card tboda-loc-passport" data-aos="fade-up">
+            <div class="tboda-loc-top-bar">
+              <span class="loc-type">{{ loc.type || 'Ceremonia & Recepción' }}</span>
+              <app-location-hours *ngIf="!loc.schedule?.length && loc.time" [location]="loc"></app-location-hours>
+              <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row" style="margin:0;justify-content:flex-end;">
+                <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+              </div>
             </div>
-            <p class="loc-addr">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>{{ loc.address }}</span>
-            </p>
-            <p *ngIf="loc.notes" class="loc-notes">{{ loc.notes }}</p>
 
-            <div class="loc-actions">
-              <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline">
+            <div class="tboda-loc-body">
+              <h3>{{ loc.name || 'Lugar de Boda' }}</h3>
+              <p class="loc-addr">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>{{ loc.address }}</span>
+              </p>
+              <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="loc-notes">“{{ loc.notes }}”</p>
+            </div>
+
+            <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-accordion" style="margin:10px 0 14px;">
+              <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+              <div class="vel-ed-accordion-body">
+                <div class="vel-ed-detail-grid">
+                  <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+                  <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+                  <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+                  <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+                </div>
+              </div>
+            </details>
+
+            <div class="loc-actions tboda-loc-actions-row">
+              <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-gold">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
                 <span>Google Maps</span>
               </a>
-              <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-gold">
+              <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
                 <span>Waze</span>
+              </a>
+              <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span>Sitio Web</span>
               </a>
             </div>
           </article>
@@ -341,32 +358,23 @@
           <span class="tag">Etiqueta</span>
           <h2>Código de Vestimenta</h2>
           <div class="dresscode-badge" *ngIf="invitation.content.dressCode">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4l4-1.5 4 4 4-4L20 4v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"></path>
-              <path d="M8 2.5l4 4.5 4-4.5"></path>
-              <path d="M9.5 8l2.5 1.2 2.5-1.2v1.5l-2.5-1.2-2.5 1.2V8z" fill="currentColor"></path>
-              <circle cx="12" cy="8.6" r="0.8" fill="currentColor"></circle>
-              <path d="M8 7l-2 5 2 9"></path>
-              <path d="M16 7l2 5-2 9"></path>
-              <path d="M15 13.5h2.5"></path>
-              <circle cx="12" cy="14.5" r="0.6" fill="currentColor"></circle>
-              <circle cx="12" cy="17.5" r="0.6" fill="currentColor"></circle>
-            </svg>
             <span>{{ invitation.content.dressCode }}</span>
           </div>
 
-          <p *ngIf="invitation.content.dressCodeDescription" class="notes" style="margin-top:12px;">
-            {{ invitation.content.dressCodeDescription }}
+          <p *ngIf="invitation.content.dressCodeDescription" class="tboda-dress-quote">
+            “{{ invitation.content.dressCodeDescription }}”
           </p>
 
-          <div *ngIf="invitation.content.dressCodeImageUrl" class="tboda-dresscode-img-wrap">
-            <img [src]="invitation.content.dressCodeImageUrl" alt="Código de vestimenta" class="tboda-dresscode-img" loading="lazy">
-          </div>
+          <div class="tboda-dress-lookbook" [class.has-photo]="!!invitation.content.dressCodeImageUrl">
+            <div *ngIf="invitation.content.dressCodeOptions?.length" class="tboda-dress-opt-col">
+              <div *ngFor="let opt of invitation.content.dressCodeOptions" class="tboda-dresscode-item">
+                <h4>{{ opt.title || 'Etiqueta' }}</h4>
+                <p *ngIf="opt.description">{{ opt.description }}</p>
+              </div>
+            </div>
 
-          <div *ngIf="invitation.content.dressCodeOptions?.length" class="tboda-dresscode-grid">
-            <div *ngFor="let opt of invitation.content.dressCodeOptions" class="tboda-dresscode-item">
-              <h4>{{ opt.title || 'Etiqueta' }}</h4>
-              <p *ngIf="opt.description">{{ opt.description }}</p>
+            <div *ngIf="invitation.content.dressCodeImageUrl" class="tboda-dresscode-img-wrap" (click)="openLightbox(invitation.content.dressCodeImageUrl || '')">
+              <img [src]="invitation.content.dressCodeImageUrl" alt="Código de vestimenta" class="tboda-dresscode-img" loading="lazy">
             </div>
           </div>
         </div>
@@ -435,41 +443,47 @@
           <span class="tag">Lluvia de Sobres</span>
           <h2>Aportación para Nuestra Nueva Vida</h2>
           <p *ngIf="invitation.content.digitalEnvelope?.note" class="envelope-note">
-            {{ invitation.content.digitalEnvelope?.note }}
+            “{{ invitation.content.digitalEnvelope?.note }}”
           </p>
 
-          <div class="envelope-data-grid">
-            <div *ngIf="invitation.content.digitalEnvelope?.bank" class="data-item">
-              <span class="lbl">Banco</span>
-              <strong class="val">{{ invitation.content.digitalEnvelope?.bank }}</strong>
-            </div>
-            <div *ngIf="invitation.content.digitalEnvelope?.holder" class="data-item">
-              <span class="lbl">Titular</span>
-              <strong class="val">{{ invitation.content.digitalEnvelope?.holder }}</strong>
-            </div>
-            <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="data-item">
-              <span class="lbl">CLABE Interbancaria</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation.content.digitalEnvelope?.clabe }}</strong>
+          <div class="tboda-env-split" [class.has-qr]="!!invitation.content.digitalEnvelope?.qrImageUrl">
+            <div class="tboda-env-details">
+              <div class="tboda-env-meta-row">
+                <div *ngIf="invitation.content.digitalEnvelope?.bank" class="tboda-env-tile">
+                  <span class="lbl">Banco</span>
+                  <strong class="val">{{ invitation.content.digitalEnvelope?.bank }}</strong>
+                </div>
+                <div *ngIf="invitation.content.digitalEnvelope?.holder" class="tboda-env-tile">
+                  <span class="lbl">Titular</span>
+                  <strong class="val">{{ invitation.content.digitalEnvelope?.holder }}</strong>
+                </div>
+              </div>
+
+              <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="tboda-env-tile tboda-env-copy-tile">
+                <div>
+                  <span class="lbl">CLABE Interbancaria</span>
+                  <strong class="val tboda-mono">{{ invitation.content.digitalEnvelope?.clabe }}</strong>
+                </div>
                 <button type="button" class="copy-btn" (click)="copyText(invitation.content.digitalEnvelope?.clabe, 'clabe')">
                   {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
                 </button>
               </div>
-            </div>
-            <div *ngIf="invitation.content.digitalEnvelope?.account" class="data-item">
-              <span class="lbl">No. Cuenta</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation.content.digitalEnvelope?.account }}</strong>
+
+              <div *ngIf="invitation.content.digitalEnvelope?.account" class="tboda-env-tile tboda-env-copy-tile">
+                <div>
+                  <span class="lbl">No. Cuenta</span>
+                  <strong class="val tboda-mono">{{ invitation.content.digitalEnvelope?.account }}</strong>
+                </div>
                 <button type="button" class="copy-btn" (click)="copyText(invitation.content.digitalEnvelope?.account, 'account')">
                   {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
                 </button>
               </div>
             </div>
-          </div>
 
-          <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="transfer-qr">
-            <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
-            <span>Toca para ampliar el código de transferencia</span>
+            <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="tboda-env-qr-pedestal" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
+              <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia">
+              <span>Toca para ampliar QR</span>
+            </div>
           </div>
         </div>
       </div>
@@ -485,32 +499,56 @@
           <div class="divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span></span></div>
         </div>
 
-        <div class="tboda-lodging-grid">
-          <article *ngFor="let h of invitation.content.lodging" class="tboda-lodging-card" data-aos="fade-up">
-            <h3>{{ h.name }}</h3>
-            <p *ngIf="h.description" class="desc">{{ h.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
-              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
-              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
-              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
-              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
-              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
-              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
-              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
-              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+        <div class="tboda-lodging-stack">
+          <article *ngFor="let h of invitation.content.lodging" class="tboda-lodging-card tboda-lodging-feature" data-aos="fade-up">
+            <div class="tboda-hotel-top" [class.has-photo]="!!h.imageUrl">
+              <div class="tboda-hotel-info">
+                <div class="tboda-hotel-head-row">
+                  <h3>{{ h.name }}</h3>
+                  <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+                </div>
+                <p *ngIf="h.description" class="desc">{{ h.description }}</p>
+
+                <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription" class="tboda-hotel-perk">
+                  <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+                  <div class="tboda-hotel-perk-line">
+                    <div>
+                      <strong *ngIf="h.agreementLabel">{{ h.agreementLabel }}</strong>
+                      <span *ngIf="h.discountDescription" class="tboda-perk-sub">{{ h.discountDescription }}</span>
+                    </div>
+                    <span *ngIf="h.discountCode" class="vel-ed-code-pill">{{ h.discountCode }}</span>
+                  </div>
+                </div>
               </div>
-              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+
+              <div *ngIf="h.imageUrl" class="tboda-hotel-photo-box" (click)="openLightbox(h.imageUrl || '')">
+                <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" loading="lazy">
               </div>
             </div>
-            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline">
-              <span>Reservar Habitación</span>
-            </a>
+
+            <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion" style="margin:12px 0 14px;">
+              <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+              <div class="vel-ed-accordion-body">
+                <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+                  <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+                  <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+                  <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+                </div>
+                <div *ngIf="h.services?.length" class="vel-ed-services">
+                  <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+                </div>
+                <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+              </div>
+            </details>
+
+            <div class="tboda-hotel-actions">
+              <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-gold">
+                <span>Reservar Habitación</span>
+              </a>
+              <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline"><span>Google Maps</span></a>
+              <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline"><span>Waze</span></a>
+              <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="tboda-btn tboda-btn-outline"><span>Sitio Oficial</span></a>
+            </div>
           </article>
         </div>
       </div>
@@ -604,7 +642,7 @@
           <div class="sub-header">
             <span class="tag">Pista de Baile</span>
             <h3>Peticiones Musicales al DJ</h3>
-            <p>Peticiones: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></p>
+            <p *ngIf="!isSectionActive('rsvp') || verifiedGuest">Peticiones: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></p>
           </div>
 
           <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para sugerir canciones al DJ.</div>

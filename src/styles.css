@@ -1482,3 +1482,1105 @@ th {
 .nw-pending-draft-cta:hover {
   background: #14100d;
 }
+
+/* --- VEL-07 SHARED EDITORIAL BLOCKS (THEME-ADAPTIVE LIGHT & DARK, MOBILE-SAFE) --- */
+.vel-ed-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 10px 0 8px;
+}
+
+.vel-ed-schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 155, 108, 0.45);
+  background: rgba(197, 155, 108, 0.14);
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.vel-ed-accordion {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0 10px;
+  border: 1px solid rgba(197, 155, 108, 0.38);
+  border-radius: 14px;
+  background: rgba(128, 128, 128, 0.05);
+  overflow: hidden;
+  text-align: left;
+}
+
+.vel-ed-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+  background: rgba(197, 155, 108, 0.11);
+  user-select: none;
+}
+
+.vel-ed-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.vel-ed-accordion-chevron {
+  transition: transform 0.2s ease;
+  opacity: 0.85;
+}
+
+.vel-ed-accordion[open] .vel-ed-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.vel-ed-accordion-body {
+  padding: 13px 14px 14px;
+  border-top: 1px solid rgba(197, 155, 108, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vel-ed-detail-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.vel-ed-detail-tile {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 155, 108, 0.3);
+  background: rgba(128, 128, 128, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vel-ed-detail-tile-wide {
+  grid-column: 1 / -1;
+}
+
+.vel-ed-detail-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c59b6c;
+}
+
+.vel-ed-detail-value {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: inherit;
+  word-break: break-word;
+}
+
+.vel-ed-detail-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.vel-ed-note {
+  margin: 0;
+  padding: 9px 13px;
+  border-left: 3px solid #c59b6c;
+  background: rgba(197, 155, 108, 0.1);
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: inherit;
+}
+
+.vel-ed-dress-lead {
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  max-width: 560px;
+  margin: 12px auto 18px;
+  padding: 11px 16px;
+  border-top: 1px solid rgba(197, 155, 108, 0.4);
+  border-bottom: 1px solid rgba(197, 155, 108, 0.4);
+  text-align: center;
+  color: inherit;
+}
+
+.vel-ed-dress-split {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.vel-ed-dress-split.has-photo {
+  grid-template-columns: minmax(200px, 270px) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.vel-ed-moodboard-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(197, 155, 108, 0.4);
+  background: rgba(128, 128, 128, 0.05);
+  min-width: 0;
+}
+
+.vel-ed-moodboard-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 10px;
+  cursor: pointer;
+  display: block;
+}
+
+.vel-ed-dress-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: center;
+  text-align: left;
+  min-width: 0;
+}
+
+.vel-ed-dress-split:not(.has-photo) .vel-ed-dress-options {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.vel-ed-opt-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 1px solid rgba(197, 155, 108, 0.36);
+  border-top: 3px solid #c59b6c;
+  background: rgba(128, 128, 128, 0.06);
+  min-width: 0;
+}
+
+.vel-ed-opt-eyebrow {
+  display: block;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #c59b6c;
+  margin-bottom: 4px;
+}
+
+.vel-ed-opt-title {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 0 0 5px;
+  color: inherit;
+}
+
+.vel-ed-opt-desc {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  opacity: 0.88;
+  margin: 0;
+}
+
+.vel-ed-hotel-photo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 155, 108, 0.38);
+  margin: 10px auto 12px;
+  cursor: pointer;
+}
+
+.vel-ed-hotel-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 320px;
+  object-fit: cover;
+  display: block;
+}
+
+.vel-ed-perk-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(197, 155, 108, 0.65);
+  background: rgba(197, 155, 108, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0;
+  text-align: left;
+}
+
+.vel-ed-perk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vel-ed-price-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(197, 155, 108, 0.28);
+  border: 1px solid rgba(197, 155, 108, 0.55);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.vel-ed-code-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.83rem;
+}
+
+.vel-ed-code-pill {
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(197, 155, 108, 0.65);
+  background: rgba(128, 128, 128, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+
+.vel-ed-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vel-ed-service-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 155, 108, 0.42);
+  background: rgba(197, 155, 108, 0.12);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.vel-ed-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 6px;
+}
+
+.vel-ed-pill-link {
+  flex: 1 1 0;
+  min-width: 110px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 155, 108, 0.55);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.vel-ed-pill-link:hover {
+  transform: translateY(-1px);
+  background: rgba(197, 155, 108, 0.22);
+}
+
+@media (max-width: 720px) {
+  .vel-ed-detail-grid,
+  .vel-ed-dress-split.has-photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- VEL-07 SLEEK SCROLLBARS ACROSS ALL INVITATION TEMPLATES --- */
+app-new-public-invitation * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(197, 155, 108, 0.55) transparent;
+}
+
+app-new-public-invitation *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+app-new-public-invitation *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+app-new-public-invitation *::-webkit-scrollbar-thumb {
+  background: rgba(197, 155, 108, 0.5);
+  border-radius: 999px;
+}
+
+app-new-public-invitation *::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 155, 108, 0.85);
+}
+
+@media (max-width: 768px) {
+  app-new-public-invitation *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+
+  app-new-public-invitation * {
+    scrollbar-width: none;
+  }
+
+  app-new-public-invitation [class*="dedication"][class*="deck"],
+  app-new-public-invitation [class*="dedication"][class*="list"],
+  app-new-public-invitation [class*="dedication"][class*="stream"],
+  app-new-public-invitation [class*="dedication"][class*="wall"],
+  app-new-public-invitation [class*="dedication"][class*="grid"] {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+}
+
+@media (max-width: 480px) {
+  app-new-public-invitation section h2,
+  app-new-public-invitation [class*="section-title"],
+  app-new-public-invitation [class*="section-heading"],
+  app-new-public-invitation .bcp-heading,
+  app-new-public-invitation .bcp-heading-sm {
+    font-size: clamp(1.15rem, 5.3vw, 1.5rem) !important;
+    line-height: 1.22 !important;
+    letter-spacing: 0.03em !important;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+}
+
+/* --- VEL-07 VIDEO INTRO SMOOTH CROSSFADE & DESKTOP WEB FRAMING (#15-#18) --- */
+.vel-desktop-only-media {
+  display: none !important;
+}
+
+.vel-mobile-only-media {
+  display: block !important;
+}
+
+@media (min-width: 769px) {
+  .vel-desktop-only-media {
+    display: block !important;
+  }
+
+  .vel-mobile-only-media {
+    display: none !important;
+  }
+}
+
+.perle-video-intro-overlay,
+.teatro-video-intro-overlay,
+.eleganza-video-intro-overlay,
+.rosas-video-intro-overlay {
+  transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1), transform 0.75s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.perle-video-intro-overlay.fading,
+.teatro-video-intro-overlay.fading,
+.eleganza-video-intro-overlay.fading,
+.rosas-video-intro-overlay.fading {
+  opacity: 0 !important;
+  transform: scale(1.04) !important;
+  pointer-events: none !important;
+}
+
+.perle-intro-poster-screen,
+.teatro-intro-curtain-screen,
+.eleganza-intro-poster-screen,
+.rosas-intro-poster-screen,
+.perle-intro-video-container,
+.teatro-intro-video-container,
+.eleganza-intro-video-container,
+.rosas-intro-video-container {
+  position: absolute !important;
+  inset: 0 !important;
+  transition: opacity 0.45s ease !important;
+}
+
+.vel-mobile-tap-hint {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .perle-intro-video-container:not(.is-playing),
+  .teatro-intro-video-container:not(.is-playing),
+  .eleganza-intro-video-container:not(.is-playing),
+  .rosas-intro-video-container:not(.is-playing) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .perle-intro-poster-screen,
+  .teatro-intro-curtain-screen,
+  .eleganza-intro-poster-screen,
+  .rosas-intro-poster-screen {
+    display: none !important;
+  }
+
+  .perle-intro-video-container,
+  .teatro-intro-video-container,
+  .eleganza-intro-video-container,
+  .rosas-intro-video-container {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+
+  .vel-mobile-tap-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    bottom: 9%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: rgba(20, 18, 17, 0.58);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fdfbf7;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: velTapPulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes velTapPulse {
+  0%, 100% { opacity: 0.72; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+}
+
+/* --- VEL-07 THEMED 16:9 DESKTOP OPENING DOORS (#8, #15, #16, #17, #18) --- */
+.vel-desktop-doors {
+  display: none;
+}
+
+.vel-door-art {
+  position: absolute;
+  width: 170px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.82;
+}
+
+.vel-door-art-tl { top: 0; left: 0; }
+.vel-door-art-tr { top: 0; right: 0; }
+.vel-door-art-bl { bottom: 0; left: 0; }
+.vel-door-art-br { bottom: 0; right: 0; }
+
+@media (min-width: 769px) {
+  .perle-video-intro-overlay,
+  .teatro-video-intro-overlay,
+  .eleganza-video-intro-overlay,
+  .rosas-video-intro-overlay {
+    background: transparent !important;
+  }
+
+  .perle-intro-video-container,
+  .teatro-intro-video-container,
+  .eleganza-intro-video-container,
+  .rosas-intro-video-container {
+    display: none !important;
+  }
+
+  .vel-desktop-doors {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .vel-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+    transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .vel-door::before {
+    content: '';
+    position: absolute;
+    inset: 26px;
+    border: 1.5px solid rgba(197, 155, 108, 0.48);
+    outline: 1px solid rgba(197, 155, 108, 0.22);
+    outline-offset: -8px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .vel-door-left { left: 0; }
+  .vel-door-right { right: 0; }
+
+  .desktop-opening .vel-door-left { transform: translateX(-100%); }
+  .desktop-opening .vel-door-right { transform: translateX(100%); }
+
+  .vel-door-center {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 32px 42px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(197, 155, 108, 0.45);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.14);
+    transition: opacity 0.42s ease, transform 0.42s ease;
+  }
+
+  .desktop-opening .vel-door-center {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .vel-door-seal {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 2px solid #c59b6c;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18), 0 0 0 8px rgba(197, 155, 108, 0.2);
+    animation: velDoorFloat 2.6s ease-in-out infinite;
+  }
+
+  .vel-door-seal-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .vel-door-seal-glyph {
+    font-size: 2.4rem;
+    color: #b58952;
+  }
+
+  .vel-door-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #8a6d46;
+    margin-top: 6px;
+  }
+
+  .vel-door-title {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(2.1rem, 4vw, 3.2rem);
+    font-weight: 600;
+    color: #241e1d;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .vel-door-date {
+    font-size: 0.95rem;
+    color: #6b5e55;
+    margin: 0 0 6px;
+    text-transform: capitalize;
+  }
+
+  .vel-door-cta {
+    display: inline-block;
+    padding: 10px 26px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    border: 1px solid rgba(181, 137, 82, 0.6);
+    background: rgba(255, 255, 255, 0.9);
+    color: #5a442a;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .vel-door-skip {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    z-index: 25;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.55);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* #15 Villa Perlè: Lino crema bordado con perlas a todo lo alto */
+  .vel-doors-perle .vel-door {
+    background-image: linear-gradient(180deg, rgba(249, 246, 240, 0.25), rgba(237, 229, 216, 0.35)), url('assets/boda-villa-perle/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+    box-shadow: inset 0 0 90px rgba(194, 166, 136, 0.25);
+  }
+  .vel-doors-perle .vel-door-left {
+    background-position: left center;
+    border-right: 3px dotted rgba(194, 166, 136, 0.85);
+  }
+  .vel-doors-perle .vel-door-right {
+    background-position: right center;
+    border-left: 3px dotted rgba(194, 166, 136, 0.85);
+  }
+
+  /* #16 Gran Teatro: Telón en acuarela burdeos y tinta oro sutil */
+  .vel-doors-teatro .vel-door {
+    background-image: linear-gradient(180deg, rgba(28, 4, 10, 0.22), rgba(20, 3, 8, 0.32)), url('assets/boda-teatro/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.45);
+  }
+  .vel-doors-teatro .vel-door::before {
+    border-color: rgba(212, 175, 55, 0.55);
+    outline-color: rgba(212, 175, 55, 0.25);
+  }
+  .vel-doors-teatro .vel-door-left { background-position: left center; border-right: 3px solid #d4af37; }
+  .vel-doors-teatro .vel-door-right { background-position: right center; border-left: 3px solid #d4af37; }
+  .vel-doors-teatro .vel-door-center {
+    background: rgba(28, 4, 10, 0.78);
+    border-color: rgba(212, 175, 55, 0.65);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  }
+  .vel-doors-teatro .vel-door-seal {
+    background: radial-gradient(circle, #3d0914 0%, #1c0308 100%);
+    border-color: #d4af37;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(212, 175, 55, 0.22);
+  }
+  .vel-doors-teatro .vel-door-seal-glyph { color: #f3d778; }
+  .vel-doors-teatro .vel-door-eyebrow { color: #e8c766; }
+  .vel-doors-teatro .vel-door-title { color: #ffffff; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65); }
+  .vel-doors-teatro .vel-door-date { color: #f0dfbe; }
+  .vel-doors-teatro .vel-door-cta {
+    background: linear-gradient(135deg, #d4af37, #b5892b);
+    color: #1c0308;
+    border-color: #f3d778;
+  }
+
+  /* #17 Eleganza Italiana: Lino toscano con cipreses y olivos a todo lo alto */
+  .vel-doors-eleganza .vel-door {
+    background-image: linear-gradient(180deg, rgba(250, 246, 239, 0.2), rgba(240, 232, 220, 0.32)), url('assets/boda-eleganza/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+  }
+  .vel-doors-eleganza .vel-door::before {
+    border-color: rgba(139, 90, 60, 0.45);
+    outline-color: rgba(139, 90, 60, 0.2);
+  }
+  .vel-doors-eleganza .vel-door-left { background-position: left center; border-right: 2px solid rgba(139, 90, 60, 0.55); }
+  .vel-doors-eleganza .vel-door-right { background-position: right center; border-left: 2px solid rgba(139, 90, 60, 0.55); }
+  .vel-doors-eleganza .vel-door-cta {
+    background: #8b5a3c;
+    color: #ffffff;
+    border-color: #8b5a3c;
+  }
+
+  /* #18 Romance Floral: Acuarela rosa empolvado, bordes florales a todo lo alto y marco rosa */
+  .vel-doors-rosas .vel-door {
+    background-image: linear-gradient(180deg, rgba(253, 245, 246, 0.16), rgba(245, 221, 225, 0.24)), url('assets/boda-rosas/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+    box-shadow: inset 0 0 110px rgba(197, 104, 114, 0.18);
+  }
+  .vel-doors-rosas .vel-door::before {
+    border-color: rgba(197, 104, 114, 0.5);
+    outline-color: rgba(197, 104, 114, 0.22);
+  }
+  .vel-doors-rosas .vel-door-left { background-position: left center; border-right: 2px solid rgba(197, 104, 114, 0.55); }
+  .vel-doors-rosas .vel-door-right { background-position: right center; border-left: 2px solid rgba(197, 104, 114, 0.55); }
+  .vel-doors-rosas .vel-door-center {
+    background: rgba(255, 250, 251, 0.85);
+    border-color: rgba(197, 104, 114, 0.45);
+  }
+  .vel-doors-rosas .vel-door-seal {
+    border-color: #c56872;
+    box-shadow: 0 14px 40px rgba(197, 104, 114, 0.22), 0 0 0 8px rgba(197, 104, 114, 0.16);
+  }
+  .vel-doors-rosas .vel-door-seal-glyph { color: #c56872; }
+  .vel-doors-rosas .vel-door-eyebrow { color: #b55460; }
+  .vel-doors-rosas .vel-door-cta {
+    background: #c56872;
+    color: #ffffff;
+    border-color: #c56872;
+  }
+}
+
+@keyframes velDoorFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+/* Full 100% visible viewport height for hero sections (#2, #5, #7, #8, #15, #16, #17, #18) */
+.girasoles-hero-section,
+.bdf-hero,
+.bcp-hero,
+.md-hero-section,
+.perle-hero-section,
+.teatro-hero-section,
+.eleganza-hero-section,
+.rosas-hero-section {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  box-sizing: border-box !important;
+}
+
+/* --- VEL-07 REDISTRIBUCIÓN EVENT TEMPLATES (#10-#14: XV, GRADUACIÓN, CUMPLEAÑOS, BAUTIZO, OTRO) --- */
+.vel-ev-loc-passport {
+  border-left: 4px solid rgba(197, 155, 108, 0.85) !important;
+  text-align: left !important;
+  padding: 24px !important;
+}
+
+.vel-ev-loc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.vel-ev-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.vel-ev-actions-bar > a {
+  flex: 1 1 120px;
+  justify-content: center;
+  text-align: center;
+}
+
+.vel-ev-env-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.vel-ev-env-split.has-qr {
+  grid-template-columns: minmax(0, 1fr) 205px;
+}
+
+.vel-ev-env-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vel-ev-env-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vel-ev-env-tile {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(197, 155, 108, 0.35);
+  background: rgba(128, 128, 128, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vel-ev-env-tile-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vel-ev-env-lbl {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #c59b6c;
+}
+
+.vel-ev-env-val {
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.vel-ev-env-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.vel-ev-qr-pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(197, 155, 108, 0.65);
+  background: rgba(197, 155, 108, 0.08);
+  cursor: pointer;
+  text-align: center;
+}
+
+.vel-ev-qr-pedestal img {
+  width: 144px;
+  height: 144px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(197, 155, 108, 0.4);
+}
+
+.vel-ev-qr-pedestal span {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.vel-ev-hotel-card {
+  text-align: left !important;
+  padding: 24px !important;
+}
+
+.vel-ev-hotel-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.vel-ev-hotel-top.has-photo {
+  grid-template-columns: minmax(0, 1.15fr) minmax(200px, 265px);
+}
+
+.vel-ev-hotel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.vel-ev-hotel-head h3 {
+  margin: 0 !important;
+}
+
+.vel-ev-hotel-photo {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 155, 108, 0.4);
+  cursor: pointer;
+}
+
+.vel-ev-hotel-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.vel-ev-ded-wall {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+  gap: 14px !important;
+  margin-top: 20px !important;
+  text-align: left !important;
+}
+
+.vel-ev-ded-card {
+  padding: 16px 18px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(197, 155, 108, 0.34) !important;
+  border-top: 3px solid #c59b6c !important;
+  background: rgba(128, 128, 128, 0.05) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+
+@media (max-width: 720px) {
+  .vel-ev-env-split.has-qr,
+  .vel-ev-env-meta,
+  .vel-ev-hotel-top.has-photo,
+  .vel-ev-ded-wall {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .vel-ev-loc-passport,
+  .vel-ev-hotel-card {
+    padding: 18px !important;
+  }
+
+  /* #16 Gran Teatro: usar la misma apertura de telón en móvil que en web */
+  .teatro-video-intro-overlay {
+    background: transparent !important;
+  }
+
+  .vel-desktop-doors.vel-doors-teatro {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .vel-doors-teatro .vel-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background-image: linear-gradient(180deg, rgba(32, 4, 11, 0.32) 0%, rgba(18, 2, 7, 0.52) 100%), url('assets/boda-teatro/hero-desktop-16x9.jpg');
+    background-size: cover;
+    transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .vel-doors-teatro .vel-door-left { left: 0; background-position: left center; border-right: 1.5px solid rgba(212, 175, 55, 0.75); }
+  .vel-doors-teatro .vel-door-right { right: 0; background-position: right center; border-left: 1.5px solid rgba(212, 175, 55, 0.75); }
+  .desktop-opening .vel-doors-teatro .vel-door-left { transform: translateX(-100%); }
+  .desktop-opening .vel-doors-teatro .vel-door-right { transform: translateX(100%); }
+
+  .vel-doors-teatro .vel-door-center {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    width: min(300px, 82vw);
+    padding: 30px 22px;
+    margin: 0 auto;
+    border-radius: 24px;
+    background: rgba(24, 4, 9, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(212, 175, 55, 0.6);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    box-sizing: border-box;
+    transition: opacity 0.42s ease, transform 0.42s ease;
+  }
+
+  .desktop-opening .vel-doors-teatro .vel-door-center {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .vel-doors-teatro .vel-door-seal {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: radial-gradient(circle, #3d0914 0%, #1c0308 100%);
+    border: 2px solid #d4af37;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .vel-doors-teatro .vel-door-seal-img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+  .vel-doors-teatro .vel-door-seal-glyph { font-size: 1.9rem; color: #f3d778; }
+  .vel-doors-teatro .vel-door-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #e8c766; }
+  .vel-doors-teatro .vel-door-title { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 1.75rem; line-height: 1.15; color: #ffffff; margin: 0; }
+  .vel-doors-teatro .vel-door-date { font-size: 0.85rem; color: #f0dfbe; margin: 0 0 6px; }
+  .vel-doors-teatro .vel-door-cta { display: inline-block; width: 100%; box-sizing: border-box; padding: 11px 16px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; background: linear-gradient(135deg, #d4af37, #b5892b); color: #1c0308; }
+  .vel-doors-teatro .vel-door-skip { position: absolute; top: 16px; right: 16px; z-index: 25; padding: 6px 14px; border-radius: 999px; background: rgba(28, 25, 23, 0.6); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 0.7rem; text-transform: uppercase; }
+}
+
+@media (min-width: 769px) {
+  .perle-intro-video-container,
+  .eleganza-intro-video-container,
+  .rosas-intro-video-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle at center, rgba(247, 243, 236, 0.96) 0%, rgba(232, 224, 212, 0.98) 100%) !important;
+  }
+
+  .teatro-intro-video-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle at center, #2a0c12 0%, #140508 100%) !important;
+  }
+
+  .perle-fullscreen-video,
+  .eleganza-fullscreen-video,
+  .rosas-fullscreen-video {
+    width: auto !important;
+    height: min(88vh, 820px) !important;
+    max-width: 90vw !important;
+    object-fit: contain !important;
+    border-radius: 26px !important;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28) !important;
+    border: 1px solid rgba(197, 155, 108, 0.5) !important;
+  }
+}

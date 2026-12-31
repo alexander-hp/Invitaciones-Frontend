@@ -86,6 +86,9 @@
   <main class="bcl-deck-wrapper"
     (touchstart)="onTouchStart($event)"
     (touchend)="onTouchEnd($event)"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel()"
     [style.--primary]="invitation.content.palette?.primary || '#241e1d'"
     [style.--secondary]="invitation.content.palette?.secondary || '#faf7f2'"
     [style.--accent]="invitation.content.palette?.accent || '#c59b6c'">
@@ -215,7 +218,7 @@
           <div class="bcl-card-inner">
             <div class="bcl-card-header">
               <span class="bcl-tag">Acceso Exclusivo</span>
-              <h2>Pase VIP Confirmado</h2>
+              <h2>Pase de Acceso</h2>
               <div class="bcl-divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><span></span></div>
             </div>
 
@@ -247,7 +250,8 @@
               </div>
 
               <div class="bcl-action-buttons-deck">
-                <button type="button" (click)="downloadGuestPass()" class="bcl-btn bcl-btn-gold bcl-btn-sm">
+                <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" (click)="downloadGuestPass()" class="bcl-btn bcl-btn-gold bcl-btn-sm">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                   <span>Descargar Pase Digital</span>
                 </button>
@@ -298,15 +302,24 @@
               <article *ngFor="let loc of displayLocations; trackBy: trackByLocation" class="bcl-location-box">
                 <span class="badge">{{ loc.type || 'Celebración' }}</span>
                 <h3>{{ loc.name || 'Lugar' }}</h3>
-                <app-location-hours [location]="loc"></app-location-hours>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
-            </div>
+            <app-location-hours *ngIf="!loc.schedule?.length && loc.time" [location]="loc"></app-location-hours>
+            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))">
+  <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row">
+    <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+  </div>
+  <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="vel-ed-accordion">
+    <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+    <div class="vel-ed-accordion-body">
+      <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-detail-grid">
+        <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+        <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+        <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+        <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+      </div>
+      <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="vel-ed-note">“{{ loc.notes }}”</p>
+    </div>
+  </details>
+</div>
                 <p class="addr">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                   <span>{{ loc.address }}</span>
@@ -321,6 +334,10 @@
                   <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noreferrer" class="bcl-btn bcl-btn-secondary bcl-btn-sm">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
                     <span>Waze</span>
+                  </a>
+                  <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="bcl-btn bcl-btn-secondary bcl-btn-sm">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span>Sitio Web</span>
                   </a>
                 </div>
               </article>
@@ -375,26 +392,15 @@
             <div class="bcl-card-header">
               <span class="bcl-tag">Estilo & Protocolo</span>
               <h2>Código de Vestimenta</h2>
-              <div class="bcl-divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l4-1.5 4 4 4-4L20 4v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"></path><path d="M8 2.5l4 4.5 4-4.5"></path><path d="M9.5 8l2.5 1.2 2.5-1.2v1.5l-2.5-1.2-2.5 1.2V8z" fill="currentColor"></path><circle cx="12" cy="8.6" r="0.8" fill="currentColor"></circle><path d="M8 7l-2 5 2 9"></path><path d="M16 7l2 5-2 9"></path><path d="M15 13.5h2.5"></path><circle cx="12" cy="14.5" r="0.6" fill="currentColor"></circle><circle cx="12" cy="17.5" r="0.6" fill="currentColor"></circle></svg><span></span></div>
+              <div class="bcl-divider"><span></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span></span></div>
             </div>
 
             <div class="bcl-dresscode-box">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4l4-1.5 4 4 4-4L20 4v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"></path>
-                <path d="M8 2.5l4 4.5 4-4.5"></path>
-                <path d="M9.5 8l2.5 1.2 2.5-1.2v1.5l-2.5-1.2-2.5 1.2V8z" fill="currentColor"></path>
-                <circle cx="12" cy="8.6" r="0.8" fill="currentColor"></circle>
-                <path d="M8 7l-2 5 2 9"></path>
-                <path d="M16 7l2 5-2 9"></path>
-                <path d="M15 13.5h2.5"></path>
-                <circle cx="12" cy="14.5" r="0.6" fill="currentColor"></circle>
-                <circle cx="12" cy="17.5" r="0.6" fill="currentColor"></circle>
-              </svg>
               <h3 *ngIf="invitation.content.dressCode">{{ invitation.content.dressCode }}</h3>
               <p *ngIf="invitation.content.dressCodeDescription" class="bcl-dresscode-desc">{{ invitation.content.dressCodeDescription }}</p>
 
               <div *ngIf="invitation.content.dressCodeImageUrl" class="bcl-dresscode-img-wrap">
-                <img [src]="invitation.content.dressCodeImageUrl" alt="Código de vestimenta" class="bcl-dresscode-img" loading="lazy">
+                <img [src]="invitation.content.dressCodeImageUrl" alt="Código de vestimenta" class="bcl-dresscode-img" (click)="openLightbox(invitation.content.dressCodeImageUrl || '')" loading="lazy">
               </div>
 
               <div *ngIf="invitation.content.dressCodeOptions?.length" class="bcl-dresscode-grid">
@@ -421,13 +427,6 @@
             </div>
 
             <!-- PUBLIC QR BADGE -->
-            <div *ngIf="!verifiedGuest && publicQrUrl" class="bcl-public-qr-card">
-              <img [src]="publicQrUrl" alt="QR Invitación" (click)="openLightbox(publicQrUrl)" class="qr-img">
-              <div class="qr-info">
-                <h4>Código QR de la Invitación</h4>
-                <p>Escanea este código para volver a abrir la invitación cuando desees.</p>
-              </div>
-            </div>
 
             <!-- FORM -->
             <app-universal-rsvp-form
@@ -486,29 +485,41 @@
             </div>
 
             <div class="bcl-bank-card-box">
-              <p *ngIf="invitation.content.digitalEnvelope?.bank"><strong>Banco:</strong> {{ invitation.content.digitalEnvelope?.bank }}</p>
-              <p *ngIf="invitation.content.digitalEnvelope?.holder"><strong>Titular:</strong> {{ invitation.content.digitalEnvelope?.holder }}</p>
+              <div class="bcl-bank-top" [class.has-qr]="!!invitation.content.digitalEnvelope?.qrImageUrl">
+                <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="bcl-bank-qr-corner" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
+                  <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="bcl-bank-qr">
+                  <span class="bcl-hint">Ampliar QR</span>
+                </div>
 
-              <div *ngIf="invitation.content.digitalEnvelope?.account" class="bcl-copy-row">
-                <span><strong>Cuenta:</strong> {{ invitation.content.digitalEnvelope?.account }}</span>
-                <button type="button" class="bcl-btn bcl-btn-secondary bcl-btn-xs" (click)="copyText(invitation.content.digitalEnvelope?.account || '', 'account')">
-                  {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                </button>
+                <div class="bcl-bank-identity">
+                  <div *ngIf="invitation.content.digitalEnvelope?.bank" class="bcl-bank-meta-tile">
+                    <span class="bcl-bank-meta-lbl">Banco</span>
+                    <strong class="bcl-bank-meta-val">{{ invitation.content.digitalEnvelope?.bank }}</strong>
+                  </div>
+                  <div *ngIf="invitation.content.digitalEnvelope?.holder" class="bcl-bank-meta-tile">
+                    <span class="bcl-bank-meta-lbl">Titular</span>
+                    <strong class="bcl-bank-meta-val">{{ invitation.content.digitalEnvelope?.holder }}</strong>
+                  </div>
+                </div>
               </div>
 
-              <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="bcl-copy-row">
-                <span><strong>CLABE:</strong> {{ invitation.content.digitalEnvelope?.clabe }}</span>
-                <button type="button" class="bcl-btn bcl-btn-secondary bcl-btn-xs" (click)="copyText(invitation.content.digitalEnvelope?.clabe || '', 'clabe')">
-                  {{ copiedClabe ? '¡Copiado!' : 'Copiar CLABE' }}
-                </button>
-              </div>
+              <div class="bcl-bank-bottom">
+                <div *ngIf="invitation.content.digitalEnvelope?.account" class="bcl-copy-row">
+                  <span><strong>Cuenta:</strong> {{ invitation.content.digitalEnvelope?.account }}</span>
+                  <button type="button" class="bcl-btn bcl-btn-secondary bcl-btn-xs" (click)="copyText(invitation.content.digitalEnvelope?.account || '', 'account')">
+                    {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
+                  </button>
+                </div>
 
-              <div *ngIf="invitation.content.digitalEnvelope?.qrImageUrl" class="bcl-bank-qr-wrap" (click)="openLightbox(invitation.content.digitalEnvelope?.qrImageUrl || '')">
-                <img [src]="invitation.content.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="bcl-bank-qr">
-                <span class="bcl-hint">Toca para ampliar QR</span>
-              </div>
+                <div *ngIf="invitation.content.digitalEnvelope?.clabe" class="bcl-copy-row">
+                  <span><strong>CLABE:</strong> {{ invitation.content.digitalEnvelope?.clabe }}</span>
+                  <button type="button" class="bcl-btn bcl-btn-secondary bcl-btn-xs" (click)="copyText(invitation.content.digitalEnvelope?.clabe || '', 'clabe')">
+                    {{ copiedClabe ? '¡Copiado!' : 'Copiar CLABE' }}
+                  </button>
+                </div>
 
-              <p *ngIf="invitation.content.digitalEnvelope?.note" class="bcl-bank-note">{{ invitation.content.digitalEnvelope?.note }}</p>
+                <p *ngIf="invitation.content.digitalEnvelope?.note" class="bcl-bank-note">{{ invitation.content.digitalEnvelope?.note }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -529,25 +540,39 @@
               <article *ngFor="let h of invitation.content.lodging" class="bcl-lodging-item">
                 <h3>{{ h.name || 'Hotel Recomendado' }}</h3>
                 <p *ngIf="h.description">{{ h.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
-              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
-              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
-              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
-              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
-              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
-              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
-              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
-              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
-              </div>
-              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
-              </div>
-            </div>
+            <div class="vel-lodging-extras">
+  <div *ngIf="h.imageUrl" class="vel-ed-hotel-photo-wrap">
+    <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="vel-ed-hotel-photo">
+  </div>
+  <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="vel-ed-perk-box">
+    <div class="vel-ed-perk-header">
+      <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+      <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+    </div>
+    <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.96rem;">{{ h.agreementLabel }}</div>
+    <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
+    <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
+  </div>
+  <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion">
+    <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+    <div class="vel-ed-accordion-body">
+      <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+        <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+        <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+        <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+      </div>
+      <div *ngIf="h.services?.length" class="vel-ed-services">
+        <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+      </div>
+      <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+    </div>
+  </details>
+  <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" class="vel-ed-btn-row">
+    <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Google Maps</a>
+    <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Waze</a>
+    <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Sitio Oficial</a>
+  </div>
+</div>
                 <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noreferrer" class="bcl-btn bcl-btn-secondary bcl-btn-sm">
                   <span>Ver y Reservar</span>
                 </a>
@@ -655,7 +680,7 @@
               <article *ngFor="let item of dedications" class="bcl-dedication-item">
                 <div class="head">
                   <strong>{{ item.publicName || 'Invitado' }}</strong>
-                  <span class="type">{{ item.type || 'dedicatoria' }}</span>
+                  <span class="type">{{ item.type === 'wish' ? 'Deseo' : item.type === 'memory' ? 'Recuerdo' : item.type === 'toast' ? 'Brindis' : 'Dedicatoria' }}</span>
                 </div>
                 <p class="msg">"{{ item.message }}"</p>
               </article>
@@ -675,13 +700,13 @@
               <div class="bcl-divider"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg><span></span></div>
             </div>
 
-            <div class="bcl-dj-status-bar">
+            <div class="bcl-dj-status-bar" *ngIf="!isSectionActive('rsvp') || verifiedGuest">
               <span>Peticiones: <strong>{{ getGuestSubmittedSongCount() }} de {{ maxSongRequestsAllowed }}</strong></span>
               <span *ngIf="requireSongApproval" class="status-pill warning">Requiere validación del DJ</span>
               <span *ngIf="!requireSongApproval" class="status-pill success">Directo a la playlist</span>
             </div>
 
-            <div *ngIf="songRequestsLimitReached" class="bcl-warning-box">
+            <div *ngIf="(!isSectionActive('rsvp') || verifiedGuest) && songRequestsLimitReached" class="bcl-warning-box">
               <span>Has alcanzado el límite de canciones permitidas por invitado.</span>
             </div>
 

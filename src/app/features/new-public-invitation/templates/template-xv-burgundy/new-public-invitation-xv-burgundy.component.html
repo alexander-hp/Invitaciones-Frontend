@@ -26,7 +26,7 @@
   <div *ngIf="requiresGuestValidation && !envelopeOpened" class="xv-vip-envelope-screen">
     <div class="xv-vip-card" data-aos="zoom-in">
       <div class="xv-seal-box">
-        <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Sello Imperial" class="xv-seal-img">
+        <span class="xv-seal-diamond">✦</span>
       </div>
       <span class="xv-vip-eyebrow">MIS QUINCE AÑOS</span>
       <h2 class="xv-vip-title">Pase Real de Entrada</h2>
@@ -53,11 +53,6 @@
       <div class="xv-hero-overlay"></div>
 
       <div class="xv-hero-content" data-aos="fade-up">
-        <!-- Corona / Tiara Banner -->
-        <div class="xv-tiara-banner-wrap">
-          <img src="assets/templates/xv-burgundy/tiara-banner.jpg" alt="Tiara Real" class="xv-tiara-img">
-        </div>
-
         <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
             <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
           </div>
@@ -67,7 +62,7 @@
 
         <!-- Divisor Ornamental Rosas y Perlas -->
         <div class="xv-gold-divider">
-          <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas Reales" class="xv-divider-roses">
+          <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
         </div>
 
         <!-- Retrato Real de la Quinceañera -->
@@ -164,7 +159,8 @@
           </div>
 
           <div class="pass-footer">
-            <button type="button" class="xv-btn xv-btn-gold xv-btn-sm" (click)="downloadGuestPass()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="xv-btn xv-btn-gold xv-btn-sm" (click)="downloadGuestPass()">
               <span>Descargar Pase</span>
             </button>
             <button type="button" class="xv-btn xv-btn-glass xv-btn-sm" (click)="resetGuestAccess()">
@@ -177,14 +173,17 @@
 
     <!-- 5. BIENVENIDA & HISTORIA / MENSAJE -->
     <section *ngIf="isSectionActive('story')" class="xv-section" data-section-key="story">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-right">
       <div class="xv-container">
-        <div class="xv-card xv-welcome-card" data-aos="fade-up">
-          <div class="welcome-card-bg-layer" style="background-image: url('assets/templates/xv-burgundy/welcome-card.jpg');"></div>
-          <div class="welcome-card-inner">
+        <div class="xv-card xv-welcome-card xv-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-left">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn bottom-right">
+          <div class="welcome-card-inner xv-card-inner">
             <span class="section-tag">MIS QUINCE AÑOS</span>
             <h2 class="section-title">{{ invitation?.content?.storyTitle || 'Te Invito a Celebrar Conmigo' }}</h2>
             <div class="xv-gold-divider mini">
-              <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+              <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
             </div>
 
             <p class="story-paragraph">
@@ -202,43 +201,57 @@
       </div>
     </section>
 
-    <!-- 6. UBICACIONES: MISA & RECEPCIÓN -->
+    <!-- 6. UBICACIONES: CEREMONIA & RECEPCIÓN -->
     <section *ngIf="isSectionActive('locations') && displayLocations.length" class="xv-section" data-section-key="locations">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-right flip-x">
       <div class="xv-container">
         <div class="xv-section-header" data-aos="fade-up">
           <span class="section-tag">CELEBRACIÓN</span>
-          <h2 class="section-title">Ceremonia & Recepción</h2>
+          <h2 class="section-title">Ubicaciones del Evento</h2>
           <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+            <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
           </div>
         </div>
 
         <div class="xv-locations-grid">
-          <article *ngFor="let loc of displayLocations; let i = index" class="xv-loc-card" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
-            <div class="loc-illustration-wrap">
-              <img [src]="i === 0 ? 'assets/templates/xv-burgundy/church-card.jpg' : 'assets/templates/xv-burgundy/reception-doily.jpg'"
-                   [alt]="loc.name" class="loc-illustration-img">
-            </div>
-            <div class="loc-content-wrap">
-              <span class="loc-type-badge">{{ loc.type || (i === 0 ? 'Misa de Acción de Gracias' : 'Gran Noche de Gala') }}</span>
-              <h3 class="loc-name">{{ loc.name }}</h3>
-              <app-location-hours [location]="loc"></app-location-hours>
-              <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
-            </div>
+          <article *ngFor="let loc of displayLocations; let i = index" class="xv-loc-card xv-orn-card vel-ev-loc-passport" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
+            <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-right">
+            <div class="loc-content-wrap xv-card-inner">
+              <div class="vel-ev-loc-head">
+                <span class="loc-type-badge">{{ loc.type || (i === 0 ? 'Ceremonia' : 'Recepción de Gala') }}</span>
+                <h3 class="loc-name">{{ loc.name }}</h3>
+                <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
+              </div>
 
-              <div class="loc-actions">
+              <app-location-hours *ngIf="!loc.schedule?.length && loc.time" [location]="loc"></app-location-hours>
+              <div class="vel-location-extras" *ngIf="loc.phone || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))">
+                <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row">
+                  <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+                </div>
+                <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="vel-ed-accordion">
+                  <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                  <div class="vel-ed-accordion-body">
+                    <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-detail-grid">
+                      <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+                      <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+                      <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+                      <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+                    </div>
+                    <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="vel-ed-note">“{{ loc.notes }}”</p>
+                  </div>
+                </details>
+              </div>
+
+              <div class="loc-actions vel-ev-loc-actions" *ngIf="loc.mapUrl || loc.wazeUrl || loc.websiteUrl">
                 <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-gold xv-btn-sm">
                   <span>Google Maps</span>
                 </a>
                 <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-glass xv-btn-sm">
                   <span>Waze</span>
+                </a>
+                <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-glass xv-btn-sm">
+                  <span>Sitio Web</span>
                 </a>
               </div>
             </div>
@@ -249,23 +262,30 @@
 
     <!-- 7. ITINERARIO REAL -->
     <section *ngIf="isSectionActive('itinerary') && invitation?.content?.itinerary?.length" class="xv-section" data-section-key="itinerary">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-right">
       <div class="xv-container">
-        <div class="xv-card" data-aos="fade-up">
-          <span class="section-tag">MOMENTOS MÁGICOS</span>
-          <h2 class="section-title">Itinerario de Gala</h2>
-          <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
-          </div>
+        <div class="xv-card xv-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-left">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn bottom-right">
+          <div class="xv-card-inner">
+            <img src="assets/boda-teatro/ornament-chandelier.png" alt="" aria-hidden="true" class="xv-card-crest">
+            <span class="section-tag">MOMENTOS MÁGICOS</span>
+            <h2 class="section-title">Itinerario de Gala</h2>
+            <div class="xv-gold-divider mini">
+              <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
+            </div>
 
-          <div class="xv-timeline">
-            <div *ngFor="let item of invitation?.content?.itinerary" class="xv-timeline-item" data-aos="fade-up">
-              <div class="timeline-time">{{ item.time }}</div>
-              <div class="timeline-marker">
-                <span class="marker-symbol">✦</span>
-              </div>
-              <div class="timeline-body">
-                <h4 class="timeline-title">{{ item.title }}</h4>
-                <p *ngIf="item.description" class="timeline-desc">{{ item.description }}</p>
+            <div class="xv-timeline">
+              <div *ngFor="let item of invitation?.content?.itinerary" class="xv-timeline-item" data-aos="fade-up">
+                <div class="timeline-time">{{ item.time }}</div>
+                <div class="timeline-marker">
+                  <span class="marker-symbol">✦</span>
+                </div>
+                <div class="timeline-body">
+                  <h4 class="timeline-title">{{ item.title }}</h4>
+                  <p *ngIf="item.description" class="timeline-desc">{{ item.description }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -275,28 +295,32 @@
 
     <!-- 8. CÓDIGO DE VESTIMENTA -->
     <section *ngIf="isSectionActive('dressCode') && (invitation?.content?.dressCode || invitation?.content?.dressCodeDescription)" class="xv-section" data-section-key="dressCode">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-right flip-x">
       <div class="xv-container">
-        <div class="xv-card xv-dresscode-card" data-aos="fade-up">
-          <div class="dresscode-illustration">
-            <img src="assets/templates/xv-burgundy/dresscode-art.jpg" alt="Vestimenta de Gala" class="dresscode-art-img">
-          </div>
-          <div class="dresscode-info">
+        <div class="xv-card xv-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-right">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn bottom-left">
+          <div class="xv-card-inner">
             <span class="section-tag">ETIQUETA DE GALA</span>
-            <h2 class="section-title">{{ invitation?.content?.dressCode || 'Formal / Rigurosa Gala' }}</h2>
+            <h2 class="section-title">Código de Vestimenta</h2>
             <div class="xv-gold-divider mini">
-              <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+              <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
             </div>
-            <p class="dresscode-text">
-              {{ invitation?.content?.dressCodeDescription || 'Agradecemos asistir en atuendo formal de noche para festejar esta ocasión especial. Se reserva el color borgoña exclusivamente para la quinceañera.' }}
+            <div class="xv-dress-badge">{{ invitation?.content?.dressCode || 'Formal / Rigurosa Gala' }}</div>
+            <p *ngIf="invitation?.content?.dressCodeDescription" class="vel-ed-dress-lead">{{ invitation?.content?.dressCodeDescription }}</p>
+            <p *ngIf="!invitation?.content?.dressCodeDescription && !invitation?.content?.dressCodeOptions?.length" class="dresscode-text">
+              Agradecemos asistir en atuendo formal de noche para festejar esta ocasión especial.
             </p>
-            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:12px;display:grid;gap:10px;">
-              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
-                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:240px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+            <div *ngIf="invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-split" [class.has-photo]="!!invitation?.content?.dressCodeImageUrl">
+              <div *ngIf="invitation?.content?.dressCodeImageUrl" class="vel-ed-moodboard-frame" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="vel-ed-moodboard-img">
               </div>
-              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;">
-                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.35);background:rgba(255,255,255,0.05);">
-                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
-                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
+              <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-options">
+                <div *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="vel-ed-opt-card">
+                  <span class="vel-ed-opt-eyebrow">✦ GUÍA {{ i + 1 }}</span>
+                  <strong *ngIf="opt.title" class="vel-ed-opt-title">{{ opt.title }}</strong>
+                  <span *ngIf="opt.description" class="vel-ed-opt-desc">{{ opt.description }}</span>
                 </div>
               </div>
             </div>
@@ -312,7 +336,7 @@
           <span class="section-tag">RECUERDOS</span>
           <h2 class="section-title">Galería Fotográfica</h2>
           <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+            <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
           </div>
         </div>
 
@@ -341,66 +365,89 @@
 
     <!-- 10. MESA DE REGALOS & SOBRE DIGITAL -->
     <section *ngIf="isSectionActive('giftRegistry') || isSectionActive('digitalEnvelope')" class="xv-section" data-section-key="giftRegistry">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-right">
       <div class="xv-container">
-        <div class="xv-card" data-aos="fade-up">
-          <div class="xv-gift-header">
-            <img src="assets/templates/xv-burgundy/gift-envelope.jpg" alt="Sobre de Regalo" class="gift-art-img">
-          </div>
-
-          <span class="section-tag">DETALLES CON AMOR</span>
-          <h2 class="section-title">Mesa de Regalos & Lluvia de Sobres</h2>
-          <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
-          </div>
-
-          <p class="gift-intro-text">
-            {{ invitation?.content?.giftSettings?.introText || 'Tu presencia es mi mayor regalo, pero si deseas hacerme un presente, te comparto estas opciones para consentirme en mis quince años.' }}
-          </p>
-
-          <!-- Tiendas Físicas -->
-          <div *ngIf="invitation?.content?.giftRegistry?.length" class="xv-gift-registries">
-            <div *ngFor="let reg of invitation?.content?.giftRegistry" class="registry-pill-card">
-              <img *ngIf="getStoreLogo(reg)" [src]="getStoreLogo(reg)" [alt]="reg.store || 'Tienda'" class="registry-logo">
-              <div class="registry-meta">
-                <strong class="reg-store">{{ reg.store || reg.title || 'Mesa de Regalos' }}</strong>
-                <span *ngIf="reg.note" class="reg-event-num">{{ reg.note }}</span>
-              </div>
-              <a *ngIf="reg.url" [href]="reg.url" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-gold xv-btn-sm">
-                <span>Ver Mesa</span>
-              </a>
+        <div class="xv-card xv-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-left">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn bottom-right">
+          <div class="xv-card-inner">
+            <span class="section-tag">DETALLES CON AMOR</span>
+            <h2 class="section-title">Mesa de Regalos & Lluvia de Sobres</h2>
+            <div class="xv-gold-divider mini">
+              <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
             </div>
-          </div>
 
-          <!-- Sobre Digital / Transferencia Bancaria -->
-          <div *ngIf="invitation?.content?.digitalEnvelope?.bank || invitation?.content?.digitalEnvelope?.clabe || invitation?.content?.digitalEnvelope?.account"
-               class="xv-digital-envelope-box">
-            <h3 class="envelope-box-title">Sobre Digital / Transferencia</h3>
-            <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="envelope-note">
-              {{ invitation?.content?.digitalEnvelope?.note }}
+            <p class="gift-intro-text">
+              {{ invitation?.content?.giftSettings?.introText || 'Tu presencia es mi mayor regalo, pero si deseas hacerme un presente, te comparto estas opciones para consentirme en mis quince años.' }}
             </p>
 
-            <div class="envelope-details-grid">
-              <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="env-row">
-                <span class="lbl">Banco:</span>
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
+            <!-- Tiendas Físicas (Boutique Grid 2 columnas) -->
+            <div *ngIf="invitation?.content?.giftRegistry?.length" class="xv-gift-boutique-grid">
+              <article *ngFor="let reg of invitation?.content?.giftRegistry" class="xv-gift-boutique-card">
+                <div class="xv-gift-logo-plate">
+                  <img *ngIf="getStoreLogo(reg)" [src]="getStoreLogo(reg)" [alt]="reg.store || 'Tienda'" class="xv-gift-logo-img">
+                  <span *ngIf="!getStoreLogo(reg)" class="xv-gift-logo-fallback">{{ reg.store || reg.title || 'Mesa de Regalos' }}</span>
+                </div>
+                <strong class="xv-gift-store-name">{{ reg.store || reg.title || 'Mesa de Regalos' }}</strong>
+                <p *ngIf="reg.note" class="xv-gift-store-note">{{ reg.note }}</p>
+                <a *ngIf="reg.url" [href]="reg.url" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-gold xv-btn-sm xv-gift-cta">
+                  <span>Ver Mesa de Regalos</span>
+                </a>
+              </article>
+            </div>
+
+            <!-- Sobre Digital / Transferencia Bancaria (Tarjeta VIP limpia sin solapamientos) -->
+            <div *ngIf="invitation?.content?.giftSettings?.showEnvelope !== false && (invitation?.content?.digitalEnvelope?.bank || invitation?.content?.digitalEnvelope?.clabe || invitation?.content?.digitalEnvelope?.account || invitation?.content?.digitalEnvelope?.qrImageUrl)"
+                 class="xv-envelope-vip">
+              <div class="xv-envelope-vip-head">
+                <span class="xv-envelope-eyebrow">LLUVIA DE SOBRES</span>
+                <h3 class="xv-envelope-title">Sobre Digital &amp; Transferencia</h3>
+                <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="xv-envelope-note">
+                  {{ invitation?.content?.digitalEnvelope?.note }}
+                </p>
               </div>
-              <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="env-row">
-                <span class="lbl">Beneficiario:</span>
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
-              </div>
-              <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="env-row copyable">
-                <span class="lbl">CLABE Interbancaria:</span>
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
-                <button type="button" class="copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
-                  {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
-                </button>
-              </div>
-              <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="env-row copyable">
-                <span class="lbl">Número de Cuenta:</span>
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
-                <button type="button" class="copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
-                  {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                </button>
+
+              <div class="xv-envelope-vip-layout" [class.has-qr]="!!invitation?.content?.digitalEnvelope?.qrImageUrl">
+                <div class="xv-bank-tiles">
+                  <div class="xv-bank-pair">
+                    <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="xv-bank-tile">
+                      <span class="xv-bank-lbl">BANCO</span>
+                      <strong class="xv-bank-val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
+                    </div>
+                    <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="xv-bank-tile">
+                      <span class="xv-bank-lbl">BENEFICIARIO</span>
+                      <strong class="xv-bank-val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
+                    </div>
+                  </div>
+
+                  <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="xv-bank-tile xv-bank-tile-copy">
+                    <span class="xv-bank-lbl">CLABE INTERBANCARIA</span>
+                    <div class="xv-bank-copy-row">
+                      <strong class="xv-bank-mono">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
+                      <button type="button" class="xv-bank-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
+                        {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="xv-bank-tile xv-bank-tile-copy">
+                    <span class="xv-bank-lbl">NÚMERO DE CUENTA</span>
+                    <div class="xv-bank-copy-row">
+                      <strong class="xv-bank-mono">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
+                      <button type="button" class="xv-bank-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
+                        {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="xv-qr-panel" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
+                  <div class="xv-qr-frame">
+                    <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR de transferencia" class="xv-transfer-qr-img">
+                  </div>
+                  <span class="xv-qr-caption">Toca para ampliar el código QR</span>
+                </div>
               </div>
             </div>
           </div>
@@ -410,12 +457,14 @@
 
     <!-- 11. CONFIRMACIÓN DE ASISTENCIA (RSVP) -->
     <section *ngIf="isSectionActive('rsvp')" id="xv-rsvp-section" class="xv-section" data-section-key="rsvp">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-right flip-x">
       <div class="xv-container">
         <div class="xv-card xv-rsvp-card" data-aos="fade-up">
           <span class="section-tag">CONFIRMA TU ASISTENCIA</span>
           <h2 class="section-title">¿Nos Acompañas?</h2>
           <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+            <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
           </div>
 
           <p class="rsvp-intro-text">
@@ -450,7 +499,7 @@
           <span class="section-tag">RECUERDOS DE NUESTROS INVITADOS</span>
           <h2 class="section-title">Álbum Colectivo</h2>
           <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+            <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
           </div>
 
           <p class="album-desc">
@@ -488,7 +537,7 @@
           <span class="section-tag">LA PISTA DE BAILE</span>
           <h2 class="section-title">Pide tu Canción al DJ</h2>
           <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
+            <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
           </div>
 
           <p class="dj-desc">
@@ -521,65 +570,94 @@
 
     <!-- 14. MURO DE DEDICATORIAS -->
     <section *ngIf="isSectionActive('dedications')" class="xv-section" data-section-key="dedications">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-right">
       <div class="xv-container">
-        <div class="xv-card" data-aos="fade-up">
-          <span class="section-tag">BUENOS DESEOS</span>
-          <h2 class="section-title">Muro de Dedicatorias</h2>
-          <div class="xv-gold-divider mini">
-            <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
-          </div>
+        <div class="xv-card xv-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-left">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn bottom-right">
+          <div class="xv-card-inner">
+            <span class="section-tag">BUENOS DESEOS</span>
+            <h2 class="section-title">Muro de Dedicatorias</h2>
+            <div class="xv-gold-divider mini">
+              <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
+            </div>
 
-          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
-<div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-dedication-form">
-            <input type="text" [(ngModel)]="dedication.publicName" placeholder="Tu nombre..." class="xv-input">
-            <textarea [(ngModel)]="dedication.message" rows="3" placeholder="Deja tus hermosas palabras a la quinceañera..." class="xv-textarea"></textarea>
-            <button type="button" class="xv-btn xv-btn-gold" (click)="submitDedication()" [disabled]="!dedication.message.trim()">
-              <span>Publicar Dedicatoria</span>
-            </button>
-          </div>
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+            <div *ngIf="!isSectionActive('rsvp') || verifiedGuest" class="xv-dedication-form">
+              <input type="text" [(ngModel)]="dedication.publicName" placeholder="Tu nombre..." class="xv-input">
+              <textarea [(ngModel)]="dedication.message" rows="3" placeholder="Deja tus hermosas palabras a la quinceañera..." class="xv-textarea"></textarea>
+              <button type="button" class="xv-btn xv-btn-gold" (click)="submitDedication()" [disabled]="!dedication.message.trim()">
+                <span>Publicar Dedicatoria</span>
+              </button>
+            </div>
 
-          <div *ngIf="dedications.length" class="xv-dedications-feed">
-            <div *ngFor="let item of dedications" class="dedication-bubble-card">
-              <span class="dedication-author">👑 {{ item.publicName || 'Invitado de Honor' }}</span>
-              <p class="dedication-content">{{ item.message }}</p>
+            <div *ngIf="dedications.length" class="vel-ev-ded-wall">
+              <article *ngFor="let item of dedications" class="vel-ev-ded-card">
+                <p class="vel-ev-ded-quote">“{{ item.message }}”</p>
+                <span class="vel-ev-ded-author">— {{ item.publicName || 'Invitado de Honor' }}</span>
+              </article>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 15. PIE DE PÁGINA REAL -->
-
-    <!-- HOSPEDAJE RECOMENDADO -->
-    <section *ngIf="isSectionActive('lodging') && invitation?.content?.lodging?.length" class="xv-section" data-section-key="lodging" style="padding: 48px 16px;">
-      <div style="max-width: 960px; margin: 0 auto;">
-        <div style="text-align: center; margin-bottom: 24px;">
-          <h2 style="margin: 0 0 8px;">Hospedaje Recomendado</h2>
+    <!-- 15. HOSPEDAJE RECOMENDADO -->
+    <section *ngIf="isSectionActive('lodging') && invitation?.content?.lodging?.length" class="xv-section" data-section-key="lodging">
+      <img src="assets/templates/xv-burgundy/burgundy-side-2.png" alt="" aria-hidden="true" class="xv-side-sprig side-left">
+      <img src="assets/templates/xv-burgundy/burgundy-side-1.png" alt="" aria-hidden="true" class="xv-side-sprig side-right flip-x">
+      <div class="xv-container">
+        <div class="xv-section-header" data-aos="fade-up">
+          <span class="section-tag">HOSPITALIDAD REAL</span>
+          <h2 class="section-title">Hospedaje Recomendado</h2>
+          <div class="xv-gold-divider mini">
+            <span class="xv-gold-line"></span><span class="xv-gold-gem">✦</span><span class="xv-gold-line"></span>
+          </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
-          <article *ngFor="let h of invitation?.content?.lodging" style="padding: 20px; border-radius: 14px; border: 1px solid rgba(212,175,55,0.35); background: rgba(255,255,255,0.04);">
-            <h3 style="margin: 0 0 6px;">{{ h.name }}</h3>
-            <p *ngIf="h.description" style="margin: 0 0 8px; opacity: 0.9;">{{ h.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
-              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
-              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
-              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
-              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
-              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
-              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
-              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
-              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+
+        <div class="xv-lodging-stack">
+          <article *ngFor="let h of invitation?.content?.lodging" class="xv-card xv-orn-card vel-ev-hotel-card" [class.has-photo]="!!h.imageUrl" data-aos="fade-up">
+            <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" aria-hidden="true" class="xv-corner-orn top-right">
+            <div *ngIf="h.imageUrl" class="vel-ev-hotel-media" (click)="openLightbox(h.imageUrl)">
+              <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="vel-ev-hotel-img">
+            </div>
+            <div class="vel-ev-hotel-body xv-card-inner">
+              <h3 class="xv-hotel-name">{{ h.name }}</h3>
+              <p *ngIf="h.description" class="xv-hotel-desc">{{ h.description }}</p>
+
+              <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="vel-ed-perk-box">
+                <div class="vel-ed-perk-header">
+                  <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+                  <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+                </div>
+                <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.96rem;">{{ h.agreementLabel }}</div>
+                <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
+                <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
               </div>
-              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+
+              <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion">
+                <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                <div class="vel-ed-accordion-body">
+                  <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+                    <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+                    <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+                    <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+                  </div>
+                  <div *ngIf="h.services?.length" class="vel-ed-services">
+                    <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+                  </div>
+                  <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+                </div>
+              </details>
+
+              <div class="vel-ev-hotel-actions" *ngIf="h.url || h.mapUrl || h.wazeUrl || h.websiteUrl">
+                <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-gold xv-btn-sm"><span>Reservar</span></a>
+                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-glass xv-btn-sm"><span>Google Maps</span></a>
+                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-glass xv-btn-sm"><span>Waze</span></a>
+                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="xv-btn xv-btn-glass xv-btn-sm"><span>Sitio Oficial</span></a>
               </div>
             </div>
-            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 999px; border: 1px solid currentColor; color: inherit; text-decoration: none; font-size: 0.85rem;">Ver tarifas y reservar</a>
           </article>
         </div>
       </div>
@@ -587,9 +665,6 @@
 
     <footer class="xv-footer">
       <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
-      <div class="xv-footer-roses">
-        <img src="assets/templates/xv-burgundy/floral-cluster.png" alt="Rosas" class="xv-divider-roses">
-      </div>
       <h3 class="xv-footer-title">{{ invitation?.content?.headline || event?.title || 'Mis Quince Años' }}</h3>
       <p class="xv-footer-thanks">¡Gracias por ser parte de este día tan especial e inolvidable!</p>
       <span class="xv-footer-copy">Invitación Real creada con amor</span>

@@ -3,6 +3,7 @@ import { convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { draftPreviewUrl } from '../../core/draft-preview';
 import { NewPublicInvitationComponent } from './new-public-invitation.component';
+import { NewPublicInvitationEnvelopeCardsComponent } from './templates/envelope-cards/new-public-invitation-envelope-cards.component';
 
 describe('NewPublicInvitationComponent public loading', () => {
   const route = {
@@ -11,6 +12,37 @@ describe('NewPublicInvitationComponent public loading', () => {
       queryParamMap: convertToParamMap({})
     }
   };
+
+  it('keeps the configured PIN, registration and pass limits when a template changes the access design', () => {
+    const component = new NewPublicInvitationComponent(route as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+    component.accessGateData = { template: 'template-boda-jardin-imperial', accessScreen: {
+      requirePin: true, allowSelfRegistration: true, selfRegMaxGuests: 2
+    } };
+    expect(component.accessRequirePin).toBeTrue();
+    expect(component.accessAllowSelfRegistration).toBeTrue();
+    expect(component.accessPassOptions).toEqual([1, 2]);
+    component.accessGateData = { accessScreen: { allowSelfRegistration: false } };
+    expect(component.accessAllowSelfRegistration).toBeFalse();
+    expect(component.accessPassOptions).toEqual([1]);
+  });
+
+  it('offers the carousel pass only after confirmation and with an eligible plan', () => {
+    const cards = new NewPublicInvitationEnvelopeCardsComponent();
+    const download = spyOn(cards.downloadPass, 'emit');
+    cards.invitation = { content: {}, planFeatures: { qrCheckIn: false, vipPasses: false } } as any;
+    cards.verifiedGuest = { id: 'test', status: 'confirmed' } as any;
+    expect(cards.canUsePass).toBeFalse();
+    expect(cards.guestQrUrl).toBe('');
+    cards.triggerDownloadPass();
+    cards.invitation = { content: {}, planFeatures: { qrCheckIn: true, vipPasses: true } } as any;
+    cards.verifiedGuest = { id: 'test', status: 'pending' } as any;
+    cards.triggerDownloadPass();
+    expect(download).not.toHaveBeenCalled();
+    cards.verifiedGuest = { id: 'test', status: 'confirmed' } as any;
+    expect(cards.canUsePass).toBeTrue();
+    cards.triggerDownloadPass();
+    expect(download).toHaveBeenCalledTimes(1);
+  });
 
   afterEach(() => {
     localStorage.removeItem('invitaciones_token');

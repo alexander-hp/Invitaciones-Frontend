@@ -19,11 +19,12 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
-  background-color: #3b060d;
-  background-image: radial-gradient(circle at 50% 20%, rgba(140, 20, 38, 0.45) 0%, rgba(40, 4, 10, 0.95) 75%), url('/assets/templates/xv-burgundy/velvet-bg.jpg');
-  background-repeat: repeat;
-  background-size: cover, 400px;
-  background-attachment: scroll;
+  background-color: #2e050b;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(128, 18, 38, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 45% at 15% 45%, rgba(96, 12, 28, 0.42) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 45% at 85% 75%, rgba(105, 14, 30, 0.42) 0%, transparent 60%),
+    linear-gradient(180deg, #3c0710 0%, #260309 50%, #34060e 100%);
   overflow-x: hidden;
 }
 
@@ -788,7 +789,7 @@
 .dresscode-art-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain; width: auto; max-width: 100%; height: auto; max-height: 400px; background: transparent;
 }
 
 .dresscode-text {
@@ -1486,5 +1487,535 @@
     position: absolute;
     left: 8px;
     top: 0;
+  }
+}
+
+/* ==========================================================================
+   VEL-07 · REFACTOR BORGOÑA REAL (SIN ASSETS CORTADOS + DARK LUXURY ORO)
+   ========================================================================== */
+.xv-royal-crown-svg {
+  width: 118px;
+  height: auto;
+  display: block;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
+.xv-orn-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.xv-card-inner {
+  position: relative;
+  z-index: 3;
+}
+
+.xv-corner-orn {
+  position: absolute;
+  width: 108px;
+  height: auto;
+  opacity: 0.48;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.xv-corner-orn.top-left {
+  top: 0;
+  left: 0;
+}
+
+.xv-corner-orn.top-right {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.xv-corner-orn.bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.xv-corner-orn.bottom-right {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
+
+.xv-card-crest {
+  display: block;
+  height: 54px;
+  width: auto;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.xv-dress-badge {
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(16px, 2.8vw, 21px);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #fadb7f;
+  padding: 8px 24px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  margin-bottom: 14px;
+}
+
+.xv-transfer-qr-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 8px;
+}
+
+.xv-lodging-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.xv-hotel-name {
+  font-family: 'Cinzel', serif;
+  font-size: 22px;
+  color: #fadb7f;
+  margin: 0 0 8px;
+}
+
+.xv-hotel-desc {
+  font-size: 14px;
+  color: #e8dcc8;
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+
+.xv-loc-card .vel-ev-loc-actions,
+.xv-lodging-stack .vel-ev-hotel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.xv-lodging-stack .vel-ev-hotel-card .vel-ev-hotel-actions {
+  justify-content: flex-start;
+}
+
+/* Armonización dark-luxury borgoña & oro para componentes .vel-ed-* / .vel-ev-* */
+.xv-main-wrapper .vel-ev-loc-passport {
+  border-left: 3px solid #d4af37 !important;
+}
+
+.xv-main-wrapper .vel-ed-dress-lead {
+  color: #f5eedf !important;
+}
+
+.xv-main-wrapper .vel-ed-opt-card {
+  background: rgba(28, 3, 8, 0.72) !important;
+  border: 1px solid rgba(212, 175, 55, 0.35) !important;
+  border-top: 2px solid #d4af37 !important;
+  color: #faf6f0 !important;
+}
+
+.xv-main-wrapper .vel-ed-opt-eyebrow,
+.xv-main-wrapper .vel-ed-detail-label,
+.xv-main-wrapper .vel-ed-detail-link {
+  color: #fadb7f !important;
+}
+
+.xv-main-wrapper .vel-ed-opt-title,
+.xv-main-wrapper .vel-ed-detail-value {
+  color: #faf6f0 !important;
+}
+
+.xv-main-wrapper .vel-ed-opt-desc,
+.xv-main-wrapper .vel-ed-note {
+  color: #e2d5c3 !important;
+}
+
+.xv-main-wrapper .vel-ed-schedule-pill,
+.xv-main-wrapper .vel-ed-service-chip,
+.xv-main-wrapper .vel-ed-price-pill,
+.xv-main-wrapper .vel-ed-code-pill {
+  background: rgba(212, 175, 55, 0.16) !important;
+  border: 1px solid rgba(212, 175, 55, 0.45) !important;
+  color: #fadb7f !important;
+}
+
+.xv-main-wrapper .vel-ed-accordion {
+  background: rgba(24, 3, 7, 0.72) !important;
+  border: 1px solid rgba(212, 175, 55, 0.35) !important;
+  color: #faf6f0 !important;
+}
+
+.xv-main-wrapper .vel-ed-accordion-summary {
+  color: #fadb7f !important;
+}
+
+.xv-main-wrapper .vel-ed-perk-box {
+  background: rgba(24, 3, 7, 0.78) !important;
+  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  border-left: 3px solid #d4af37 !important;
+  color: #faf6f0 !important;
+}
+
+.xv-main-wrapper .vel-ev-ded-card {
+  background: rgba(24, 3, 7, 0.76) !important;
+  border: 1px solid rgba(212, 175, 55, 0.35) !important;
+  border-top: 2px solid #d4af37 !important;
+  color: #faf6f0 !important;
+}
+
+.xv-main-wrapper .vel-ev-ded-quote {
+  color: #f5eedf !important;
+}
+
+.xv-main-wrapper .vel-ev-ded-author {
+  color: #fadb7f !important;
+}
+
+.xv-main-wrapper .vel-ev-qr-pedestal {
+  background: rgba(24, 3, 7, 0.75) !important;
+  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  color: #e2d5c3 !important;
+}
+
+@media (max-width: 640px) {
+  .xv-corner-orn {
+    width: 66px;
+    opacity: 0.36;
+  }
+  .xv-lodging-stack .vel-ev-hotel-card .vel-ev-hotel-actions {
+    justify-content: center;
+  }
+}
+
+/* Divisor fino dorado + flores laterales borgoña y oro (#20) */
+.xv-main-wrapper {
+  overflow-x: clip;
+}
+
+.xv-section {
+  position: relative;
+  overflow: visible;
+}
+
+.xv-container {
+  position: relative;
+  z-index: 2;
+}
+
+.xv-gold-divider {
+  gap: 12px;
+  width: 100%;
+  max-width: 240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.xv-gold-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.78), transparent);
+}
+
+.xv-gold-gem {
+  color: #fadb7f;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.xv-seal-diamond {
+  font-size: 38px;
+  color: #fadb7f;
+  text-shadow: 0 4px 16px rgba(212, 175, 55, 0.45);
+}
+
+.xv-side-sprig {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(118px, 14.5vw, 225px);
+  height: auto;
+  object-fit: contain;
+  opacity: 0.72;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.42));
+}
+
+.xv-side-sprig.side-left {
+  left: clamp(4px, 1.5vw, 24px);
+}
+
+.xv-side-sprig.side-right {
+  right: clamp(4px, 1.5vw, 24px);
+}
+
+.xv-side-sprig.flip-x {
+  transform: translateY(-50%) scaleX(-1);
+}
+
+@media (max-width: 768px) {
+  .xv-side-sprig {
+    width: clamp(70px, 20vw, 110px);
+    opacity: 0.5;
+  }
+  .xv-side-sprig.side-left {
+    left: -14px;
+  }
+  .xv-side-sprig.side-right {
+    right: -14px;
+  }
+}
+
+/* Propuesta Boutique 2-col para Mesa de Regalos + Tarjeta VIP limpia para Sobre Digital (#20) */
+.xv-btn-gold {
+  background: linear-gradient(135deg, #c79f32 0%, #e7c973 50%, #b58b24 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.xv-gift-boutique-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin: 26px 0 32px;
+}
+
+.xv-gift-boutique-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 20px;
+  border-radius: 16px;
+  background: rgba(24, 3, 7, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.xv-gift-boutique-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(242, 212, 121, 0.75);
+}
+
+.xv-gift-logo-plate {
+  width: 96px;
+  height: 52px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.xv-gift-logo-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.xv-gift-logo-fallback {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #3b060d;
+}
+
+.xv-gift-store-name {
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  letter-spacing: 0.8px;
+  color: #fadb7f;
+}
+
+.xv-gift-store-note {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #e6dac8;
+  margin: 0 0 6px;
+  flex: 1;
+}
+
+.xv-gift-cta {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: auto;
+}
+
+.xv-envelope-vip {
+  margin-top: 28px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(30, 4, 9, 0.86) 0%, rgba(54, 8, 17, 0.78) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  text-align: left;
+}
+
+.xv-envelope-vip-head {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.xv-envelope-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #d4af37;
+  margin-bottom: 6px;
+}
+
+.xv-envelope-title {
+  font-family: 'Cinzel', serif;
+  font-size: 19px;
+  color: #faf6f0;
+  margin: 0 0 6px;
+  letter-spacing: 1px;
+}
+
+.xv-envelope-note {
+  font-size: 13.5px;
+  color: #e2d5c3;
+  margin: 0;
+  font-style: italic;
+}
+
+.xv-envelope-vip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.xv-envelope-vip-layout.has-qr {
+  grid-template-columns: minmax(0, 1.45fr) minmax(185px, 0.85fr);
+}
+
+.xv-bank-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.xv-bank-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.xv-bank-tile {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(18, 2, 5, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.xv-bank-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #d4af37;
+  text-transform: uppercase;
+}
+
+.xv-bank-val {
+  font-size: 14.5px;
+  color: #faf6f0;
+  word-break: break-word;
+}
+
+.xv-bank-copy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.xv-bank-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  letter-spacing: 0.4px;
+  color: #faf6f0;
+  word-break: break-all;
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.xv-bank-copy-btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.7);
+  background: rgba(212, 175, 55, 0.16);
+  color: #fadb7f;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.xv-bank-copy-btn:hover {
+  background: #d4af37;
+  color: #2e050b;
+}
+
+.xv-qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: rgba(18, 2, 5, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  cursor: pointer;
+  text-align: center;
+}
+
+.xv-qr-frame {
+  padding: 8px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.xv-qr-caption {
+  font-size: 11.5px;
+  color: #e2d5c3;
+  line-height: 1.35;
+}
+
+@media (max-width: 680px) {
+  .xv-envelope-vip {
+    padding: 20px 14px;
+  }
+  .xv-envelope-vip-layout.has-qr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xv-bank-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

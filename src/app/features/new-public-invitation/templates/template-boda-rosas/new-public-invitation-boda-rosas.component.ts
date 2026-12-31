@@ -94,6 +94,8 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
   hasVideoIntro = true;
   introStarted = false;
   introFinished = false;
+  introFading = false;
+  desktopDoorsOpening = false;
 
   constructor(private ngZone: NgZone) {}
   musicTrackTitle = 'Reproduciendo';
@@ -115,7 +117,15 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
   }
 
 
+  private setScrollLock(locked: boolean): void {
+    if (typeof document === 'undefined') return;
+    const val = locked ? 'hidden' : '';
+    document.body.style.overflow = val;
+    document.documentElement.style.overflow = val;
+  }
+
   ngOnInit(): void {
+    this.setScrollLock(this.hasVideoIntro && !this.introFinished);
     this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
@@ -154,11 +164,28 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
   }
 
   ngOnDestroy(): void {
-    // Cleanup if needed
+    this.setScrollLock(false);
   }
 
   // --- INTRO VIDEO LOGIC ---
   startVideoIntro(): void {
+    if (typeof window !== 'undefined' && window.innerWidth >= 769) {
+      if (this.desktopDoorsOpening) return;
+      this.desktopDoorsOpening = true;
+      this.setScrollLock(false);
+      if (!this.isPlayingMusic) {
+        if (typeof (this as any).toggleGlobalMusic === 'function') (this as any).toggleGlobalMusic();
+        else if ((this as any).toggleMusicOutput) (this as any).toggleMusicOutput.emit();
+      }
+      setTimeout(() => {
+        this.introFading = true;
+        setTimeout(() => {
+          this.introFinished = true;
+          try { AOS.refresh(); } catch (e) {}
+        }, 450);
+      }, 950);
+      return;
+    }
     this.introStarted = true;
     this.ngZone.runOutsideAngular(() => {
       setTimeout(() => {
@@ -178,21 +205,15 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
   }
 
   skipIntro(): void {
-    const overlay = document.querySelector('.rosas-video-intro-overlay');
-    if (overlay) {
-      gsap.to(overlay, {
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power2.out',
-        onComplete: () => {
-          this.ngZone.run(() => {
-            this.introFinished = true;
-          });
-        }
-      });
-    } else {
+    if (this.introFading || this.introFinished) return;
+    this.introFading = true;
+    this.setScrollLock(false);
+    const video = document.getElementById('rosas-intro-video') as HTMLVideoElement;
+    if (video) video.pause();
+    setTimeout(() => {
       this.introFinished = true;
-    }
+      try { AOS.refresh(); } catch (e) {}
+    }, 680);
   }
 
   onVideoEnded(): void {
@@ -407,4 +428,34 @@ export class NewPublicInvitationBodaRosasComponent implements OnInit, OnChanges,
     if (storeLower.includes('mercado')) return '/assets/giftTable/mercado-libre-logo.png';
     return img;
   }
+
+  get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
+    const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || '';
+    if (!value) return '';
+    if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('data:')) {
+      return value;
+    }
+    return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}`;
+  }
+
+  get guestAttendanceStatus(): string {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    if (s === 'confirmed') return 'Ya confirmaste';
+    if (s === 'declined') return 'No asistirá';
+    return 'Aún no confirmas';
+  }
+
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

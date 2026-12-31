@@ -287,15 +287,16 @@ export class NewPublicInvitationTemplateGraduacionComponent implements OnInit, O
   }
 
   get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || '';
     return value ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}` : '';
   }
 
   get guestAttendanceStatus(): string {
-    const s = (this.verifiedGuest as any)?.rsvpStatus;
-    if (s === 'confirmed') return 'Confirmado';
-    if (s === 'declined') return 'Declinado';
-    return 'Invitado de Honor';
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    if (s === 'confirmed') return 'Ya confirmaste';
+    if (s === 'declined') return 'No asistirá';
+    return 'Aún no confirmas';
   }
 
   get publicQrUrl(): string {
@@ -480,4 +481,16 @@ export class NewPublicInvitationTemplateGraduacionComponent implements OnInit, O
       this.declineConfirmed = false;
     }
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

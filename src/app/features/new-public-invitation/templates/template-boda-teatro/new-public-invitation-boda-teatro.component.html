@@ -1,10 +1,27 @@
 <!-- PLANTILLA: BODA TEATRO (Teatro Clásico, Terciopelo Burdeos & Apertura de Cortinas de Gala) -->
 <div class="teatro-main-wrapper" [class.music-active]="isPlayingMusic">
 
-  <!-- 1. VIDEO INTRO OVERLAY (Apertura de Telón de Teatro) -->
-  <div *ngIf="hasVideoIntro && !introFinished" class="teatro-video-intro-overlay" [class.playing]="introStarted">
-    <!-- Cortina Cerrada de Terciopelo con Monograma Teatral y Botón de Inicio -->
-    <div *ngIf="!introStarted" class="teatro-intro-curtain-screen">
+  <!-- 1. VIDEO INTRO OVERLAY (Apertura de Telón: Cortinas de Terciopelo en Web + Video en Móvil) -->
+  <div *ngIf="hasVideoIntro && !introFinished" class="teatro-video-intro-overlay" [class.playing]="introStarted" [class.fading]="introFading" [class.desktop-opening]="desktopDoorsOpening">
+    <!-- VERSIÓN WEB ESCRITORIO (≥ 769px): Telón de Terciopelo Burdeos 16:9 -->
+    <div class="vel-desktop-doors vel-doors-teatro" (click)="startVideoIntro()">
+      <div class="vel-door vel-door-left"></div>
+      <div class="vel-door vel-door-right"></div>
+      <div class="vel-door-center">
+        <div class="vel-door-seal">
+          <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Sello" class="vel-door-seal-img" />
+          <span *ngIf="!invitation?.content?.brandMonogramUrl" class="vel-door-seal-glyph">&#9733;</span>
+        </div>
+        <span class="vel-door-eyebrow">Gran Función de Gala</span>
+        <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
+        <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Una noche estelar' }}</p>
+        <span class="vel-door-cta">Haz clic para abrir el telón</span>
+      </div>
+      <button type="button" class="vel-door-skip" (click)="$event.stopPropagation(); skipIntro()">Omitir Intro ✕</button>
+    </div>
+
+    <!-- Cortina Cerrada (legacy oculta) -->
+    <div class="teatro-intro-curtain-screen" style="display:none !important;">
       <div class="teatro-curtain-backdrop" style="background-image: url('assets/boda-teatro/curtain-closed.jpg');"></div>
       <div class="teatro-intro-content">
         <div class="teatro-marquee-badge">
@@ -21,23 +38,8 @@
       </div>
     </div>
 
-    <!-- Video en Alta Definición de Cortinas Abriéndose -->
-    <div *ngIf="introStarted" class="teatro-intro-video-container">
-      <video
-        id="teatro-intro-video"
-        src="assets/boda-teatro/curtain-video.mp4"
-        playsinline
-        webkit-playsinline
-        (ended)="onVideoEnded()"
-        class="teatro-fullscreen-video"
-      ></video>
-      <button type="button" class="teatro-skip-btn" (click)="skipIntro()">
-        <span>Saltar Introducción</span>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="5 4 15 12 5 20 5 4"></polygon>
-          <line x1="19" y1="5" x2="19" y2="19"></line>
-        </svg>
-      </button>
+    <!-- Video (desactivado: #16 usa la misma apertura de telón en Web y Móvil) -->
+    <div class="teatro-intro-video-container" style="display:none !important;">
     </div>
   </div>
 
@@ -89,9 +91,9 @@
   <!-- CONTENIDO PRINCIPAL DE LA INVITACIÓN -->
   <main *ngIf="!requiresGuestValidation || envelopeOpened" class="teatro-invitation-body">
 
-    <!-- 4. PORTADA HERO DE TEATRO & CUENTA REGRESIVA -->
+    <!-- 4. PORTADA HERO DE TEATRO & CUENTA REGRESIVA (mismo comportamiento proporcional cover que #15) -->
     <header *ngIf="isSectionActive('hero')" class="teatro-hero-section">
-      <div class="teatro-hero-stage-bg" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : 'url(assets/boda-teatro/curtain-open.jpg)'"></div>
+      <div class="teatro-hero-stage-bg" style="background-image: url('assets/boda-teatro/hero-desktop-16x9.jpg');"></div>
       <div class="teatro-stage-glow"></div>
 
       <div class="teatro-hero-content" data-aos="fade-up">
@@ -162,7 +164,7 @@
         <div class="teatro-ticket-card">
           <div class="ticket-header">
             <span class="ticket-badge">Boleto de Teatro Oficial • Zona VIP</span>
-            <h3>Invitado de Honor: {{ verifiedGuest.name }}</h3>
+            <h3>{{ verifiedGuest.name }}</h3>
           </div>
           <div class="ticket-body">
             <div class="ticket-info-grid">
@@ -179,13 +181,14 @@
                 <strong class="val">{{ (verifiedGuest.allowedCompanions || 0) + 1 }} personas</strong>
               </div>
             </div>
-            <div *ngIf="verifiedGuest.qrCode" class="ticket-qr-wrap" (click)="openLightbox(verifiedGuest.qrCode)">
-              <img [src]="verifiedGuest.qrCode" alt="Código QR" class="ticket-qr">
+            <div *ngIf="guestQrUrl" class="ticket-qr-wrap" (click)="openLightbox(guestQrUrl)">
+              <img [src]="guestQrUrl" alt="Código QR" class="ticket-qr">
               <span class="qr-hint">Escanear en recepción</span>
             </div>
           </div>
           <div class="ticket-footer">
-            <button type="button" class="teatro-btn teatro-btn-gold teatro-btn-sm" (click)="downloadPassOutput.emit()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="teatro-btn teatro-btn-gold teatro-btn-sm" (click)="downloadPassOutput.emit()">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -204,7 +207,10 @@
     <!-- 6. NUESTRA HISTORIA & PROGRAMA DE MANO -->
     <section *ngIf="isSectionActive('story')" class="teatro-section" data-section-key="story">
       <div class="teatro-container">
-        <div class="teatro-playbill-card" data-aos="fade-up">
+        <div class="teatro-playbill-card teatro-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-tl" aria-hidden="true" />
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-br" aria-hidden="true" />
+          <img src="assets/boda-teatro/ornament-chandelier.png" alt="" class="teatro-orn-crown" aria-hidden="true" />
           <span class="section-tag">Argumento &amp; Dedicatoria</span>
           <h2 class="section-title">{{ invitation?.content?.storyTitle || 'El Primer Acto de Nuestro Amor' }}</h2>
           <img src="assets/boda-teatro/flowers-divider.gif" alt="Flores" class="teatro-divider-gif">
@@ -229,32 +235,36 @@
           <img src="assets/boda-teatro/flowers-divider.gif" alt="Flores" class="teatro-divider-gif">
         </div>
 
-        <div class="teatro-locations-grid">
-          <article *ngFor="let loc of displayLocations; let i = index" class="teatro-loc-card" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
-            <div class="loc-theatre-illustration">
-              <img src="assets/boda-teatro/venue-illustration.png" alt="Escenario" class="venue-sketch">
+        <div class="teatro-locations-stack">
+          <article *ngFor="let loc of displayLocations; let i = index" class="teatro-loc-card teatro-orn-card vel-ev-loc-passport" data-aos="fade-up" [attr.data-aos-delay]="i * 120">
+            <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-tr" aria-hidden="true" />
+            <div class="vel-ev-loc-top">
+              <span class="loc-type">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
+              <app-location-hours *ngIf="!loc.schedule?.length && loc.time" [location]="loc"></app-location-hours>
+              <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row" style="margin:0;justify-content:flex-end;">
+                <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+              </div>
             </div>
-            <span class="loc-type">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
-            <h3 class="loc-name">{{ loc.name }}</h3>
-            <app-location-hours [location]="loc"></app-location-hours>
-            <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
-            </div>
+            <h3 class="loc-name" style="margin:0 0 8px;">{{ loc.name }}</h3>
+            <p *ngIf="loc.address" class="loc-address" style="margin:0 0 6px;">{{ loc.address }}</p>
+            <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="loc-address" style="font-style:italic;opacity:0.85;">“{{ loc.notes }}”</p>
 
-            <div class="loc-actions">
-              <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-gold teatro-btn-sm">
-                <img src="assets/boda-teatro/transport-icon.png" alt="Mapa" width="16">
-                <span>Cómo Llegar</span>
-              </a>
-              <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-outline teatro-btn-sm">
-                <span>Waze</span>
-              </a>
+            <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-accordion" style="margin:10px 0 12px;">
+              <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+              <div class="vel-ed-accordion-body">
+                <div class="vel-ed-detail-grid">
+                  <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+                  <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+                  <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+                  <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+                </div>
+              </div>
+            </details>
+
+            <div class="loc-actions vel-ev-actions-bar">
+              <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-gold teatro-btn-sm"><span>Google Maps</span></a>
+              <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-outline teatro-btn-sm"><span>Waze</span></a>
+              <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-outline teatro-btn-sm"><span>Sitio Web</span></a>
             </div>
           </article>
         </div>
@@ -264,7 +274,9 @@
     <!-- 8. ITINERARIO (TIMELINE) -->
     <section *ngIf="isSectionActive('itinerary') && invitation?.content?.itinerary?.length" class="teatro-section" data-section-key="itinerary">
       <div class="teatro-container">
-        <div class="teatro-playbill-card" data-aos="fade-up">
+        <div class="teatro-playbill-card teatro-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-violin.png" alt="" class="teatro-orn-crown" aria-hidden="true" />
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-br" aria-hidden="true" />
           <span class="section-tag">Orden del Día</span>
           <h2 class="section-title">Programa de Actos</h2>
           <img src="assets/boda-teatro/flowers-divider.gif" alt="Flores" class="teatro-divider-gif">
@@ -286,31 +298,31 @@
     </section>
 
     <!-- 9. CÓDIGO DE VESTIMENTA (DRESS CODE) -->
-    <section *ngIf="isSectionActive('dressCode') && invitation?.content?.dressCode" class="teatro-section" data-section-key="dressCode">
+    <section *ngIf="isSectionActive('dressCode') && (invitation?.content?.dressCode || invitation?.content?.dressCodeOptions?.length)" class="teatro-section" data-section-key="dressCode">
       <div class="teatro-container">
-        <div class="teatro-playbill-card" data-aos="fade-up">
+        <div class="teatro-playbill-card teatro-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-tl" aria-hidden="true" />
+          <img src="assets/boda-teatro/ornament-opera-glasses.png" alt="" class="teatro-orn-crown" aria-hidden="true" />
           <span class="section-tag">Código de Vestimenta</span>
           <h2 class="section-title">Etiqueta Rigurosa de Gala</h2>
           <img src="assets/boda-teatro/flowers-divider.gif" alt="Flores" class="teatro-divider-gif">
 
-          <div class="teatro-dresscode-wrap">
-            <img src="assets/boda-teatro/dresscode-illustration.png" alt="Etiqueta" class="dresscode-sketch">
-            <div class="dresscode-callout">
-              <span class="dress-term">{{ invitation?.content?.dressCode }}</span>
-            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:14px;display:grid;gap:10px;text-align:center;">
-              <p *ngIf="invitation?.content?.dressCodeDescription" style="margin:0;opacity:0.9;">{{ invitation?.content?.dressCodeDescription }}</p>
-              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
-                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:260px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+          <div class="teatro-dress-clean">
+            <div *ngIf="invitation?.content?.dressCode" class="dress-term" style="display:inline-block;margin-bottom:10px;">{{ invitation?.content?.dressCode }}</div>
+            <p *ngIf="invitation?.content?.dressCodeDescription" class="vel-ed-dress-lead">“{{ invitation?.content?.dressCodeDescription }}”</p>
+            <div class="vel-ed-dress-split" [class.has-photo]="!!invitation?.content?.dressCodeImageUrl">
+              <div *ngIf="invitation?.content?.dressCodeImageUrl" class="vel-ed-moodboard-frame" style="width:fit-content;margin:0 auto;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="vel-ed-moodboard-img" style="width:auto;max-width:100%;height:auto;max-height:360px;">
               </div>
-              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;margin-top:4px;">
-                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.06);">
-                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
-                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
+              <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-options">
+                <div *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="vel-ed-opt-card">
+                  <span class="vel-ed-opt-eyebrow">✦ ACTO {{ i + 1 }}</span>
+                  <strong *ngIf="opt.title" class="vel-ed-opt-title">{{ opt.title }}</strong>
+                  <span *ngIf="opt.description" class="vel-ed-opt-desc">{{ opt.description }}</span>
                 </div>
               </div>
             </div>
-              <p class="dress-sub">Sugerimos traje formal oscuro para caballeros y vestido largo de noche para damas.</p>
-            </div>
+            <p *ngIf="!invitation?.content?.dressCodeDescription && !invitation?.content?.dressCodeOptions?.length" class="dress-sub">Sugerimos traje formal oscuro para caballeros y vestido largo de noche para damas.</p>
           </div>
         </div>
       </div>
@@ -374,43 +386,44 @@
     <section *ngIf="isSectionActive('digitalEnvelope') && invitation?.content?.giftSettings?.showEnvelope !== false && (invitation?.content?.digitalEnvelope?.bank || invitation?.content?.digitalEnvelope?.clabe || invitation?.content?.digitalEnvelope?.account || invitation?.content?.digitalEnvelope?.qrImageUrl || invitation?.content?.digitalEnvelope?.note)"
       class="teatro-section" data-section-key="digitalEnvelope">
       <div class="teatro-container">
-        <div class="teatro-playbill-card" data-aos="fade-up">
+        <div class="teatro-playbill-card teatro-orn-card" data-aos="fade-up">
+          <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-tl" aria-hidden="true" />
+          <img src="assets/boda-teatro/ornament-opera-glasses.png" alt="" class="teatro-orn-crown" aria-hidden="true" />
           <span class="section-tag">Aportaciones</span>
           <h2 class="section-title">Lluvia de Sobres / Transferencia</h2>
-          <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="env-note">{{ invitation?.content?.digitalEnvelope?.note }}</p>
+          <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="env-note">“{{ invitation?.content?.digitalEnvelope?.note }}”</p>
 
-          <div class="teatro-banking-grid">
-            <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="bank-item">
-              <span class="lbl">Banco</span>
-              <strong class="val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
-            </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="bank-item">
-              <span class="lbl">Beneficiario</span>
-              <strong class="val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
-            </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="bank-item">
-              <span class="lbl">CLABE Interbancaria</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
-                <button type="button" class="teatro-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
-                  {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
-                </button>
+          <div class="vel-ev-env-split" [class.has-qr]="!!invitation?.content?.digitalEnvelope?.qrImageUrl">
+            <div class="vel-ev-env-details">
+              <div class="vel-ev-env-meta">
+                <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="vel-ev-env-tile">
+                  <span class="vel-ev-env-lbl">Banco</span>
+                  <strong class="vel-ev-env-val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="vel-ev-env-tile">
+                  <span class="vel-ev-env-lbl">Beneficiario</span>
+                  <strong class="vel-ev-env-val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
+                </div>
+              </div>
+              <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="vel-ev-env-tile vel-ev-env-tile-row">
+                <div>
+                  <span class="vel-ev-env-lbl">CLABE Interbancaria</span>
+                  <strong class="vel-ev-env-val vel-ev-env-mono">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
+                </div>
+                <button type="button" class="teatro-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">{{ copiedClabe ? '¡Copiado!' : 'Copiar' }}</button>
+              </div>
+              <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="vel-ev-env-tile vel-ev-env-tile-row">
+                <div>
+                  <span class="vel-ev-env-lbl">Número de Cuenta</span>
+                  <strong class="vel-ev-env-val vel-ev-env-mono">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
+                </div>
+                <button type="button" class="teatro-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">{{ copiedAccount ? '¡Copiado!' : 'Copiar' }}</button>
               </div>
             </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="bank-item">
-              <span class="lbl">Número de Cuenta</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
-                <button type="button" class="teatro-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
-                  {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                </button>
-              </div>
+            <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="vel-ev-qr-pedestal" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
+              <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR Transferencia">
+              <span>Toca para ampliar QR</span>
             </div>
-          </div>
-
-          <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="transfer-qr-box" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
-            <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR Transferencia" class="transfer-qr-img">
-            <span>Toca para ampliar el código de transferencia</span>
           </div>
         </div>
       </div>
@@ -425,32 +438,47 @@
           <img src="assets/boda-teatro/flowers-divider.gif" alt="Flores" class="teatro-divider-gif">
         </div>
 
-        <div class="teatro-lodging-grid">
-          <article *ngFor="let h of invitation?.content?.lodging" class="teatro-lodging-card" data-aos="fade-up">
-            <h3>{{ h.name }}</h3>
-            <p *ngIf="h.description">{{ h.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
-              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
-              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
-              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
-              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
-              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
-              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
-              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
-              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+        <div class="teatro-locations-stack">
+          <article *ngFor="let h of invitation?.content?.lodging" class="teatro-lodging-card teatro-orn-card vel-ev-hotel-card" data-aos="fade-up">
+            <img src="assets/boda-teatro/ornament-rose-corner.png" alt="" class="teatro-orn teatro-orn-br" aria-hidden="true" />
+            <div class="vel-ev-hotel-top" [class.has-photo]="!!h.imageUrl">
+              <div style="min-width:0;">
+                <div class="vel-ev-hotel-head">
+                  <h3>{{ h.name }}</h3>
+                  <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+                </div>
+                <p *ngIf="h.description">{{ h.description }}</p>
+                <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription" class="vel-ed-perk-box">
+                  <div class="vel-ed-perk-header"><span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span></div>
+                  <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.95rem;">{{ h.agreementLabel }}</div>
+                  <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
+                  <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
+                </div>
               </div>
-              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+              <div *ngIf="h.imageUrl" class="vel-ev-hotel-photo" (click)="openLightbox(h.imageUrl || '')">
+                <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" loading="lazy">
               </div>
             </div>
-            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-gold teatro-btn-sm">
-              <span>Reservar Habitación</span>
-            </a>
+            <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion" style="margin:12px 0;">
+              <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+              <div class="vel-ed-accordion-body">
+                <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+                  <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+                  <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+                  <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+                </div>
+                <div *ngIf="h.services?.length" class="vel-ed-services">
+                  <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+                </div>
+                <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+              </div>
+            </details>
+            <div class="vel-ev-actions-bar">
+              <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-gold teatro-btn-sm"><span>Reservar Habitación</span></a>
+              <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-outline teatro-btn-sm"><span>Google Maps</span></a>
+              <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-outline teatro-btn-sm"><span>Waze</span></a>
+              <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="teatro-btn teatro-btn-outline teatro-btn-sm"><span>Sitio Oficial</span></a>
+            </div>
           </article>
         </div>
       </div>
@@ -534,10 +562,10 @@
             <p *ngIf="dedicationMessage" class="teatro-alert success">{{ dedicationMessage }}</p>
           </form>
 
-          <div *ngIf="dedications?.length" class="teatro-dedications-wall">
-            <article *ngFor="let item of dedications" class="dedication-card">
+          <div *ngIf="dedications?.length" class="teatro-dedications-wall vel-ev-ded-wall">
+            <article *ngFor="let item of dedications" class="dedication-card vel-ev-ded-card">
               <p class="ded-body">“{{ item.message }}”</p>
-              <span class="ded-author">— {{ item.publicName }}</span>
+              <span class="ded-author">— {{ item.publicName || 'Invitado' }}</span>
             </article>
           </div>
         </div>
@@ -587,9 +615,8 @@
     </section>
 
     <!-- 16. PIE DE PÁGINA (FOOTER) -->
-    <footer class="teatro-footer">
+    <footer class="teatro-footer" style="padding-bottom: 108px;">
       <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
-      <img src="assets/boda-teatro/flowers-divider.gif" alt="Flores" class="teatro-divider-gif">
       <div class="teatro-footer-names">{{ invitation?.content?.headline || event?.title }}</div>
       <p class="teatro-footer-sub">Gracias por formar parte de la noche más mágica de nuestras vidas</p>
       <div class="teatro-branding" *ngIf="!invitation?.content?.hideBranding">

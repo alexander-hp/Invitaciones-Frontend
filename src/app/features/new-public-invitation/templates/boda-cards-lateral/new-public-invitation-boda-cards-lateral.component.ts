@@ -99,9 +99,12 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   cachedSlides: DeckSlide[] = [];
   cachedLocations: InvitationLocation[] = [];
 
-  // Touch handling
+  // Touch & Mouse Pointer drag handling
   private touchStartX = 0;
   private touchStartY = 0;
+  private pointerStartX = 0;
+  private pointerStartY = 0;
+  private isPointerTracking = false;
 
   constructor(private ngZone: NgZone) {}
   musicTrackTitle = 'Reproduciendo';
@@ -193,16 +196,15 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   onTouchStart(e: TouchEvent): void {
     if (this.requiresGuestValidation && !this.envelopeOpened) return;
     if (!e.changedTouches || !e.changedTouches[0]) return;
-    this.touchStartX = e.changedTouches[0].screenX;
-    this.touchStartY = e.changedTouches[0].screenY;
+    this.touchStartX = e.changedTouches[0].clientX;
+    this.touchStartY = e.changedTouches[0].clientY;
   }
 
   onTouchEnd(e: TouchEvent): void {
     if (this.requiresGuestValidation && !this.envelopeOpened) return;
     if (!e.changedTouches || !e.changedTouches[0]) return;
-    const deltaX = e.changedTouches[0].screenX - this.touchStartX;
-    const deltaY = e.changedTouches[0].screenY - this.touchStartY;
-    // Si el deslizamiento horizontal es mayor que el vertical
+    const deltaX = e.changedTouches[0].clientX - this.touchStartX;
+    const deltaY = e.changedTouches[0].clientY - this.touchStartY;
     if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
       if (deltaX < 0) {
         this.goToNext();
@@ -210,6 +212,38 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
         this.goToPrev();
       }
     }
+  }
+
+  // Mouse & Pointer drag navigation
+  onPointerDown(e: PointerEvent): void {
+    if (this.requiresGuestValidation && !this.envelopeOpened) return;
+    if (e.pointerType === 'touch') return; // handled by touchstart/touchend
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest('input, textarea, select, button, a, label, summary')) {
+      this.isPointerTracking = false;
+      return;
+    }
+    this.pointerStartX = e.clientX;
+    this.pointerStartY = e.clientY;
+    this.isPointerTracking = true;
+  }
+
+  onPointerUp(e: PointerEvent): void {
+    if (!this.isPointerTracking) return;
+    this.isPointerTracking = false;
+    const deltaX = e.clientX - this.pointerStartX;
+    const deltaY = e.clientY - this.pointerStartY;
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 45) {
+      if (deltaX < 0) {
+        this.goToNext();
+      } else {
+        this.goToPrev();
+      }
+    }
+  }
+
+  onPointerCancel(): void {
+    this.isPointerTracking = false;
   }
 
   updateLocations(): void {
@@ -233,7 +267,7 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
     ];
 
     if (this.verifiedGuest) {
-      slides.push({ id: 'vipPass', title: 'Pase VIP Confirmado', shortTitle: 'Pase' });
+      slides.push({ id: 'vipPass', title: 'Pase de Acceso', shortTitle: 'Pase' });
     }
 
     if (this.isSectionActive('story') && (this.invitation?.content?.message || this.invitation?.content?.storyBody || this.invitation?.content?.storyTitle || this.invitation?.content?.subheadline)) {
@@ -458,15 +492,16 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
   }
 
   get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const value = this.verifiedGuest?.checkInCode || this.verifiedGuest?.qrCode || '';
     return value ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}` : '';
   }
 
   get guestAttendanceStatus(): string {
-    const s = (this.verifiedGuest as any)?.rsvpStatus;
-    if (s === 'confirmed') return 'Confirmado';
-    if (s === 'declined') return 'Declinado';
-    return 'VIP Validado';
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    if (s === 'confirmed') return 'Ya confirmaste';
+    if (s === 'declined') return 'No asistirá';
+    return 'Aún no confirmas';
   }
 
   get publicQrUrl(): string {
@@ -651,4 +686,16 @@ export class NewPublicInvitationBodaCardsLateralComponent implements OnInit, OnC
       this.declineConfirmed = false;
     }
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

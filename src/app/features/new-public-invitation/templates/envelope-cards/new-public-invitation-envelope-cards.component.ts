@@ -115,7 +115,7 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
     ];
 
     if (this.verifiedGuest) {
-      cards.push({ key: 'vipPass', title: 'Pase VIP', icon: 'vip' });
+      cards.push({ key: 'vipPass', title: this.canUsePass ? 'Pase VIP' : 'Invitado', icon: 'vip' });
     }
     if (this.isSectionActive('story') && (this.invitation?.content?.message || this.invitation?.content?.storyBody || this.invitation?.content?.storyTitle || this.invitation?.content?.subheadline)) {
       cards.push({ key: 'story', title: 'Nuestra Historia', icon: 'story' });
@@ -237,7 +237,12 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
     }
   }
 
+  get canUsePass(): boolean {
+    return !!this.verifiedGuest && this.isGuestConfirmed && this.planAllowsPassQr;
+  }
+
   get guestQrUrl(): string {
+    if (!this.canUsePass) return '';
     if (!this.verifiedGuest || !this.invitation) return '';
     const code = this.verifiedGuest.id;
     return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(window.location.origin + '/i/' + this.invitation.slug + '?guest=' + code)}`;
@@ -265,7 +270,7 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
   }
 
   triggerDownloadPass(): void {
-    this.downloadPass.emit();
+    if (this.canUsePass) this.downloadPass.emit();
   }
 
   triggerResetGuest(): void {
@@ -419,4 +424,16 @@ export class NewPublicInvitationEnvelopeCardsComponent implements OnInit {
     this.touchStartX = 0;
     this.touchEndX = 0;
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

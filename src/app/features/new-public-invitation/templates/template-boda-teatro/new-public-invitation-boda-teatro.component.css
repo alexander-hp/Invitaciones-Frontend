@@ -236,14 +236,66 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: top center;
-  opacity: 0.45;
+  background-position: center;
+  transform: scale(1.02);
+  transition: transform 12s ease-out;
+  opacity: 1;
+}
+
+.teatro-locations-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.teatro-orn-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.teatro-orn-card > *:not(.teatro-orn) {
+  position: relative;
+  z-index: 3;
+}
+
+.teatro-orn {
+  position: absolute;
+  width: 112px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.72;
+  z-index: 1;
+}
+
+.teatro-orn-tl { top: -8px; left: -8px; }
+.teatro-orn-tr { top: -8px; right: -8px; transform: scaleX(-1); }
+.teatro-orn-br { bottom: -8px; right: -8px; transform: scale(-1); }
+
+.teatro-orn-crown {
+  display: block;
+  width: 82px;
+  height: auto;
+  margin: 0 auto 10px;
+  opacity: 0.92;
+  filter: drop-shadow(0 4px 12px rgba(212, 175, 55, 0.25));
+}
+
+@media (max-width: 640px) {
+  .teatro-orn {
+    width: 68px;
+    opacity: 0.5;
+  }
+
+  .teatro-orn-crown {
+    width: 64px;
+  }
 }
 
 .teatro-stage-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center 30%, rgba(212, 175, 55, 0.18) 0%, rgba(26, 3, 7, 0.94) 85%);
+  background: radial-gradient(circle at center 30%, rgba(212, 175, 55, 0.08) 0%, rgba(26, 3, 7, 0.36) 85%);
 }
 
 .teatro-hero-content {

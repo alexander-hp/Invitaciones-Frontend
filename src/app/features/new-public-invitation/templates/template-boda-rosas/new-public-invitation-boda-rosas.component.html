@@ -1,10 +1,33 @@
 <!-- PLANTILLA: BODA ROSAS (Romance Floral, Pétalos, Caligrafía Pinyon & Acuarela Rosé) -->
 <div class="rosas-main-wrapper" [class.music-active]="isPlayingMusic">
 
-  <!-- 1. VIDEO INTRO OVERLAY (Apertura de Rosas & Pétalos) -->
-  <div *ngIf="hasVideoIntro && !introFinished" class="rosas-video-intro-overlay" [class.playing]="introStarted">
-    <!-- Pantalla Poster Romántica con Rosas -->
-    <div *ngIf="!introStarted" class="rosas-intro-poster-screen">
+  <!-- 1. VIDEO INTRO OVERLAY (Puertas de Rosas & Pétalos en Web + Video en Móvil) -->
+  <div *ngIf="hasVideoIntro && !introFinished" class="rosas-video-intro-overlay" [class.playing]="introStarted" [class.fading]="introFading" [class.desktop-opening]="desktopDoorsOpening">
+    <!-- VERSIÓN WEB ESCRITORIO (≥ 769px): Puertas Florales con Rosas en Acuarela -->
+    <div class="vel-desktop-doors vel-doors-rosas" (click)="startVideoIntro()">
+      <div class="vel-door vel-door-left">
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-tl" style="width:220px;opacity:0.88;" />
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-bl" style="width:190px;opacity:0.75;transform:scaleY(-1);" />
+      </div>
+      <div class="vel-door vel-door-right">
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-tr" style="width:190px;opacity:0.75;transform:scaleX(-1);" />
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-br" style="width:220px;opacity:0.88;transform:scale(-1);" />
+      </div>
+      <div class="vel-door-center">
+        <div class="vel-door-seal">
+          <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Sello" class="vel-door-seal-img" />
+          <span *ngIf="!invitation?.content?.brandMonogramUrl" class="vel-door-seal-glyph">&#10084;</span>
+        </div>
+        <span class="vel-door-eyebrow">Invitación Exclusiva · Romance Floral</span>
+        <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda Soñada' }}</h1>
+        <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'El amor es nuestra mayor aventura' }}</p>
+        <span class="vel-door-cta">Haz clic para abrir la invitación</span>
+      </div>
+      <button type="button" class="vel-door-skip" (click)="$event.stopPropagation(); skipIntro()">Omitir Intro ✕</button>
+    </div>
+
+    <!-- Pantalla Poster (legacy oculta) -->
+    <div class="rosas-intro-poster-screen" style="display:none !important;">
       <div class="rosas-intro-card">
         <div class="rosas-corner-tl">
           <img src="assets/boda-rosas/floral-corner.png" alt="Flores" class="corner-rose-img">
@@ -31,17 +54,20 @@
       </div>
     </div>
 
-    <!-- Video Introductorio de Pétalos y Rosas -->
-    <div *ngIf="introStarted" class="rosas-intro-video-container">
+    <!-- Video Introductorio de Pétalos y Rosas (en móvil visible directo con tap para abrir como #8) -->
+    <div class="rosas-intro-video-container" [class.is-playing]="introStarted" (click)="!introStarted && startVideoIntro()">
       <video
         id="rosas-intro-video"
         src="assets/boda-rosas/intro-video-mobile.mp4"
+        poster="assets/boda-rosas/intro-poster.jpg"
+        preload="auto"
         playsinline
         webkit-playsinline
         (ended)="onVideoEnded()"
         class="rosas-fullscreen-video"
       ></video>
-      <button type="button" class="rosas-skip-btn" (click)="skipIntro()">
+      <div *ngIf="!introStarted" class="vel-mobile-tap-hint">Toca para abrir la invitación</div>
+      <button type="button" class="rosas-skip-btn" (click)="$event.stopPropagation(); skipIntro()">
         <span>Entrar a la Boda</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <polygon points="5 4 15 12 5 20 5 4"></polygon>
@@ -98,10 +124,10 @@
 
     <!-- 4. PORTADA HERO FLORAL & CUENTA REGRESIVA -->
     <header *ngIf="isSectionActive('hero')" class="rosas-hero-section">
-      <!-- Video hero o fondo sutil de pétalos -->
+      <!-- Video hero floral en móvil + acuarela 16:9 en web escritorio -->
       <div class="rosas-hero-video-bg">
-        <img *ngIf="invitation?.content?.coverImageUrl as photo; else motionCover" [src]="photo" alt="" style="width:100%;height:100%;object-fit:cover">
-        <ng-template #motionCover><video src="assets/boda-rosas/plantilla-floral-hero.mp4" autoplay loop muted playsinline></video></ng-template>
+        <video src="assets/boda-rosas/plantilla-floral-hero.mp4" autoplay loop muted playsinline class="vel-mobile-only-media"></video>
+        <img src="assets/boda-rosas/hero-desktop-16x9.jpg" alt="" class="rosas-hero-desktop-img vel-desktop-only-media" />
         <div class="rosas-hero-backdrop"></div>
       </div>
 
@@ -110,39 +136,39 @@
           <img src="assets/boda-rosas/hero-oval.png" alt="Oval Frame" class="hero-oval-frame">
           <div class="rosas-oval-inner">
             <span class="rosas-hero-tag">Nuestra Boda</span>
-            <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
-            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
-          </div>
-          <h1 class="rosas-hero-title">{{ invitation?.content?.headline || event?.title || 'Valentina & Alejandro' }}</h1>
+            <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 10px;">
+              <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:68px;height:68px;border-radius:50%;object-fit:contain;padding:5px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
+            </div>
+            <h1 class="rosas-hero-title">{{ invitation?.content?.headline || event?.title || 'Valentina & Alejandro' }}</h1>
             <p class="rosas-hero-subtitle">{{ invitation?.content?.subheadline || 'Dos almas, una promesa eterna' }}</p>
+
+            <!-- CUENTA REGRESIVA FLORAL (dentro del óvalo, entre el mensaje y la fecha) -->
+            <div *ngIf="isSectionActive('countdown')" class="rosas-countdown-board rosas-countdown-in-oval" data-aos="zoom-in" data-aos-delay="150">
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.days }}</span>
+                <span class="cd-lbl">Días</span>
+              </div>
+              <span class="cd-sep">♥</span>
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.hours }}</span>
+                <span class="cd-lbl">Horas</span>
+              </div>
+              <span class="cd-sep">♥</span>
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.minutes }}</span>
+                <span class="cd-lbl">Min</span>
+              </div>
+              <span class="cd-sep">♥</span>
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.seconds }}</span>
+                <span class="cd-lbl">Seg</span>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="rosas-date-badge">
           <span class="date-text">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Fecha de Nuestra Boda' }}</span>
-        </div>
-
-        <!-- CUENTA REGRESIVA FLORAL -->
-        <div *ngIf="isSectionActive('countdown')" class="rosas-countdown-board" data-aos="zoom-in" data-aos-delay="200">
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.days }}</span>
-            <span class="cd-lbl">Días</span>
-          </div>
-          <span class="cd-sep">♥</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.hours }}</span>
-            <span class="cd-lbl">Horas</span>
-          </div>
-          <span class="cd-sep">♥</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.minutes }}</span>
-            <span class="cd-lbl">Minutos</span>
-          </div>
-          <span class="cd-sep">♥</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.seconds }}</span>
-            <span class="cd-lbl">Segundos</span>
-          </div>
         </div>
 
         <div class="rosas-hero-actions">
@@ -188,15 +214,20 @@
               <span class="lbl">Pases Reservados</span>
               <strong class="val">{{ (verifiedGuest.allowedCompanions || 0) + 1 }} personas</strong>
             </div>
+            <div class="info-item">
+              <span class="lbl">Estatus</span>
+              <strong class="val">{{ guestAttendanceStatus }}</strong>
+            </div>
           </div>
 
-          <div *ngIf="verifiedGuest.qrCode" class="pass-qr-wrap" (click)="openLightbox(verifiedGuest.qrCode)">
-            <img [src]="verifiedGuest.qrCode" alt="QR" class="pass-qr-img">
+          <div *ngIf="guestQrUrl" class="pass-qr-wrap" (click)="openLightbox(guestQrUrl)">
+            <img [src]="guestQrUrl" alt="QR" class="pass-qr-img">
             <span class="qr-hint">Toca para ampliar el código de acceso</span>
           </div>
 
           <div class="pass-footer">
-            <button type="button" class="rosas-btn rosas-btn-rose rosas-btn-sm" (click)="downloadPassOutput.emit()">
+            <div *ngIf="!isGuestConfirmed && planAllowsPassQr" class="vel-pass-pending-hint" style="width:100%;text-align:center;font-size:0.84rem;opacity:0.82;margin:6px 0 10px;">Confirma tu asistencia para ver tu código QR y descargar tu pase.</div>
+<button *ngIf="isGuestConfirmed && planAllowsPassQr" type="button" class="rosas-btn rosas-btn-rose rosas-btn-sm" (click)="downloadPassOutput.emit()">
               <span>Descargar Pase</span>
             </button>
             <button type="button" class="rosas-btn rosas-btn-outline rosas-btn-sm" (click)="resetGuestOutput.emit()">
@@ -209,6 +240,8 @@
 
     <!-- 6. NUESTRA HISTORIA CON BORDES FLORALES -->
     <section *ngIf="isSectionActive('story')" class="rosas-section" data-section-key="story">
+      <img src="assets/boda-rosas/rose-side-4.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-floating">
+      <img src="assets/boda-rosas/rose-side-2.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-edge">
       <div class="rosas-container">
         <div class="rosas-story-card" data-aos="fade-up">
           <div class="flourish-left">
@@ -239,6 +272,8 @@
 
     <!-- 7. UBICACIONES CON ESTILO ROMÁNTICO -->
     <section *ngIf="isSectionActive('locations') && displayLocations.length" class="rosas-section" data-section-key="locations">
+      <img src="assets/boda-rosas/rose-side-1.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-edge">
+      <img src="assets/boda-rosas/rose-side-5.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-floating">
       <div class="rosas-container">
         <div class="rosas-section-header" data-aos="fade-up">
           <span class="section-tag">Lugares</span>
@@ -249,30 +284,48 @@
         </div>
 
         <div class="rosas-locations-grid">
-          <article *ngFor="let loc of displayLocations; let i = index" class="rosas-loc-card" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
-            <div class="loc-badge-flower">
-              <span>&#10047;</span>
-            </div>
-            <span class="loc-type">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
-            <h3 class="loc-name">{{ loc.name }}</h3>
-            <app-location-hours [location]="loc"></app-location-hours>
-            <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" style="margin:8px 0;display:grid;gap:4px;font-size:0.86rem;text-align:left;opacity:0.9;">
-              <div *ngIf="loc.phone"><strong>Teléfono:</strong> <a [href]="'tel:' + loc.phone" style="color:inherit;text-decoration:underline;">{{ loc.phone }}</a></div>
-              <div *ngIf="loc.websiteUrl"><strong>Sitio web:</strong> <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver sitio</a></div>
-              <div *ngIf="loc.parking"><strong>Estacionamiento:</strong> {{ loc.parking }}</div>
-              <div *ngIf="loc.transport"><strong>Transporte:</strong> {{ loc.transport }}</div>
-              <div *ngIf="loc.accessibility"><strong>Accesibilidad:</strong> {{ loc.accessibility }}</div>
-              <div *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')"><strong>Indicaciones:</strong> {{ loc.notes }}</div>
-            </div>
+          <article *ngFor="let loc of displayLocations; let i = index" class="rosas-loc-card rosas-orn-card vel-ev-loc-passport" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
+            <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn top-right">
+            <img src="assets/boda-rosas/floral-corner.png" alt="" aria-hidden="true" class="rosas-corner-orn bottom-left">
+            <div class="rosas-card-inner">
+              <div class="loc-badge-flower">
+                <span>&#10047;</span>
+              </div>
+              <div class="vel-ev-loc-head">
+                <span class="loc-type">{{ loc.type || 'Ceremonia & Fiesta' }}</span>
+                <h3 class="loc-name">{{ loc.name }}</h3>
+                <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
+              </div>
+              <app-location-hours *ngIf="!loc.schedule?.length && loc.time" [location]="loc"></app-location-hours>
+              <div class="vel-location-extras" *ngIf="loc.phone || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))">
+                <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row">
+                  <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+                </div>
+                <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="vel-ed-accordion">
+                  <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                  <div class="vel-ed-accordion-body">
+                    <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-detail-grid">
+                      <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+                      <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+                      <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+                      <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+                    </div>
+                    <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="vel-ed-note">“{{ loc.notes }}”</p>
+                  </div>
+                </details>
+              </div>
 
-            <div class="loc-actions">
-              <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-rose rosas-btn-sm">
-                <span>Ver Mapa</span>
-              </a>
-              <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-outline rosas-btn-sm">
-                <span>Waze</span>
-              </a>
+              <div class="loc-actions vel-ev-loc-actions" *ngIf="loc.mapUrl || loc.wazeUrl || loc.websiteUrl">
+                <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-rose rosas-btn-sm">
+                  <span>Ver Mapa</span>
+                </a>
+                <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-outline rosas-btn-sm">
+                  <span>Waze</span>
+                </a>
+                <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-outline rosas-btn-sm">
+                  <span>Sitio Web</span>
+                </a>
+              </div>
             </div>
           </article>
         </div>
@@ -281,30 +334,36 @@
 
     <!-- 8. ITINERARIO / TIMELINE CON TORRE DE CHAMPAGNE -->
     <section *ngIf="isSectionActive('itinerary') && invitation?.content?.itinerary?.length" class="rosas-section" data-section-key="itinerary">
+      <img src="assets/boda-rosas/rose-side-3.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-floating">
+      <img src="assets/boda-rosas/rose-side-4.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-floating flip-x">
       <div class="rosas-container">
-        <div class="rosas-itinerary-card" data-aos="fade-up">
-          <span class="section-tag">Cronograma</span>
-          <h2 class="section-title">Momentos Especiales</h2>
-          <div class="rosas-flourish-sep">
-            <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
-          </div>
+        <div class="rosas-itinerary-card rosas-orn-card" data-aos="fade-up">
+          <img src="assets/boda-rosas/floral-corner.png" alt="" aria-hidden="true" class="rosas-corner-orn top-left">
+          <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn bottom-right">
+          <div class="rosas-card-inner">
+            <span class="section-tag">Cronograma</span>
+            <h2 class="section-title">Momentos Especiales</h2>
+            <div class="rosas-flourish-sep">
+              <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
+            </div>
 
-          <div class="rosas-timeline">
-            <div *ngFor="let item of invitation?.content?.itinerary" class="timeline-row" data-aos="fade-up">
-              <div class="row-time">{{ item.time }}</div>
-              <div class="row-marker">
-                <span class="marker-rose">♥</span>
-              </div>
-              <div class="row-content">
-                <h4 class="row-title">{{ item.title }}</h4>
-                <p *ngIf="item.description">{{ item.description }}</p>
+            <div class="rosas-timeline">
+              <div *ngFor="let item of invitation?.content?.itinerary" class="timeline-row" data-aos="fade-up">
+                <div class="row-time">{{ item.time }}</div>
+                <div class="row-marker">
+                  <span class="marker-rose">♥</span>
+                </div>
+                <div class="row-content">
+                  <h4 class="row-title">{{ item.title }}</h4>
+                  <p *ngIf="item.description">{{ item.description }}</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="champagne-ornament-box" data-aos="zoom-in">
-            <img src="assets/boda-rosas/champagne-tower.png" alt="Brindis" class="champagne-img">
-            <span class="champagne-caption">¡Brindemos por una vida llena de amor!</span>
+            <div class="champagne-ornament-box" data-aos="zoom-in">
+              <img src="assets/boda-rosas/champagne-tower.png" alt="Brindis" class="champagne-img">
+              <span class="champagne-caption">¡Brindemos por una vida llena de amor!</span>
+            </div>
           </div>
         </div>
       </div>
@@ -312,29 +371,38 @@
 
     <!-- 9. CÓDIGO DE VESTIMENTA -->
     <section *ngIf="isSectionActive('dressCode') && invitation?.content?.dressCode" class="rosas-section" data-section-key="dressCode">
+      <img src="assets/boda-rosas/rose-side-1.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-edge">
+      <img src="assets/boda-rosas/rose-side-2.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-edge">
       <div class="rosas-container">
-        <div class="rosas-card-simple" data-aos="fade-up">
-          <span class="section-tag">Protocolo</span>
-          <h2 class="section-title">Código de Vestimenta</h2>
-          <div class="rosas-flourish-sep">
-            <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
-          </div>
+        <div class="rosas-card-simple rosas-orn-card" data-aos="fade-up">
+          <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn top-right">
+          <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn bottom-left">
+          <div class="rosas-card-inner">
+            <img src="assets/boda-rosas/rose-card-bouquet.png" alt="" aria-hidden="true" class="rosas-card-crest">
+            <span class="section-tag">Protocolo</span>
+            <h2 class="section-title">Código de Vestimenta</h2>
+            <div class="rosas-flourish-sep">
+              <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
+            </div>
 
-          <div class="dresscode-rose-box">
-            <div class="dress-title">{{ invitation?.content?.dressCode }}</div>
-            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" style="margin-top:14px;display:grid;gap:10px;text-align:center;">
-              <p *ngIf="invitation?.content?.dressCodeDescription" style="margin:0;opacity:0.9;">{{ invitation?.content?.dressCodeDescription }}</p>
-              <div *ngIf="invitation?.content?.dressCodeImageUrl" style="display:flex;justify-content:center;">
-                <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:260px;border-radius:12px;object-fit:cover;cursor:pointer;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
-              </div>
-              <div *ngIf="invitation?.content?.dressCodeOptions?.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left;margin-top:4px;">
-                <div *ngFor="let opt of invitation?.content?.dressCodeOptions" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.06);">
-                  <strong *ngIf="opt.title" style="display:block;margin-bottom:4px;">{{ opt.title }}</strong>
-                  <span *ngIf="opt.description" style="font-size:0.9rem;opacity:0.9;">{{ opt.description }}</span>
+            <div class="dresscode-rose-box">
+              <div class="dress-title">{{ invitation?.content?.dressCode }}</div>
+              <p *ngIf="invitation?.content?.dressCodeDescription" class="vel-ed-dress-lead">{{ invitation?.content?.dressCodeDescription }}</p>
+              <p *ngIf="!invitation?.content?.dressCodeDescription && !invitation?.content?.dressCodeOptions?.length" class="dress-desc">Agradecemos vestir formal en tonos claros, pasteles o neutros. Reservamos el color blanco exclusivamente para la novia.</p>
+
+              <div *ngIf="invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-split" [class.has-photo]="!!invitation?.content?.dressCodeImageUrl">
+                <div *ngIf="invitation?.content?.dressCodeImageUrl" class="vel-ed-moodboard-frame" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+                  <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="vel-ed-moodboard-img">
+                </div>
+                <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-options">
+                  <div *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="vel-ed-opt-card">
+                    <span class="vel-ed-opt-eyebrow">✦ GUÍA {{ i + 1 }}</span>
+                    <strong *ngIf="opt.title" class="vel-ed-opt-title">{{ opt.title }}</strong>
+                    <span *ngIf="opt.description" class="vel-ed-opt-desc">{{ opt.description }}</span>
+                  </div>
                 </div>
               </div>
             </div>
-            <p class="dress-desc">Agradecemos vestir formal en tonos claros, pasteles o neutros. Reservamos el color blanco exclusivamente para la novia.</p>
           </div>
         </div>
       </div>
@@ -342,6 +410,8 @@
 
     <!-- 10. CONFIRMACIÓN RSVP COMPLETO -->
     <section *ngIf="isSectionActive('rsvp')" class="rosas-section" data-section-key="rsvp">
+      <img src="assets/boda-rosas/rose-side-4.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-floating">
+      <img src="assets/boda-rosas/rose-side-5.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-floating">
       <div class="rosas-container">
         <div class="rosas-rsvp-card" data-aos="fade-up">
           <div class="rsvp-envelope-header">
@@ -374,6 +444,8 @@
 
     <!-- 11. MESA DE REGALOS -->
     <section *ngIf="isSectionActive('giftRegistry') && invitation?.content?.giftRegistry?.length" class="rosas-section" data-section-key="giftRegistry">
+      <img src="assets/boda-rosas/rose-side-1.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-edge">
+      <img src="assets/boda-rosas/rose-side-3.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-floating">
       <div class="rosas-container">
         <div class="rosas-section-header" data-aos="fade-up">
           <span class="section-tag">Regalos</span>
@@ -403,44 +475,56 @@
     <!-- 12. LLUVIA DE SOBRES / TRANSFERENCIA -->
     <section *ngIf="isSectionActive('digitalEnvelope') && invitation?.content?.giftSettings?.showEnvelope !== false && (invitation?.content?.digitalEnvelope?.bank || invitation?.content?.digitalEnvelope?.clabe || invitation?.content?.digitalEnvelope?.account || invitation?.content?.digitalEnvelope?.qrImageUrl || invitation?.content?.digitalEnvelope?.note)"
       class="rosas-section" data-section-key="digitalEnvelope">
+      <img src="assets/boda-rosas/rose-side-5.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-floating">
+      <img src="assets/boda-rosas/rose-side-2.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-edge">
       <div class="rosas-container">
-        <div class="rosas-card-simple" data-aos="fade-up">
-          <span class="section-tag">Lluvia de Sobres</span>
-          <h2 class="section-title">Muestra de Afecto</h2>
-          <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="env-note">{{ invitation?.content?.digitalEnvelope?.note }}</p>
+        <div class="rosas-card-simple rosas-orn-card" data-aos="fade-up">
+          <img src="assets/boda-rosas/floral-corner.png" alt="" aria-hidden="true" class="rosas-corner-orn top-left">
+          <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn bottom-right">
+          <div class="rosas-card-inner">
+            <img src="assets/boda-rosas/rose-card-bouquet.png" alt="" aria-hidden="true" class="rosas-card-crest">
+            <span class="section-tag">Lluvia de Sobres</span>
+            <h2 class="section-title">Muestra de Afecto</h2>
+            <div class="rosas-flourish-sep">
+              <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
+            </div>
+            <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="env-note">{{ invitation?.content?.digitalEnvelope?.note }}</p>
 
-          <div class="rosas-banking-grid">
-            <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="bank-item">
-              <span class="lbl">Banco</span>
-              <strong class="val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
-            </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="bank-item">
-              <span class="lbl">Titular</span>
-              <strong class="val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
-            </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="bank-item">
-              <span class="lbl">CLABE Interbancaria</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
-                <button type="button" class="rosas-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
-                  {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
-                </button>
+            <div class="vel-ev-env-split" [class.has-qr]="!!invitation?.content?.digitalEnvelope?.qrImageUrl">
+              <div class="rosas-banking-grid vel-ev-bank-grid">
+                <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="bank-item">
+                  <span class="lbl">Banco</span>
+                  <strong class="val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="bank-item">
+                  <span class="lbl">Titular</span>
+                  <strong class="val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="bank-item">
+                  <span class="lbl">CLABE Interbancaria</span>
+                  <div class="copy-row">
+                    <strong class="val">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
+                    <button type="button" class="rosas-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
+                      {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
+                    </button>
+                  </div>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="bank-item">
+                  <span class="lbl">Número de Cuenta</span>
+                  <div class="copy-row">
+                    <strong class="val">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
+                    <button type="button" class="rosas-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
+                      {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="vel-ev-qr-pedestal" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
+                <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR" class="transfer-qr-img">
+                <span>Toca para ampliar el código QR</span>
               </div>
             </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="bank-item">
-              <span class="lbl">Número de Cuenta</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
-                <button type="button" class="rosas-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
-                  {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="transfer-qr-box" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
-            <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR" class="transfer-qr-img">
-            <span>Toca para ampliar el código QR</span>
           </div>
         </div>
       </div>
@@ -448,6 +532,8 @@
 
     <!-- 13. HOSPEDAJE -->
     <section *ngIf="isSectionActive('lodging') && invitation?.content?.lodging?.length" class="rosas-section" data-section-key="lodging">
+      <img src="assets/boda-rosas/rose-side-4.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-floating">
+      <img src="assets/boda-rosas/rose-side-2.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-edge">
       <div class="rosas-container">
         <div class="rosas-section-header" data-aos="fade-up">
           <span class="section-tag">Hospedaje</span>
@@ -457,32 +543,48 @@
           </div>
         </div>
 
-        <div class="rosas-lodging-grid">
-          <article *ngFor="let h of invitation?.content?.lodging" class="rosas-lodging-card" data-aos="fade-up">
-            <h3>{{ h.name }}</h3>
-            <p *ngIf="h.description">{{ h.description }}</p>
-            <div class="vel-lodging-extras" style="margin-top:10px;display:grid;gap:6px;font-size:0.9rem;text-align:left;">
-              <img *ngIf="h.imageUrl" [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:4px;">
-              <div *ngIf="h.address" style="opacity:0.9;"><strong>Dirección:</strong> {{ h.address }}</div>
-              <div *ngIf="h.phone" style="opacity:0.9;"><strong>Teléfono:</strong> <a [href]="'tel:' + h.phone" style="color:inherit;text-decoration:underline;">{{ h.phone }}</a></div>
-              <div *ngIf="h.agreementLabel" style="opacity:0.9;"><strong>Convenio:</strong> {{ h.agreementLabel }}</div>
-              <div *ngIf="h.discountCode" style="opacity:0.95;"><strong>Código de descuento:</strong> <code style="padding:2px 6px;border-radius:4px;background:rgba(0,0,0,0.08);">{{ h.discountCode }}</code></div>
-              <div *ngIf="h.discountDescription" style="opacity:0.9;"><strong>Beneficio:</strong> {{ h.discountDescription }}</div>
-              <div *ngIf="h.priceLabel" style="opacity:0.9;"><strong>Tarifa orientativa:</strong> {{ h.priceLabel }}</div>
-              <div *ngIf="h.notes" style="opacity:0.85;">{{ h.notes }}</div>
-              <div *ngIf="h.schedule?.length" style="opacity:0.9;"><strong>Horarios:</strong> {{ h.schedule?.join(' · ') }}</div>
-              <div *ngIf="h.services?.length" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
-                <span *ngFor="let srv of h.services" style="font-size:0.8rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;opacity:0.85;">{{ srv }}</span>
+        <div class="rosas-lodging-stack">
+          <article *ngFor="let h of invitation?.content?.lodging" class="rosas-lodging-card rosas-orn-card vel-ev-hotel-card" [class.has-photo]="!!h.imageUrl" data-aos="fade-up">
+            <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn top-right">
+            <div *ngIf="h.imageUrl" class="vel-ev-hotel-media" (click)="openLightbox(h.imageUrl)">
+              <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="vel-ev-hotel-img">
+            </div>
+            <div class="vel-ev-hotel-body rosas-card-inner">
+              <h3>{{ h.name }}</h3>
+              <p *ngIf="h.description" class="rosas-hotel-desc">{{ h.description }}</p>
+
+              <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="vel-ed-perk-box">
+                <div class="vel-ed-perk-header">
+                  <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+                  <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+                </div>
+                <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.96rem;">{{ h.agreementLabel }}</div>
+                <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
+                <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
               </div>
-              <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Google Maps</a>
-                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Waze</a>
-                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem;text-decoration:underline;color:inherit;">Sitio oficial</a>
+
+              <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion">
+                <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                <div class="vel-ed-accordion-body">
+                  <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+                    <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+                    <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+                    <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+                  </div>
+                  <div *ngIf="h.services?.length" class="vel-ed-services">
+                    <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+                  </div>
+                  <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+                </div>
+              </details>
+
+              <div class="vel-ev-hotel-actions" *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl || h.url">
+                <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-rose rosas-btn-sm"><span>Reservar</span></a>
+                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-outline rosas-btn-sm"><span>Google Maps</span></a>
+                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-outline rosas-btn-sm"><span>Waze</span></a>
+                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-outline rosas-btn-sm"><span>Sitio Oficial</span></a>
               </div>
             </div>
-            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="rosas-btn rosas-btn-rose rosas-btn-sm">
-              <span>Reservar</span>
-            </a>
           </article>
         </div>
       </div>
@@ -490,6 +592,8 @@
 
     <!-- 14. GALERÍA DE FOTOS -->
     <section *ngIf="isSectionActive('gallery') && invitation?.content?.gallery?.length" class="rosas-section" data-section-key="gallery">
+      <img src="assets/boda-rosas/rose-side-1.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-edge">
+      <img src="assets/boda-rosas/rose-side-5.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-floating">
       <div class="rosas-container">
         <div class="rosas-section-header" data-aos="fade-up">
           <span class="section-tag">Galería</span>
@@ -544,37 +648,44 @@
 
     <!-- B. Muro de Dedicatorias -->
     <section *ngIf="isSectionActive('dedications')" class="rosas-section" data-section-key="dedications">
+      <img src="assets/boda-rosas/rose-side-3.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-floating">
+      <img src="assets/boda-rosas/rose-side-4.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-floating flip-x">
       <div class="rosas-container">
-        <div class="rosas-interactive-card" data-aos="fade-up">
-          <span class="section-tag">Libro de Deseos</span>
-          <h2 class="section-title">Dedicatorias de Amor</h2>
-          <div class="rosas-flourish-sep">
-            <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
-          </div>
+        <div class="rosas-interactive-card rosas-orn-card" data-aos="fade-up">
+          <img src="assets/boda-rosas/floral-corner.png" alt="" aria-hidden="true" class="rosas-corner-orn top-left">
+          <img src="assets/boda-rosas/rose-card-corner-alt.png" alt="" aria-hidden="true" class="rosas-corner-orn bottom-right">
+          <div class="rosas-card-inner">
+            <img src="assets/boda-rosas/rose-card-bouquet.png" alt="" aria-hidden="true" class="rosas-card-crest">
+            <span class="section-tag">Libro de Deseos</span>
+            <h2 class="section-title">Dedicatorias de Amor</h2>
+            <div class="rosas-flourish-sep">
+              <img src="assets/boda-rosas/floral-divider.png" alt="Divisor" class="flourish-sep-img">
+            </div>
 
-          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
-<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="rosas-form mini">
-            <div class="form-row">
-              <div class="form-group">
-                <label>Tu Nombre *</label>
-                <input type="text" [(ngModel)]="dedication.publicName" name="dedName" required class="rosas-input" placeholder="Tu nombre...">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+            <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="rosas-form mini">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tu Nombre *</label>
+                  <input type="text" [(ngModel)]="dedication.publicName" name="dedName" required class="rosas-input" placeholder="Tu nombre...">
+                </div>
               </div>
-            </div>
-            <div class="form-group">
-              <label>Tus Deseos para los Novios *</label>
-              <textarea [(ngModel)]="dedication.message" name="dedMsg" rows="2" required class="rosas-textarea" placeholder="Escribe tus buenos deseos..."></textarea>
-            </div>
-            <button type="submit" class="rosas-btn rosas-btn-rose" [disabled]="sending">
-              <span>Publicar Deseo</span>
-            </button>
-            <p *ngIf="dedicationMessage" class="rosas-alert success">{{ dedicationMessage }}</p>
-          </form>
+              <div class="form-group">
+                <label>Tus Deseos para los Novios *</label>
+                <textarea [(ngModel)]="dedication.message" name="dedMsg" rows="2" required class="rosas-textarea" placeholder="Escribe tus buenos deseos..."></textarea>
+              </div>
+              <button type="submit" class="rosas-btn rosas-btn-rose" [disabled]="sending">
+                <span>Publicar Deseo</span>
+              </button>
+              <p *ngIf="dedicationMessage" class="rosas-alert success">{{ dedicationMessage }}</p>
+            </form>
 
-          <div *ngIf="dedications?.length" class="rosas-dedications-wall">
-            <article *ngFor="let item of dedications" class="dedication-card">
-              <p class="ded-body">“{{ item.message }}”</p>
-              <span class="ded-author">— {{ item.publicName }}</span>
-            </article>
+            <div *ngIf="dedications?.length" class="vel-ev-ded-wall">
+              <article *ngFor="let item of dedications" class="vel-ev-ded-card">
+                <p class="vel-ev-ded-quote">“{{ item.message }}”</p>
+                <span class="vel-ev-ded-author">— {{ item.publicName }}</span>
+              </article>
+            </div>
           </div>
         </div>
       </div>
@@ -582,6 +693,8 @@
 
     <!-- C. Peticiones Musicales al DJ -->
     <section *ngIf="isSectionActive('songRequests')" class="rosas-section" data-section-key="songRequests">
+      <img src="assets/boda-rosas/rose-side-1.png" alt="" aria-hidden="true" class="rosas-side-sprig side-left is-edge">
+      <img src="assets/boda-rosas/rose-side-2.png" alt="" aria-hidden="true" class="rosas-side-sprig side-right is-edge">
       <div class="rosas-container">
         <div class="rosas-interactive-card" data-aos="fade-up">
           <span class="section-tag">Pista de Baile</span>

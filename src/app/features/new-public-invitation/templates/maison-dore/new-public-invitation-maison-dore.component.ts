@@ -87,6 +87,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
   // Video envelope & opening flow
   envelopeStage: 'idle' | 'playing_envelope' | 'playing_intro' | 'fading' | 'opened' = 'idle';
+  desktopDoorsOpening = false;
   introOverlayVisible = true;
   introVideoStarted = false;
   heroTextVisible = false;
@@ -102,6 +103,13 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
   constructor(private ngZone: NgZone) {}
 
+  private setScrollLock(locked: boolean): void {
+    if (typeof document === 'undefined') return;
+    const val = locked ? 'hidden' : '';
+    document.body.style.overflow = val;
+    document.documentElement.style.overflow = val;
+  }
+
   ngOnInit(): void {
     this.updateHeadlineCouple();
     if (this.verifiedGuest) {
@@ -111,6 +119,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;
       if (this.verifiedGuest.email && !this.rsvp.email) this.rsvp.email = this.verifiedGuest.email;
     }
+    this.setScrollLock(this.introOverlayVisible);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -124,6 +133,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
       this.envelopeStage = 'opened';
       this.introOverlayVisible = false;
       this.heroTextVisible = true;
+      this.setScrollLock(false);
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;
       if (this.verifiedGuest.email && !this.rsvp.email) this.rsvp.email = this.verifiedGuest.email;
     }
@@ -145,6 +155,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   }
 
   ngOnDestroy(): void {
+    this.setScrollLock(false);
     this.timeUpdateListeners.forEach(cleanup => cleanup());
     this.timeUpdateListeners = [];
   }
@@ -186,13 +197,24 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   // ================= Envelope & Intro Video Handling =================
   startOpeningSequence(): void {
     if (this.envelopeStage !== 'idle') return;
-    this.envelopeStage = 'playing_envelope';
 
     // Emite inicio de música de fondo
     if (!this.isPlayingMusic) {
       this.musicOnOpening.emit();
     }
 
+    // En Web Escritorio (≥ 769px): apertura cinematográfica 16:9 con puertas francesas hacia la portada 16:9
+    if (typeof window !== 'undefined' && window.innerWidth >= 769) {
+      this.envelopeStage = 'playing_intro';
+      this.desktopDoorsOpening = true;
+      this.heroTextVisible = true;
+      setTimeout(() => {
+        this.finishOpening();
+      }, 1150);
+      return;
+    }
+
+    this.envelopeStage = 'playing_envelope';
     const envVid = this.envelopeVideoRef?.nativeElement;
     if (envVid) {
       envVid.currentTime = 0;
@@ -232,12 +254,13 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   finishOpening(): void {
     this.envelopeStage = 'opened';
     this.heroTextVisible = true;
+    this.setScrollLock(false);
     setTimeout(() => {
       this.introOverlayVisible = false;
       try {
         AOS.refresh();
       } catch (e) {}
-    }, 600);
+    }, 850);
   }
 
   skipIntro(): void {
@@ -257,6 +280,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   }
 
   get guestQrUrl(): string {
+    if (!this.isGuestConfirmed || !this.planAllowsPassQr) return '';
     const value = this.verifiedGuest?.checkInCode || (this.verifiedGuest as any)?.qrCode || '';
     return value ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(value)}` : '';
   }
@@ -396,4 +420,16 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
     const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
     window.open(url, '_blank');
   }
+
+  get isGuestConfirmed(): boolean {
+    const s = (this.verifiedGuest as any)?.rsvpStatus || (this.verifiedGuest as any)?.status;
+    return s === 'confirmed';
+  }
+
+  get planAllowsPassQr(): boolean {
+    const pf = (this.invitation as any)?.planFeatures;
+    if (!pf) return true;
+    return Boolean(pf.qrCheckIn || pf.vipPasses);
+  }
+
 }

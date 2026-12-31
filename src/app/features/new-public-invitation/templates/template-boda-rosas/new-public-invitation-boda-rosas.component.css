@@ -288,7 +288,8 @@
 /* 4. HERO SECTION FLORAL */
 .rosas-hero-section {
   position: relative;
-  min-height: 88vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -308,13 +309,22 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.28;
+  object-position: center;
+  opacity: 1;
+}
+
+.rosas-hero-desktop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.02);
 }
 
 .rosas-hero-backdrop {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, rgba(250, 245, 245, 0.75) 0%, rgba(250, 245, 245, 0.95) 100%);
+  background: rgba(250, 245, 245, 0.12);
 }
 
 .rosas-hero-content {
@@ -404,6 +414,28 @@
   box-shadow: 0 10px 30px rgba(212, 122, 131, 0.1);
   border: 1px solid #faece9;
   margin-bottom: 35px;
+}
+
+.rosas-countdown-board.rosas-countdown-in-oval {
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 14px auto 0;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(212, 122, 131, 0.35);
+  box-shadow: 0 6px 18px rgba(212, 122, 131, 0.1);
+  max-width: 100%;
+}
+
+.rosas-countdown-board.rosas-countdown-in-oval .cd-val {
+  font-size: 22px;
+}
+
+.rosas-countdown-board.rosas-countdown-in-oval .cd-lbl {
+  font-size: 9px;
+}
+
+.rosas-countdown-board.rosas-countdown-in-oval .cd-sep {
+  font-size: 11px;
 }
 
 .cd-box {
@@ -1442,4 +1474,222 @@
   .flourish-left, .flourish-right {
     display: none;
   }
+}
+
+/* ==========================================================================
+   VEL-07 · ROSAS LATERALES EN SECCIONES Y ORNAMENTOS DE CARDS (#18 ROSAS)
+   ========================================================================== */
+.rosas-main-wrapper {
+  overflow-x: clip;
+}
+
+.rosas-section {
+  position: relative;
+  overflow: visible;
+}
+
+.rosas-container {
+  position: relative;
+  z-index: 2;
+}
+
+.rosas-side-sprig {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(120px, 15vw, 235px);
+  height: auto;
+  object-fit: contain;
+  opacity: 0.82;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.rosas-side-sprig.is-edge.side-left {
+  left: 0;
+}
+
+.rosas-side-sprig.is-edge.side-right {
+  right: 0;
+}
+
+.rosas-side-sprig.is-floating.side-left {
+  left: clamp(4px, 1.8vw, 28px);
+}
+
+.rosas-side-sprig.is-floating.side-right {
+  right: clamp(4px, 1.8vw, 28px);
+}
+
+.rosas-side-sprig.flip-x {
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.rosas-card-crest {
+  display: block;
+  height: 54px;
+  width: auto;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.rosas-orn-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.rosas-card-inner {
+  position: relative;
+  z-index: 3;
+}
+
+.rosas-corner-orn {
+  position: absolute;
+  width: 112px;
+  height: auto;
+  opacity: 0.56;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.rosas-corner-orn.top-left {
+  top: 2px;
+  left: 2px;
+}
+
+.rosas-corner-orn.top-right {
+  top: 2px;
+  right: 2px;
+  transform: scaleX(-1);
+}
+
+.rosas-corner-orn.bottom-left {
+  bottom: 2px;
+  left: 2px;
+  transform: scaleY(-1);
+}
+
+.rosas-corner-orn.bottom-right {
+  bottom: 2px;
+  right: 2px;
+  transform: scale(-1, -1);
+}
+
+.rosas-lodging-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.rosas-hotel-desc {
+  font-size: 14px;
+  color: #7d6166;
+  margin: 6px 0 12px;
+  line-height: 1.55;
+}
+
+.rosas-loc-card .vel-ev-loc-actions,
+.rosas-lodging-card .vel-ev-hotel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.rosas-lodging-card.vel-ev-hotel-card .vel-ev-hotel-actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 768px) {
+  .rosas-side-sprig {
+    width: clamp(72px, 21vw, 115px);
+    opacity: 0.62;
+  }
+  .rosas-side-sprig.is-edge.side-left {
+    left: 0;
+  }
+  .rosas-side-sprig.is-edge.side-right {
+    right: 0;
+  }
+  .rosas-side-sprig.is-floating.side-left {
+    left: -10px;
+  }
+  .rosas-side-sprig.is-floating.side-right {
+    right: -10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rosas-corner-orn {
+    width: 68px;
+    opacity: 0.4;
+  }
+  .rosas-card-crest {
+    height: 44px;
+  }
+  .rosas-lodging-card.vel-ev-hotel-card .vel-ev-hotel-actions {
+    justify-content: center;
+  }
+}
+
+/* Armonización de acentos editoriales al rosa de los botones (#d47a83 / #c56872) */
+.rosas-main-wrapper .vel-ev-loc-passport {
+  border-left-color: #d47a83 !important;
+}
+
+.rosas-main-wrapper .vel-ed-opt-card {
+  border-top-color: #d47a83 !important;
+  border-color: rgba(212, 122, 131, 0.25) !important;
+  border-top-width: 2px !important;
+  background: #fff9fa !important;
+}
+
+.rosas-main-wrapper .vel-ed-opt-eyebrow,
+.rosas-main-wrapper .vel-ed-detail-label,
+.rosas-main-wrapper .vel-ed-detail-link {
+  color: #c56872 !important;
+}
+
+.rosas-main-wrapper .vel-ed-schedule-pill,
+.rosas-main-wrapper .vel-ed-service-chip,
+.rosas-main-wrapper .vel-ed-price-pill,
+.rosas-main-wrapper .vel-ed-code-pill {
+  background: #faece9 !important;
+  border-color: rgba(212, 122, 131, 0.35) !important;
+  color: #8f3f49 !important;
+}
+
+.rosas-main-wrapper .vel-ed-accordion {
+  background: #fff7f8 !important;
+  border-color: rgba(212, 122, 131, 0.28) !important;
+}
+
+.rosas-main-wrapper .vel-ed-accordion-summary {
+  color: #7d3a43 !important;
+}
+
+.rosas-main-wrapper .vel-ed-perk-box {
+  background: linear-gradient(135deg, #fff7f8 0%, #faece9 100%) !important;
+  border-color: rgba(212, 122, 131, 0.35) !important;
+  border-left-color: #d47a83 !important;
+}
+
+.rosas-main-wrapper .vel-ev-ded-card {
+  background: #fff9fa !important;
+  border-color: rgba(212, 122, 131, 0.24) !important;
+  border-top-color: #d47a83 !important;
+}
+
+.rosas-main-wrapper .vel-ev-ded-author {
+  color: #c56872 !important;
+}
+
+.rosas-main-wrapper .vel-ev-qr-pedestal {
+  background: #fff9fa !important;
+  border-color: rgba(212, 122, 131, 0.3) !important;
 }

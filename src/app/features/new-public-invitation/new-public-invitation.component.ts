@@ -108,6 +108,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   activityNotifications: GuestActivityNotification[] = [];
   private guestSessionToken = '';
   private guestActivityTimer?: ReturnType<typeof setInterval>;
+  private rsvpHydratedFromActivity = false;
   companionNamesText = '';
   customAnswers: Record<string, string | boolean> = {};
   dedication = { publicName: '', message: '', type: 'dedication' };
@@ -1468,17 +1469,32 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     if (resolvedEmail) payload.email = resolvedEmail;
     this.api.submitRsvp(this.invitation.slug, payload, this.guestSessionToken).subscribe({
       next: (response: any) => {
-        this.success = response.updated ? '¡Tu respuesta fue actualizada con éxito!' : '¡Muchas gracias! Tu respuesta fue registrada.';
+        const rsvpDoc = response?.rsvp;
+        const guestDoc = response?.guest;
+        const nextStatus = guestDoc?.status || rsvpDoc?.response || payload.response || 'confirmed';
+        const pf = (this.invitation as any)?.planFeatures;
+        const canDownloadPass = nextStatus === 'confirmed' && (!pf || Boolean(pf.qrCheckIn || pf.vipPasses));
+        const baseMsg = response.updated
+          ? '¡Tu respuesta fue actualizada con éxito!'
+          : '¡Muchas gracias! Tu respuesta fue registrada.';
+        this.success = canDownloadPass
+          ? `${baseMsg} Ya puedes ver tu código QR y descargar tu pase de acceso en la parte superior.`
+          : baseMsg;
         if (!this.verifiedGuest) {
-          const rsvpDoc = response?.rsvp;
-          const guestDoc = response?.guest;
           this.verifiedGuest = guestDoc || {
             id: rsvpDoc?.guest || '',
             name: rsvpDoc?.name || payload.name || 'Invitado',
             email: rsvpDoc?.email || resolvedEmail || '',
             phone: rsvpDoc?.phoneE164 || cleanDigits || '',
-            status: rsvpDoc?.response || payload.response || 'confirmed'
+            status: nextStatus
           };
+        } else {
+          this.verifiedGuest = {
+            ...this.verifiedGuest,
+            ...(guestDoc || {}),
+            status: nextStatus,
+            rsvpStatus: nextStatus
+          } as any;
         }
         if (response?.guestSessionToken && this.invitation?.slug) {
           this.guestSessionToken = response.guestSessionToken;
@@ -1681,6 +1697,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     this.declineConfirmed = false;
     this.companionNamesText = '';
     this.customAnswers = {};
+    this.rsvpHydratedFromActivity = false;
     this.rsvp = { name: '', email: '', response: 'confirmed' as RsvpResponse, companions: 0, dietaryRestrictions: '', mealPreference: '', menuSelection: '', message: '', phoneCountryCode: '+52', phoneNationalNumber: '' };
     if (wasRestricted) {
       this.invitation = undefined;
@@ -1838,8 +1855,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   get currentAccessBackdropPatternStyle(): Record<string, string> {
-    const preset = this.currentAccessPreset;
     const enh = this.currentAccessEnhancement;
+    if (enh.bgImageUrl) {
+      return { 'background-image': 'none', 'opacity': '0' };
+    }
     const accent = this.accessAccentColor;
     return {
       'background-image': getBackdropPatternDataUri(enh.backdropPattern, accent)
@@ -1878,13 +1897,15 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   getAccessGateBackgroundStyle(): Record<string, string> {
     const acc = this.effectiveAccessDesign;
     const preset = this.currentAccessPreset;
+    const enh = this.currentAccessEnhancement;
 
     if (acc?.backgroundType === 'image' && (acc.backgroundImageUrl || this.accessGateData?.coverImageUrl)) {
       const url = acc.backgroundImageUrl || this.accessGateData?.coverImageUrl;
       return {
         'background-image': `url("${url}")`,
         'background-size': 'cover',
-        'background-position': 'center center'
+        'background-position': 'center center',
+        'background-repeat': 'no-repeat'
       };
     }
     if (acc?.backgroundType === 'gradient' && acc.backgroundGradient) {
@@ -1897,11 +1918,30 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         'background-color': acc.backgroundColor
       };
     }
+    if (enh.bgImageUrl) {
+      if (enh.bgImageMode === 'tile') {
+        return {
+          'background-color': preset.theme.backgroundColor,
+          'background-image': `url("${enh.bgImageUrl}")`,
+          'background-repeat': 'repeat',
+          'background-size': enh.bgTileSize || '180px 180px',
+          'background-position': 'center top'
+        };
+      }
+      return {
+        'background-color': preset.theme.backgroundColor,
+        'background-image': `url("${enh.bgImageUrl}")`,
+        'background-size': 'cover',
+        'background-position': 'center center',
+        'background-repeat': 'no-repeat'
+      };
+    }
     if (preset.theme.backgroundType === 'image' && preset.theme.backgroundImageUrl && !acc?.backgroundGradient) {
       return {
         'background-image': `url("${preset.theme.backgroundImageUrl}")`,
         'background-size': 'cover',
-        'background-position': 'center center'
+        'background-position': 'center center',
+        'background-repeat': 'no-repeat'
       };
     }
     if (preset.theme.backgroundGradient) {
@@ -1922,10 +1962,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   getAccessGateOverlayStyle(): string {
     const acc = this.effectiveAccessDesign;
     const preset = this.currentAccessPreset;
+    const enh = this.currentAccessEnhancement;
     if (acc && acc.backgroundOverlayOpacity !== undefined && acc.backgroundOverlayOpacity !== null) {
       const raw = Number(acc.backgroundOverlayOpacity);
       const opacity = Math.max(0, Math.min(1, raw > 1 ? raw / 100 : raw));
       return opacity > 0 ? `rgba(0, 0, 0, ${opacity})` : 'transparent';
+    }
+    if (enh.bgOverlayGradient) {
+      return enh.bgOverlayGradient;
     }
     const isImage = acc?.backgroundType === 'image' || (preset.theme.backgroundType === 'image' && !acc?.backgroundGradient);
     if (isImage) {
@@ -2296,8 +2340,12 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         this.guestActivity = activity;
         this.verifiedGuest = activity.guest;
         this.applyVerifiedGuestToRsvp(activity.guest);
+        if (activity.rsvp && !this.rsvpHydratedFromActivity) {
+          this.applyGuestRsvpToForm(activity.rsvp);
+        }
         this.guestSubmittedSongsCount = activity.songRequests.length;
         this.guestActivityLoading = false;
+        this.cdr?.markForCheck();
         if (hadActivity && newestNotice) this.showToast(newestNotice.title);
       },
       error: (error) => {
@@ -3127,6 +3175,41 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     const max = this.maxCompanions;
     if (max !== null && max !== undefined && Number(this.rsvp.companions || 0) > max) {
       this.rsvp.companions = Math.max(0, max);
+    }
+  }
+
+  private applyGuestRsvpToForm(prevRsvp: any): void {
+    if (!prevRsvp) return;
+    this.rsvpHydratedFromActivity = true;
+    if (prevRsvp.response) {
+      this.rsvp.response = prevRsvp.response;
+    }
+    if (typeof prevRsvp.companions === 'number') {
+      this.rsvp.companions = prevRsvp.companions;
+    }
+    if (Array.isArray(prevRsvp.companionNames) && prevRsvp.companionNames.length) {
+      this.companionNamesText = prevRsvp.companionNames.join('\n');
+    }
+    if (typeof prevRsvp.mealPreference === 'string') {
+      this.rsvp.mealPreference = prevRsvp.mealPreference;
+    }
+    if (typeof prevRsvp.dietaryRestrictions === 'string') {
+      this.rsvp.dietaryRestrictions = prevRsvp.dietaryRestrictions;
+    }
+    if (typeof prevRsvp.menuSelection === 'string') {
+      this.rsvp.menuSelection = prevRsvp.menuSelection;
+    }
+    if (typeof prevRsvp.message === 'string') {
+      this.rsvp.message = prevRsvp.message;
+    }
+    if (Array.isArray(prevRsvp.customAnswers) && prevRsvp.customAnswers.length) {
+      const nextAnswers: Record<string, string | boolean> = { ...this.customAnswers };
+      for (const item of prevRsvp.customAnswers) {
+        if (item?.key && item.value !== undefined && item.value !== null) {
+          nextAnswers[item.key] = item.value;
+        }
+      }
+      this.customAnswers = nextAnswers;
     }
   }
 

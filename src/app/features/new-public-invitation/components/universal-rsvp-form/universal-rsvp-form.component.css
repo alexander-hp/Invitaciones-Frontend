@@ -84,6 +84,11 @@
 }
 
 .ursvp-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -92,6 +97,7 @@
 }
 
 .ursvp-req {
+  display: inline;
   color: #c2410c;
 }
 

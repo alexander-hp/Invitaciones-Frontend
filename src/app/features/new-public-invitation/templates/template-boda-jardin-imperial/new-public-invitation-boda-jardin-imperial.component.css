@@ -1648,3 +1648,412 @@
     right: 14px;
   }
 }
+
+/* --- EDITORIAL DETAIL GRIDS (SEDES, VESTIMENTA, HOSPEDAJE) --- */
+.ji-venue-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.ji-schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ji-celadon);
+  color: var(--ji-cypress);
+  border: 1px solid rgba(29, 53, 40, 0.16);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.ji-detail-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  text-align: left;
+}
+
+.ji-accordion {
+  width: 100%;
+  margin: 14px 0 8px;
+  border: 1px solid var(--ji-border);
+  border-radius: 16px;
+  background: var(--ji-paper);
+  overflow: hidden;
+  text-align: left;
+}
+
+.ji-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-family: var(--ji-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ji-cypress);
+  background: rgba(235, 240, 235, 0.48);
+  user-select: none;
+}
+
+.ji-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ji-accordion-chevron {
+  transition: transform 0.22s ease;
+  color: var(--ji-gold);
+  font-size: 1rem;
+}
+
+.ji-accordion[open] .ji-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.ji-accordion-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--ji-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ji-detail-tile {
+  background: var(--ji-alabaster);
+  border: 1px solid var(--ji-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ji-detail-tile-wide {
+  grid-column: 1 / -1;
+}
+
+.ji-detail-label {
+  font-family: var(--ji-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ji-gold);
+  text-transform: uppercase;
+}
+
+.ji-detail-value {
+  font-family: var(--ji-sans);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ji-ink);
+  word-break: break-word;
+}
+
+.ji-detail-link {
+  color: var(--ji-cypress);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.ji-editorial-note {
+  margin: 14px auto 16px;
+  padding: 11px 16px;
+  border-left: 2.5px solid var(--ji-gold);
+  background: rgba(182, 139, 58, 0.07);
+  border-radius: 0 12px 12px 0;
+  font-family: var(--ji-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: var(--ji-cypress);
+  text-align: left;
+}
+
+/* Dress Code editorial styling */
+.ji-dress-editorial-lead {
+  font-family: var(--ji-serif);
+  font-style: italic;
+  font-size: 1.24rem;
+  line-height: 1.55;
+  color: var(--ji-cypress);
+  max-width: 580px;
+  margin: 18px auto 22px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--ji-border);
+  border-bottom: 1px solid var(--ji-border);
+  text-align: center;
+}
+
+.ji-dress-split {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.ji-dress-split.has-photo {
+  grid-template-columns: minmax(220px, 310px) 1fr;
+  align-items: stretch;
+}
+
+.ji-dress-moodboard-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 10px;
+  background: var(--ji-paper);
+  border: 1px solid var(--ji-border);
+  border-radius: 20px;
+  box-shadow: 0 14px 32px rgba(19, 36, 27, 0.1);
+}
+
+.ji-dress-moodboard-img {
+  width: 100%;
+  max-height: 320px;
+  border-radius: 14px;
+  object-fit: contain; width: auto; max-width: 100%; height: auto; max-height: 400px; background: transparent;
+  cursor: pointer;
+  display: block;
+}
+
+.ji-dress-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-content: center;
+  text-align: left;
+}
+
+.ji-dress-split:not(.has-photo) .ji-dress-options-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.ji-dress-opt-card {
+  position: relative;
+  background: var(--ji-alabaster);
+  border: 1px solid var(--ji-border);
+  border-top: 3px solid var(--ji-cypress);
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 8px 22px rgba(19, 36, 27, 0.06);
+}
+
+.ji-dress-opt-eyebrow {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ji-gold);
+  margin-bottom: 6px;
+}
+
+.ji-dress-opt-title {
+  font-family: var(--ji-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ji-cypress);
+  margin: 0 0 8px;
+}
+
+.ji-dress-opt-desc {
+  font-family: var(--ji-sans);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ji-muted);
+  margin: 0;
+}
+
+/* Lodging editorial styling */
+.ji-hotel-card-editorial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.ji-hotel-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.ji-hotel-split.has-photo {
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  align-items: stretch;
+}
+
+.ji-hotel-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+
+.ji-hotel-actions-left {
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.ji-hotel-photo-wrap {
+  position: relative;
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--ji-border);
+  cursor: pointer;
+  min-height: 210px;
+}
+
+.ji-hotel-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.ji-hotel-photo-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(19, 36, 27, 0.86);
+  color: var(--ji-gold-light);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  backdrop-filter: blur(6px);
+}
+
+.ji-hotel-perk-box {
+  margin: 10px 0 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(235, 240, 235, 0.72), rgba(247, 243, 235, 0.95));
+  border: 1px dashed var(--ji-gold);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ji-hotel-perk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ji-hotel-price-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ji-cypress);
+  color: var(--ji-paper);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.ji-hotel-perk-title {
+  font-family: var(--ji-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--ji-cypress);
+}
+
+.ji-hotel-perk-desc {
+  font-size: 0.85rem;
+  color: var(--ji-muted);
+}
+
+.ji-hotel-code-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--ji-ink);
+  margin-top: 2px;
+}
+
+.ji-hotel-code-pill {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--ji-paper);
+  border: 1px solid var(--ji-gold);
+  color: var(--ji-cypress);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+
+.ji-hotel-services-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.ji-service-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--ji-celadon);
+  color: var(--ji-cypress);
+  border: 1px solid rgba(29, 53, 40, 0.16);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .ji-dress-split.has-photo,
+  .ji-hotel-split.has-photo,
+  .ji-detail-grid,
+  .ji-locations-grid,
+  .ji-lodging-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ji-hotel-card,
+  .ji-venue-card,
+  .ji-editorial-sheet,
+  .ji-hotel-split,
+  .ji-hotel-main-col,
+  .ji-hotel-photo-wrap,
+  .ji-dress-split,
+  .ji-dress-moodboard-frame,
+  .ji-accordion {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ji-hotel-card {
+    padding: 20px 14px;
+    overflow: hidden;
+  }
+
+  .ji-hotel-actions-left {
+    justify-content: center;
+  }
+}

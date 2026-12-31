@@ -242,8 +242,16 @@
 <ng-template #accessGateTpl>
   <div class="nw-pub-access-gate-viewport"
   [class.nw-in-preview-device]="showPreviewDeviceToolbar"
+  [class.nw-access-viewport-dark]="currentAccessEnhancement.isDark"
+  [attr.data-layout]="currentAccessEnhancement.layoutVariant"
+  [attr.data-template]="currentAccessPreset.templateId"
+  [attr.data-view]="accessGateView"
   [ngStyle]="getAccessGateBackgroundStyle()"
   [style.--access-accent]="accessAccentColor"
+  [style.--access-primary]="currentAccessPreset.theme.primaryColor"
+  [style.--access-text]="accessTextColor"
+  [style.--access-btn-bg]="currentAccessPreset.theme.buttonBgColor"
+  [style.--access-btn-color]="currentAccessPreset.theme.buttonTextColor"
   [style.--access-focus-border]="currentAccessPreset.theme.inputFocusBorderColor"
   [style.--access-input-bg]="currentAccessPreset.theme.inputBgColor"
   [style.--access-input-color]="currentAccessPreset.theme.inputTextColor"
@@ -252,6 +260,16 @@
   <div class="nw-pub-access-pattern-layer" [ngStyle]="currentAccessBackdropPatternStyle"></div>
   <div class="nw-pub-access-ambient-orb nw-orb-primary" [ngStyle]="currentAccessAmbientOrbStyle"></div>
   <div class="nw-pub-access-ambient-orb nw-orb-secondary" [ngStyle]="currentAccessSecondaryOrbStyle"></div>
+
+  <!-- ASSETS LATERALES REALES DE LA PLANTILLA (TELONES, FLORES, RAMAS, ROSAS) -->
+  <img *ngIf="currentAccessEnhancement.sideLeftAssetUrl"
+    [src]="currentAccessEnhancement.sideLeftAssetUrl"
+    alt="" aria-hidden="true"
+    class="nw-access-side-asset nw-access-side-left">
+  <img *ngIf="currentAccessEnhancement.sideRightAssetUrl"
+    [src]="currentAccessEnhancement.sideRightAssetUrl"
+    alt="" aria-hidden="true"
+    class="nw-access-side-asset nw-access-side-right">
 
   <!-- ATMOSPHERIC SPECIAL EFFECTS -->
   <div *ngIf="currentAccessSpecialEffect === 'petals'" class="nw-access-effect-container">
@@ -376,11 +394,35 @@
   </div>
 
   <!-- TARJETA BESPOKE SEGÚN LA PLANTILLA ACTIVA -->
-  <div *ngIf="!hasAccessLayers()" class="nw-pub-access-gate-card-wrap">
+  <div *ngIf="!hasAccessLayers()" class="nw-pub-access-gate-card-wrap"
+    [attr.data-layout]="currentAccessEnhancement.layoutVariant"
+    [attr.data-view]="accessGateView">
+
+    <!-- TARJETAS DE FONDO PARA SILUETA STACKED-DECK (boda-cards-lateral) -->
+    <div *ngIf="currentAccessEnhancement.layoutVariant === 'stacked-deck'" class="nw-deck-back-card nw-deck-back-2" aria-hidden="true"></div>
+    <div *ngIf="currentAccessEnhancement.layoutVariant === 'stacked-deck'" class="nw-deck-back-card nw-deck-back-1" aria-hidden="true"></div>
+
     <div class="nw-pub-access-gate-card"
       [ngStyle]="getAccessGateCardStyle()"
       [attr.data-frame]="currentAccessEnhancement.frameVariant"
+      [attr.data-layout]="currentAccessEnhancement.layoutVariant"
+      [attr.data-template]="currentAccessPreset.templateId"
       [class.nw-access-dark]="currentAccessEnhancement.isDark">
+
+      <!-- BARRA SUPERIOR DE HISTORIA (boda-mobile-first) -->
+      <div *ngIf="currentAccessEnhancement.layoutVariant === 'story-card'" class="nw-story-progress-bar" aria-hidden="true">
+        <span class="nw-story-seg is-active"></span>
+        <span class="nw-story-seg"></span>
+        <span class="nw-story-seg"></span>
+      </div>
+
+      <!-- CINTA FESTIVA SUPERIOR + MUESCAS DE BOLETO (template-cumpleanos) -->
+      <div *ngIf="currentAccessEnhancement.layoutVariant === 'festive-pass'" class="nw-festive-top-ribbon" aria-hidden="true"></div>
+      <div *ngIf="currentAccessEnhancement.layoutVariant === 'festive-pass'" class="nw-ticket-notch nw-ticket-notch-l" aria-hidden="true"></div>
+      <div *ngIf="currentAccessEnhancement.layoutVariant === 'festive-pass'" class="nw-ticket-notch nw-ticket-notch-r" aria-hidden="true"></div>
+
+      <!-- BARRA ARQUITECTÓNICA SUPERIOR (template-otro) -->
+      <div *ngIf="currentAccessEnhancement.layoutVariant === 'modern-minimal-pass'" class="nw-minimal-top-bar" aria-hidden="true"></div>
 
       <!-- MARCO INTERIOR DE ALTA PAPELERÍA -->
       <div class="nw-pub-access-inner-frame"
@@ -389,19 +431,46 @@
       <!-- ARTE DECORATIVO SUPERIOR (SOLAPA DE SOBRE, CORTINAJE, ARCO REAL, GUIRNALDA, ACUARELA) -->
       <div class="nw-pub-access-top-art" [innerHTML]="currentAccessTopArtSafe"></div>
 
-      <!-- 4 ESQUINEROS ORNAMENTALES SVG BESPOKE -->
-      <div class="nw-access-corner nw-access-corner-tl" [innerHTML]="currentAccessCornerSafe"></div>
-      <div class="nw-access-corner nw-access-corner-tr" [innerHTML]="currentAccessCornerSafe"></div>
-      <div class="nw-access-corner nw-access-corner-bl" [innerHTML]="currentAccessCornerSafe"></div>
-      <div class="nw-access-corner nw-access-corner-br" [innerHTML]="currentAccessCornerSafe"></div>
+      <!-- 4 ESQUINEROS ORNAMENTALES: ASSET REAL DE PLANTILLA O SVG BESPOKE -->
+      <ng-container *ngIf="currentAccessEnhancement.cornerAssetUrl; else svgCornersTpl">
+        <img [src]="currentAccessEnhancement.cornerAssetUrl" alt="" aria-hidden="true" class="nw-access-corner-img nw-access-corner-tl">
+        <img [src]="currentAccessEnhancement.cornerAssetUrl" alt="" aria-hidden="true" class="nw-access-corner-img nw-access-corner-tr">
+        <img [src]="currentAccessEnhancement.cornerAssetUrl" alt="" aria-hidden="true" class="nw-access-corner-img nw-access-corner-bl">
+        <img [src]="currentAccessEnhancement.cornerAssetUrl" alt="" aria-hidden="true" class="nw-access-corner-img nw-access-corner-br">
+      </ng-container>
+      <ng-template #svgCornersTpl>
+        <div class="nw-access-corner nw-access-corner-tl" [innerHTML]="currentAccessCornerSafe"></div>
+        <div class="nw-access-corner nw-access-corner-tr" [innerHTML]="currentAccessCornerSafe"></div>
+        <div class="nw-access-corner nw-access-corner-bl" [innerHTML]="currentAccessCornerSafe"></div>
+        <div class="nw-access-corner nw-access-corner-br" [innerHTML]="currentAccessCornerSafe"></div>
+      </ng-template>
 
       <!-- CONTENIDO PRINCIPAL DE LA TARJETA -->
       <div class="nw-pub-access-card-content">
-        <!-- MEDALLÓN / CREST / EMBLEMA SVG BESPOKE CON HALO LUMÍNICO -->
-        <div class="nw-pub-access-crest-halo"
-          [style.box-shadow]="'0 0 28px ' + currentAccessEnhancement.ambientGlowColor">
-          <div class="nw-pub-access-crest-wrap" [innerHTML]="currentAccessCrestSafe"></div>
+
+        <!-- MASTHEAD EDITORIAL (REVISTA / MONOGRAFÍA / DECK / TEATRO / DIPLOMA / PASS) -->
+        <div *ngIf="currentAccessEnhancement.mastheadLeft || currentAccessEnhancement.mastheadRight"
+          class="nw-access-masthead"
+          [style.color]="accessAccentColor"
+          [style.border-color]="accessBorderColor"
+          [style.font-family]="getAccessGateBodyFont()">
+          <span>{{ currentAccessEnhancement.mastheadLeft }}</span>
+          <span class="nw-masthead-dot" [style.background]="accessAccentColor"></span>
+          <span>{{ currentAccessEnhancement.mastheadRight }}</span>
         </div>
+
+        <!-- EMBLEMA SUPERIOR: ASSET REAL DE PLANTILLA O MEDALLÓN SVG BESPOKE -->
+        <div *ngIf="currentAccessEnhancement.topAssetUrl; else svgCrestTpl"
+          class="nw-access-top-asset-wrap"
+          [attr.data-style]="currentAccessEnhancement.topAssetStyle || 'medallion'">
+          <img [src]="currentAccessEnhancement.topAssetUrl" alt="" aria-hidden="true" class="nw-access-top-asset-img">
+        </div>
+        <ng-template #svgCrestTpl>
+          <div class="nw-pub-access-crest-halo"
+            [style.box-shadow]="'0 0 28px ' + currentAccessEnhancement.ambientGlowColor">
+            <div class="nw-pub-access-crest-wrap" [innerHTML]="currentAccessCrestSafe"></div>
+          </div>
+        </ng-template>
 
         <!-- INSIGNIA / BADGE -->
         <div *ngIf="accessShowBadge" class="nw-pub-access-badge"
@@ -415,7 +484,31 @@
           <img [src]="accessLogoUrl" alt="Logo del evento">
         </div>
 
-        <!-- VISTA 1: VALIDACIÓN NORMAL (CORREO/TELÉFONO + NIP) -->
+        <!-- FLOURISH CALIGRÁFICO DE LA PLANTILLA -->
+        <div *ngIf="currentAccessEnhancement.scriptAccentText"
+          class="nw-access-script-flourish"
+          [style.font-family]="currentAccessEnhancement.scriptFont"
+          [style.color]="accessAccentColor">
+          {{ currentAccessEnhancement.scriptAccentText }}
+        </div>
+
+        <!-- SELECTOR DE MODO (LISTA CERRADA / AUTO-ACCESO) CUANDO AUTORREGISTRO ESTÁ ACTIVO -->
+        <div *ngIf="accessAllowSelfRegistration" class="nw-access-mode-tabs"
+          [style.border-color]="accessBorderColor"
+          [style.font-family]="getAccessGateBodyFont()">
+          <button type="button" class="nw-access-mode-tab"
+            [class.is-active]="accessGateView === 'login'"
+            (click)="toggleAccessGateView('login')">
+            Lista cerrada
+          </button>
+          <button type="button" class="nw-access-mode-tab"
+            [class.is-active]="accessGateView === 'register'"
+            (click)="toggleAccessGateView('register')">
+            Solicitar acceso
+          </button>
+        </div>
+
+        <!-- VISTA 1: VALIDACIÓN NORMAL (LISTA CERRADA: CORREO/TELÉFONO + NIP) -->
         <ng-container *ngIf="accessGateView === 'login'">
           <h2 class="nw-pub-access-title" [style.font-family]="getAccessGateHeadingFont()"
             [style.color]="accessTextColor">
@@ -426,8 +519,13 @@
             {{ getAccessGateSubtitle() }}
           </p>
 
-          <!-- DIVISOR ORNAMENTAL SVG -->
-          <div class="nw-pub-access-divider" [innerHTML]="currentAccessDividerSafe"></div>
+          <!-- DIVISOR ORNAMENTAL: ASSET REAL O SVG -->
+          <div *ngIf="currentAccessEnhancement.dividerAssetUrl; else svgDividerLoginTpl" class="nw-access-divider-img-wrap">
+            <img [src]="currentAccessEnhancement.dividerAssetUrl" alt="" aria-hidden="true" class="nw-access-divider-img">
+          </div>
+          <ng-template #svgDividerLoginTpl>
+            <div class="nw-pub-access-divider" [innerHTML]="currentAccessDividerSafe"></div>
+          </ng-template>
 
           <form (ngSubmit)="checkGuestAccess()" class="nw-pub-access-form">
             <label for="guest-access-contact" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
@@ -478,7 +576,7 @@
           </form>
 
           <!-- ENLACE A AUTO-REGISTRO SI ESTÁ HABILITADO -->
-          <div *ngIf="accessAllowSelfRegistration" style="margin-top: 16px; text-align: center;">
+          <div *ngIf="accessAllowSelfRegistration" style="margin-top: 14px; text-align: center;">
             <button type="button" class="nw-pub-access-link-btn" (click)="toggleAccessGateView('register')"
               [style.color]="accessAccentColor"
               [style.font-family]="getAccessGateBodyFont()">
@@ -487,7 +585,7 @@
           </div>
         </ng-container>
 
-        <!-- VISTA 2: AUTO-REGISTRO / SOLICITUD DE ACCESO -->
+        <!-- VISTA 2: AUTO-REGISTRO / AUTO-ACCESO -->
         <ng-container *ngIf="accessGateView === 'register'">
           <h2 class="nw-pub-access-title" [style.font-family]="getAccessGateHeadingFont()"
             [style.color]="accessTextColor">
@@ -498,51 +596,92 @@
             {{ getAccessGateSelfRegSubtitle() }}
           </p>
 
-          <!-- DIVISOR ORNAMENTAL SVG -->
-          <div class="nw-pub-access-divider" [innerHTML]="currentAccessDividerSafe"></div>
+          <!-- DIVISOR ORNAMENTAL: ASSET REAL O SVG -->
+          <div *ngIf="currentAccessEnhancement.dividerAssetUrl; else svgDividerRegTpl" class="nw-access-divider-img-wrap">
+            <img [src]="currentAccessEnhancement.dividerAssetUrl" alt="" aria-hidden="true" class="nw-access-divider-img">
+          </div>
+          <ng-template #svgDividerRegTpl>
+            <div class="nw-pub-access-divider" [innerHTML]="currentAccessDividerSafe"></div>
+          </ng-template>
 
           <form *ngIf="!selfRegSubmitted" (ngSubmit)="submitAccessSelfRegistration()" class="nw-pub-access-form">
             <label for="selfreg-name" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
               [style.color]="accessTextColor">
               Nombre completo *
             </label>
-            <input id="selfreg-name" name="name" type="text" [(ngModel)]="selfRegName" placeholder="Tu nombre y apellido"
-              [style.font-family]="getAccessGateBodyFont()" [ngStyle]="getAccessGateInputStyle()" required class="nw-pub-access-input">
+            <div class="nw-pub-access-input-wrap">
+              <span class="nw-pub-access-input-icon" [style.color]="accessAccentColor">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="10" cy="6.5" r="3.2"/>
+                  <path d="M4 16.5C4.8 13.5 7.2 12 10 12C12.8 12 15.2 13.5 16 16.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <input id="selfreg-name" name="name" type="text" [(ngModel)]="selfRegName" placeholder="Tu nombre y apellido"
+                [style.font-family]="getAccessGateBodyFont()" [ngStyle]="getAccessGateInputStyle()" required class="nw-pub-access-input nw-has-icon">
+            </div>
 
             <label for="selfreg-email" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
-              [style.color]="accessTextColor" style="margin-top: 10px;">
+              [style.color]="accessTextColor" style="margin-top: 8px;">
               Correo electrónico *
             </label>
-            <input id="selfreg-email" name="email" type="email" [(ngModel)]="selfRegEmail"
-              placeholder="tu-correo@ejemplo.com" [style.font-family]="getAccessGateBodyFont()"
-              [ngStyle]="getAccessGateInputStyle()" required
-              class="nw-pub-access-input">
+            <div class="nw-pub-access-input-wrap">
+              <span class="nw-pub-access-input-icon" [style.color]="accessAccentColor">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="2.5" y="4.5" width="15" height="11" rx="2"/>
+                  <path d="M3 5.5L10 10.5L17 5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <input id="selfreg-email" name="email" type="email" [(ngModel)]="selfRegEmail"
+                placeholder="tu-correo@ejemplo.com" [style.font-family]="getAccessGateBodyFont()"
+                [ngStyle]="getAccessGateInputStyle()" required
+                class="nw-pub-access-input nw-has-icon">
+            </div>
 
-            <label for="selfreg-phone" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
-              [style.color]="accessTextColor" style="margin-top: 10px;">
-              Teléfono / WhatsApp (opcional)
-            </label>
-            <input id="selfreg-phone" name="phone" type="tel" [(ngModel)]="selfRegPhone" placeholder="55 0000 0000"
-              [style.font-family]="getAccessGateBodyFont()" [ngStyle]="getAccessGateInputStyle()" class="nw-pub-access-input">
+            <div class="nw-access-reg-grid">
+              <div class="nw-access-reg-col">
+                <label for="selfreg-phone" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
+                  [style.color]="accessTextColor">
+                  Teléfono / WhatsApp
+                </label>
+                <div class="nw-pub-access-input-wrap">
+                  <span class="nw-pub-access-input-icon" [style.color]="accessAccentColor">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M5.5 3.5H8L9.2 6.8L7.4 8C8.3 9.8 9.8 11.3 11.6 12.2L12.8 10.4L16.1 11.6V14.1C16.1 15.2 15.2 16.1 14.1 16.1C8.3 15.8 3.8 11.3 3.5 5.5C3.5 4.4 4.4 3.5 5.5 3.5Z" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <input id="selfreg-phone" name="phone" type="tel" [(ngModel)]="selfRegPhone" placeholder="55 0000 0000"
+                    [style.font-family]="getAccessGateBodyFont()" [ngStyle]="getAccessGateInputStyle()" class="nw-pub-access-input nw-has-icon">
+                </div>
+              </div>
 
-            <label for="selfreg-companions" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
-              [style.color]="accessTextColor" style="margin-top: 10px;">
-              Pases solicitados
-            </label>
-            <select id="selfreg-companions" name="companions" [(ngModel)]="selfRegCompanions"
-              class="nw-pub-access-input nw-pub-access-select" [style.font-family]="getAccessGateBodyFont()"
-              [ngStyle]="getAccessGateInputStyle()">
-              <option *ngFor="let n of accessPassOptions" [ngValue]="n">{{n===1?'1 pase (solo yo)':n+' pases'}}</option>
-            </select>
+              <div class="nw-access-reg-col">
+                <label for="selfreg-companions" class="nw-pub-access-label" [style.font-family]="getAccessGateBodyFont()"
+                  [style.color]="accessTextColor">
+                  Pases solicitados
+                </label>
+                <div class="nw-pub-access-input-wrap">
+                  <span class="nw-pub-access-input-icon" [style.color]="accessAccentColor">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H15.5A1.5 1.5 0 0 1 17 7.5V9A1.5 1.5 0 0 0 17 12V13.5A1.5 1.5 0 0 1 15.5 15H4.5A1.5 1.5 0 0 1 3 13.5V12A1.5 1.5 0 0 0 3 9V7.5Z" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <select id="selfreg-companions" name="companions" [(ngModel)]="selfRegCompanions"
+                    class="nw-pub-access-input nw-pub-access-select nw-has-icon" [style.font-family]="getAccessGateBodyFont()"
+                    [ngStyle]="getAccessGateInputStyle()">
+                    <option *ngFor="let n of accessPassOptions" [ngValue]="n">{{n===1?'1 pase (solo yo)':n+' pases'}}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
 
             <button type="submit" class="nw-pub-access-submit-btn nw-pub-access-btn-sheen" [disabled]="selfRegSubmitting"
               [ngStyle]="getAccessGateButtonStyle()" [style.font-family]="getAccessGateBodyFont()"
-              style="margin-top: 14px;">
+              style="margin-top: 12px;">
               <span *ngIf="selfRegSubmitting" class="nw-pub-btn-spinner"></span>
               <span>{{ selfRegSubmitting ? 'Enviando solicitud...' : getAccessGateSelfRegButtonText() }}</span>
             </button>
 
-            <div style="margin-top: 16px; text-align: center;">
+            <div style="margin-top: 14px; text-align: center;">
               <button type="button" class="nw-pub-access-link-btn" (click)="toggleAccessGateView('login')"
                 [style.color]="accessAccentColor"
                 [style.font-family]="getAccessGateBodyFont()">
