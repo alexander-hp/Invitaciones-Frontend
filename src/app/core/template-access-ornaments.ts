@@ -42,7 +42,30 @@ export type AccessBackdropPattern =
   | 'watercolor-blue'
   | 'sunflower-field';
 
+export type AccessLayoutVariant =
+  | 'orangery-arch'
+  | 'rustic-wreath'
+  | 'editorial-monograph'
+  | 'story-card'
+  | 'magazine-masthead'
+  | 'stacked-deck'
+  | 'cinematic-aurora'
+  | 'parisian-couture'
+  | 'nuptial-envelope'
+  | 'quince-rose-arch'
+  | 'academic-diploma'
+  | 'festive-pass'
+  | 'celestial-arch'
+  | 'modern-minimal-pass'
+  | 'pearl-villa'
+  | 'opera-marquee'
+  | 'tuscan-villa'
+  | 'floral-garden'
+  | 'sapphire-watercolor'
+  | 'imperial-velvet';
+
 export interface TemplateAccessVisualEnhancement {
+  layoutVariant: AccessLayoutVariant;
   cornerStyle: AccessCornerStyle;
   frameVariant: AccessFrameVariant;
   dividerStyle: AccessDividerStyle;
@@ -51,10 +74,30 @@ export interface TemplateAccessVisualEnhancement {
   secondaryGlowColor: string;
   footerLabel: string;
   isDark: boolean;
+  /** Optional real template background image or repeating SVG pattern */
+  bgImageUrl?: string;
+  bgImageMode?: 'cover' | 'tile';
+  bgTileSize?: string;
+  /** Atmospheric overlay over the background image so card contrast is always crisp */
+  bgOverlayGradient?: string;
+  /** Optional real decorative assets framing the viewport or card */
+  sideLeftAssetUrl?: string;
+  sideRightAssetUrl?: string;
+  topAssetUrl?: string;
+  topAssetStyle?: 'medallion' | 'crown' | 'banner' | 'key';
+  cornerAssetUrl?: string;
+  dividerAssetUrl?: string;
+  /** Optional calligraphic / editorial flourish above the main title */
+  scriptAccentText?: string;
+  scriptFont?: string;
+  /** Optional top editorial masthead metadata (for magazine / monograph / deck / pass) */
+  mastheadLeft?: string;
+  mastheadRight?: string;
 }
 
 export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEnhancement> = {
   'envelope-cards': {
+    layoutVariant: 'nuptial-envelope',
     cornerStyle: 'laurel',
     frameVariant: 'envelope-flap',
     dividerStyle: 'diamond',
@@ -62,217 +105,351 @@ export const TEMPLATE_VISUAL_ENHANCEMENTS: Record<string, TemplateAccessVisualEn
     ambientGlowColor: 'rgba(197, 155, 108, 0.28)',
     secondaryGlowColor: 'rgba(180, 130, 80, 0.16)',
     footerLabel: 'SOBRE DIGITAL PRIVADO · EDICIÓN DE AUTOR',
-    isDark: false
+    isDark: false,
+    scriptAccentText: 'Invitación Especial',
+    scriptFont: "'Great Vibes', cursive"
   },
+  // #3 Clásica Editorial Vertical
   'classic-vertical': {
-    cornerStyle: 'laurel',
+    layoutVariant: 'editorial-monograph',
+    cornerStyle: 'minimal',
     frameVariant: 'editorial-border',
     dividerStyle: 'laurel',
     backdropPattern: 'marble',
-    ambientGlowColor: 'rgba(179, 142, 93, 0.24)',
-    secondaryGlowColor: 'rgba(220, 198, 162, 0.22)',
-    footerLabel: 'INVITACIÓN CLÁSICA · EDICIÓN IMPERIAL',
-    isDark: false
+    ambientGlowColor: 'rgba(197, 155, 108, 0.22)',
+    secondaryGlowColor: 'rgba(220, 198, 162, 0.18)',
+    footerLabel: 'ÉDITION CLASSIQUE · MONOGRAFÍA NUPCIAL',
+    isDark: false,
+    mastheadLeft: 'N° 01 · ÉDITION PRIVÉE',
+    mastheadRight: 'ACCÈS RÉSERVÉ'
   },
   'modern-minimal': {
+    layoutVariant: 'modern-minimal-pass',
     cornerStyle: 'artdeco',
     frameVariant: 'glass-aura',
     dividerStyle: 'diamond',
     backdropPattern: 'constellation',
-    ambientGlowColor: 'rgba(196, 165, 116, 0.28)',
+    ambientGlowColor: 'rgba(56, 189, 248, 0.24)',
     secondaryGlowColor: 'rgba(99, 102, 241, 0.16)',
     footerLabel: 'GALLERY EDITION · ACCESO PRIVADO',
-    isDark: true
+    isDark: true,
+    mastheadLeft: 'VIP PASS',
+    mastheadRight: 'PRIVATE ACCESS'
   },
+  // #4 Boda Mobile-First (Story Vertical — crema cálido #faf7f2 + champagne #c59b6c)
   'boda-mobile-first': {
-    cornerStyle: 'festive',
-    frameVariant: 'glass-aura',
+    layoutVariant: 'story-card',
+    cornerStyle: 'minimal',
+    frameVariant: 'double-hairline',
     dividerStyle: 'heart',
-    backdropPattern: 'botanical',
-    ambientGlowColor: 'rgba(219, 112, 147, 0.26)',
-    secondaryGlowColor: 'rgba(244, 180, 198, 0.22)',
-    footerLabel: 'NUESTRA HISTORIA · PASE PERSONAL',
-    isDark: false
+    backdropPattern: 'linen',
+    ambientGlowColor: 'rgba(197, 155, 108, 0.26)',
+    secondaryGlowColor: 'rgba(212, 175, 55, 0.16)',
+    footerLabel: 'STORY VERTICAL · PASE PERSONAL',
+    isDark: false,
+    scriptAccentText: 'Nuestra Historia',
+    scriptFont: "'Great Vibes', cursive"
   },
+  // #5 Boda Desktop-First (Revista Editorial — alabastro claro #fcfaf6 + tinta negra #1c1b1a + oro #a77c38)
   'boda-desktop-first': {
-    cornerStyle: 'artdeco',
+    layoutVariant: 'magazine-masthead',
+    cornerStyle: 'minimal',
     frameVariant: 'editorial-border',
     dividerStyle: 'diamond',
-    backdropPattern: 'marble',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.25)',
-    secondaryGlowColor: 'rgba(148, 163, 184, 0.14)',
-    footerLabel: 'ÉDITION PRIVÉE · BLACK TIE GALA',
-    isDark: true
+    backdropPattern: 'linen',
+    ambientGlowColor: 'rgba(167, 124, 56, 0.18)',
+    secondaryGlowColor: 'rgba(197, 155, 108, 0.14)',
+    footerLabel: 'REVISTA EDITORIAL · ACCESO DE INVITADOS',
+    isDark: false,
+    mastheadLeft: 'REVISTA NUPCIAL',
+    mastheadRight: 'LISTA OFICIAL'
   },
+  // #6 Boda Cards Lateral (App Deck — crema #faf7f2 + oro #a77c38 + mazo de tarjetas)
   'boda-cards-lateral': {
+    layoutVariant: 'stacked-deck',
     cornerStyle: 'minimal',
-    frameVariant: 'glass-aura',
-    dividerStyle: 'heart',
-    backdropPattern: 'constellation',
-    ambientGlowColor: 'rgba(181, 140, 99, 0.28)',
-    secondaryGlowColor: 'rgba(232, 200, 164, 0.18)',
-    footerLabel: 'EXPERIENCIA INTERACTIVA · ACCESO VIP',
-    isDark: false
+    frameVariant: 'double-hairline',
+    dividerStyle: 'diamond',
+    backdropPattern: 'envelope-grid',
+    ambientGlowColor: 'rgba(197, 155, 108, 0.24)',
+    secondaryGlowColor: 'rgba(167, 124, 56, 0.15)',
+    footerLabel: 'DECK INTERACTIVO · DESLIZA TU PASE',
+    isDark: false,
+    mastheadLeft: 'CARD 01 / ACCESO',
+    mastheadRight: 'INVITADO VIP'
   },
+  // #7 Boda Creativa Premium (Obsidiana nocturna #0b090f + aurora ámbar/violeta + champagne #dfba87)
   'boda-creativa-premium': {
+    layoutVariant: 'cinematic-aurora',
     cornerStyle: 'artdeco',
     frameVariant: 'arch-royal',
     dividerStyle: 'artdeco',
     backdropPattern: 'artdeco-rays',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.32)',
-    secondaryGlowColor: 'rgba(161, 118, 42, 0.18)',
-    footerLabel: 'ART DÉCO COLLECTION · GALA EXCLUSIVA',
-    isDark: true
+    ambientGlowColor: 'rgba(122, 80, 38, 0.42)',
+    secondaryGlowColor: 'rgba(84, 45, 104, 0.42)',
+    footerLabel: 'ROYAL CINEMATIC · CHAMPAGNE GLOW',
+    isDark: true,
+    mastheadLeft: 'GALA NOCTURNA',
+    mastheadRight: 'VIP PASS'
   },
+  // #8 La Maison Dorée (Haute Couture Parisina — crema #fbf9f5 + oro #b58952 + rosas reales + monograma)
   'maison-dore': {
+    layoutVariant: 'parisian-couture',
     cornerStyle: 'baroque',
     frameVariant: 'arch-royal',
-    dividerStyle: 'crown',
-    backdropPattern: 'damask',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.34)',
-    secondaryGlowColor: 'rgba(245, 224, 156, 0.16)',
-    footerLabel: 'MAISON DORÉE · HAUTE COUTURE PARIS',
-    isDark: true
+    dividerStyle: 'floral',
+    backdropPattern: 'linen',
+    ambientGlowColor: 'rgba(181, 137, 82, 0.24)',
+    secondaryGlowColor: 'rgba(242, 236, 226, 0.35)',
+    footerLabel: 'LA MAISON DORÉE · HAUTE COUTURE PARIS',
+    isDark: false,
+    bgImageUrl: 'assets/templates/maison-dore/hero-desktop-16x9.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'linear-gradient(180deg, rgba(251, 249, 245, 0.88) 0%, rgba(247, 243, 236, 0.84) 55%, rgba(242, 236, 226, 0.92) 100%)',
+    sideLeftAssetUrl: 'assets/templates/maison-dore/roses-top-left-D0RRxzlV.png',
+    sideRightAssetUrl: 'assets/templates/maison-dore/roses-bottom-right-C-Wj2fia.png',
+    topAssetUrl: 'assets/templates/maison-dore/monogram-Dd4GSvtc.png',
+    topAssetStyle: 'medallion',
+    dividerAssetUrl: 'assets/templates/maison-dore/floral-divider-DJovYoL0.png'
   },
+  // #9 Temática Boda (Alabastro #faf8f5 + espresso #2c2421 + oro champagne #c59b6c)
   'template-boda': {
+    layoutVariant: 'nuptial-envelope',
     cornerStyle: 'botanical',
-    frameVariant: 'botanical-frame',
+    frameVariant: 'envelope-flap',
     dividerStyle: 'floral',
     backdropPattern: 'botanical',
-    ambientGlowColor: 'rgba(186, 152, 108, 0.26)',
+    ambientGlowColor: 'rgba(197, 155, 108, 0.26)',
     secondaryGlowColor: 'rgba(236, 218, 194, 0.24)',
     footerLabel: 'CELEBRACIÓN NUPCIAL · PASE RESERVADO',
-    isDark: false
+    isDark: false,
+    scriptAccentText: 'Nuestra Boda',
+    scriptFont: "'Great Vibes', cursive"
   },
+  // #10 Temática XV Años (Rubor #fff0f5 + ciruela #1f1424 + oro rosa #b76e79)
   'template-xv': {
+    layoutVariant: 'quince-rose-arch',
     cornerStyle: 'baroque',
     frameVariant: 'arch-royal',
     dividerStyle: 'crown',
     backdropPattern: 'damask',
-    ambientGlowColor: 'rgba(224, 142, 177, 0.32)',
-    secondaryGlowColor: 'rgba(212, 175, 55, 0.22)',
+    ambientGlowColor: 'rgba(183, 110, 121, 0.30)',
+    secondaryGlowColor: 'rgba(255, 224, 235, 0.45)',
     footerLabel: 'MIS XV AÑOS · NOCHE DE ENSUEÑO',
-    isDark: false
+    isDark: false,
+    scriptAccentText: 'Mis XV Años',
+    scriptFont: "'Great Vibes', cursive"
   },
+  // #11 Temática Graduación (Azul Oxford #0a192f + oro académico #d97706)
   'template-graduacion': {
+    layoutVariant: 'academic-diploma',
     cornerStyle: 'laurel',
     frameVariant: 'editorial-border',
     dividerStyle: 'laurel',
     backdropPattern: 'artdeco-rays',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.30)',
-    secondaryGlowColor: 'rgba(30, 58, 138, 0.22)',
+    ambientGlowColor: 'rgba(217, 119, 6, 0.28)',
+    secondaryGlowColor: 'rgba(30, 58, 138, 0.32)',
     footerLabel: 'CLASE DE HONOR · CEREMONIA DE GRADUACIÓN',
-    isDark: true
+    isDark: true,
+    mastheadLeft: 'HONOR ROLL',
+    mastheadRight: 'PROMOCIÓN OFICIAL'
   },
+  // #12 Temática Cumpleaños (Fiesta nocturna vibrante #0b0f19 + rosa #ec4899 + ámbar #f59e0b)
   'template-cumpleanos': {
+    layoutVariant: 'festive-pass',
     cornerStyle: 'festive',
     frameVariant: 'glass-aura',
     dividerStyle: 'stars',
     backdropPattern: 'confetti-dots',
-    ambientGlowColor: 'rgba(245, 158, 11, 0.30)',
-    secondaryGlowColor: 'rgba(236, 72, 153, 0.20)',
-    footerLabel: 'CELEBRACIÓN ESPECIAL · ACCESO DE INVITADO',
-    isDark: true
+    ambientGlowColor: 'rgba(236, 72, 153, 0.32)',
+    secondaryGlowColor: 'rgba(245, 158, 11, 0.26)',
+    footerLabel: 'VIP PARTY PASS · ACCESO DE INVITADO',
+    isDark: true,
+    scriptAccentText: '¡A Celebrar!',
+    scriptFont: "'Pacifico', cursive",
+    mastheadLeft: 'ADMIT ONE',
+    mastheadRight: 'VIP PARTY'
   },
+  // #13 Temática Bautizo (Cielo acuarela #f0f9ff + azul cielo #0284c7 + oro #d4af37)
   'template-bautizo': {
+    layoutVariant: 'celestial-arch',
     cornerStyle: 'celestial',
     frameVariant: 'watercolor-wash',
     dividerStyle: 'stars',
     backdropPattern: 'clouds',
-    ambientGlowColor: 'rgba(147, 197, 253, 0.35)',
+    ambientGlowColor: 'rgba(56, 189, 248, 0.28)',
     secondaryGlowColor: 'rgba(212, 175, 55, 0.18)',
     footerLabel: 'BENDICIÓN Y GRACIA · INVITACIÓN FAMILIAR',
-    isDark: false
+    isDark: false,
+    scriptAccentText: 'Con Bendición',
+    scriptFont: "'Alex Brush', cursive"
   },
+  // #14 Temática General / Otro (Slate minimalista #f8fafc + esmeralda #047857 + Syne)
   'template-otro': {
+    layoutVariant: 'modern-minimal-pass',
     cornerStyle: 'minimal',
     frameVariant: 'double-hairline',
     dividerStyle: 'diamond',
     backdropPattern: 'linen',
-    ambientGlowColor: 'rgba(148, 163, 184, 0.26)',
-    secondaryGlowColor: 'rgba(203, 213, 225, 0.20)',
+    ambientGlowColor: 'rgba(4, 120, 87, 0.18)',
+    secondaryGlowColor: 'rgba(15, 23, 42, 0.10)',
     footerLabel: 'EVENTO PRIVADO · ACCESO PERSONALIZADO',
-    isDark: false
+    isDark: false,
+    mastheadLeft: 'PASS · 01',
+    mastheadRight: 'LISTA PRIVADA'
   },
+  // #15 Villa Perlè (Marfil perlado #fbf9f5 + carbón #3b3633 + champagne #c8aa6e + assets reales)
   'boda-villa-perle': {
+    layoutVariant: 'pearl-villa',
     cornerStyle: 'botanical',
     frameVariant: 'watercolor-wash',
     dividerStyle: 'laurel',
     backdropPattern: 'linen',
-    ambientGlowColor: 'rgba(14, 116, 144, 0.22)',
-    secondaryGlowColor: 'rgba(212, 175, 55, 0.24)',
-    footerLabel: 'VILLA L’ORANGERIE · ATELIER ITALIANO',
-    isDark: false
+    ambientGlowColor: 'rgba(216, 195, 165, 0.34)',
+    secondaryGlowColor: 'rgba(200, 170, 110, 0.22)',
+    footerLabel: 'VILLA PERLÈ · ATELIER DE LUZ',
+    isDark: false,
+    bgImageUrl: 'assets/boda-villa-perle/hero-end-frame.webp',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'linear-gradient(180deg, rgba(251, 249, 245, 0.86) 0%, rgba(247, 242, 234, 0.80) 50%, rgba(242, 234, 222, 0.90) 100%)',
+    dividerAssetUrl: 'assets/boda-villa-perle/pearl-divider.png',
+    scriptAccentText: 'Villa Perlè',
+    scriptFont: "'Cormorant Garamond', serif"
   },
+  // #16 Gran Teatro (Terciopelo carmesí #1a0307 + oro teatro #d4af37 + telones y candelabro reales)
   'boda-teatro': {
+    layoutVariant: 'opera-marquee',
     cornerStyle: 'baroque',
     frameVariant: 'velvet-curtain',
     dividerStyle: 'crown',
     backdropPattern: 'velvet-folds',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.32)',
-    secondaryGlowColor: 'rgba(153, 27, 27, 0.30)',
-    footerLabel: 'GRAN ESTRENO · PALCO RESERVADO',
-    isDark: true
+    ambientGlowColor: 'rgba(212, 175, 55, 0.34)',
+    secondaryGlowColor: 'rgba(138, 18, 32, 0.42)',
+    footerLabel: 'GRAN TEATRO · PALCO RESERVADO',
+    isDark: true,
+    bgImageUrl: 'assets/boda-teatro/curtain-closed.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'radial-gradient(ellipse at 50% 35%, rgba(36, 4, 10, 0.56) 0%, rgba(16, 1, 4, 0.86) 100%)',
+    sideLeftAssetUrl: 'assets/boda-teatro/curtain-side-left.png',
+    sideRightAssetUrl: 'assets/boda-teatro/curtain-side-right.png',
+    topAssetUrl: 'assets/boda-teatro/ornament-chandelier.png',
+    topAssetStyle: 'crown',
+    mastheadLeft: 'FUNCIÓN DE GALA',
+    mastheadRight: 'PALCO VIP'
   },
+  // #17 Eleganza Italiana (Lino italiano #fcfaf7 + oro toscano #d29a43 + terracota #b96041 + olivo y llave reales)
   'boda-eleganza': {
+    layoutVariant: 'tuscan-villa',
     cornerStyle: 'botanical',
     frameVariant: 'editorial-border',
     dividerStyle: 'laurel',
     backdropPattern: 'linen',
-    ambientGlowColor: 'rgba(180, 128, 86, 0.26)',
-    secondaryGlowColor: 'rgba(214, 192, 165, 0.24)',
+    ambientGlowColor: 'rgba(210, 154, 67, 0.24)',
+    secondaryGlowColor: 'rgba(185, 96, 65, 0.16)',
     footerLabel: 'ELEGANZA ITALIANA · LAGO DI COMO',
-    isDark: false
+    isDark: false,
+    bgImageUrl: 'assets/boda-eleganza/hero-desktop-16x9.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'linear-gradient(180deg, rgba(252, 250, 247, 0.88) 0%, rgba(250, 245, 238, 0.82) 50%, rgba(246, 239, 228, 0.92) 100%)',
+    topAssetUrl: 'assets/boda-eleganza/key-tassel.png',
+    topAssetStyle: 'key',
+    cornerAssetUrl: 'assets/boda-eleganza/ornament-olive-corner.png'
   },
+  // #18 Romance Floral (Rubor pétalo #faf5f5 + rosa antiguo #d47a83 + flores reales)
   'boda-rosas': {
+    layoutVariant: 'floral-garden',
     cornerStyle: 'botanical',
     frameVariant: 'botanical-frame',
     dividerStyle: 'floral',
     backdropPattern: 'botanical',
-    ambientGlowColor: 'rgba(225, 128, 152, 0.30)',
-    secondaryGlowColor: 'rgba(251, 207, 232, 0.26)',
+    ambientGlowColor: 'rgba(212, 122, 131, 0.28)',
+    secondaryGlowColor: 'rgba(251, 207, 232, 0.30)',
     footerLabel: 'ROMANCE FLORAL · JARDÍN DE ROSAS',
-    isDark: false
+    isDark: false,
+    bgImageUrl: 'assets/boda-rosas/hero-desktop-16x9.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'linear-gradient(180deg, rgba(250, 245, 245, 0.88) 0%, rgba(252, 243, 244, 0.83) 50%, rgba(248, 235, 237, 0.92) 100%)',
+    sideLeftAssetUrl: 'assets/boda-rosas/floral-border-left.png',
+    sideRightAssetUrl: 'assets/boda-rosas/floral-border-right.png',
+    cornerAssetUrl: 'assets/boda-rosas/floral-corner.png',
+    dividerAssetUrl: 'assets/boda-rosas/floral-divider.png',
+    scriptAccentText: 'Romance Floral',
+    scriptFont: "'Pinyon Script', cursive"
   },
+  // #2 Elegancia Rústica / Girasoles (Crema cálido #fdfaf4 + dorado girasol #e6a117 + olivo #5d7148 + corona real)
   'boda-girasoles': {
+    layoutVariant: 'rustic-wreath',
     cornerStyle: 'rustic',
     frameVariant: 'botanical-frame',
     dividerStyle: 'sunflower',
     backdropPattern: 'sunflower-field',
-    ambientGlowColor: 'rgba(234, 179, 8, 0.28)',
-    secondaryGlowColor: 'rgba(161, 98, 7, 0.18)',
+    ambientGlowColor: 'rgba(230, 161, 23, 0.26)',
+    secondaryGlowColor: 'rgba(93, 113, 72, 0.20)',
     footerLabel: 'ELEGANCIA RÚSTICA · CAMPO DE GIRASOLES',
-    isDark: false
+    isDark: false,
+    bgImageUrl: 'assets/boda-girasoles/portada-girasoles-bg.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'linear-gradient(180deg, rgba(253, 250, 244, 0.84) 0%, rgba(252, 247, 236, 0.78) 50%, rgba(247, 238, 220, 0.90) 100%)',
+    sideLeftAssetUrl: 'assets/boda-girasoles/girasol-rama-lateral.png',
+    sideRightAssetUrl: 'assets/boda-girasoles/girasol-rama-lateral.png',
+    topAssetUrl: 'assets/boda-girasoles/flores-girasoles-corona.png',
+    topAssetStyle: 'crown'
   },
+  // #19 Navy Blue & Gold (Zafiro #071426 + oro #dfb76c + acuarela y flores navy reales)
   'boda-navy-blue': {
+    layoutVariant: 'sapphire-watercolor',
     cornerStyle: 'celestial',
     frameVariant: 'watercolor-wash',
     dividerStyle: 'floral',
     backdropPattern: 'watercolor-blue',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.28)',
-    secondaryGlowColor: 'rgba(37, 99, 235, 0.26)',
+    ambientGlowColor: 'rgba(223, 183, 108, 0.28)',
+    secondaryGlowColor: 'rgba(30, 58, 138, 0.36)',
     footerLabel: 'NAVY BLUE & GOLD · NOCHE DE ZAFIRO',
-    isDark: true
+    isDark: true,
+    bgImageUrl: 'assets/boda-navy-blue/watercolor-navy-bg.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'radial-gradient(ellipse at 50% 35%, rgba(7, 20, 38, 0.56) 0%, rgba(5, 14, 28, 0.86) 100%)',
+    sideLeftAssetUrl: 'assets/boda-navy-blue/flor-navy-1.webp',
+    sideRightAssetUrl: 'assets/boda-navy-blue/flor-navy-2.webp',
+    dividerAssetUrl: 'assets/boda-navy-blue/flores-divisor-gold.png'
   },
+  // #20 Mis XV Borgoña Real (Terciopelo borgoña #2e050b + oro imperial #dfba47 + terciopelo y rosas reales)
   'xv-burgundy': {
+    layoutVariant: 'imperial-velvet',
     cornerStyle: 'baroque',
     frameVariant: 'arch-royal',
     dividerStyle: 'crown',
     backdropPattern: 'damask',
-    ambientGlowColor: 'rgba(212, 175, 55, 0.36)',
-    secondaryGlowColor: 'rgba(136, 19, 55, 0.38)',
+    ambientGlowColor: 'rgba(223, 186, 71, 0.34)',
+    secondaryGlowColor: 'rgba(128, 18, 38, 0.45)',
     footerLabel: 'MIS XV BORGOÑA REAL · CORONA IMPERIAL',
-    isDark: true
+    isDark: true,
+    bgImageUrl: 'assets/templates/xv-burgundy/velvet-bg.jpg',
+    bgImageMode: 'cover',
+    bgOverlayGradient: 'radial-gradient(ellipse at 50% 35%, rgba(59, 6, 13, 0.62) 0%, rgba(30, 3, 8, 0.88) 100%)',
+    sideLeftAssetUrl: 'assets/templates/xv-burgundy/burgundy-side-1.png',
+    sideRightAssetUrl: 'assets/templates/xv-burgundy/burgundy-side-2.png',
+    scriptAccentText: 'Mis XV Años',
+    scriptFont: "'Great Vibes', cursive"
   },
+  // #1 Jardín Imperial (Alabastro #f7f3eb + patrón real orangery + ciprés #1d3528 + oro #b68b3a)
   'boda-jardin-imperial': {
+    layoutVariant: 'orangery-arch',
     cornerStyle: 'botanical',
     frameVariant: 'botanical-frame',
     dividerStyle: 'laurel',
     backdropPattern: 'botanical',
-    ambientGlowColor: 'rgba(182, 139, 58, 0.28)',
+    ambientGlowColor: 'rgba(182, 139, 58, 0.26)',
     secondaryGlowColor: 'rgba(29, 53, 40, 0.22)',
     footerLabel: 'JARDÍN IMPERIAL · L’ORANGERIE BOTÁNICA',
-    isDark: false
+    isDark: false,
+    bgImageUrl: 'assets/boda-jardin-imperial/orangery-bg-pattern.svg',
+    bgImageMode: 'tile',
+    bgTileSize: '180px 180px',
+    bgOverlayGradient: 'radial-gradient(ellipse at 50% 25%, rgba(252, 250, 245, 0.42) 0%, rgba(247, 243, 235, 0.68) 100%)',
+    topAssetUrl: 'assets/boda-jardin-imperial/crest-orangery.svg',
+    topAssetStyle: 'medallion',
+    dividerAssetUrl: 'assets/boda-jardin-imperial/divider-olive-gold.svg'
   }
 };
 

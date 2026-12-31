@@ -1842,8 +1842,10 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   get currentAccessBackdropPatternStyle(): Record<string, string> {
-    const preset = this.currentAccessPreset;
     const enh = this.currentAccessEnhancement;
+    if (enh.bgImageUrl) {
+      return { 'background-image': 'none', 'opacity': '0' };
+    }
     const accent = this.accessAccentColor;
     return {
       'background-image': getBackdropPatternDataUri(enh.backdropPattern, accent)
@@ -1882,13 +1884,15 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   getAccessGateBackgroundStyle(): Record<string, string> {
     const acc = this.effectiveAccessDesign;
     const preset = this.currentAccessPreset;
+    const enh = this.currentAccessEnhancement;
 
     if (acc?.backgroundType === 'image' && (acc.backgroundImageUrl || this.accessGateData?.coverImageUrl)) {
       const url = acc.backgroundImageUrl || this.accessGateData?.coverImageUrl;
       return {
         'background-image': `url("${url}")`,
         'background-size': 'cover',
-        'background-position': 'center center'
+        'background-position': 'center center',
+        'background-repeat': 'no-repeat'
       };
     }
     if (acc?.backgroundType === 'gradient' && acc.backgroundGradient) {
@@ -1901,11 +1905,30 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         'background-color': acc.backgroundColor
       };
     }
+    if (enh.bgImageUrl) {
+      if (enh.bgImageMode === 'tile') {
+        return {
+          'background-color': preset.theme.backgroundColor,
+          'background-image': `url("${enh.bgImageUrl}")`,
+          'background-repeat': 'repeat',
+          'background-size': enh.bgTileSize || '180px 180px',
+          'background-position': 'center top'
+        };
+      }
+      return {
+        'background-color': preset.theme.backgroundColor,
+        'background-image': `url("${enh.bgImageUrl}")`,
+        'background-size': 'cover',
+        'background-position': 'center center',
+        'background-repeat': 'no-repeat'
+      };
+    }
     if (preset.theme.backgroundType === 'image' && preset.theme.backgroundImageUrl && !acc?.backgroundGradient) {
       return {
         'background-image': `url("${preset.theme.backgroundImageUrl}")`,
         'background-size': 'cover',
-        'background-position': 'center center'
+        'background-position': 'center center',
+        'background-repeat': 'no-repeat'
       };
     }
     if (preset.theme.backgroundGradient) {
@@ -1926,10 +1949,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   getAccessGateOverlayStyle(): string {
     const acc = this.effectiveAccessDesign;
     const preset = this.currentAccessPreset;
+    const enh = this.currentAccessEnhancement;
     if (acc && acc.backgroundOverlayOpacity !== undefined && acc.backgroundOverlayOpacity !== null) {
       const raw = Number(acc.backgroundOverlayOpacity);
       const opacity = Math.max(0, Math.min(1, raw > 1 ? raw / 100 : raw));
       return opacity > 0 ? `rgba(0, 0, 0, ${opacity})` : 'transparent';
+    }
+    if (enh.bgOverlayGradient) {
+      return enh.bgOverlayGradient;
     }
     const isImage = acc?.backgroundType === 'image' || (preset.theme.backgroundType === 'image' && !acc?.backgroundGradient);
     if (isImage) {
