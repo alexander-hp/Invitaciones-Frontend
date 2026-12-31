@@ -38,6 +38,21 @@ export class EditorContentTabComponent {
 
   constructor(public planPermissions: PlanPermissionsService) {}
 
+  showBrandingOptions(): void {
+    if (this.canUseWhiteLabel) return;
+    const extra = this.currentPlan?.key === 'essential' || this.currentPlan?.limits?.white_label_extra_available;
+    this.planPermissions.openUpgradeModal({
+      featureKey: 'white_label',
+      featureLabel: 'Ocultar la firma de Velisse',
+      customMessage: 'Puedes seguir diseñando con tu plan. Para publicar sin la firma, elige el extra de Essential o un plan que lo incluya.',
+      currentPlan: this.currentPlan,
+      eventId: this.eventId || undefined,
+      invitationId: this.invitation?._id || this.invitation?.id,
+      initialTab: extra ? 'extras' : 'event',
+      highlightAddonId: extra ? 'white_label' : undefined
+    });
+  }
+
   onCustomSlugAttempt(): void {
     if (!this.canUseCustomSlug) {
       this.planPermissions.openUpgradeModal({

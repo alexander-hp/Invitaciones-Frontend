@@ -219,32 +219,27 @@
         </div>
       </div>
 
-      <div class="nw-toggle-row nw-form-wide">
-        <div class="nw-toggle-info">
-          <strong>Ocultar marca Velisse</strong>
-          <span *ngIf="canUseWhiteLabel">Incluido en tu plan actual. Remueve la marca y los créditos de Velisse.</span>
-          <span *ngIf="!canUseWhiteLabel">Incluido desde el plan Signature ($249 MXN) o como complemento Extra en Essential.</span>
-        </div>
-        <label class="nw-switch">
-          <input type="checkbox" [(ngModel)]="invitation.content.hideBranding" [disabled]="!canUseWhiteLabel">
-          <span class="nw-slider"></span>
-        </label>
-      </div>
-      <div class="nw-form-wide" *ngIf="!canUseWhiteLabel">
-        <app-plan-locked-section
-          [showUpgradeBanner]="false"
-          featureKey="white_label"
-          [currentPlan]="currentPlan"
-          [eventId]="eventId"
-          [invitationId]="invitation._id || invitation.id"
-          [compact]="true"
-          title="Ocultar marca Velisse disponible desde Signature"
-          description="Cambia a Signature ($249 MXN), Experience ($449 MXN) o Planner Studio para publicar sin la firma de Velisse.">
-        </app-plan-locked-section>
-      </div>
     </details>
     <details class="content-fold">
       <summary><lucide-icon name="image" [size]="19"></lucide-icon>Logos y marca</summary>
+      <section class="signature-options" aria-labelledby="signature-heading">
+        <div>
+          <strong id="signature-heading">Firma de Velisse</strong>
+          <p id="signature-help">La firma aparece al pie de la invitación en los diseños que la incluyen.
+            Ocultarla conserva tus logos y el monograma.</p>
+          <p aria-live="polite" *ngIf="canUseWhiteLabel">
+            {{ invitation.content.hideBranding ? 'La firma quedará oculta al publicar.' : 'Se mostrará la firma de la plantilla.' }}
+          </p>
+        </div>
+        <label class="signature-action" *ngIf="canUseWhiteLabel; else signaturePlans">
+          <input type="checkbox" [(ngModel)]="invitation.content.hideBranding" aria-describedby="signature-help">
+          Ocultar firma
+        </label>
+        <ng-template #signaturePlans>
+          <button type="button" class="nw-btn nw-btn-ghost nw-btn-sm" (click)="showBrandingOptions()"
+            aria-describedby="signature-help">Ver opciones para ocultarla</button>
+        </ng-template>
+      </section>
       <div class="nw-form-wide"
         style="padding:18px; background:var(--nw-surface); border:1px solid var(--nw-border); border-radius:var(--nw-radius-md);">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
@@ -259,11 +254,11 @@
           </span>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:18px;">
           <section>
             <strong style="display:block; font-size:13px; color:var(--nw-text);">1. Logo horizontal</strong>
             <span style="display:block; min-height:48px; margin:3px 0 9px; font-size:12px; color:var(--nw-text-3); line-height:1.4;">
-              800 × 400 px. Se usa en encabezados y portadas editoriales. También es el respaldo de los otros formatos.
+              800 × 400 px. Se muestra al cierre o en la portada según la plantilla. También sirve de respaldo para los otros formatos.
             </span>
             <app-image-dropzone
               label="Logo horizontal"
@@ -340,8 +335,7 @@
         </div>
 
         <div style="margin-top:12px; padding:12px 14px; background:var(--nw-surface-2); border-left:3px solid var(--nw-accent); border-radius:6px; font-size:12px; color:var(--nw-text-2); line-height:1.5;">
-          <strong style="color:var(--nw-text);">Compatibilidad automática:</strong>
-          si no subes monograma o logo del pase, se reutilizará el logo horizontal. Los archivos internos se mantienen ocultos y las imágenes conservan su proporción.
+          Si no subes un monograma o un logo para el pase, se usará el logo horizontal. Revisa la vista previa antes de publicar.
         </div>
       </div>
     </details>
