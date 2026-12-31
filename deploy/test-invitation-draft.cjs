@@ -22,6 +22,7 @@ const server = http.createServer((req,res) => {
   if (u.pathname === '/assets/runtime-config.js') return res.end('');
   if (u.pathname === '/api/auth/me') return api({user:{_id:'local',name:'Local QA',role:'admin',email:'qa@example.test'}});
   if (u.pathname === '/api/invitations') return api({invitations:[draft]});
+  if (u.pathname === '/api/invitations/'+id+'/preview') return api({invitation:draft});
   if (u.pathname === '/api/events/'+event._id) return api({event});
   if (u.pathname === '/api/templates') return api({templates:[]});
   if (u.pathname === '/api/plans') return api({plans:[]});
@@ -149,13 +150,14 @@ async function run() {
     assert.equal(draft.content.headline,'Más nuevo');
     console.log('PASS subsequent edits survive slower save acknowledgement');
     assert.deepEqual(await backup(),[]);
-    const subtitle = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('main input')).find(el=>el.value==='Texto del servidor'));
+    const subtitle = await page.evaluateHandle(()=>Array.from(document.querySelectorAll('main textarea')).find(el=>el.value==='Texto del servidor'));
     await edit(subtitle,'Subtítulo independiente');
     await page.waitForFunction(()=>document.querySelector('.inv-editor-autosave.is-saved') && !Object.keys(localStorage).some(k=>k.startsWith('velisse:editor:v1:')));
     assert.equal(draft.content.subheadline,'Subtítulo independiente');
     await page.reload();
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('main input')).some(el=>el.value==='Subtítulo independiente'));
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('main textarea')).some(el=>el.value==='Subtítulo independiente'));
     assert.equal(draft.content.storyTitle,'Título independiente');
+    assert.equal(errors.length,0,errors.join(';').slice(0,180));
     console.log('PASS independent hero subtitle and story title across reload');
   } finally { await browser.close();server.close(); }
 }

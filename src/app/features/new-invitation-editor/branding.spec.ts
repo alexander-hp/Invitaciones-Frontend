@@ -60,6 +60,21 @@ describe('Editor plan and branding', () => {
     expect(fixture.componentInstance.invitation.content.hideBranding).toBeFalse();
   });
 
+  it('removes the signature toggle when a full refund revokes the extra without removing the logo', () => {
+    const fixture = contentTab('essential', true);
+    const tab = fixture.componentInstance;
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLInputElement>('.signature-action input')!.click();
+    expect(tab.invitation.content.hideBranding).toBeTrue();
+    tab.currentPlan = permissions.resolvePlanDefinition('essential');
+    tab.canUseWhiteLabel = permissions.hasFeature(tab.currentPlan, 'white_label');
+    fixture.detectChanges();
+    expect(root.querySelector('.signature-options input')).toBeNull();
+    expect(root.querySelector('.signature-options button')).not.toBeNull();
+    expect(root.querySelector('.signature-options')!.textContent).not.toContain('quedará oculta');
+    expect(tab.invitation.content.brandLogoUrl).toBe('logo.png');
+  });
+
   it('does not send a stale branding entitlement to the live preview', () => {
     const live = new LiveTemplateComponent(null!, null!);
     const postMessage = jasmine.createSpy('post');

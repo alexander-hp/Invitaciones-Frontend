@@ -1430,6 +1430,10 @@ export interface PlanDefinition {
 }
 
 export interface PaymentModel {
+  reconciliation?: {
+    state?: 'pending' | 'partial_review' | 'full_review' | 'dispute_review' | 'revoking' | 'reconciled';
+    refundedAmount?: number;
+  };
   _id?: string;
   id?: string;
   event?: string;

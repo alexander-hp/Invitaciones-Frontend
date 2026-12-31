@@ -2,6 +2,14 @@
    VELISSE PLAN & BILLING — INTERACTIVE STORE REDESIGN
    ========================================================================== */
 
+.np-payment-detail {
+  display: block;
+  color: #6e6157;
+  margin-top: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 /* Floating Toast Notification */
 .np-toast-stack {
   position: fixed;

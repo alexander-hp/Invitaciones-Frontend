@@ -107,14 +107,14 @@ async function run() {
     for (const position of [1,2,3]) {
       await page.click('.hm-controls [role=group] button:nth-child('+position+')');
       await page.waitForSelector('.hm-overlay span',{visible:true});
-      await page.click('.hm-zones button:nth-child(7)');
+      await page.locator('.hm-zones button:nth-child(7)').click();
       await page.waitForFunction(()=>{
         const frame=document.querySelector('.hm-crop iframe'), rect=frame.getBoundingClientRect();
         const area=frame.contentDocument.querySelector('[data-landing-zone="plans"]').getBoundingClientRect();
         const pane=document.querySelector('.hm-crop').getBoundingClientRect();
         return Math.abs(rect.y+area.y*rect.width/frame.offsetWidth-pane.y)<3 && area.bottom<=frame.clientHeight+1 && pane.height>40;
       });
-      await page.click('.hm-zones button:nth-child(2)');
+      await page.locator('.hm-zones button:nth-child(2)').click();
     }
     assert.equal(await page.$$eval('.hm-depth progress',els=>els.map(el=>el.value).join(',')),'100,25,25,25');
     assert.equal(await page.$$eval('.hm-totals strong',els=>els.map(el=>el.innerText).join(',')),'12,6,3');
