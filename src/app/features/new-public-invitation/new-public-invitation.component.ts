@@ -1764,11 +1764,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   get accessRequirePin(): boolean {
-    return Boolean(this.effectiveAccessDesign?.requirePin);
+    return Boolean(this.accessScreenDesign?.requirePin ?? this.effectiveAccessDesign?.requirePin);
   }
 
   get accessAllowSelfRegistration(): boolean {
-    return this.effectiveAccessDesign?.allowSelfRegistration !== false;
+    if (this.accessScreenDesign && typeof this.accessScreenDesign.allowSelfRegistration === 'boolean') {
+      return this.accessScreenDesign.allowSelfRegistration;
+    }
+    return Boolean(this.effectiveAccessDesign?.allowSelfRegistration);
   }
 
   get currentAccessPreset(): TemplateAccessScreenPreset {
