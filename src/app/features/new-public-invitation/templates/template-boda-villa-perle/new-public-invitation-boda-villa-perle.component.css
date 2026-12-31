@@ -271,13 +271,28 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.8) brightness(0.95);
+}
+
+@media (min-width: 769px) {
+  .perle-hero-section {
+    min-height: 100vh;
+  }
+
+  .perle-bg-video.vel-desktop-only-media {
+    object-fit: fill;
+  }
+}
+
+.perle-divider-img {
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: contain;
 }
 
 .perle-hero-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, rgba(251, 249, 245, 0.82) 0%, rgba(247, 243, 238, 0.94) 85%);
+  background: radial-gradient(circle, rgba(251, 249, 245, 0.12) 0%, rgba(247, 243, 238, 0.24) 85%);
 }
 
 .perle-hero-content {

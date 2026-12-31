@@ -1881,3 +1881,430 @@ app-new-public-invitation *::-webkit-scrollbar-thumb:hover {
     word-break: normal;
   }
 }
+
+/* --- VEL-07 VIDEO INTRO SMOOTH CROSSFADE & DESKTOP WEB FRAMING (#15-#18) --- */
+.vel-desktop-only-media {
+  display: none !important;
+}
+
+.vel-mobile-only-media {
+  display: block !important;
+}
+
+@media (min-width: 769px) {
+  .vel-desktop-only-media {
+    display: block !important;
+  }
+
+  .vel-mobile-only-media {
+    display: none !important;
+  }
+}
+
+.perle-video-intro-overlay,
+.teatro-video-intro-overlay,
+.eleganza-video-intro-overlay,
+.rosas-video-intro-overlay {
+  transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1), transform 0.75s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.perle-video-intro-overlay.fading,
+.teatro-video-intro-overlay.fading,
+.eleganza-video-intro-overlay.fading,
+.rosas-video-intro-overlay.fading {
+  opacity: 0 !important;
+  transform: scale(1.04) !important;
+  pointer-events: none !important;
+}
+
+.perle-intro-poster-screen,
+.teatro-intro-curtain-screen,
+.eleganza-intro-poster-screen,
+.rosas-intro-poster-screen,
+.perle-intro-video-container,
+.teatro-intro-video-container,
+.eleganza-intro-video-container,
+.rosas-intro-video-container {
+  position: absolute !important;
+  inset: 0 !important;
+  transition: opacity 0.45s ease !important;
+}
+
+.vel-mobile-tap-hint {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .perle-intro-video-container:not(.is-playing),
+  .teatro-intro-video-container:not(.is-playing),
+  .eleganza-intro-video-container:not(.is-playing),
+  .rosas-intro-video-container:not(.is-playing) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .perle-intro-poster-screen,
+  .teatro-intro-curtain-screen,
+  .eleganza-intro-poster-screen,
+  .rosas-intro-poster-screen {
+    display: none !important;
+  }
+
+  .perle-intro-video-container,
+  .teatro-intro-video-container,
+  .eleganza-intro-video-container,
+  .rosas-intro-video-container {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+
+  .vel-mobile-tap-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    bottom: 9%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: rgba(20, 18, 17, 0.58);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fdfbf7;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: velTapPulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes velTapPulse {
+  0%, 100% { opacity: 0.72; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+}
+
+/* --- VEL-07 THEMED 16:9 DESKTOP OPENING DOORS (#8, #15, #16, #17, #18) --- */
+.vel-desktop-doors {
+  display: none;
+}
+
+.vel-door-art {
+  position: absolute;
+  width: 170px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.82;
+}
+
+.vel-door-art-tl { top: 0; left: 0; }
+.vel-door-art-tr { top: 0; right: 0; }
+.vel-door-art-bl { bottom: 0; left: 0; }
+.vel-door-art-br { bottom: 0; right: 0; }
+
+@media (min-width: 769px) {
+  .perle-video-intro-overlay,
+  .teatro-video-intro-overlay,
+  .eleganza-video-intro-overlay,
+  .rosas-video-intro-overlay {
+    background: transparent !important;
+  }
+
+  .perle-intro-video-container,
+  .teatro-intro-video-container,
+  .eleganza-intro-video-container,
+  .rosas-intro-video-container {
+    display: none !important;
+  }
+
+  .vel-desktop-doors {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .vel-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+    transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .vel-door::before {
+    content: '';
+    position: absolute;
+    inset: 26px;
+    border: 1.5px solid rgba(197, 155, 108, 0.48);
+    outline: 1px solid rgba(197, 155, 108, 0.22);
+    outline-offset: -8px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .vel-door-left { left: 0; }
+  .vel-door-right { right: 0; }
+
+  .desktop-opening .vel-door-left { transform: translateX(-100%); }
+  .desktop-opening .vel-door-right { transform: translateX(100%); }
+
+  .vel-door-center {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 32px 42px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(197, 155, 108, 0.45);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.14);
+    transition: opacity 0.42s ease, transform 0.42s ease;
+  }
+
+  .desktop-opening .vel-door-center {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .vel-door-seal {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 2px solid #c59b6c;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18), 0 0 0 8px rgba(197, 155, 108, 0.2);
+    animation: velDoorFloat 2.6s ease-in-out infinite;
+  }
+
+  .vel-door-seal-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .vel-door-seal-glyph {
+    font-size: 2.4rem;
+    color: #b58952;
+  }
+
+  .vel-door-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #8a6d46;
+    margin-top: 6px;
+  }
+
+  .vel-door-title {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(2.1rem, 4vw, 3.2rem);
+    font-weight: 600;
+    color: #241e1d;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .vel-door-date {
+    font-size: 0.95rem;
+    color: #6b5e55;
+    margin: 0 0 6px;
+    text-transform: capitalize;
+  }
+
+  .vel-door-cta {
+    display: inline-block;
+    padding: 10px 26px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    border: 1px solid rgba(181, 137, 82, 0.6);
+    background: rgba(255, 255, 255, 0.9);
+    color: #5a442a;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .vel-door-skip {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    z-index: 25;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.55);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* #15 Villa Perlè: Lino crema bordado con perlas a todo lo alto */
+  .vel-doors-perle .vel-door {
+    background-image: linear-gradient(180deg, rgba(249, 246, 240, 0.25), rgba(237, 229, 216, 0.35)), url('assets/boda-villa-perle/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+    box-shadow: inset 0 0 90px rgba(194, 166, 136, 0.25);
+  }
+  .vel-doors-perle .vel-door-left {
+    background-position: left center;
+    border-right: 3px dotted rgba(194, 166, 136, 0.85);
+  }
+  .vel-doors-perle .vel-door-right {
+    background-position: right center;
+    border-left: 3px dotted rgba(194, 166, 136, 0.85);
+  }
+
+  /* #16 Gran Teatro: Telón en acuarela burdeos y tinta oro sutil */
+  .vel-doors-teatro .vel-door {
+    background-image: linear-gradient(180deg, rgba(28, 4, 10, 0.22), rgba(20, 3, 8, 0.32)), url('assets/boda-teatro/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.45);
+  }
+  .vel-doors-teatro .vel-door::before {
+    border-color: rgba(212, 175, 55, 0.55);
+    outline-color: rgba(212, 175, 55, 0.25);
+  }
+  .vel-doors-teatro .vel-door-left { background-position: left center; border-right: 3px solid #d4af37; }
+  .vel-doors-teatro .vel-door-right { background-position: right center; border-left: 3px solid #d4af37; }
+  .vel-doors-teatro .vel-door-center {
+    background: rgba(28, 4, 10, 0.78);
+    border-color: rgba(212, 175, 55, 0.65);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  }
+  .vel-doors-teatro .vel-door-seal {
+    background: radial-gradient(circle, #3d0914 0%, #1c0308 100%);
+    border-color: #d4af37;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(212, 175, 55, 0.22);
+  }
+  .vel-doors-teatro .vel-door-seal-glyph { color: #f3d778; }
+  .vel-doors-teatro .vel-door-eyebrow { color: #e8c766; }
+  .vel-doors-teatro .vel-door-title { color: #ffffff; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65); }
+  .vel-doors-teatro .vel-door-date { color: #f0dfbe; }
+  .vel-doors-teatro .vel-door-cta {
+    background: linear-gradient(135deg, #d4af37, #b5892b);
+    color: #1c0308;
+    border-color: #f3d778;
+  }
+
+  /* #17 Eleganza Italiana: Lino toscano con cipreses y olivos a todo lo alto */
+  .vel-doors-eleganza .vel-door {
+    background-image: linear-gradient(180deg, rgba(250, 246, 239, 0.2), rgba(240, 232, 220, 0.32)), url('assets/boda-eleganza/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+  }
+  .vel-doors-eleganza .vel-door::before {
+    border-color: rgba(139, 90, 60, 0.45);
+    outline-color: rgba(139, 90, 60, 0.2);
+  }
+  .vel-doors-eleganza .vel-door-left { background-position: left center; border-right: 2px solid rgba(139, 90, 60, 0.55); }
+  .vel-doors-eleganza .vel-door-right { background-position: right center; border-left: 2px solid rgba(139, 90, 60, 0.55); }
+  .vel-doors-eleganza .vel-door-cta {
+    background: #8b5a3c;
+    color: #ffffff;
+    border-color: #8b5a3c;
+  }
+
+  /* #18 Romance Floral: Acuarela rosa empolvado, bordes florales a todo lo alto y marco rosa */
+  .vel-doors-rosas .vel-door {
+    background-image: linear-gradient(180deg, rgba(253, 245, 246, 0.16), rgba(245, 221, 225, 0.24)), url('assets/boda-rosas/hero-desktop-16x9.jpg');
+    background-size: 200% 100%;
+    box-shadow: inset 0 0 110px rgba(197, 104, 114, 0.18);
+  }
+  .vel-doors-rosas .vel-door::before {
+    border-color: rgba(197, 104, 114, 0.5);
+    outline-color: rgba(197, 104, 114, 0.22);
+  }
+  .vel-doors-rosas .vel-door-left { background-position: left center; border-right: 2px solid rgba(197, 104, 114, 0.55); }
+  .vel-doors-rosas .vel-door-right { background-position: right center; border-left: 2px solid rgba(197, 104, 114, 0.55); }
+  .vel-doors-rosas .vel-door-center {
+    background: rgba(255, 250, 251, 0.85);
+    border-color: rgba(197, 104, 114, 0.45);
+  }
+  .vel-doors-rosas .vel-door-seal {
+    border-color: #c56872;
+    box-shadow: 0 14px 40px rgba(197, 104, 114, 0.22), 0 0 0 8px rgba(197, 104, 114, 0.16);
+  }
+  .vel-doors-rosas .vel-door-seal-glyph { color: #c56872; }
+  .vel-doors-rosas .vel-door-eyebrow { color: #b55460; }
+  .vel-doors-rosas .vel-door-cta {
+    background: #c56872;
+    color: #ffffff;
+    border-color: #c56872;
+  }
+}
+
+@keyframes velDoorFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+/* Full 100% visible viewport height for hero sections (#2, #5, #7, #8, #15, #16, #17, #18) */
+.girasoles-hero-section,
+.bdf-hero,
+.bcp-hero,
+.md-hero-section,
+.perle-hero-section,
+.teatro-hero-section,
+.eleganza-hero-section,
+.rosas-hero-section {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 769px) {
+  .perle-intro-video-container,
+  .eleganza-intro-video-container,
+  .rosas-intro-video-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle at center, rgba(247, 243, 236, 0.96) 0%, rgba(232, 224, 212, 0.98) 100%) !important;
+  }
+
+  .teatro-intro-video-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle at center, #2a0c12 0%, #140508 100%) !important;
+  }
+
+  .perle-fullscreen-video,
+  .eleganza-fullscreen-video,
+  .rosas-fullscreen-video {
+    width: auto !important;
+    height: min(88vh, 820px) !important;
+    max-width: 90vw !important;
+    object-fit: contain !important;
+    border-radius: 26px !important;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28) !important;
+    border: 1px solid rgba(197, 155, 108, 0.5) !important;
+  }
+}

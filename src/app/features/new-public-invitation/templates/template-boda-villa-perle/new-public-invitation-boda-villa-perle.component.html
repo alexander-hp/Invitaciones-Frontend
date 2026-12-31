@@ -1,10 +1,27 @@
 <!-- PLANTILLA: BODA VILLA PERLE (Quiet Luxury, Perlas & Sobre en Video HD) -->
 <div class="perle-main-wrapper" [class.music-active]="isPlayingMusic">
 
-  <!-- 1. VIDEO INTRO OVERLAY (Apertura Cinematográfica de Sobre) -->
-  <div *ngIf="hasVideoIntro && !introFinished" class="perle-video-intro-overlay" [class.playing]="introStarted">
-    <!-- Pantalla Inicial con Sobre Realista y Sello de Perla -->
-    <div *ngIf="!introStarted" class="perle-intro-poster-screen">
+  <!-- 1. VIDEO INTRO OVERLAY (Apertura Cinematográfica: Puertas de Perlas en Web + Video en Móvil) -->
+  <div *ngIf="hasVideoIntro && !introFinished" class="perle-video-intro-overlay" [class.playing]="introStarted" [class.fading]="introFading" [class.desktop-opening]="desktopDoorsOpening">
+    <!-- VERSIÓN WEB ESCRITORIO (≥ 769px): Puertas de Lino & Perlas 16:9 -->
+    <div class="vel-desktop-doors vel-doors-perle" (click)="startVideoIntro()">
+      <div class="vel-door vel-door-left"></div>
+      <div class="vel-door vel-door-right"></div>
+      <div class="vel-door-center">
+        <div class="vel-door-seal">
+          <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Sello" class="vel-door-seal-img" />
+          <span *ngIf="!invitation?.content?.brandMonogramUrl" class="vel-door-seal-glyph">&#10047;</span>
+        </div>
+        <span class="vel-door-eyebrow">Save The Date · Villa Perlè</span>
+        <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
+        <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'longDate':'':'es') : 'Una fecha inolvidable' }}</p>
+        <span class="vel-door-cta">Haz clic para abrir la invitación</span>
+      </div>
+      <button type="button" class="vel-door-skip" (click)="$event.stopPropagation(); skipIntro()">Omitir Intro ✕</button>
+    </div>
+
+    <!-- Pantalla Inicial (legacy oculta en desktop y móvil) -->
+    <div class="perle-intro-poster-screen" style="display:none !important;">
       <div class="perle-intro-card">
         <div class="perle-envelope-preview">
           <img src="assets/boda-villa-perle/envelope-frame-v3.png" alt="Sobre Villa Perle" class="perle-poster-envelope">
@@ -29,17 +46,20 @@
       </div>
     </div>
 
-    <!-- Reproductor de Video de Sobre Abriéndose -->
-    <div *ngIf="introStarted" class="perle-intro-video-container">
+    <!-- Reproductor de Video de Sobre Abriéndose (en móvil visible directo con tap para abrir como #8) -->
+    <div class="perle-intro-video-container" [class.is-playing]="introStarted" (click)="!introStarted && startVideoIntro()">
       <video
         id="perle-intro-video"
         src="assets/boda-villa-perle/envelope-open-v3.mp4"
+        poster="assets/boda-villa-perle/envelope-frame-v3.png"
+        preload="auto"
         playsinline
         webkit-playsinline
         (ended)="onVideoEnded()"
         class="perle-fullscreen-video"
       ></video>
-      <button type="button" class="perle-skip-btn" (click)="skipIntro()">
+      <div *ngIf="!introStarted" class="vel-mobile-tap-hint">Toca para abrir la invitación</div>
+      <button type="button" class="perle-skip-btn" (click)="$event.stopPropagation(); skipIntro()">
         <span>Saltar Introducción</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <polygon points="5 4 15 12 5 20 5 4"></polygon>
@@ -99,15 +119,15 @@
 
     <!-- 4. PORTADA HERO CON FAROLES & CUENTA REGRESIVA -->
     <header *ngIf="isSectionActive('hero')" class="perle-hero-section">
-      <!-- Video Loop suave de faroles al atardecer -->
+      <!-- Fondo de lino bordado con perlas (9:16 en móvil + 16:9 en web escritorio) -->
       <div class="perle-hero-video-bg">
-        <img *ngIf="invitation?.content?.coverImageUrl as photo; else motionCover" [src]="photo" alt="" style="width:100%;height:100%;object-fit:cover">
-        <ng-template #motionCover><video src="assets/boda-villa-perle/lanterns.mp4" autoplay loop muted playsinline class="perle-bg-video"></video></ng-template>
+        <img src="assets/boda-villa-perle/hero-mobile-9x16.jpg" alt="" class="perle-bg-video vel-mobile-only-media" />
+        <img src="assets/boda-villa-perle/hero-desktop-16x9.jpg" alt="" class="perle-bg-video vel-desktop-only-media" />
         <div class="perle-hero-overlay"></div>
       </div>
 
       <div class="perle-hero-content" data-aos="fade-up">
-        <div class="perle-monogram-wrap">
+        <div *ngIf="!invitation?.content?.brandMonogramUrl" class="perle-monogram-wrap">
           <span class="monogram-letter">{{ invitation?.content?.headline?.charAt(0) || 'N' }}</span>
           <span class="monogram-amp">&amp;</span>
           <span class="monogram-letter">{{ invitation?.content?.subheadline?.charAt(0) || 'B' }}</span>

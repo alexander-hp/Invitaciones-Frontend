@@ -1,10 +1,27 @@
 <!-- PLANTILLA: BODA TEATRO (Teatro Clásico, Terciopelo Burdeos & Apertura de Cortinas de Gala) -->
 <div class="teatro-main-wrapper" [class.music-active]="isPlayingMusic">
 
-  <!-- 1. VIDEO INTRO OVERLAY (Apertura de Telón de Teatro) -->
-  <div *ngIf="hasVideoIntro && !introFinished" class="teatro-video-intro-overlay" [class.playing]="introStarted">
-    <!-- Cortina Cerrada de Terciopelo con Monograma Teatral y Botón de Inicio -->
-    <div *ngIf="!introStarted" class="teatro-intro-curtain-screen">
+  <!-- 1. VIDEO INTRO OVERLAY (Apertura de Telón: Cortinas de Terciopelo en Web + Video en Móvil) -->
+  <div *ngIf="hasVideoIntro && !introFinished" class="teatro-video-intro-overlay" [class.playing]="introStarted" [class.fading]="introFading" [class.desktop-opening]="desktopDoorsOpening">
+    <!-- VERSIÓN WEB ESCRITORIO (≥ 769px): Telón de Terciopelo Burdeos 16:9 -->
+    <div class="vel-desktop-doors vel-doors-teatro" (click)="startVideoIntro()">
+      <div class="vel-door vel-door-left"></div>
+      <div class="vel-door vel-door-right"></div>
+      <div class="vel-door-center">
+        <div class="vel-door-seal">
+          <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Sello" class="vel-door-seal-img" />
+          <span *ngIf="!invitation?.content?.brandMonogramUrl" class="vel-door-seal-glyph">&#9733;</span>
+        </div>
+        <span class="vel-door-eyebrow">Gran Función de Gala</span>
+        <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
+        <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Una noche estelar' }}</p>
+        <span class="vel-door-cta">Haz clic para abrir el telón</span>
+      </div>
+      <button type="button" class="vel-door-skip" (click)="$event.stopPropagation(); skipIntro()">Omitir Intro ✕</button>
+    </div>
+
+    <!-- Cortina Cerrada (legacy oculta) -->
+    <div class="teatro-intro-curtain-screen" style="display:none !important;">
       <div class="teatro-curtain-backdrop" style="background-image: url('assets/boda-teatro/curtain-closed.jpg');"></div>
       <div class="teatro-intro-content">
         <div class="teatro-marquee-badge">
@@ -21,17 +38,20 @@
       </div>
     </div>
 
-    <!-- Video en Alta Definición de Cortinas Abriéndose -->
-    <div *ngIf="introStarted" class="teatro-intro-video-container">
+    <!-- Video en Alta Definición de Cortinas Abriéndose (en móvil visible directo con tap para abrir como #8) -->
+    <div class="teatro-intro-video-container" [class.is-playing]="introStarted" (click)="!introStarted && startVideoIntro()">
       <video
         id="teatro-intro-video"
         src="assets/boda-teatro/curtain-video.mp4"
+        poster="assets/boda-teatro/curtain-closed.jpg"
+        preload="auto"
         playsinline
         webkit-playsinline
         (ended)="onVideoEnded()"
         class="teatro-fullscreen-video"
       ></video>
-      <button type="button" class="teatro-skip-btn" (click)="skipIntro()">
+      <div *ngIf="!introStarted" class="vel-mobile-tap-hint">Toca para abrir el telón</div>
+      <button type="button" class="teatro-skip-btn" (click)="$event.stopPropagation(); skipIntro()">
         <span>Saltar Introducción</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <polygon points="5 4 15 12 5 20 5 4"></polygon>
@@ -89,9 +109,11 @@
   <!-- CONTENIDO PRINCIPAL DE LA INVITACIÓN -->
   <main *ngIf="!requiresGuestValidation || envelopeOpened" class="teatro-invitation-body">
 
-    <!-- 4. PORTADA HERO DE TEATRO & CUENTA REGRESIVA -->
+    <!-- 4. PORTADA HERO DE TEATRO & CUENTA REGRESIVA (telón izquierdo y derecho adaptables a cualquier tamaño) -->
     <header *ngIf="isSectionActive('hero')" class="teatro-hero-section">
-      <div class="teatro-hero-stage-bg" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : 'url(assets/boda-teatro/curtain-open.jpg)'"></div>
+      <div class="teatro-hero-stage-bg"></div>
+      <img src="assets/boda-teatro/curtain-side-left.png" alt="" class="teatro-side-curtain teatro-side-curtain-left" aria-hidden="true" />
+      <img src="assets/boda-teatro/curtain-side-right.png" alt="" class="teatro-side-curtain teatro-side-curtain-right" aria-hidden="true" />
       <div class="teatro-stage-glow"></div>
 
       <div class="teatro-hero-content" data-aos="fade-up">

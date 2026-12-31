@@ -46,10 +46,10 @@
   <!-- CONTENIDO PRINCIPAL DE LA INVITACIÓN -->
   <main *ngIf="!requiresGuestValidation || envelopeOpened" class="girasoles-invitation-body">
 
-    <!-- 3. PORTADA HERO RÚSTICA CON GIRASOLES Y ANILLOS -->
+    <!-- 3. PORTADA HERO RÚSTICA CON GIRASOLES Y ANILLOS (fondo girasoles por defecto siempre activo) -->
     <header *ngIf="isSectionActive('hero')" class="girasoles-hero-section">
-      <div class="girasoles-hero-bg" [class.default-sunflower-bg]="!invitation?.content?.coverImageUrl" [style.background-image]="invitation?.content?.coverImageUrl ? 'url(' + invitation?.content?.coverImageUrl + ')' : null"></div>
-      <div class="girasoles-hero-overlay" [class.has-custom-cover]="!!invitation?.content?.coverImageUrl"></div>
+      <div class="girasoles-hero-bg default-sunflower-bg"></div>
+      <div class="girasoles-hero-overlay"></div>
 
       <div class="girasoles-hero-content" data-aos="fade-up">
         <!-- Emblema Floral Superior -->

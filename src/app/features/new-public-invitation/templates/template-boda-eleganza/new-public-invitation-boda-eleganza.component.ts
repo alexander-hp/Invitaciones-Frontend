@@ -92,6 +92,8 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   hasVideoIntro = true;
   introStarted = false;
   introFinished = false;
+  introFading = false;
+  desktopDoorsOpening = false;
 
   constructor(private ngZone: NgZone) {}
   musicTrackTitle = 'Reproduciendo';
@@ -113,7 +115,15 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   }
 
 
+  private setScrollLock(locked: boolean): void {
+    if (typeof document === 'undefined') return;
+    const val = locked ? 'hidden' : '';
+    document.body.style.overflow = val;
+    document.documentElement.style.overflow = val;
+  }
+
   ngOnInit(): void {
+    this.setScrollLock(this.hasVideoIntro && !this.introFinished);
     this.refreshMusicTrackTitle();
     if (!this.requiresGuestValidation || this.verifiedGuest) {
       this.envelopeOpened = true;
@@ -151,9 +161,26 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
     } catch (e) {}
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void { this.setScrollLock(false); }
 
   startVideoIntro(): void {
+    if (typeof window !== 'undefined' && window.innerWidth >= 769) {
+      if (this.desktopDoorsOpening) return;
+      this.desktopDoorsOpening = true;
+      this.setScrollLock(false);
+      if (!this.isPlayingMusic) {
+        if (typeof (this as any).toggleGlobalMusic === 'function') (this as any).toggleGlobalMusic();
+        else if ((this as any).toggleMusicOutput) (this as any).toggleMusicOutput.emit();
+      }
+      setTimeout(() => {
+        this.introFading = true;
+        setTimeout(() => {
+          this.introFinished = true;
+          try { AOS.refresh(); } catch (e) {}
+        }, 450);
+      }, 950);
+      return;
+    }
     this.introStarted = true;
     this.ngZone.runOutsideAngular(() => {
       setTimeout(() => {
@@ -173,19 +200,24 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   }
 
   onVideoEnded(): void {
-    this.introFinished = true;
-    try {
-      AOS.refresh();
-    } catch (e) {}
+    if (this.introFading || this.introFinished) return;
+    this.introFading = true;
+    this.setScrollLock(false);
+    setTimeout(() => {
+      this.introFinished = true;
+      try { AOS.refresh(); } catch (e) {}
+    }, 680);
   }
 
   skipIntro(): void {
     const video = document.getElementById('eleganza-intro-video') as HTMLVideoElement;
     if (video) video.pause();
-    this.introFinished = true;
-    try {
-      AOS.refresh();
-    } catch (e) {}
+    this.introFading = true;
+    this.setScrollLock(false);
+    setTimeout(() => {
+      this.introFinished = true;
+      try { AOS.refresh(); } catch (e) {}
+    }, 680);
   }
 
   triggerCelebrationConfetti(): void {

@@ -86,6 +86,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
   // Video envelope & opening flow
   envelopeStage: 'idle' | 'playing_envelope' | 'playing_intro' | 'fading' | 'opened' = 'idle';
+  desktopDoorsOpening = false;
   introOverlayVisible = true;
   introVideoStarted = false;
   heroTextVisible = false;
@@ -195,13 +196,24 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   // ================= Envelope & Intro Video Handling =================
   startOpeningSequence(): void {
     if (this.envelopeStage !== 'idle') return;
-    this.envelopeStage = 'playing_envelope';
 
     // Emite inicio de música de fondo
     if (!this.isPlayingMusic) {
       this.toggleMusicOutput.emit();
     }
 
+    // En Web Escritorio (≥ 769px): apertura cinematográfica 16:9 con puertas francesas hacia la portada 16:9
+    if (typeof window !== 'undefined' && window.innerWidth >= 769) {
+      this.envelopeStage = 'playing_intro';
+      this.desktopDoorsOpening = true;
+      this.heroTextVisible = true;
+      setTimeout(() => {
+        this.finishOpening();
+      }, 1150);
+      return;
+    }
+
+    this.envelopeStage = 'playing_envelope';
     const envVid = this.envelopeVideoRef?.nativeElement;
     if (envVid) {
       envVid.currentTime = 0;

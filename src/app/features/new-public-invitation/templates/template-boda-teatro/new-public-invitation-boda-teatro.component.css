@@ -235,15 +235,44 @@
 .teatro-hero-stage-bg {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: top center;
-  opacity: 0.45;
+  background: radial-gradient(ellipse at 50% 34%, #420c18 0%, #21050b 52%, #100205 100%);
+  opacity: 1;
+}
+
+.teatro-side-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: 34vw;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.teatro-side-curtain-left {
+  left: 0;
+  object-position: left center;
+}
+
+.teatro-side-curtain-right {
+  right: 0;
+  object-position: right center;
+}
+
+@media (max-width: 640px) {
+  .teatro-side-curtain {
+    max-width: 28vw;
+    opacity: 0.85;
+  }
 }
 
 .teatro-stage-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center 30%, rgba(212, 175, 55, 0.18) 0%, rgba(26, 3, 7, 0.94) 85%);
+  background: radial-gradient(circle at center 30%, rgba(212, 175, 55, 0.08) 0%, rgba(26, 3, 7, 0.36) 85%);
 }
 
 .teatro-hero-content {

@@ -1,10 +1,33 @@
 <!-- PLANTILLA: BODA ROSAS (Romance Floral, Pétalos, Caligrafía Pinyon & Acuarela Rosé) -->
 <div class="rosas-main-wrapper" [class.music-active]="isPlayingMusic">
 
-  <!-- 1. VIDEO INTRO OVERLAY (Apertura de Rosas & Pétalos) -->
-  <div *ngIf="hasVideoIntro && !introFinished" class="rosas-video-intro-overlay" [class.playing]="introStarted">
-    <!-- Pantalla Poster Romántica con Rosas -->
-    <div *ngIf="!introStarted" class="rosas-intro-poster-screen">
+  <!-- 1. VIDEO INTRO OVERLAY (Puertas de Rosas & Pétalos en Web + Video en Móvil) -->
+  <div *ngIf="hasVideoIntro && !introFinished" class="rosas-video-intro-overlay" [class.playing]="introStarted" [class.fading]="introFading" [class.desktop-opening]="desktopDoorsOpening">
+    <!-- VERSIÓN WEB ESCRITORIO (≥ 769px): Puertas Florales con Rosas en Acuarela -->
+    <div class="vel-desktop-doors vel-doors-rosas" (click)="startVideoIntro()">
+      <div class="vel-door vel-door-left">
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-tl" style="width:220px;opacity:0.88;" />
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-bl" style="width:190px;opacity:0.75;transform:scaleY(-1);" />
+      </div>
+      <div class="vel-door vel-door-right">
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-tr" style="width:190px;opacity:0.75;transform:scaleX(-1);" />
+        <img src="assets/boda-rosas/floral-corner.png" alt="" class="vel-door-art vel-door-art-br" style="width:220px;opacity:0.88;transform:scale(-1);" />
+      </div>
+      <div class="vel-door-center">
+        <div class="vel-door-seal">
+          <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Sello" class="vel-door-seal-img" />
+          <span *ngIf="!invitation?.content?.brandMonogramUrl" class="vel-door-seal-glyph">&#10084;</span>
+        </div>
+        <span class="vel-door-eyebrow">Invitación Exclusiva · Romance Floral</span>
+        <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda Soñada' }}</h1>
+        <p class="vel-door-date">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'El amor es nuestra mayor aventura' }}</p>
+        <span class="vel-door-cta">Haz clic para abrir la invitación</span>
+      </div>
+      <button type="button" class="vel-door-skip" (click)="$event.stopPropagation(); skipIntro()">Omitir Intro ✕</button>
+    </div>
+
+    <!-- Pantalla Poster (legacy oculta) -->
+    <div class="rosas-intro-poster-screen" style="display:none !important;">
       <div class="rosas-intro-card">
         <div class="rosas-corner-tl">
           <img src="assets/boda-rosas/floral-corner.png" alt="Flores" class="corner-rose-img">
@@ -31,17 +54,20 @@
       </div>
     </div>
 
-    <!-- Video Introductorio de Pétalos y Rosas -->
-    <div *ngIf="introStarted" class="rosas-intro-video-container">
+    <!-- Video Introductorio de Pétalos y Rosas (en móvil visible directo con tap para abrir como #8) -->
+    <div class="rosas-intro-video-container" [class.is-playing]="introStarted" (click)="!introStarted && startVideoIntro()">
       <video
         id="rosas-intro-video"
         src="assets/boda-rosas/intro-video-mobile.mp4"
+        poster="assets/boda-rosas/intro-poster.jpg"
+        preload="auto"
         playsinline
         webkit-playsinline
         (ended)="onVideoEnded()"
         class="rosas-fullscreen-video"
       ></video>
-      <button type="button" class="rosas-skip-btn" (click)="skipIntro()">
+      <div *ngIf="!introStarted" class="vel-mobile-tap-hint">Toca para abrir la invitación</div>
+      <button type="button" class="rosas-skip-btn" (click)="$event.stopPropagation(); skipIntro()">
         <span>Entrar a la Boda</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <polygon points="5 4 15 12 5 20 5 4"></polygon>
@@ -98,10 +124,10 @@
 
     <!-- 4. PORTADA HERO FLORAL & CUENTA REGRESIVA -->
     <header *ngIf="isSectionActive('hero')" class="rosas-hero-section">
-      <!-- Video hero o fondo sutil de pétalos -->
+      <!-- Video hero floral en móvil + acuarela 16:9 en web escritorio -->
       <div class="rosas-hero-video-bg">
-        <img *ngIf="invitation?.content?.coverImageUrl as photo; else motionCover" [src]="photo" alt="" style="width:100%;height:100%;object-fit:cover">
-        <ng-template #motionCover><video src="assets/boda-rosas/plantilla-floral-hero.mp4" autoplay loop muted playsinline></video></ng-template>
+        <video src="assets/boda-rosas/plantilla-floral-hero.mp4" autoplay loop muted playsinline class="vel-mobile-only-media"></video>
+        <img src="assets/boda-rosas/hero-desktop-16x9.jpg" alt="" class="rosas-hero-desktop-img vel-desktop-only-media" />
         <div class="rosas-hero-backdrop"></div>
       </div>
 
@@ -110,39 +136,39 @@
           <img src="assets/boda-rosas/hero-oval.png" alt="Oval Frame" class="hero-oval-frame">
           <div class="rosas-oval-inner">
             <span class="rosas-hero-tag">Nuestra Boda</span>
-            <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 14px;">
-            <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:74px;height:74px;border-radius:50%;object-fit:contain;padding:6px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
-          </div>
-          <h1 class="rosas-hero-title">{{ invitation?.content?.headline || event?.title || 'Valentina & Alejandro' }}</h1>
+            <div *ngIf="invitation?.content?.brandMonogramUrl" class="vel-hero-monogram" style="display:flex;justify-content:center;margin:0 auto 10px;">
+              <img [src]="invitation?.content?.brandMonogramUrl" alt="Monograma del evento" style="width:68px;height:68px;border-radius:50%;object-fit:contain;padding:5px;background:rgba(255,255,255,0.94);border:1.5px solid rgba(212,175,55,0.55);box-shadow:0 6px 18px rgba(0,0,0,0.12);">
+            </div>
+            <h1 class="rosas-hero-title">{{ invitation?.content?.headline || event?.title || 'Valentina & Alejandro' }}</h1>
             <p class="rosas-hero-subtitle">{{ invitation?.content?.subheadline || 'Dos almas, una promesa eterna' }}</p>
+
+            <!-- CUENTA REGRESIVA FLORAL (dentro del óvalo, entre el mensaje y la fecha) -->
+            <div *ngIf="isSectionActive('countdown')" class="rosas-countdown-board rosas-countdown-in-oval" data-aos="zoom-in" data-aos-delay="150">
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.days }}</span>
+                <span class="cd-lbl">Días</span>
+              </div>
+              <span class="cd-sep">♥</span>
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.hours }}</span>
+                <span class="cd-lbl">Horas</span>
+              </div>
+              <span class="cd-sep">♥</span>
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.minutes }}</span>
+                <span class="cd-lbl">Min</span>
+              </div>
+              <span class="cd-sep">♥</span>
+              <div class="cd-box">
+                <span class="cd-val">{{ countdown.seconds }}</span>
+                <span class="cd-lbl">Seg</span>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="rosas-date-badge">
           <span class="date-text">{{ event?.date ? (event?.date | eventDate:'fullDate':'':'es') : 'Fecha de Nuestra Boda' }}</span>
-        </div>
-
-        <!-- CUENTA REGRESIVA FLORAL -->
-        <div *ngIf="isSectionActive('countdown')" class="rosas-countdown-board" data-aos="zoom-in" data-aos-delay="200">
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.days }}</span>
-            <span class="cd-lbl">Días</span>
-          </div>
-          <span class="cd-sep">♥</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.hours }}</span>
-            <span class="cd-lbl">Horas</span>
-          </div>
-          <span class="cd-sep">♥</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.minutes }}</span>
-            <span class="cd-lbl">Minutos</span>
-          </div>
-          <span class="cd-sep">♥</span>
-          <div class="cd-box">
-            <span class="cd-val">{{ countdown.seconds }}</span>
-            <span class="cd-lbl">Segundos</span>
-          </div>
         </div>
 
         <div class="rosas-hero-actions">
