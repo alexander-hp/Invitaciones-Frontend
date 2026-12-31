@@ -35,6 +35,7 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   @Input() change = 0;
   @Input() texts = '';
   @Input() busy = false;
+  @Input() canHideBranding = false;
   @Output() full = new EventEmitter<void>();
   @Output() follow = new EventEmitter<string>();
   private stop?:()=>void;
@@ -106,6 +107,7 @@ export class LiveTemplateComponent implements OnChanges, OnDestroy {
   private update():void {
     const {content,rsvpSettings}=this.invitation;
     const {visualDesign,visualDesignDraft,customHtml,privateAlbum,accessScreen,...fields}=content;
+    fields.hideBranding = this.canHideBranding && !!content.hideBranding;
     const event={title:this.event?.title,date:this.event?.date,time:this.event?.time};
     this.frame?.nativeElement.contentWindow?.postMessage({type:'STUDIO_PATCH',fields,rsvpSettings,event},location.origin);
     if (this.position!==this.active || this.missing) {

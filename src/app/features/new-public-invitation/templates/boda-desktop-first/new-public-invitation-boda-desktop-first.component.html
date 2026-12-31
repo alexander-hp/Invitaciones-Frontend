@@ -656,14 +656,16 @@
       </div>
 
       <!-- 11. FOOTER EDITORIAL -->
-      <footer *ngIf="!invitation.content.hideBranding" class="bdf-footer">
+      <footer *ngIf="invitation.content.brandLogoUrl || !invitation.content.hideBranding" class="bdf-footer">
       <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
+        <ng-container *ngIf="!invitation.content.hideBranding">
         <div class="bdf-footer-crest">
           <span class="line"></span>
           <img src="assets/logos/velisse.svg" alt="Velisse" style="width: 20px; height: 20px; object-fit: contain; display: inline-block;" />
           <span class="line"></span>
         </div>
         <p class="bdf-footer-copy">Invitación de Boda Digital Exclusiva &bull; Desarrollada con <strong>Velisse</strong> <span style="opacity:0.75; font-size:0.9em;">by KyndraSoft</span></p>
+        </ng-container>
       </footer>
 
     </div>

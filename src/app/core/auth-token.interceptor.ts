@@ -51,7 +51,9 @@ export class AuthTokenInterceptor implements HttpInterceptor {
           this.router.navigate(['/new/login']);
         }
 
-        if (isApiRequest && error.status === 402 && req.method !== 'GET' && !isPublicGuestUrl && !isCurrentRoutePublic) {
+        // Background saves already show an inline error. Retries must not reopen the plan dialog.
+        const editorSave = /\/(?:invitations\/[^/]+\/(?:draft(?:\/parts|\/complete)?|text-drafts)|events\/[^/]+\/invitation-schedule)\/?(?:[?#]|$)/.test(req.url);
+        if (isApiRequest && error.status === 402 && req.method !== 'GET' && !editorSave && !isPublicGuestUrl && !isCurrentRoutePublic) {
           try {
             const planService = this.injector.get(PlanPermissionsService);
             const evMatch = this.router.url.match(/\/events?\/([a-f0-9]{24})/i) || req.url.match(/\/events?\/([a-f0-9]{24})/i);

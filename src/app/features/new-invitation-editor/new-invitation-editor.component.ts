@@ -1061,8 +1061,8 @@ export class NewInvitationEditorComponent implements OnInit, OnDestroy {
 
   applyTemplate(template: TemplateModel): void {
     if (!this.invitation) return;
-    if (template.tier === 'premium' && !this.currentPlan?.limits?.premiumTemplates) {
-      this.error = 'Esta plantilla requiere Evento Individual o Pro.';
+    if (template.tier === 'premium' && !this.canUsePremiumTemplates()) {
+      this.openUpgradeForFeature('premium_templates', 'Plantillas premium');
       return;
     }
     const templateId = template._id || template.id;

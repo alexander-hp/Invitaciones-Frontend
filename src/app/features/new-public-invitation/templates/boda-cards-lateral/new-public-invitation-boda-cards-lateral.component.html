@@ -756,12 +756,14 @@
               <span>Volver a la Portada</span>
             </button>
 
-            <footer *ngIf="!invitation.content.hideBranding" class="bcl-footer-copy">
+            <footer *ngIf="invitation.content.brandLogoUrl || !invitation.content.hideBranding" class="bcl-footer-copy">
       <img *ngIf="invitation?.content?.brandLogoUrl" [src]="invitation?.content?.brandLogoUrl" alt="Logo del evento" class="vel-footer-logo" style="max-height:54px;max-width:210px;width:auto;object-fit:contain;border-radius:10px;padding:6px 14px;background:rgba(255,255,255,0.92);border:1px solid rgba(212,175,55,0.35);box-shadow:0 6px 18px rgba(0,0,0,0.14);margin:0 auto 14px;display:block;">
+              <ng-container *ngIf="!invitation.content.hideBranding">
               <p style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
                 <img src="assets/logos/velisse.svg" alt="Velisse" style="width: 16px; height: 16px; object-fit: contain;" />
                 <span>Invitación Digital Interactiva creada con <strong>Velisse</strong> <span style="opacity:0.75; font-size:0.9em;">by KyndraSoft</span></span>
               </p>
+              </ng-container>
             </footer>
           </div>
         </div>

@@ -1,10 +1,29 @@
 import { HttpHandler, HttpRequest, HttpResponse } from '@angular/common/http';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthTokenInterceptor } from './auth-token.interceptor';
 
 describe('AuthTokenInterceptor', () => {
   afterEach(() => localStorage.removeItem('invitaciones_token'));
+
+  it('keeps 402 errors inline on draft retries but still prompts on explicit publication', () => {
+    const openUpgradeModal = jasmine.createSpy('openUpgradeModal');
+    const interceptor = new AuthTokenInterceptor({ url: '/new/invitations/abc/editor' } as any,
+      { get: () => ({ openUpgradeModal }) } as any);
+    const error = { status: 402, error: { feature: 'white_label' } };
+    const handler: HttpHandler = { handle: () => throwError(() => error) };
+    const rejected = jasmine.createSpy('rejected');
+    const attempt = (path: string) => interceptor.intercept(
+      new HttpRequest('POST', environment.apiUrl + path, {}), handler).subscribe({ error: rejected });
+    for (const path of ['draft', 'draft/parts', 'draft/complete', 'text-drafts', 'draft']) {
+      attempt('/invitations/abc/' + path);
+    }
+    attempt('/events/abc/invitation-schedule');
+    expect(rejected).toHaveBeenCalledTimes(6);
+    expect(openUpgradeModal).not.toHaveBeenCalled();
+    attempt('/invitations/abc/publish');
+    expect(openUpgradeModal).toHaveBeenCalledOnceWith(jasmine.objectContaining({ featureKey: 'white_label' }));
+  });
 
   it('attaches owner credentials only within the API origin and path', () => {
     localStorage.setItem('invitaciones_token', 'owner-token');

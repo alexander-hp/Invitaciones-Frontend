@@ -168,7 +168,7 @@
             {{mobilePreview?'Editar '+choices[activeTab].label:'Ver invitación'}}
           </button>
         </nav>
-        <app-live-template *ngIf="nativePreview" [invitation]="invitation" [event]="event" [active]="activeTab"
+        <app-live-template *ngIf="nativePreview" [invitation]="invitation" [event]="event" [active]="activeTab" [canHideBranding]="canUseWhiteLabel()"
           [change]="previewChange" [texts]="lastTextSave" [busy]="!editorReady || autoSaveInFlight || publishing || saving"
           (follow)="followSection($event)" (full)="viewPreview()"></app-live-template>
         <aside *ngIf="editingForm && formSection as row" class="form-aside" [attr.data-tone]="row.groupIndex">

@@ -8,6 +8,12 @@
 .tones{margin-top:14px}
 .tones span{color:#715f5a;font-size:14px}
 .tones button{min-height:44px}
+.signature-options{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;margin:12px 0;border:1px solid var(--nw-border);border-radius:var(--nw-radius-md);background:var(--nw-surface-2)}
+.signature-options>div{flex:1 1 230px;min-width:0}
+.signature-options p{font-size:13px;line-height:1.5;color:var(--nw-text-2);margin:4px 0 0}
+.signature-options button,.signature-action{min-height:44px;max-width:100%;white-space:normal}
+.signature-action{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600}
+.signature-action input{width:18px;height:18px;accent-color:var(--nw-primary)}
 @media(max-width:760px){
  .copy-form .nw-card-body,.message-title{padding:14px}
  .tones span{flex-basis:100%}
