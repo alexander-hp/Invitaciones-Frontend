@@ -165,7 +165,11 @@ export class NewPublicInvitationBodaEleganzaComponent implements OnInit, OnChang
   ngOnDestroy(): void { this.setScrollLock(false); }
 
   startVideoIntro(): void {
-    if (typeof window !== 'undefined' && window.innerWidth >= 769) {
+    const overlay = typeof document !== 'undefined'
+      ? (document.querySelector('.eleganza-video-intro-overlay') as HTMLElement | null)
+      : null;
+    const stageWidth = overlay?.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
+    if (stageWidth >= 769) {
       if (this.desktopDoorsOpening) return;
       this.desktopDoorsOpening = true;
       this.setScrollLock(false);
