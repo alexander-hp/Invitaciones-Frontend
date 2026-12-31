@@ -101,6 +101,13 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
 
   constructor(private ngZone: NgZone) {}
 
+  private setScrollLock(locked: boolean): void {
+    if (typeof document === 'undefined') return;
+    const val = locked ? 'hidden' : '';
+    document.body.style.overflow = val;
+    document.documentElement.style.overflow = val;
+  }
+
   ngOnInit(): void {
     this.updateHeadlineCouple();
     if (this.verifiedGuest) {
@@ -110,6 +117,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;
       if (this.verifiedGuest.email && !this.rsvp.email) this.rsvp.email = this.verifiedGuest.email;
     }
+    this.setScrollLock(this.introOverlayVisible);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -123,6 +131,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
       this.envelopeStage = 'opened';
       this.introOverlayVisible = false;
       this.heroTextVisible = true;
+      this.setScrollLock(false);
       if (this.verifiedGuest.name && !this.rsvp.name) this.rsvp.name = this.verifiedGuest.name;
       if (this.verifiedGuest.email && !this.rsvp.email) this.rsvp.email = this.verifiedGuest.email;
     }
@@ -144,6 +153,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   }
 
   ngOnDestroy(): void {
+    this.setScrollLock(false);
     this.timeUpdateListeners.forEach(cleanup => cleanup());
     this.timeUpdateListeners = [];
   }
@@ -231,6 +241,7 @@ export class NewPublicInvitationMaisonDoreComponent implements OnInit, OnChanges
   finishOpening(): void {
     this.envelopeStage = 'opened';
     this.heroTextVisible = true;
+    this.setScrollLock(false);
     setTimeout(() => {
       this.introOverlayVisible = false;
       try {

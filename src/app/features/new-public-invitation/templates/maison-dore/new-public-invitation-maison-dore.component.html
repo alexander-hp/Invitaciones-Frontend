@@ -100,40 +100,43 @@
 
   <!-- ==================== 4. SECCIÓN HERO ==================== -->
   <section class="md-hero-section" id="hero">
-    <img [src]="assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-bg" draggable="false" />
-    <div class="md-hero-scrim" aria-hidden="true"></div>
+    <img [src]="assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-backdrop" aria-hidden="true" />
+    <div class="md-hero-stage">
+      <img [src]="assetBaseUrl + 'intro-poster-new-B2unBQtC.jpg'" alt="" class="md-hero-bg" draggable="false" />
+      <div class="md-hero-scrim" aria-hidden="true"></div>
 
-    <div class="md-hero-content" [style.opacity]="heroTextVisible ? '1' : '0'">
-      <img [src]="invitation?.content?.brandMonogramUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Monograma" class="md-monogram" style="border-radius:50%;object-fit:contain;" />
+      <div class="md-hero-content" [style.opacity]="heroTextVisible ? '1' : '0'">
+        <img [src]="invitation?.content?.brandMonogramUrl || (assetBaseUrl + 'monogram-Dd4GSvtc.png')" alt="Monograma" class="md-monogram" style="border-radius:50%;object-fit:contain;" />
 
-      <h1 class="md-hero-names">
-        {{ headlineCouple.partner1 }}
-        <span class="amp" *ngIf="headlineCouple.partner2">&amp;</span>
-        {{ headlineCouple.partner2 }}
-      </h1>
+        <h1 class="md-hero-names">
+          {{ headlineCouple.partner1 }}
+          <span class="amp" *ngIf="headlineCouple.partner2">&amp;</span>
+          {{ headlineCouple.partner2 }}
+        </h1>
 
-      <p class="md-hero-invitation-text">
-        {{ invitation?.content?.subheadline || 'Tenemos el honor de invitarte a celebrar nuestra boda' }}
-      </p>
+        <p class="md-hero-invitation-text">
+          {{ invitation?.content?.subheadline || 'Tenemos el honor de invitarte a celebrar nuestra boda' }}
+        </p>
 
-      <!-- Badge de Fecha Editorial -->
-      <div class="md-hero-date-badge" *ngIf="event?.date">
-        <div class="md-date-line"></div>
-        <div class="md-date-col">
-          <span class="md-date-label">{{ event?.date | eventDate:'MMMM' }}</span>
-          <span class="md-date-day">{{ event?.date | eventDate:'dd' }}</span>
-          <span class="md-date-label">{{ event?.date | eventDate:'yyyy' }}</span>
+        <!-- Badge de Fecha Editorial -->
+        <div class="md-hero-date-badge" *ngIf="event?.date">
+          <div class="md-date-line"></div>
+          <div class="md-date-col">
+            <span class="md-date-label">{{ event?.date | eventDate:'MMMM' }}</span>
+            <span class="md-date-day">{{ event?.date | eventDate:'dd' }}</span>
+            <span class="md-date-label">{{ event?.date | eventDate:'yyyy' }}</span>
+          </div>
+          <div class="md-date-line"></div>
         </div>
-        <div class="md-date-line"></div>
-      </div>
 
-      <div class="md-actions-row">
-        <a href="#rsvp" (click)="$event.preventDefault(); scrollToSection('rsvp')" class="md-hero-btn">
-          Confirmar Asistencia
-        </a>
-        <button type="button" (click)="saveCalendar()" class="md-hero-btn">
-          Guardar en Calendario
-        </button>
+        <div class="md-actions-row">
+          <a href="#rsvp" (click)="$event.preventDefault(); scrollToSection('rsvp')" class="md-hero-btn">
+            Confirmar Asistencia
+          </a>
+          <button type="button" (click)="saveCalendar()" class="md-hero-btn">
+            Guardar en Calendario
+          </button>
+        </div>
       </div>
     </div>
   </section>
