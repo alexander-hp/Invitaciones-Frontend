@@ -23,6 +23,10 @@ const querystring = { payment: { value: 'success' } };
 const route = evaluate(functions.static, { viewer: { ip }, request: { method: 'GET', uri: '/new/plan', querystring } });
 assert.equal(route.uri, '/index.html');
 assert.equal(route.querystring, querystring);
+for (const uri of ['/.well-known/assetlinks.json', '/manifest.webmanifest', '/ngsw-worker.js']) {
+  assert.equal(evaluate(functions.static, { viewer: { ip }, request: { method: 'GET', uri } }).uri, uri);
+  assert.equal(evaluate(functions.static, { viewer: { ip: '192.0.2.11' }, request: { method: 'GET', uri } }).statusCode, 403);
+}
 const request = { method: 'POST', uri: '/api/auth/login', headers: { authorization: { value: 'test-token' } } };
 assert.equal(evaluate(functions.api, { viewer: { ip }, request }), request);
 const media = { method: 'GET', uri: '/media/assets/example.png', querystring };

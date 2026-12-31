@@ -27,6 +27,10 @@ const spa = [
   '/new/demo/visual-editor', '/new/dj/token', '/documentacion'
 ];
 for (const route of spa) check(route, '/index.html');
+for (const route of ['/.well-known/assetlinks.json', '/manifest.webmanifest', '/ngsw-worker.js']) {
+  check(route, route);
+  check(route, route, 'HEAD');
+}
 for (const route of ['/privacidad', '/privacidad/']) check(route, '/privacidad/index.html');
 for (const route of ['/eliminacion-de-datos', '/eliminacion-de-datos/']) check(route, '/eliminacion-de-datos/index.html');
 for (const route of ['/api', '/api/invitations/123', '/api/nonexistent', '/webhook', '/ready', '/health', '/robots.txt', '/ngsw.json', '/main.abc.js', '/assets/runtime-config.js', '/assets/unknown', '/missing.png', '/unknown', '/new/unknown']) check(route, route);

@@ -31,17 +31,56 @@ function send(res, filePath) {
   });
 }
 
+// Only translate local origins at the start of a URL. Preserve signed queries.
+function previewUrl(value) {
+  return value.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):(4000|9000)(?=\/(?![\\/]))/i,
+    (_, port) => port === '9000' ? '/api/media' : '');
+}
+
 function proxyApi(req, res) {
+  const isApi = (req.url || '').startsWith('/api/');
+  const headers = { ...req.headers, host: apiTarget.host };
+  if (isApi) {
+    headers['accept-encoding'] = 'identity';
+    delete headers['if-none-match'];
+    delete headers['if-modified-since'];
+  }
   const options = {
     hostname: apiTarget.hostname,
     port: apiTarget.port || (apiTarget.protocol === 'https:' ? 443 : 80),
-    path: req.url,
+    path: req.url.replace(/^\/media\//, '/api/media/'),
     method: req.method,
-    headers: { ...req.headers, host: apiTarget.host }
+    headers
   };
 
-  const proxyReq = http.request(options, (proxyRes) => {
-    res.writeHead(proxyRes.statusCode || 500, proxyRes.headers);
+  const transport = apiTarget.protocol === 'https:' ? require('https') : http;
+  const proxyReq = transport.request(options, (proxyRes) => {
+    const contentType = String(proxyRes.headers['content-type'] || '');
+    const outHeaders = { ...proxyRes.headers };
+    if (typeof outHeaders.location === 'string') {
+      outHeaders.location = previewUrl(outHeaders.location);
+    }
+
+    if (isApi && req.method !== 'HEAD' && contentType.includes('application/json') &&
+        !outHeaders['content-encoding'] && !outHeaders['content-disposition']) {
+      const chunks = [];
+      proxyRes.on('data', (chunk) => chunks.push(chunk));
+      proxyRes.on('end', () => {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        const rewritten = raw.replace(/"https?:\/\/[^"/\s]+\/(?![\\/])/gi,
+          match => '"' + previewUrl(match.slice(1)));
+        const outBuf = Buffer.from(rewritten, 'utf8');
+        delete outHeaders['transfer-encoding'];
+        delete outHeaders['etag'];
+        outHeaders['cache-control'] = 'no-store';
+        outHeaders['content-length'] = String(outBuf.length);
+        res.writeHead(proxyRes.statusCode || 500, outHeaders);
+        res.end(outBuf);
+      });
+      return;
+    }
+
+    res.writeHead(proxyRes.statusCode || 500, outHeaders);
     proxyRes.pipe(res, { end: true });
   });
 
@@ -54,12 +93,18 @@ function proxyApi(req, res) {
 }
 
 http.createServer((req, res) => {
-  if ((req.url || '').startsWith('/api/')) {
+  const urlPath = req.url || '';
+  if (urlPath.startsWith('/api/') || urlPath.startsWith('/uploads/') || urlPath.startsWith('/media/')) {
     proxyApi(req, res);
     return;
   }
 
   const requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  // The temporary PWABuilder certificate is opt-in for local previews only.
+  if (requestPath === '/.well-known/assetlinks.json' && process.argv.includes('--test-assetlinks')) {
+    res.setHeader('Cache-Control', 'no-store');
+    return send(res, path.join(__dirname, 'deploy', 'fixtures', 'assetlinks.test.json'));
+  }
   const safePath = path.normalize(requestPath).replace(/^(\.\.[/\\])+/, '');
   const candidate = path.join(root, safePath === '/' ? 'index.html' : safePath);
 
@@ -68,8 +113,12 @@ http.createServer((req, res) => {
     return;
   }
 
+  if (requestPath === '/.well-known' || requestPath.startsWith('/.well-known/')) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Not found');
+  }
   send(res, path.join(root, 'index.html'));
-}).listen(port, '0.0.0.0', () => {
+}).listen(port, process.env.HOST || '0.0.0.0', () => {
   console.log('SPA preview listening on http://localhost:' + port);
   console.log('Proxying /api to ' + apiTarget.origin);
 });
