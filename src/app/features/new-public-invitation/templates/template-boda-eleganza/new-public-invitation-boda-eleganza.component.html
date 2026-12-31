@@ -13,7 +13,8 @@
       </div>
       <div class="vel-door-center">
         <div class="vel-door-seal">
-          <img src="assets/boda-eleganza/key-tassel.png" alt="Llave Italiana" class="vel-door-seal-img" />
+          <img *ngIf="invitation?.content?.brandMonogramUrl" [src]="invitation?.content?.brandMonogramUrl" alt="Monograma" class="vel-door-seal-img" />
+          <img *ngIf="!invitation?.content?.brandMonogramUrl" src="assets/boda-eleganza/key-tassel.png" alt="Llave Italiana" class="vel-door-seal-img" />
         </div>
         <span class="vel-door-eyebrow">Invitación Oficial · Lago di Como</span>
         <h1 class="vel-door-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
@@ -131,9 +132,8 @@
         <h1 class="eleganza-hero-title">{{ invitation?.content?.headline || event?.title || 'Nuestra Boda' }}</h1>
         <p class="eleganza-hero-subtitle">{{ invitation?.content?.subheadline || 'Dos corazones, una sola vida' }}</p>
 
-        <!-- Marco Ovalado Clásico con Fecha (en móvil píldora limpia porque el marco ya es fondo) -->
+        <!-- Fecha en píldora editorial limpia (hero-frame-oval.png queda exclusivo como fondo móvil) -->
         <div class="eleganza-oval-date-frame">
-          <img src="assets/boda-eleganza/hero-frame-oval.png" alt="Marco" class="oval-date-img vel-desktop-only-media">
           <span class="oval-date-text">{{ event?.date ? (event?.date | eventDate:'longDate':'':'es') : 'Fecha de la Boda' }}</span>
         </div>
 
@@ -225,18 +225,22 @@
     <!-- 6. LA NOSTRA STORIA -->
     <section *ngIf="isSectionActive('story')" class="eleganza-section" data-section-key="story">
       <div class="eleganza-container">
-        <div class="eleganza-linen-card" data-aos="fade-up">
-          <span class="section-tag">Nuestra Historia</span>
-          <h2 class="section-title">{{ invitation?.content?.storyTitle || 'Un Amor Sin Fin' }}</h2>
-          <div class="eleganza-line-sep"></div>
+        <div class="eleganza-linen-card eleganza-orn-card" data-aos="fade-up">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-left">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn bottom-right">
+          <div class="eleganza-card-inner">
+            <img src="assets/boda-eleganza/key-tassel.png" alt="" aria-hidden="true" class="eleganza-crest-icon">
+            <span class="section-tag">Nuestra Historia</span>
+            <h2 class="section-title">{{ invitation?.content?.storyTitle || 'Un Amor Sin Fin' }}</h2>
+            <div class="eleganza-line-sep"></div>
 
-          <p class="story-paragraph">{{ invitation?.content?.storyBody || invitation?.content?.message || 'Con gran alegría los invitamos a celebrar con nosotros el día de nuestra boda.' }}</p>
+            <p class="story-paragraph">{{ invitation?.content?.storyBody || invitation?.content?.message || 'Con gran alegría los invitamos a celebrar con nosotros el día de nuestra boda.' }}</p>
 
-          <div *ngIf="event?.hosts?.length" class="eleganza-hosts-block">
-            <span class="hosts-label">Con la bendición de nuestros padres:</span>
-            <p class="hosts-list">{{ event?.hosts?.join(' • ') }}</p>
+            <div *ngIf="event?.hosts?.length" class="eleganza-hosts-block">
+              <span class="hosts-label">Con la bendición de nuestros padres:</span>
+              <p class="hosts-list">{{ event?.hosts?.join(' • ') }}</p>
+            </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -251,43 +255,48 @@
         </div>
 
         <div class="eleganza-locations-grid">
-          <article *ngFor="let loc of displayLocations; let i = index" class="eleganza-loc-card" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
-            <div class="loc-villa-frame">
-              <img src="assets/boda-eleganza/when-where-frame.png" alt="Marco" class="where-frame-asset">
-              <img [src]="(loc.notes && (loc.notes.startsWith('http') || loc.notes.startsWith('assets/'))) ? loc.notes : 'assets/boda-eleganza/venue-villa.png'" alt="Lugar" class="villa-img">
-            </div>
-            <span class="loc-type">{{ loc.type || 'Ceremonia y Recepción' }}</span>
-            <h3 class="loc-name">{{ loc.name }}</h3>
-            <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
-            <div class="vel-location-extras" *ngIf="loc.phone || loc.websiteUrl || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))">
-  <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row">
-    <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
-  </div>
-  <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="vel-ed-accordion">
-    <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
-    <div class="vel-ed-accordion-body">
-      <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-detail-grid">
-        <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
-        <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
-        <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
-        <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
-      </div>
-      <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="vel-ed-note">“{{ loc.notes }}”</p>
-    </div>
-  </details>
-  <div *ngIf="loc.websiteUrl" class="vel-ed-btn-row">
-    <a [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Sitio Web</a>
-  </div>
-</div>
-            <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="loc-address">{{ loc.notes }}</p>
+          <article *ngFor="let loc of displayLocations; let i = index" class="eleganza-loc-card eleganza-orn-card vel-ev-loc-passport" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
+            <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-right">
+            <div class="eleganza-card-inner">
+              <div class="loc-villa-frame">
+                <img src="assets/boda-eleganza/when-where-frame.png" alt="Marco" class="where-frame-asset">
+                <img [src]="(loc.notes && (loc.notes.startsWith('http') || loc.notes.startsWith('assets/'))) ? loc.notes : 'assets/boda-eleganza/venue-villa.png'" alt="Lugar" class="villa-img">
+              </div>
+              <div class="vel-ev-loc-head">
+                <span class="loc-type">{{ loc.type || 'Ceremonia y Recepción' }}</span>
+                <h3 class="loc-name">{{ loc.name }}</h3>
+                <p *ngIf="loc.address" class="loc-address">{{ loc.address }}</p>
+              </div>
 
-            <div class="loc-actions">
-              <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-terra eleganza-btn-sm">
-                <span>Google Maps</span>
-              </a>
-              <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm">
-                <span>Waze</span>
-              </a>
+              <div class="vel-location-extras" *ngIf="loc.phone || loc.schedule?.length || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))">
+                <div *ngIf="loc.schedule?.length" class="vel-ed-schedule-row">
+                  <span *ngFor="let sch of loc.schedule" class="vel-ed-schedule-pill">✦ {{ sch }}</span>
+                </div>
+                <details *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility || (loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/'))" class="vel-ed-accordion">
+                  <summary class="vel-ed-accordion-summary"><span>Ver logística y detalles del lugar</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                  <div class="vel-ed-accordion-body">
+                    <div *ngIf="loc.phone || loc.parking || loc.transport || loc.accessibility" class="vel-ed-detail-grid">
+                      <div *ngIf="loc.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + loc.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ loc.phone }}</a></div>
+                      <div *ngIf="loc.parking" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ESTACIONAMIENTO</span><span class="vel-ed-detail-value">{{ loc.parking }}</span></div>
+                      <div *ngIf="loc.transport" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TRANSPORTE</span><span class="vel-ed-detail-value">{{ loc.transport }}</span></div>
+                      <div *ngIf="loc.accessibility" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">ACCESIBILIDAD</span><span class="vel-ed-detail-value">{{ loc.accessibility }}</span></div>
+                    </div>
+                    <p *ngIf="loc.notes && !loc.notes.startsWith('http') && !loc.notes.startsWith('assets/')" class="vel-ed-note">“{{ loc.notes }}”</p>
+                  </div>
+                </details>
+              </div>
+
+              <div class="loc-actions vel-ev-loc-actions" *ngIf="loc.mapUrl || loc.wazeUrl || loc.websiteUrl">
+                <a *ngIf="loc.mapUrl" [href]="loc.mapUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-terra eleganza-btn-sm">
+                  <span>Google Maps</span>
+                </a>
+                <a *ngIf="loc.wazeUrl" [href]="loc.wazeUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm">
+                  <span>Waze</span>
+                </a>
+                <a *ngIf="loc.websiteUrl" [href]="loc.websiteUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm">
+                  <span>Sitio Web</span>
+                </a>
+              </div>
             </div>
           </article>
         </div>
@@ -297,20 +306,24 @@
     <!-- 8. PROGRAMMA (ITINERARIO) -->
     <section *ngIf="isSectionActive('itinerary') && invitation?.content?.itinerary?.length" class="eleganza-section" data-section-key="itinerary">
       <div class="eleganza-container">
-        <div class="eleganza-linen-card" data-aos="fade-up">
-          <span class="section-tag">Itinerario</span>
-          <h2 class="section-title">Momentos Importantes</h2>
-          <div class="eleganza-line-sep"></div>
+        <div class="eleganza-linen-card eleganza-orn-card" data-aos="fade-up">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-left">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn bottom-right">
+          <div class="eleganza-card-inner">
+            <span class="section-tag">Itinerario</span>
+            <h2 class="section-title">Momentos Importantes</h2>
+            <div class="eleganza-line-sep"></div>
 
-          <div class="eleganza-timeline">
-            <div *ngFor="let item of invitation?.content?.itinerary" class="timeline-row" data-aos="fade-up">
-              <div class="row-time">{{ item.time }}</div>
-              <div class="row-marker">
-                <span class="marker-leaf">&#10048;</span>
-              </div>
-              <div class="row-content">
-                <h4 class="row-title">{{ item.title }}</h4>
-                <p *ngIf="item.description">{{ item.description }}</p>
+            <div class="eleganza-timeline">
+              <div *ngFor="let item of invitation?.content?.itinerary" class="timeline-row" data-aos="fade-up">
+                <div class="row-time">{{ item.time }}</div>
+                <div class="row-marker">
+                  <span class="marker-leaf">&#10048;</span>
+                </div>
+                <div class="row-content">
+                  <h4 class="row-title">{{ item.title }}</h4>
+                  <p *ngIf="item.description">{{ item.description }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -321,32 +334,31 @@
     <!-- 9. DRESS CODE (CODICE DI ABBIGLIAMENTO) -->
     <section *ngIf="isSectionActive('dressCode') && invitation?.content?.dressCode" class="eleganza-section" data-section-key="dressCode">
       <div class="eleganza-container">
-        <div class="eleganza-linen-card" data-aos="fade-up">
-          <span class="section-tag">Vestimenta</span>
-          <h2 class="section-title">Código de Vestimenta</h2>
-          <div class="eleganza-line-sep"></div>
+        <div class="eleganza-linen-card eleganza-orn-card" data-aos="fade-up">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-right">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn bottom-left">
+          <div class="eleganza-card-inner">
+            <span class="section-tag">Vestimenta</span>
+            <h2 class="section-title">Código de Vestimenta</h2>
+            <div class="eleganza-line-sep"></div>
 
-          <div class="eleganza-dresscode-box">
-            <img src="assets/boda-eleganza/dress-code-frame.png" alt="Código de vestimenta" class="dresscode-frame-img">
-            <div class="dresscode-content">
-              <span class="dress-title">{{ invitation?.content?.dressCode }}</span>
-            <div class="vel-dresscode-extras" *ngIf="invitation?.content?.dressCodeDescription || invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length">
-  <p *ngIf="invitation?.content?.dressCodeDescription" class="vel-ed-dress-lead">{{ invitation?.content?.dressCodeDescription }}</p>
-  <div class="vel-ed-dress-split" [class.has-photo]="!!invitation?.content?.dressCodeImageUrl">
-    <div *ngIf="invitation?.content?.dressCodeImageUrl" class="vel-ed-moodboard-frame">
-      <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="vel-ed-moodboard-img">
-    </div>
-    <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-options">
-      <div *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="vel-ed-opt-card">
-        <span class="vel-ed-opt-eyebrow">✦ GUÍA {{ i + 1 }}</span>
-        <strong *ngIf="opt.title" class="vel-ed-opt-title">{{ opt.title }}</strong>
-        <span *ngIf="opt.description" class="vel-ed-opt-desc">{{ opt.description }}</span>
-      </div>
-    </div>
-  </div>
-</div>
-              <p class="dress-notes">{{ invitation?.content?.dressCodeDescription || 'Vestimenta formal en tonos elegantes acordes a la celebración.' }}</p>
-              <img *ngIf="invitation?.content?.dressCodeImageUrl" [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:12px;object-fit:cover;" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+            <div class="eleganza-dresscode-editorial">
+              <span class="dress-title-badge">{{ invitation?.content?.dressCode }}</span>
+              <p *ngIf="invitation?.content?.dressCodeDescription" class="vel-ed-dress-lead">{{ invitation?.content?.dressCodeDescription }}</p>
+              <p *ngIf="!invitation?.content?.dressCodeDescription && !invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-lead">Vestimenta formal en tonos elegantes acordes a la celebración.</p>
+
+              <div *ngIf="invitation?.content?.dressCodeImageUrl || invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-split" [class.has-photo]="!!invitation?.content?.dressCodeImageUrl">
+                <div *ngIf="invitation?.content?.dressCodeImageUrl" class="vel-ed-moodboard-frame" (click)="openLightbox(invitation?.content?.dressCodeImageUrl || '')">
+                  <img [src]="invitation?.content?.dressCodeImageUrl" alt="Referencia de vestimenta" class="vel-ed-moodboard-img">
+                </div>
+                <div *ngIf="invitation?.content?.dressCodeOptions?.length" class="vel-ed-dress-options">
+                  <div *ngFor="let opt of invitation?.content?.dressCodeOptions; let i = index" class="vel-ed-opt-card">
+                    <span class="vel-ed-opt-eyebrow">✦ GUÍA {{ i + 1 }}</span>
+                    <strong *ngIf="opt.title" class="vel-ed-opt-title">{{ opt.title }}</strong>
+                    <span *ngIf="opt.description" class="vel-ed-opt-desc">{{ opt.description }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -410,43 +422,50 @@
     <section *ngIf="isSectionActive('digitalEnvelope') && invitation?.content?.giftSettings?.showEnvelope !== false && (invitation?.content?.digitalEnvelope?.bank || invitation?.content?.digitalEnvelope?.clabe || invitation?.content?.digitalEnvelope?.account || invitation?.content?.digitalEnvelope?.qrImageUrl || invitation?.content?.digitalEnvelope?.note)"
       class="eleganza-section" data-section-key="digitalEnvelope">
       <div class="eleganza-container">
-        <div class="eleganza-linen-card" data-aos="fade-up">
-          <span class="section-tag">Lluvia de Sobres</span>
-          <h2 class="section-title">Sobre Digital</h2>
-          <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="env-note">{{ invitation?.content?.digitalEnvelope?.note }}</p>
+        <div class="eleganza-linen-card eleganza-orn-card" data-aos="fade-up">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-left">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn bottom-right">
+          <div class="eleganza-card-inner">
+            <span class="section-tag">Lluvia de Sobres</span>
+            <h2 class="section-title">Sobre Digital</h2>
+            <div class="eleganza-line-sep"></div>
+            <p *ngIf="invitation?.content?.digitalEnvelope?.note" class="env-note">{{ invitation?.content?.digitalEnvelope?.note }}</p>
 
-          <div class="eleganza-banking-grid">
-            <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="bank-item">
-              <span class="lbl">Banco</span>
-              <strong class="val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
-            </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="bank-item">
-              <span class="lbl">Titular</span>
-              <strong class="val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
-            </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="bank-item">
-              <span class="lbl">CLABE</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
-                <button type="button" class="eleganza-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
-                  {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
-                </button>
+            <div class="vel-ev-env-split" [class.has-qr]="!!invitation?.content?.digitalEnvelope?.qrImageUrl">
+              <div class="eleganza-banking-grid vel-ev-bank-grid">
+                <div *ngIf="invitation?.content?.digitalEnvelope?.bank" class="bank-item">
+                  <span class="lbl">Banco</span>
+                  <strong class="val">{{ invitation?.content?.digitalEnvelope?.bank }}</strong>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.holder" class="bank-item">
+                  <span class="lbl">Titular</span>
+                  <strong class="val">{{ invitation?.content?.digitalEnvelope?.holder }}</strong>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.clabe" class="bank-item">
+                  <span class="lbl">CLABE</span>
+                  <div class="copy-row">
+                    <strong class="val">{{ invitation?.content?.digitalEnvelope?.clabe }}</strong>
+                    <button type="button" class="eleganza-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.clabe, 'clabe')">
+                      {{ copiedClabe ? '¡Copiado!' : 'Copiar' }}
+                    </button>
+                  </div>
+                </div>
+                <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="bank-item">
+                  <span class="lbl">Cuenta</span>
+                  <div class="copy-row">
+                    <strong class="val">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
+                    <button type="button" class="eleganza-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
+                      {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="vel-ev-qr-pedestal" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
+                <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR" class="transfer-qr-img">
+                <span>Toca para ampliar el código QR</span>
               </div>
             </div>
-            <div *ngIf="invitation?.content?.digitalEnvelope?.account" class="bank-item">
-              <span class="lbl">Cuenta</span>
-              <div class="copy-row">
-                <strong class="val">{{ invitation?.content?.digitalEnvelope?.account }}</strong>
-                <button type="button" class="eleganza-copy-btn" (click)="copyText(invitation?.content?.digitalEnvelope?.account, 'account')">
-                  {{ copiedAccount ? '¡Copiado!' : 'Copiar' }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div *ngIf="invitation?.content?.digitalEnvelope?.qrImageUrl" class="transfer-qr-box" (click)="openLightbox(invitation?.content?.digitalEnvelope?.qrImageUrl || '')">
-            <img [src]="invitation?.content?.digitalEnvelope?.qrImageUrl" alt="QR" class="transfer-qr-img">
-            <span>Toca para ampliar el código QR</span>
           </div>
         </div>
       </div>
@@ -461,46 +480,48 @@
           <div class="eleganza-line-sep"></div>
         </div>
 
-        <div class="eleganza-lodging-grid">
-          <article *ngFor="let h of invitation?.content?.lodging" class="eleganza-lodging-card" data-aos="fade-up">
-            <h3>{{ h.name }}</h3>
-            <p *ngIf="h.description">{{ h.description }}</p>
-            <div class="vel-lodging-extras">
-  <div *ngIf="h.imageUrl" class="vel-ed-hotel-photo-wrap">
-    <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="vel-ed-hotel-photo">
-  </div>
-  <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="vel-ed-perk-box">
-    <div class="vel-ed-perk-header">
-      <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
-      <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
-    </div>
-    <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.96rem;">{{ h.agreementLabel }}</div>
-    <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
-    <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
-  </div>
-  <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion">
-    <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
-    <div class="vel-ed-accordion-body">
-      <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
-        <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
-        <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
-        <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
-      </div>
-      <div *ngIf="h.services?.length" class="vel-ed-services">
-        <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
-      </div>
-      <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
-    </div>
-  </details>
-  <div *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl" class="vel-ed-btn-row">
-    <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Google Maps</a>
-    <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Waze</a>
-    <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="vel-ed-pill-link">Sitio Oficial</a>
-  </div>
-</div>
-            <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-terra eleganza-btn-sm">
-              <span>Reservar Habitación</span>
-            </a>
+        <div class="eleganza-lodging-stack">
+          <article *ngFor="let h of invitation?.content?.lodging" class="eleganza-lodging-card eleganza-orn-card vel-ev-hotel-card" [class.has-photo]="!!h.imageUrl" data-aos="fade-up">
+            <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-right">
+            <div *ngIf="h.imageUrl" class="vel-ev-hotel-media" (click)="openLightbox(h.imageUrl)">
+              <img [src]="h.imageUrl" [alt]="h.name || 'Hospedaje'" class="vel-ev-hotel-img">
+            </div>
+            <div class="vel-ev-hotel-body eleganza-card-inner">
+              <h3>{{ h.name }}</h3>
+              <p *ngIf="h.description" class="eleganza-hotel-desc">{{ h.description }}</p>
+
+              <div *ngIf="h.agreementLabel || h.discountCode || h.discountDescription || h.priceLabel" class="vel-ed-perk-box">
+                <div class="vel-ed-perk-header">
+                  <span class="vel-ed-detail-label">CONVENIO &amp; TARIFA PREFERENCIAL</span>
+                  <span *ngIf="h.priceLabel" class="vel-ed-price-pill">{{ h.priceLabel }}</span>
+                </div>
+                <div *ngIf="h.agreementLabel" style="font-weight:700;font-size:0.96rem;">{{ h.agreementLabel }}</div>
+                <div *ngIf="h.discountDescription" style="font-size:0.85rem;opacity:0.88;">{{ h.discountDescription }}</div>
+                <div *ngIf="h.discountCode" class="vel-ed-code-row"><span>Código:</span><strong class="vel-ed-code-pill">{{ h.discountCode }}</strong></div>
+              </div>
+
+              <details *ngIf="h.address || h.phone || h.schedule?.length || h.services?.length || h.notes" class="vel-ed-accordion">
+                <summary class="vel-ed-accordion-summary"><span>Ver dirección, horarios y servicios incluidos</span><span class="vel-ed-accordion-chevron">▾</span></summary>
+                <div class="vel-ed-accordion-body">
+                  <div *ngIf="h.address || h.phone || h.schedule?.length" class="vel-ed-detail-grid">
+                    <div *ngIf="h.address" class="vel-ed-detail-tile vel-ed-detail-tile-wide"><span class="vel-ed-detail-label">DIRECCIÓN</span><span class="vel-ed-detail-value">{{ h.address }}</span></div>
+                    <div *ngIf="h.phone" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">TELÉFONO</span><a [href]="'tel:' + h.phone" class="vel-ed-detail-value vel-ed-detail-link">{{ h.phone }}</a></div>
+                    <div *ngIf="h.schedule?.length" class="vel-ed-detail-tile"><span class="vel-ed-detail-label">HORARIOS</span><span class="vel-ed-detail-value">{{ h.schedule?.join(' · ') }}</span></div>
+                  </div>
+                  <div *ngIf="h.services?.length" class="vel-ed-services">
+                    <span *ngFor="let srv of h.services" class="vel-ed-service-chip">✦ {{ srv }}</span>
+                  </div>
+                  <p *ngIf="h.notes" class="vel-ed-note">“{{ h.notes }}”</p>
+                </div>
+              </details>
+
+              <div class="vel-ev-hotel-actions" *ngIf="h.mapUrl || h.wazeUrl || h.websiteUrl || h.url">
+                <a *ngIf="h.url" [href]="h.url" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-terra eleganza-btn-sm"><span>Reservar</span></a>
+                <a *ngIf="h.mapUrl" [href]="h.mapUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm"><span>Google Maps</span></a>
+                <a *ngIf="h.wazeUrl" [href]="h.wazeUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm"><span>Waze</span></a>
+                <a *ngIf="h.websiteUrl" [href]="h.websiteUrl" target="_blank" rel="noopener noreferrer" class="eleganza-btn eleganza-btn-outline eleganza-btn-sm"><span>Sitio Oficial</span></a>
+              </div>
+            </div>
           </article>
         </div>
       </div>
@@ -561,34 +582,38 @@
     <!-- B. Muro de Dedicatorias -->
     <section *ngIf="isSectionActive('dedications')" class="eleganza-section" data-section-key="dedications">
       <div class="eleganza-container">
-        <div class="eleganza-interactive-card" data-aos="fade-up">
-          <span class="section-tag">Buenos Deseos</span>
-          <h2 class="section-title">Libro de Firmas</h2>
-          <div class="eleganza-line-sep"></div>
+        <div class="eleganza-interactive-card eleganza-orn-card" data-aos="fade-up">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn top-left">
+          <img src="assets/boda-eleganza/ornament-olive-corner.png" alt="" aria-hidden="true" class="eleganza-corner-orn bottom-right">
+          <div class="eleganza-card-inner">
+            <span class="section-tag">Buenos Deseos</span>
+            <h2 class="section-title">Libro de Firmas</h2>
+            <div class="eleganza-line-sep"></div>
 
-          <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
-<form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="eleganza-form mini">
-            <div class="form-row">
-              <div class="form-group">
-                <label>Tu Nombre *</label>
-                <input type="text" [(ngModel)]="dedication.publicName" name="dedName" required class="eleganza-input" placeholder="Tu nombre...">
+            <div *ngIf="isSectionActive('rsvp') && !verifiedGuest" style="text-align:center;padding:14px 18px;border-radius:12px;border:1px dashed currentColor;opacity:0.85;margin:10px auto 16px;max-width:520px;font-size:0.9rem;">Confirma tu asistencia primero para dejar una dedicatoria.</div>
+            <form *ngIf="!isSectionActive('rsvp') || verifiedGuest" (ngSubmit)="onSubmitDedication()" class="eleganza-form mini">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tu Nombre *</label>
+                  <input type="text" [(ngModel)]="dedication.publicName" name="dedName" required class="eleganza-input" placeholder="Tu nombre...">
+                </div>
               </div>
-            </div>
-            <div class="form-group">
-              <label>Un Mensaje para los Novios *</label>
-              <textarea [(ngModel)]="dedication.message" name="dedMsg" rows="2" required class="eleganza-textarea" placeholder="Escribe tus buenos deseos..."></textarea>
-            </div>
-            <button type="submit" class="eleganza-btn eleganza-btn-terra" [disabled]="sending">
-              <span>Publicar Mensaje</span>
-            </button>
-            <p *ngIf="dedicationMessage" class="eleganza-alert success">{{ dedicationMessage }}</p>
-          </form>
+              <div class="form-group">
+                <label>Un Mensaje para los Novios *</label>
+                <textarea [(ngModel)]="dedication.message" name="dedMsg" rows="2" required class="eleganza-textarea" placeholder="Escribe tus buenos deseos..."></textarea>
+              </div>
+              <button type="submit" class="eleganza-btn eleganza-btn-terra" [disabled]="sending">
+                <span>Publicar Mensaje</span>
+              </button>
+              <p *ngIf="dedicationMessage" class="eleganza-alert success">{{ dedicationMessage }}</p>
+            </form>
 
-          <div *ngIf="dedications?.length" class="eleganza-dedications-wall">
-            <article *ngFor="let item of dedications" class="dedication-card">
-              <p class="ded-body">“{{ item.message }}”</p>
-              <span class="ded-author">— {{ item.publicName }}</span>
-            </article>
+            <div *ngIf="dedications?.length" class="vel-ev-ded-wall">
+              <article *ngFor="let item of dedications" class="vel-ev-ded-card">
+                <p class="vel-ev-ded-quote">“{{ item.message }}”</p>
+                <span class="vel-ev-ded-author">— {{ item.publicName }}</span>
+              </article>
+            </div>
           </div>
         </div>
       </div>

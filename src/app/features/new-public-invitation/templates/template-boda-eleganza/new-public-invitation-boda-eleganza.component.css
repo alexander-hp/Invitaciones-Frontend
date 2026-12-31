@@ -369,19 +369,26 @@
 
 .eleganza-oval-date-frame {
   position: relative;
-  width: 220px;
-  margin: 0 auto 35px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto 28px;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d9cbbe;
+  box-shadow: 0 6px 20px rgba(45, 36, 30, 0.06);
 }
 
 .oval-date-img {
-  width: 100%;
-  display: block;
+  display: none;
 }
 
 .oval-date-text {
-  position: absolute;
-  inset: 0;
-  display: flex;
+  position: static;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: 'Cinzel', serif;
@@ -389,8 +396,8 @@
   font-weight: 600;
   color: #2d241e;
   text-align: center;
-  padding: 0 20px;
-  letter-spacing: 1px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
 }
 
 /* CUENTA REGRESIVA */
@@ -1410,5 +1417,114 @@
   }
   .cd-val {
     font-size: 20px;
+  }
+}
+
+/* ==========================================================================
+   VEL-07 · ORNAMENTOS TOSCANOS Y REDISTRIBUCIÓN EDITORIAL (#17 ELEGANZA)
+   ========================================================================== */
+.eleganza-orn-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.eleganza-card-inner {
+  position: relative;
+  z-index: 3;
+}
+
+.eleganza-corner-orn {
+  position: absolute;
+  width: 112px;
+  height: auto;
+  opacity: 0.58;
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+}
+
+.eleganza-corner-orn.top-left {
+  top: -6px;
+  left: -6px;
+}
+
+.eleganza-corner-orn.top-right {
+  top: -6px;
+  right: -6px;
+  transform: scaleX(-1);
+}
+
+.eleganza-corner-orn.bottom-left {
+  bottom: -6px;
+  left: -6px;
+  transform: scaleY(-1);
+}
+
+.eleganza-corner-orn.bottom-right {
+  bottom: -6px;
+  right: -6px;
+  transform: scale(-1, -1);
+}
+
+.eleganza-crest-icon {
+  display: block;
+  height: 44px;
+  width: auto;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  opacity: 0.9;
+}
+
+.eleganza-dresscode-editorial {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.dress-title-badge {
+  display: inline-block;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(20px, 3.2vw, 26px);
+  font-weight: 600;
+  color: #2d241e;
+  padding: 6px 22px;
+  border-radius: 999px;
+  background: rgba(210, 154, 67, 0.12);
+  border: 1px solid rgba(210, 154, 67, 0.35);
+  margin-bottom: 12px;
+}
+
+.eleganza-lodging-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.eleganza-hotel-desc {
+  font-size: 14px;
+  color: #6d6257;
+  margin: 6px 0 12px;
+  line-height: 1.55;
+}
+
+.eleganza-loc-card .vel-ev-loc-actions,
+.eleganza-lodging-card .vel-ev-hotel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.eleganza-lodging-card.vel-ev-hotel-card .vel-ev-hotel-actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+  .eleganza-corner-orn {
+    width: 68px;
+    opacity: 0.4;
+  }
+  .eleganza-lodging-card.vel-ev-hotel-card .vel-ev-hotel-actions {
+    justify-content: center;
   }
 }
