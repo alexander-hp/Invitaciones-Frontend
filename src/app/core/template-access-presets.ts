@@ -513,14 +513,14 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '✉ SOBRE INTERACTIVO EXCLUSIVO ✉',
-      defaultTitle: 'Invitación de Gala',
-      defaultSubtitle: 'Abre tu sobre digital ingresando tu correo o teléfono registrado.',
+      badgeText: '✉ INVITACIÓN EXCLUSIVA ✉',
+      defaultTitle: 'Invitación Especial',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o 55 0000 0000',
-      pinInputLabel: 'NIP de Acceso',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR SOBRE VIRTUAL',
+      buttonText: 'ENTRAR',
       selfRegTitle: 'Solicitar Invitación',
       selfRegSubtitle: 'Si no estás en la lista, ingresa tus datos. El anfitrión revisará tu solicitud.',
       selfRegButtonText: 'ENVIAR SOLICITUD'
@@ -571,16 +571,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'DM Sans'
     },
     texts: {
-      badgeText: '— ÉDITION PRIVÉE • ACCÈS RÉSERVÉ —',
-      defaultTitle: 'Invitación Editorial',
-      defaultSubtitle: 'Por favor identifícate con tus datos registrados para consultar tu programa oficial.',
+      badgeText: '— EDICIÓN PRIVADA · ACCESO RESERVADO —',
+      defaultTitle: 'Invitación Personal',
+      defaultSubtitle: 'Por favor identifícate con tus datos registrados para consultar tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o 55 0000 0000',
       pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'CONSULTAR INVITACIÓN',
-      selfRegTitle: 'Solicitar Pase Editorial',
-      selfRegSubtitle: 'Completa tus datos para solicitar admisión a la lista de invitados.',
+      buttonText: 'ACCEDER',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Completa tus datos para solicitar acceso a la lista de invitados.',
       selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
@@ -629,17 +629,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Inter'
     },
     texts: {
-      badgeText: '✦ GLAMOUR MINIMAL • ACCESO PRIVADO ✦',
-      defaultTitle: 'Pase de Acceso VIP',
-      defaultSubtitle: 'Acceso reservado a invitados de la lista exclusiva.',
+      badgeText: '✦ ACCESO PRIVADO · PASE VIP ✦',
+      defaultTitle: 'Pase de Acceso',
+      defaultSubtitle: 'Acceso reservado a invitados registrados en la lista del evento.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'tu@correo.com o teléfono',
       pinInputLabel: 'NIP personal',
-      pinInputPlaceholder: 'NIP de 4 dígitos',
-      buttonText: 'INGRESAR AL EVENTO',
-      selfRegTitle: 'Solicitar Acreditación',
-      selfRegSubtitle: 'Ingresa tus datos para verificar disponibilidad en la lista VIP.',
-      selfRegButtonText: 'SOLICITAR ACREDITACIÓN'
+      pinInputPlaceholder: 'NIP de acceso',
+      buttonText: 'INGRESAR',
+      selfRegTitle: 'Solicitar Acceso',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar lugar en la lista de invitados.',
+      selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
       crestSvg: CREST_MODERN_CRYSTAL,
@@ -687,16 +687,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '✦ STORY VERTICAL · PASE VIP ✦',
-      defaultTitle: 'Nuestra Historia Comienza',
-      defaultSubtitle: 'Ingresa tus datos para abrir el Story oficial de nuestra boda.',
+      badgeText: '✦ INVITACIÓN PRIVADA · PASE PERSONAL ✦',
+      defaultTitle: 'Nuestra Celebración',
+      defaultSubtitle: 'Ingresa tus datos registrados para abrir nuestra invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
       pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR HISTORIA DE BODA',
+      buttonText: 'ENTRAR',
       selfRegTitle: 'Solicitar Invitación',
-      selfRegSubtitle: 'Si no estás registrado, solicita tu pase a los anfitriones.',
+      selfRegSubtitle: 'Si no estás registrado, solicita tu acceso a los anfitriones.',
       selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
@@ -745,17 +745,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: 'ÉDITION PRIVÉE · REVISTA EDITORIAL',
-      defaultTitle: 'Invitación de Gala de Boda',
-      defaultSubtitle: 'Acreditación oficial para la edición editorial de nuestra celebración nupcial.',
+      badgeText: 'EDICIÓN PRIVADA · ACCESO EXCLUSIVO',
+      defaultTitle: 'Invitación de Boda',
+      defaultSubtitle: 'Ingresa tus datos registrados para consultar los detalles de nuestra celebración.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o 55 0000 0000',
-      pinInputLabel: 'NIP de Gala',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR EDICIÓN EDITORIAL',
-      selfRegTitle: 'Acreditación de Gala',
-      selfRegSubtitle: 'Solicita tu pase personal para la velada oficial.',
-      selfRegButtonText: 'SOLICITAR ACREDITACIÓN'
+      buttonText: 'ACCEDER',
+      selfRegTitle: 'Solicitar Acceso',
+      selfRegSubtitle: 'Solicita tu invitación personal para acompañarnos en esta celebración.',
+      selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
       crestSvg: CREST_EDITORIAL_LAUREL,
@@ -803,16 +803,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '❖ APP DECK INTERACTIVO • PASE VIP ❖',
-      defaultTitle: 'Acceso al Deck de Boda',
-      defaultSubtitle: 'Valida tu acceso para explorar las tarjetas interactivas de nuestra boda.',
+      badgeText: '❖ ACCESO PRIVADO · PASE PERSONAL ❖',
+      defaultTitle: 'Invitación de Boda',
+      defaultSubtitle: 'Valida tus datos registrados para acceder a nuestra invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
       pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR DECK INTERACTIVO',
-      selfRegTitle: 'Solicitar Pase al Deck',
-      selfRegSubtitle: 'Ingresa tus datos para que los organizadores te envíen tu pase.',
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Ingresa tus datos para que los anfitriones revisen tu solicitud.',
       selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
@@ -861,17 +861,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '⚜ ROYAL CINEMATIC • ENTRADA DE HONOR ⚜',
-      defaultTitle: 'Nuestra Boda Real',
-      defaultSubtitle: 'Esta velada es una celebración íntima. Ingresa tus datos para abrir el sobre real.',
+      badgeText: '⚜ ACCESO EXCLUSIVO · INVITACIÓN DE GALA ⚜',
+      defaultTitle: 'Nuestra Boda',
+      defaultSubtitle: 'Esta velada es una celebración íntima. Ingresa tus datos para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
-      inputPlaceholder: 'Ingresa tu correo o teléfono...',
-      pinInputLabel: 'NIP Real',
-      pinInputPlaceholder: 'Ingresa tu NIP Real',
-      buttonText: 'ABRIR SOBRE REAL',
-      selfRegTitle: 'Solicitud de Entrada Real',
-      selfRegSubtitle: 'Si no estás en la lista real, envía tus datos para revisión de los novios.',
-      selfRegButtonText: 'SOLICITAR PASE REAL'
+      inputPlaceholder: 'Ingresa tu correo o teléfono',
+      pinInputLabel: 'NIP de acceso',
+      pinInputPlaceholder: 'Ingresa tu NIP',
+      buttonText: 'ABRIR INVITACIÓN',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Si no estás en la lista, envía tus datos para revisión de los anfitriones.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_CATHEDRAL_ARCH,
@@ -920,16 +920,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Lora'
     },
     texts: {
-      badgeText: '⚜ LA MAISON DORÉE • HAUTE COUTURE ⚜',
-      defaultTitle: 'Pase de Gala Imperial',
-      defaultSubtitle: 'Experiencia de alta costura nupcial. Presenta tus credenciales oficiales.',
+      badgeText: '⚜ INVITACIÓN DE GALA · ACCESO RESERVADO ⚜',
+      defaultTitle: 'Invitación Personal',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o 55 0000 0000',
-      pinInputLabel: 'Clave de Palacio',
-      pinInputPlaceholder: 'Ingresa tu NIP imperial',
-      buttonText: 'ABRIR SOBRE IMPERIAL',
-      selfRegTitle: 'Solicitud de Admisión',
-      selfRegSubtitle: 'Solicita tu pase personal para la velada imperial de La Maison Dorée.',
+      pinInputLabel: 'NIP de acceso',
+      pinInputPlaceholder: 'Ingresa tu NIP',
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Envía tus datos para solicitar tu acceso personal a esta celebración.',
       selfRegButtonText: 'SOLICITAR INVITACIÓN'
     },
     decorations: {
@@ -979,17 +979,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '💍 SAGRADO MATRIMONIO • PASE NUPCIAL 💍',
+      badgeText: '💍 INVITACIÓN NUPCIAL · ACCESO PRIVADO 💍',
       defaultTitle: 'Nuestra Celebración de Boda',
-      defaultSubtitle: 'Ingresa tu correo o teléfono para abrir tu sobre sellado de matrimonio.',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP nupcial',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'VALIDAR Y ABRIR SOBRE',
-      selfRegTitle: 'Solicitar Pase Nupcial',
-      selfRegSubtitle: 'Si no estás registrado, ingresa tus datos para solicitar pase a los novios.',
-      selfRegButtonText: 'SOLICITAR PASE'
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Si no estás registrado, ingresa tus datos para solicitar acceso a los novios.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_WEDDING_RINGS,
@@ -1037,16 +1037,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '👑 GRAN GALA DE MIS XV AÑOS • CORTE DE HONOR 👑',
+      badgeText: '👑 MIS XV AÑOS · ACCESO PRIVADO 👑',
       defaultTitle: 'Mis Quince Años',
-      defaultSubtitle: 'Una noche de ensueño. Valida tu pase de honor para entrar al baile real.',
+      defaultSubtitle: 'Una noche inolvidable. Valida tus datos registrados para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de Quinceañera',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR PASE REAL',
-      selfRegTitle: 'Solicitar Pase a la Corte de Honor',
-      selfRegSubtitle: 'Ingresa tus datos para solicitar admisión a la fiesta de XV Años.',
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar acceso a la celebración de XV Años.',
       selfRegButtonText: 'SOLICITAR INVITACIÓN'
     },
     decorations: {
@@ -1095,17 +1095,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '🎓 CEREMONIA DE GRADUACIÓN • PASE DE HONOR 🎓',
+      badgeText: '🎓 CEREMONIA DE GRADUACIÓN · ACCESO PRIVADO 🎓',
       defaultTitle: 'Ceremonia de Graduación',
-      defaultSubtitle: 'Valida tu pase solemne para acompañarnos en la entrega de diplomas y gala.',
+      defaultSubtitle: 'Valida tus datos registrados para acompañarnos en esta celebración.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP Académico',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'VALIDAR PASE ACADÉMICO',
-      selfRegTitle: 'Solicitar Pase de Acompañante',
-      selfRegSubtitle: 'Ingresa tus datos para registrarte como invitado a la ceremonia solemne.',
-      selfRegButtonText: 'SOLICITAR PASE'
+      buttonText: 'ACCEDER',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar acceso a la ceremonia.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_GRADUATION_CAP,
@@ -1153,17 +1153,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Outfit'
     },
     texts: {
-      badgeText: '🎉 VIP BIRTHDAY CELEBRATION • FIESTA EXCLUSIVA 🎉',
-      defaultTitle: '¡Gran Fiesta de Cumpleaños!',
-      defaultSubtitle: '¡La noche es joven! Ingresa tu número o correo para sumarte a la fiesta.',
+      badgeText: '🎉 CELEBRACIÓN DE CUMPLEAÑOS · ACCESO PRIVADO 🎉',
+      defaultTitle: '¡Fiesta de Cumpleaños!',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de la Fiesta',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: '¡ENTRAR A LA FIESTA!',
-      selfRegTitle: 'Pedir Pase para la Fiesta',
-      selfRegSubtitle: '¿No estás en la lista? Solicita tu pase de fiesta al cumpleañero.',
-      selfRegButtonText: '¡QUIERO IR!'
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: '¿No estás en la lista? Envía tus datos para solicitar acceso a la fiesta.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_BIRTHDAY_CAKE,
@@ -1211,17 +1211,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Nunito'
     },
     texts: {
-      badgeText: '🕊️ SAGRADO BAUTISMO • BENDICIÓN Y PASE FAMILIAR 🕊️',
+      badgeText: '🕊️ CELEBRACIÓN DE BAUTIZO · PASE FAMILIAR 🕊️',
       defaultTitle: 'Celebración de Bautizo',
-      defaultSubtitle: 'Acompáñanos a bendecir este santo día. Ingresa tus datos para abrir la invitación.',
+      defaultSubtitle: 'Acompáñanos en este día especial. Ingresa tus datos registrados para abrir la invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de Familia',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR BENDICIÓN SACRA',
-      selfRegTitle: 'Solicitar Pase Familiar',
-      selfRegSubtitle: 'Ingresa tus datos familiares para solicitar pase al bautizo.',
-      selfRegButtonText: 'SOLICITAR PASE'
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar acceso a la celebración.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_BAUTIZO_DOVE,
@@ -1269,17 +1269,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Plus Jakarta Sans'
     },
     texts: {
-      badgeText: '✦ EVENTO EXCLUSIVO • ACCESO RESERVADO ✦',
-      defaultTitle: 'Pase de Gala Exclusivo',
-      defaultSubtitle: 'Ingresa tus credenciales registradas para confirmar tu asistencia.',
+      badgeText: '✦ EVENTO PRIVADO · ACCESO RESERVADO ✦',
+      defaultTitle: 'Invitación Personal',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para acceder a la invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de Invitado',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ACCEDER A LA GALA',
-      selfRegTitle: 'Solicitar Acreditación al Evento',
-      selfRegSubtitle: 'Ingresa tus datos profesionales o personales para solicitar ingreso.',
-      selfRegButtonText: 'SOLICITAR ACREDITACIÓN'
+      buttonText: 'INGRESAR',
+      selfRegTitle: 'Solicitar Acceso',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar tu invitación personal.',
+      selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
       crestSvg: CREST_OTRO_DIAMOND,
@@ -1328,16 +1328,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '🏮 VILLA PERLÈ • ENTRADA DE ENSUEÑO 🏮',
-      defaultTitle: 'Nuestra Boda en Villa Perlè',
-      defaultSubtitle: 'Entre faroles flotantes y melodías de otoño. Abre tu sobre interactivo.',
+      badgeText: '✦ INVITACIÓN DE BODA · ACCESO RESERVADO ✦',
+      defaultTitle: 'Nuestra Boda',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de la Villa',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR SOBRE VILLA PERLÈ',
-      selfRegTitle: 'Solicitar Invitación a Villa Perlè',
-      selfRegSubtitle: 'Solicita tu pase exclusivo para acompañarnos en esta noche mágica.',
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Solicita tu acceso personal para acompañarnos en esta noche especial.',
       selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
@@ -1387,17 +1387,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Inter'
     },
     texts: {
-      badgeText: '🎭 GRAN TEATRO DE LA ÓPERA • BOLETO DE GALA 🎭',
-      defaultTitle: 'Noche de Gala en el Gran Teatro',
-      defaultSubtitle: 'Las cortinas están a punto de abrirse. Presenta tu boleto de gala.',
+      badgeText: '✦ NOCHE DE GALA · ACCESO RESERVADO ✦',
+      defaultTitle: 'Invitación de Gala',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'Clave de Butaca',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR CORTINAS DEL TEATRO',
-      selfRegTitle: 'Solicitar Boleto de Entrada',
-      selfRegSubtitle: 'Solicita tu pase de gala para asistir al estreno teatral nupcial.',
-      selfRegButtonText: 'SOLICITAR BOLETO'
+      buttonText: 'ACCEDER',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Envía tus datos para solicitar acceso a nuestra celebración.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_THEATER_MASKS,
@@ -1447,17 +1447,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Inter'
     },
     texts: {
-      badgeText: '🎬 VILLA DI COMO • INVITO ESCLUSIVO 🎬',
-      defaultTitle: 'Una Storia d\'Amore Italiana',
-      defaultSubtitle: 'Un viaggio romantico nel Lago di Como. Inserisci i tuoi dati registrati.',
+      badgeText: '✦ INVITACIÓN EXCLUSIVA · ACCESO PRIVADO ✦',
+      defaultTitle: 'Nuestra Historia de Amor',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'Codice Segreto (NIP)',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'APRIRE INVITO ESCLUSIVO',
-      selfRegTitle: 'Richiesta di Invito',
-      selfRegSubtitle: 'Invia i tuoi dati per richiedere l\'accesso alla lista degli ospiti.',
-      selfRegButtonText: 'INVIARE RICHIESTA'
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Envía tus datos para solicitar acceso a la lista de invitados.',
+      selfRegButtonText: 'ENVIAR SOLICITUD'
     },
     decorations: {
       crestSvg: CREST_COMO_VILLA,
@@ -1507,17 +1507,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Inter'
     },
     texts: {
-      badgeText: '🌸 ROMANCE FLORAL • INVITACIÓN BOTÁNICA 🌸',
-      defaultTitle: 'Romance Botánico',
-      defaultSubtitle: 'Entre rosas y pétalos flotantes. Ingresa tus datos para abrir la invitación.',
+      badgeText: '🌸 INVITACIÓN DE BODA · ACCESO PRIVADO 🌸',
+      defaultTitle: 'Nuestra Celebración',
+      defaultSubtitle: 'Ingresa tus datos registrados para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP floral',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR INVITACIÓN FLORAL',
-      selfRegTitle: 'Solicitar Pase Botánico',
-      selfRegSubtitle: 'Ingresa tus datos para solicitar pase a la celebración floral.',
-      selfRegButtonText: 'SOLICITAR PASE'
+      buttonText: 'ABRIR INVITACIÓN',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar acceso a nuestra celebración.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_ROSES_CAMEO,
@@ -1567,17 +1567,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Inter'
     },
     texts: {
-      badgeText: '🌻 BODA CAMPESTRE • PASE RÚSTICO DE HONOR 🌻',
-      defaultTitle: 'Nuestra Boda Rústica',
-      defaultSubtitle: 'Iluminada por el sol de los girasoles. Ingresa tus datos para ver el itinerario.',
+      badgeText: '🌻 INVITACIÓN DE BODA · ACCESO PRIVADO 🌻',
+      defaultTitle: 'Nuestra Boda',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para ver todos los detalles.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP Campestre',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR INVITACIÓN CAMPESTRE',
-      selfRegTitle: 'Solicitar Pase Rústico',
-      selfRegSubtitle: 'Ingresa tus datos para solicitar pase a la boda en el campo.',
-      selfRegButtonText: 'SOLICITAR PASE'
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Ingresa tus datos para solicitar acceso a nuestra boda.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_SUNFLOWER,
@@ -1626,16 +1626,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Inter'
     },
     texts: {
-      badgeText: '✦ NOCHE DE GALA NUPCIAL • ROYAL NAVY & GOLD ✦',
-      defaultTitle: 'Gala Nupcial Azul Noche',
-      defaultSubtitle: 'Elegancia y nobleza bajo las estrellas. Valida tus datos para ingresar.',
+      badgeText: '✦ NOCHE DE GALA · ACCESO RESERVADO ✦',
+      defaultTitle: 'Invitación de Boda',
+      defaultSubtitle: 'Valida tus datos registrados para acceder a nuestra celebración.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de Gala Nupcial',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR INVITACIÓN REAL',
-      selfRegTitle: 'Solicitar Pase Real',
-      selfRegSubtitle: 'Solicita tu pase personal para la gala nocturna bajo las estrellas.',
+      buttonText: 'ACCEDER',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Solicita tu acceso personal para acompañarnos en esta noche especial.',
       selfRegButtonText: 'SOLICITAR INVITACIÓN'
     },
     decorations: {
@@ -1685,17 +1685,17 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '👑 CORTE IMPERIAL • GRAN GALA XV BORGOÑA REAL 👑',
-      defaultTitle: 'Mis XV Años de Borgoña Real',
-      defaultSubtitle: 'Una celebración imperial de alta corte. Valida tu pase oficial de honor.',
+      badgeText: '👑 MIS XV AÑOS · ACCESO DE HONOR 👑',
+      defaultTitle: 'Mis XV Años',
+      defaultSubtitle: 'Valida tus datos registrados para abrir tu invitación personal.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP Imperial de Gala',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR INVITACIÓN REAL',
-      selfRegTitle: 'Solicitar Pase a la Corte Imperial',
-      selfRegSubtitle: 'Solicita tu pase de honor a la gala imperial de Quince Años.',
-      selfRegButtonText: 'SOLICITAR PASE REAL'
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Solicita tu acceso personal para acompañarnos en esta noche especial.',
+      selfRegButtonText: 'SOLICITAR ACCESO'
     },
     decorations: {
       crestSvg: CREST_BURGUNDY_TIARA,
@@ -1744,16 +1744,16 @@ export const TEMPLATE_ACCESS_PRESETS: TemplateAccessScreenPreset[] = [
       bodyFont: 'Montserrat'
     },
     texts: {
-      badgeText: '✦ JARDÍN IMPERIAL • L’ORANGERIE BOTÁNICA ✦',
-      defaultTitle: 'Invitación al Invernadero Real',
-      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir las puertas de nuestra celebración.',
+      badgeText: '✦ INVITACIÓN PRIVADA · ACCESO RESERVADO ✦',
+      defaultTitle: 'Nuestra Celebración',
+      defaultSubtitle: 'Ingresa tu correo o teléfono registrado para abrir tu invitación.',
       inputLabel: 'Correo o teléfono registrado',
       inputPlaceholder: 'invitado@ejemplo.com o teléfono',
-      pinInputLabel: 'NIP de Invitado',
+      pinInputLabel: 'NIP de acceso',
       pinInputPlaceholder: 'Ingresa tu NIP',
-      buttonText: 'ABRIR PUERTAS DE L’ORANGERIE',
-      selfRegTitle: 'Solicitar Pase Personal',
-      selfRegSubtitle: 'Solicita tu invitación personal para acompañarnos en el Jardín Imperial.',
+      buttonText: 'ENTRAR',
+      selfRegTitle: 'Solicitar Invitación',
+      selfRegSubtitle: 'Envía tus datos para solicitar tu invitación personal a nuestra celebración.',
       selfRegButtonText: 'SOLICITAR INVITACIÓN'
     },
     decorations: {
