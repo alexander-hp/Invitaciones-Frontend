@@ -1988,6 +1988,23 @@ app-new-public-invitation *::-webkit-scrollbar-thumb:hover {
   .vel-mobile-tap-hint { display: inline-flex; }
 }
 
+/* Estilo común de la vista en vivo y el simulador del borrador. */
+app-live-template, .nw-draft-preview-bar, .nw-preview-viewport-wrapper.is-preview-mode {
+  --preview-surface: #f2ebe6;
+  --preview-ink: #6a4c48;
+  --preview-accent: #852c44;
+  --preview-line: #ddcfc8;
+}
+
+.nw-preview-viewport-wrapper.is-draft-preview .eleganza-intro-video-container .vel-mobile-tap-hint {
+  bottom: 82px;
+  max-width: 92%;
+  padding-inline: 14px;
+  letter-spacing: 0.14em;
+  white-space: normal;
+  text-align: center;
+}
+
 /* El simulador comparte la ventana de escritorio. El marco elegido decide la portada. */
 .nw-preview-viewport-wrapper:is(.device-mode-mobile, .device-mode-tablet) .vel-doors-eleganza {
   display: none;

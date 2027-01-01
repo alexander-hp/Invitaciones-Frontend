@@ -742,7 +742,7 @@
 <ng-container *ngIf="invitation">
 
   <!-- BARRA DE CONTROL DE VISTA PREVIA BORRADOR -->
-  <aside *ngIf="showPreviewDeviceToolbar" class="nw-draft-preview-bar" [class.is-collapsed]="previewBarCollapsed"
+  <aside #previewBar *ngIf="showPreviewDeviceToolbar" class="nw-draft-preview-bar" [class.is-collapsed]="previewBarCollapsed"
     aria-label="Controles de vista previa borrador">
     <div *ngIf="!previewBarCollapsed && draftContext" class="draft-context">
       <span [title]="draftContext">{{draftContext}}</span>
@@ -883,6 +883,7 @@
 
   <!-- CONTENEDOR VIEWPORT CON EFECTO DE BORDES Y AMBIENTE LATERAL -->
   <div class="nw-preview-viewport-wrapper" [class.is-preview-mode]="showPreviewDeviceToolbar"
+    [class.is-draft-preview]="isPreviewMode"
     [class.device-mode-mobile]="showPreviewDeviceToolbar && previewDevice === 'mobile'"
     [class.device-mode-tablet]="showPreviewDeviceToolbar && previewDevice === 'tablet'"
     [class.device-mode-desktop]="!showPreviewDeviceToolbar || previewDevice === 'desktop'"

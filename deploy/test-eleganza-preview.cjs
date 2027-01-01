@@ -42,6 +42,38 @@ async function run() {
       return req.respond({contentType:mime[path.extname(file)] || 'application/octet-stream', body:fs.readFileSync(file)});
     });
     const overlay = '.eleganza-video-intro-overlay';
+    // Resize the same draft so a stale toolbar height after rotation also fails.
+    await page.setViewport({width:390, height:844, hasTouch:true});
+    await page.goto(origin + preview.replace('device=desktop','device=mobile') + '&tab=plans&page=Textos', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('.eleganza-skip-btn', {visible:true});
+    async function checkControls(width, height) {
+      await page.waitForFunction(() => {
+        const bar = document.querySelector('.nw-draft-preview-bar');
+        const hint = document.querySelector('.vel-mobile-tap-hint').getBoundingClientRect();
+        const skip = document.querySelector('.eleganza-skip-btn');
+        const r = skip.getBoundingClientRect();
+        const fits = box => box.width > 0 && box.left >= 0 && box.right <= innerWidth &&
+          box.top >= bar.getBoundingClientRect().bottom && box.bottom <= innerHeight;
+        return fits(hint) && fits(r) && hint.bottom + 6 <= r.top &&
+          skip.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2)) &&
+          bar.scrollWidth <= innerWidth;
+      }, {timeout:4000}).catch(e => { throw new Error('Controles fuera del área visible en ' + width + 'x' + height + ': ' + e.message); });
+    }
+    for (const [width,height] of [[390,844],[320,568],[360,740],[430,932],[844,390],[768,1024]]) {
+      await page.setViewport({width, height, hasTouch:true});
+      if (width === 768) await page.click('.nw-device-btn[aria-label="Tablet"]');
+      await checkControls(width,height);
+      const toggle = '.nw-preview-btn-toggle';
+      await page.click(toggle);
+      await page.waitForSelector(toggle + '[aria-expanded="false"]');
+      await checkControls(width,height);
+      await page.click(toggle);
+      await page.waitForSelector(toggle + '[aria-expanded="true"]');
+      await checkControls(width,height);
+      console.log('PASS preview controls',width,height);
+    }
+    await page.tap('.eleganza-skip-btn');
+    await page.waitForSelector(overlay, {hidden:true});
     for (const [device, width] of [['Celular',1360],['Tablet',1360],['Web',1360],['public',390],['public',768],['public',1360]]) {
       await page.setViewport({width, height:1100, hasTouch:true});
       await page.goto(origin + (device === 'public' ? '/i/eleganza-qa' : preview), {waitUntil:'domcontentloaded'});

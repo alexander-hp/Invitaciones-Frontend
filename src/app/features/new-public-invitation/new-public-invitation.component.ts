@@ -1,5 +1,5 @@
 import { invitationWithCover } from '../../shared/template-cover';
-import { Component, OnDestroy, OnInit, AfterViewChecked, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, Optional } from '@angular/core';
+import { Component, OnDestroy, OnInit, AfterViewChecked, ElementRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
@@ -144,6 +144,21 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   customHtmlSafeSrcdoc?: SafeHtml;
   previewDevice: 'mobile' | 'tablet' | 'desktop' = 'mobile';
   previewBarCollapsed = false;
+  private previewBarObserver?: ResizeObserver;
+
+  // La barra cambia de alto al plegarse, al girar el dispositivo y al mostrar el contexto.
+  @ViewChild('previewBar')
+  set previewBar(ref: ElementRef<HTMLElement> | undefined) {
+    this.previewBarObserver?.disconnect();
+    if (!ref) return;
+    const bar = ref.nativeElement;
+    const measure = () => this.elRef.nativeElement.style.setProperty('--preview-bar-height', bar.offsetHeight + 'px');
+    measure();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.previewBarObserver = new ResizeObserver(measure);
+      this.previewBarObserver.observe(bar, { box: 'border-box' });
+    }
+  }
   isSimulatingGuest = false;
   previewSection: 'invitation' | 'access' | 'register' = 'invitation';
 
@@ -306,6 +321,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   ngOnDestroy(): void {
+    this.previewBarObserver?.disconnect();
     if (this.visibilityListener && typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.visibilityListener);
       this.visibilityListener = undefined;
