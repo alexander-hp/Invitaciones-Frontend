@@ -139,6 +139,26 @@ describe('NewPublicInvitationComponent public loading', () => {
     expect(component.showVisualMusicFallback()).toBeFalse();
   });
 
+  it('only requests dedications for a published invitation and keeps the guest session', () => {
+    const list = jasmine.createSpy().and.returnValue(of({ dedications: [{ message: 'Hola' }] }));
+    const component = new NewPublicInvitationComponent(route as any, {listPublicInvitationDedications:list} as any,
+      {} as any, {} as any, {} as any, {} as any);
+    component.invitation = { status:'draft', slug:'ejemplo', content:{} } as any;
+    (component as any).guestSessionToken = 'qa';
+    component.loadDedications();
+    component.invitation!.status = 'unpublished';
+    component.loadDedications();
+    expect(list).not.toHaveBeenCalled();
+    component.invitation!.status = 'published';
+    component.loadDedications();
+    expect(list).toHaveBeenCalledOnceWith('ejemplo', 'qa');
+    expect(component.dedications.length).toBe(1);
+    component.invitation!.content.dedicationSettings = { enabled:false } as any;
+    component.loadDedications();
+    expect(component.dedications).toEqual([]);
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
   function musicPlayer() {
     const component = new NewPublicInvitationComponent(route as any, {} as any, {} as any, {} as any, {} as any, {} as any);
     spyOnProperty(component, 'isEmbeddedOrPreview', 'get').and.returnValue(false);
@@ -271,6 +291,46 @@ describe('NewPublicInvitationComponent public loading', () => {
     expect(component.isMusicControlReady()).toBeFalse();
     (component as any).isYtReady = true;
     expect(component.isMusicControlReady()).toBeTrue();
+  });
+
+  it('waits for an allowed gesture after blocked autoplay without duplicating a pending start', fakeAsync(() => {
+    const { component, audio } = musicPlayer();
+    const player = component as any;
+    component.isPlayingMusic = false;
+    let blocked = true;
+    audio.play.and.callFake(() => blocked ? Promise.reject(new DOMException('blocked', 'NotAllowedError')) : Promise.resolve());
+    player.setupFirstInteractionPlayback();
+    const interact = () => player.firstInteractionHandler({target: document.body});
+    try {
+      player.startHtmlAudio();
+      tick();
+      interact();
+      tick();
+      expect(component.isPlayingMusic).toBeFalse();
+      blocked = false;
+      interact();
+      interact();
+      component.playOpeningMusic();
+      tick();
+      expect(audio.play).toHaveBeenCalledTimes(3);
+      expect(component.isPlayingMusic).toBeTrue();
+      expect(player.firstInteractionHandler).toBeUndefined();
+      component.toggleMusic();
+      component.playOpeningMusic();
+      expect(component.isPlayingMusic).toBeFalse();
+      expect(audio.play).toHaveBeenCalledTimes(3);
+    } finally {
+      player.removeFirstInteractionPlayback();
+    }
+  }));
+
+  it('waits for a verified guest before starting after access', () => {
+    const { component } = musicPlayer();
+    component.invitation!.accessMode = 'guest_list';
+    component.invitation!.content.musicSettings!.playbackMode = 'after_access';
+    expect((component as any).shouldAutoplayMusic()).toBeFalse();
+    component.verifiedGuest = {name:'QA'} as any;
+    expect((component as any).shouldAutoplayMusic()).toBeTrue();
   });
 
   it('attempts background music automatically unless playback is manual', () => {

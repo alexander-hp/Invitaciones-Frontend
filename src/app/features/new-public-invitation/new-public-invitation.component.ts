@@ -62,6 +62,7 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   private pendingYtVideoId?: string;
   private trackSection = 'hero';
   private playbackId = 0;
+  private pendingHtmlPlayback?: number;
   private playbackPaused = false;
   private sectionTimer?: ReturnType<typeof setTimeout>;
   private firstInteractionHandler?: (event: Event) => void;
@@ -627,12 +628,17 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
     const audio = this.audioRef;
     if (!audio) return;
     const id = this.playbackId;
+    this.pendingHtmlPlayback = id;
     // A previous play() may settle after the guest paused or chose another track.
-    audio.play().then(() => {
-      if (id === this.playbackId) this.isPlayingMusic = true;
-    }).catch(() => {
-      if (id === this.playbackId) this.isPlayingMusic = false;
-    });
+    const settled = (playing: boolean, blocked = false) => {
+      if (id !== this.playbackId) return;
+      this.pendingHtmlPlayback = undefined;
+      this.isPlayingMusic = playing;
+      // Un gesto también puede ser rechazado. Esperar el siguiente si sigue bloqueado.
+      if (!blocked) this.removeFirstInteractionPlayback();
+      this.cdr?.markForCheck();
+    };
+    audio.play().then(() => settled(true), error => settled(false, error?.name === 'NotAllowedError'));
   }
 
   load(): void {
@@ -1065,15 +1071,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
         this.removeFirstInteractionPlayback();
         return;
       }
+      if (this.pendingHtmlPlayback === this.playbackId) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest('[class*="audio-btn"], [class*="music-btn"], .vel-smp-wrap, [aria-label*="música" i]')) return;
       const url = this.getAudioUrlForSection(this.currentActiveSection) || this.currentPlayingTrackUrl;
       if (!url) return;
       this.playTrackUrl(url, true, this.currentActiveSection);
-      // Solo desuscribir si el reproductor ya está listo/activo; si YouTube aún cargaba,
-      // dejamos el listener vivo para el siguiente gesto en caso de bloqueo de autoplay.
-      const isYt = Boolean(this.extractYouTubeVideoId(url));
-      if (!isYt || this.isYtReady) {
+      // Para los archivos locales, play() confirma el inicio de forma asíncrona.
+      if (this.isSpotifyUrl(url) || (this.extractYouTubeVideoId(url) && this.isYtReady)) {
         this.removeFirstInteractionPlayback();
       }
     };
@@ -1431,7 +1436,8 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   playOpeningMusic(): void {
-    if (this.playbackPaused || this.isPlayingMusic || this.pendingYtVideoId || this.isEmbeddedOrPreview) return;
+    if (this.playbackPaused || this.isPlayingMusic || this.pendingYtVideoId ||
+        this.pendingHtmlPlayback === this.playbackId || this.isEmbeddedOrPreview) return;
     if (this.getMusicSettings().playbackMode === 'manual' || (this.requiresGuestValidation && !this.verifiedGuest)) return;
     const url = this.getAudioUrlForSection(this.currentActiveSection);
     if (url) this.playTrackUrl(url, true);
@@ -2594,8 +2600,14 @@ export class NewPublicInvitationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   loadDedications(): void {
-    if (this.invitation?.content.dedicationSettings?.enabled === false || this.isLandingDraftSlug(this.invitation?.slug)) return;
-    this.api.listPublicInvitationDedications(this.invitation?.slug || '', this.guestSessionToken).subscribe({
+    const invitation = this.invitation;
+    // La ruta de dedicatorias solo acepta invitaciones publicadas.
+    if (!invitation?.slug || invitation.status !== 'published' || this.isLandingDraftSlug(invitation.slug) ||
+        this.dedicationSettings?.enabled === false) {
+      this.dedications = [];
+      return;
+    }
+    this.api.listPublicInvitationDedications(invitation.slug, this.guestSessionToken).subscribe({
       next: ({ dedications }) => this.dedications = dedications || [],
       error: () => this.dedications = []
     });
